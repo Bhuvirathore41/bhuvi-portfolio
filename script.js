@@ -249,11 +249,12 @@ function fallbackCopy(text, successMessage) {
 }
 
 // ----------------------------------------------------------------------------
-// 7. High-Performance 3D Interactive WebGL Background System
+// 7. High-Performance 3D Interactive Digital Wave Horizon (Cyber Matrix Terrain)
 // ----------------------------------------------------------------------------
 let threeScene, threeCamera, threeRenderer;
-let particleSystem, particleGeometry, particlePositions, particlePhases;
-let polyhedron1, polyhedron2, orbitRing;
+let waveMesh, waveGeometry, wavePoints, wavePointsGeometry;
+let initialPositions, initialCount;
+let starfield, starGeometry;
 let mouseX = 0, mouseY = 0, targetMouseX = 0, targetMouseY = 0;
 let windowHalfX = window.innerWidth / 2;
 let windowHalfY = window.innerHeight / 2;
@@ -271,8 +272,8 @@ function init3DBackground() {
   try {
     // 1. Scene & Camera Setup
     threeScene = new THREE.Scene();
-    threeCamera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
-    threeCamera.position.z = 32;
+    threeCamera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 1000);
+    threeCamera.position.set(0, 10, 32);
 
     // 2. WebGL Renderer
     threeRenderer = new THREE.WebGLRenderer({
@@ -284,149 +285,148 @@ function init3DBackground() {
     threeRenderer.setSize(window.innerWidth, window.innerHeight);
     threeRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 
-    // 3. Create Custom Glowing Circle Texture
-    const dotTexture = createDotTexture();
-
-    // 4. Create 3D Particle Cloud (1,400 particles)
-    const particleCount = 1400;
-    particleGeometry = new THREE.BufferGeometry();
-    particlePositions = new Float32Array(particleCount * 3);
-    particlePhases = new Float32Array(particleCount);
-    const particleColors = new Float32Array(particleCount * 3);
-
-    // Color palette: Indigo, Cyan, Violet
-    const palette = [
-      new THREE.Color(0x6366f1), // Indigo
-      new THREE.Color(0x06b6d4), // Cyan
-      new THREE.Color(0xa855f7), // Violet
-      new THREE.Color(0x38bdf8)  // Sky blue
-    ];
-
-    for (let i = 0; i < particleCount; i++) {
-      const i3 = i * 3;
-      particlePositions[i3] = (Math.random() - 0.5) * 85;
-      particlePositions[i3 + 1] = (Math.random() - 0.5) * 65;
-      particlePositions[i3 + 2] = (Math.random() - 0.5) * 65;
-
-      particlePhases[i] = Math.random() * Math.PI * 2;
-
-      const color = palette[Math.floor(Math.random() * palette.length)];
-      particleColors[i3] = color.r;
-      particleColors[i3 + 1] = color.g;
-      particleColors[i3 + 2] = color.b;
-    }
-
-    particleGeometry.setAttribute('position', new THREE.BufferAttribute(particlePositions, 3));
-    particleGeometry.setAttribute('color', new THREE.BufferAttribute(particleColors, 3));
-
     const isLight = document.body.getAttribute('data-theme') === 'light';
 
-    const particleMaterial = new THREE.PointsMaterial({
-      size: 1.8,
+    // 3. Create 3D Digital Wave Terrain (Wireframe Surface + Crest Points)
+    const planeWidth = 150;
+    const planeHeight = 90;
+    const segX = 58;
+    const segY = 38;
+
+    waveGeometry = new THREE.PlaneGeometry(planeWidth, planeHeight, segX, segY);
+    waveGeometry.rotateX(-Math.PI / 2.3);
+    waveGeometry.translate(0, -9, -10);
+
+    const posAttr = waveGeometry.attributes.position;
+    initialCount = posAttr.count;
+    initialPositions = new Float32Array(initialCount * 3);
+
+    for (let i = 0; i < initialCount; i++) {
+      initialPositions[i * 3] = posAttr.getX(i);
+      initialPositions[i * 3 + 1] = posAttr.getY(i);
+      initialPositions[i * 3 + 2] = posAttr.getZ(i);
+    }
+
+    // Material 1: Wireframe Grid Mesh
+    const waveMaterial = new THREE.MeshBasicMaterial({
+      color: isLight ? 0x4338ca : 0x6366f1,
+      wireframe: true,
+      transparent: true,
+      opacity: isLight ? 0.22 : 0.32
+    });
+    waveMesh = new THREE.Mesh(waveGeometry, waveMaterial);
+    threeScene.add(waveMesh);
+
+    // Material 2: Glowing Crest Particle Points
+    const dotTexture = createDotTexture();
+    const pointsMaterial = new THREE.PointsMaterial({
+      size: 1.6,
       map: dotTexture,
       transparent: true,
-      vertexColors: true,
-      opacity: isLight ? 0.6 : 0.85,
+      color: isLight ? 0x0284c7 : 0x06b6d4,
+      opacity: isLight ? 0.55 : 0.85,
       blending: isLight ? THREE.NormalBlending : THREE.AdditiveBlending,
       depthWrite: false
     });
+    wavePoints = new THREE.Points(waveGeometry, pointsMaterial);
+    threeScene.add(wavePoints);
 
-    particleSystem = new THREE.Points(particleGeometry, particleMaterial);
-    threeScene.add(particleSystem);
+    // 4. Distant Ambient Celestial Starfield
+    const starCount = 650;
+    starGeometry = new THREE.BufferGeometry();
+    const starPositions = new Float32Array(starCount * 3);
+    const starColors = new Float32Array(starCount * 3);
 
-    // 5. Create 3D Wireframe Polyhedra
-    // Polyhedron 1: Large Icosahedron
-    const geo1 = new THREE.IcosahedronGeometry(8.5, 1);
-    const mat1 = new THREE.MeshBasicMaterial({
-      color: 0x6366f1,
-      wireframe: true,
+    const starPalette = [
+      new THREE.Color(0x818cf8),
+      new THREE.Color(0x38bdf8),
+      new THREE.Color(0xc084fc),
+      new THREE.Color(0xffffff)
+    ];
+
+    for (let i = 0; i < starCount; i++) {
+      const i3 = i * 3;
+      starPositions[i3] = (Math.random() - 0.5) * 160;
+      starPositions[i3 + 1] = Math.random() * 65 - 5; // concentrated in upper horizon
+      starPositions[i3 + 2] = (Math.random() - 0.5) * 90 - 25;
+
+      const c = starPalette[Math.floor(Math.random() * starPalette.length)];
+      starColors[i3] = c.r;
+      starColors[i3 + 1] = c.g;
+      starColors[i3 + 2] = c.b;
+    }
+
+    starGeometry.setAttribute('position', new THREE.BufferAttribute(starPositions, 3));
+    starGeometry.setAttribute('color', new THREE.BufferAttribute(starColors, 3));
+
+    const starMaterial = new THREE.PointsMaterial({
+      size: 1.4,
+      map: dotTexture,
+      vertexColors: true,
       transparent: true,
-      opacity: isLight ? 0.18 : 0.25
+      opacity: isLight ? 0.45 : 0.75,
+      blending: isLight ? THREE.NormalBlending : THREE.AdditiveBlending,
+      depthWrite: false
     });
-    polyhedron1 = new THREE.Mesh(geo1, mat1);
-    polyhedron1.position.set(16, 5, -8);
-    threeScene.add(polyhedron1);
+    starfield = new THREE.Points(starGeometry, starMaterial);
+    threeScene.add(starfield);
 
-    // Polyhedron 2: Inner Octahedron
-    const geo2 = new THREE.OctahedronGeometry(5.5, 0);
-    const mat2 = new THREE.MeshBasicMaterial({
-      color: 0x06b6d4,
-      wireframe: true,
-      transparent: true,
-      opacity: isLight ? 0.16 : 0.22
-    });
-    polyhedron2 = new THREE.Mesh(geo2, mat2);
-    polyhedron2.position.set(-18, -6, -10);
-    threeScene.add(polyhedron2);
-
-    // Orbit Ring: Torus
-    const ringGeo = new THREE.TorusGeometry(12, 0.06, 16, 100);
-    const ringMat = new THREE.MeshBasicMaterial({
-      color: 0xa855f7,
-      transparent: true,
-      opacity: isLight ? 0.14 : 0.2
-    });
-    orbitRing = new THREE.Mesh(ringGeo, ringMat);
-    orbitRing.position.set(0, 0, -12);
-    orbitRing.rotation.x = Math.PI / 4;
-    threeScene.add(orbitRing);
-
-    // 6. Event Listeners
+    // 5. Event Listeners
     window.addEventListener('resize', onWindowResize, false);
     window.addEventListener('mousemove', onMouseMove, false);
 
-    // 7. Start Animation Loop
+    // 6. Animation Loop (Continuous Fluid Wave Motion + Ripple Physics)
     let clock = new THREE.Clock();
 
     function animate3D() {
       requestAnimationFrame(animate3D);
 
-      const elapsedTime = clock.getElapsedTime();
+      const time = clock.getElapsedTime();
 
-      // Smooth mouse follow (lerp)
+      // Smooth mouse follow (lerp interpolation)
       mouseX += (targetMouseX - mouseX) * 0.04;
       mouseY += (targetMouseY - mouseY) * 0.04;
 
-      // Subtle scroll parallax
+      // Scroll factor
       const scrollY = window.pageYOffset || document.documentElement.scrollTop;
-      const scrollFactor = scrollY * 0.003;
+      const scrollProgress = scrollY * 0.0025;
 
-      threeCamera.position.x = mouseX * 5;
-      threeCamera.position.y = mouseY * 4;
-      threeCamera.position.z = 32 + Math.sin(scrollFactor * 0.5) * 2;
-      threeCamera.lookAt(threeScene.position);
+      // Dynamic Camera Glide
+      threeCamera.position.x = mouseX * 6;
+      threeCamera.position.y = 10 + mouseY * 3.5;
+      threeCamera.position.z = 32 + Math.sin(scrollProgress * 0.4) * 2;
+      threeCamera.lookAt(0, -2, -12);
 
-      // Rotate particle cloud gently
-      if (particleSystem) {
-        particleSystem.rotation.y = elapsedTime * 0.03 + scrollFactor * 0.5;
-        particleSystem.rotation.x = elapsedTime * 0.015;
+      // Compute Wave Topography
+      const pos = waveGeometry.attributes.position;
+      const mousePlaneX = mouseX * 45;
+      const mousePlaneZ = -10 - mouseY * 30;
 
-        // Wave oscillation on particles
-        const positions = particleGeometry.attributes.position.array;
-        for (let i = 0; i < particleCount; i++) {
-          const i3 = i * 3;
-          const phase = particlePhases[i];
-          positions[i3 + 1] += Math.sin(elapsedTime * 0.8 + phase) * 0.012;
+      for (let i = 0; i < initialCount; i++) {
+        const i3 = i * 3;
+        const x = initialPositions[i3];
+        const baseZ = initialPositions[i3 + 2];
+
+        // Harmonic dual sine-cosine waves
+        let elevation = Math.sin(x * 0.09 + time * 1.4 + scrollProgress) *
+                        Math.cos(baseZ * 0.09 + time * 1.1) * 3.6;
+        elevation += Math.sin((x + baseZ) * 0.06 + time * 1.6) * 1.6;
+
+        // Interactive mouse kinetic ripple
+        const dx = x - mousePlaneX;
+        const dz = baseZ - mousePlaneZ;
+        const dist = Math.sqrt(dx * dx + dz * dz);
+        if (dist < 32) {
+          elevation += Math.cos(dist * 0.35 - time * 3.5) * (32 - dist) * 0.13;
         }
-        particleGeometry.attributes.position.needsUpdate = true;
-      }
 
-      // Rotate polyhedra in 3D
-      if (polyhedron1) {
-        polyhedron1.rotation.x += 0.002;
-        polyhedron1.rotation.y += 0.003;
-        polyhedron1.position.y = 5 + Math.sin(elapsedTime * 0.6) * 1.5;
+        pos.setY(i, initialPositions[i3 + 1] + elevation);
       }
+      pos.needsUpdate = true;
 
-      if (polyhedron2) {
-        polyhedron2.rotation.x -= 0.0025;
-        polyhedron2.rotation.z += 0.002;
-        polyhedron2.position.y = -6 + Math.cos(elapsedTime * 0.7) * 1.2;
-      }
-
-      if (orbitRing) {
-        orbitRing.rotation.z += 0.0015;
-        orbitRing.rotation.x += 0.001;
+      // Gentle Starfield drift
+      if (starfield) {
+        starfield.rotation.y = time * 0.015;
       }
 
       threeRenderer.render(threeScene, threeCamera);
@@ -448,8 +448,8 @@ function createDotTexture() {
 
   const gradient = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
   gradient.addColorStop(0, 'rgba(255, 255, 255, 1)');
-  gradient.addColorStop(0.25, 'rgba(255, 255, 255, 0.85)');
-  gradient.addColorStop(0.55, 'rgba(129, 140, 248, 0.45)');
+  gradient.addColorStop(0.25, 'rgba(255, 255, 255, 0.9)');
+  gradient.addColorStop(0.55, 'rgba(56, 189, 248, 0.45)');
   gradient.addColorStop(1, 'rgba(0, 0, 0, 0)');
 
   ctx.fillStyle = gradient;
@@ -477,25 +477,23 @@ function onMouseMove(event) {
 function update3DBackgroundTheme(theme) {
   const isLight = theme === 'light';
 
-  if (particleSystem && particleSystem.material) {
-    particleSystem.material.opacity = isLight ? 0.6 : 0.85;
-    particleSystem.material.blending = isLight ? THREE.NormalBlending : THREE.AdditiveBlending;
-    particleSystem.material.needsUpdate = true;
+  if (waveMesh && waveMesh.material) {
+    waveMesh.material.color.setHex(isLight ? 0x4338ca : 0x6366f1);
+    waveMesh.material.opacity = isLight ? 0.22 : 0.32;
+    waveMesh.material.needsUpdate = true;
   }
 
-  if (polyhedron1 && polyhedron1.material) {
-    polyhedron1.material.opacity = isLight ? 0.18 : 0.28;
-    polyhedron1.material.color.setHex(isLight ? 0x4338ca : 0x6366f1);
+  if (wavePoints && wavePoints.material) {
+    wavePoints.material.color.setHex(isLight ? 0x0284c7 : 0x06b6d4);
+    wavePoints.material.opacity = isLight ? 0.55 : 0.85;
+    wavePoints.material.blending = isLight ? THREE.NormalBlending : THREE.AdditiveBlending;
+    wavePoints.material.needsUpdate = true;
   }
 
-  if (polyhedron2 && polyhedron2.material) {
-    polyhedron2.material.opacity = isLight ? 0.16 : 0.25;
-    polyhedron2.material.color.setHex(isLight ? 0x0284c7 : 0x06b6d4);
-  }
-
-  if (orbitRing && orbitRing.material) {
-    orbitRing.material.opacity = isLight ? 0.14 : 0.22;
-    orbitRing.material.color.setHex(isLight ? 0x7c3aed : 0xa855f7);
+  if (starfield && starfield.material) {
+    starfield.material.opacity = isLight ? 0.45 : 0.75;
+    starfield.material.blending = isLight ? THREE.NormalBlending : THREE.AdditiveBlending;
+    starfield.material.needsUpdate = true;
   }
 }
 
