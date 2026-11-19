@@ -9,11 +9,12 @@ document.addEventListener('DOMContentLoaded', () => {
   // --------------------------------------------------------------------------
   const typingElement = document.getElementById('typing-text');
   const roles = [
+    'LLM Post-Training Intern @ Ethara AI',
     'Aspiring Software Engineer',
+    'AI & Large Language Model Enthusiast',
     'Full-Stack Web Developer',
     'B.Tech Candidate (MPCT)',
-    'Problem Solver & Programmer',
-    'Tech Enthusiast'
+    'Problem Solver & Programmer'
   ];
 
   let roleIndex = 0;
