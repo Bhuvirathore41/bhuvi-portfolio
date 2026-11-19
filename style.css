@@ -122,6 +122,33 @@ button, input, textarea {
 }
 
 /* --------------------------------------------------------------------------
+   Custom Background Image Layer (Professional Wallpaper / Image Integration)
+   -------------------------------------------------------------------------- */
+.custom-bg-image {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 0;
+  pointer-events: none;
+  background-size: cover;
+  background-position: center center;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+  background-image: 
+    linear-gradient(to bottom, rgba(11, 15, 25, 0.88), rgba(11, 15, 25, 0.94)),
+    url('background.jpg');
+  transition: opacity var(--transition-normal);
+}
+
+[data-theme="light"] .custom-bg-image {
+  background-image: 
+    linear-gradient(to bottom, rgba(248, 250, 252, 0.88), rgba(248, 250, 252, 0.94)),
+    url('background.jpg');
+}
+
+/* --------------------------------------------------------------------------
    Professional Clean Background System (Subtle Tech Grid & Ambient Accents)
    -------------------------------------------------------------------------- */
 .bg-grid-pattern {

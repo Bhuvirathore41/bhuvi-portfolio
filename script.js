@@ -86,6 +86,10 @@ document.addEventListener('DOMContentLoaded', () => {
         themeIcon.classList.add('fa-sun');
       }
     }
+
+    if (typeof applyCustomBgOverlay === 'function') {
+      applyCustomBgOverlay();
+    }
   }
 
   // --------------------------------------------------------------------------
@@ -242,4 +246,54 @@ function fallbackCopy(text, successMessage) {
   }
 
   document.body.removeChild(textArea);
+}
+
+// ----------------------------------------------------------------------------
+// 7. Dynamic Custom Background Image Detector & Theme Adapter
+// ----------------------------------------------------------------------------
+let activeBackgroundImageUrl = null;
+
+function detectCustomBackgroundImage() {
+  const bgElement = document.getElementById('custom-bg-image');
+  if (!bgElement) return;
+
+  const candidateNames = [
+    'background.jpg',
+    'background.jpeg',
+    'background.png',
+    'background.webp',
+    'bg.jpg',
+    'bg.png',
+    'bg.jpeg'
+  ];
+
+  for (const name of candidateNames) {
+    const testImg = new Image();
+    testImg.src = name;
+    testImg.onload = function() {
+      if (!activeBackgroundImageUrl) {
+        activeBackgroundImageUrl = name;
+        applyCustomBgOverlay();
+      }
+    };
+  }
+}
+
+function applyCustomBgOverlay() {
+  const bgElement = document.getElementById('custom-bg-image');
+  if (!bgElement || !activeBackgroundImageUrl) return;
+
+  const isLight = document.body.getAttribute('data-theme') === 'light';
+  const overlay = isLight
+    ? 'linear-gradient(to bottom, rgba(248, 250, 252, 0.88), rgba(248, 250, 252, 0.94))'
+    : 'linear-gradient(to bottom, rgba(11, 15, 25, 0.88), rgba(11, 15, 25, 0.94))';
+
+  bgElement.style.backgroundImage = `${overlay}, url('${activeBackgroundImageUrl}')`;
+}
+
+// Run on page load
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', detectCustomBackgroundImage);
+} else {
+  detectCustomBackgroundImage();
 }
