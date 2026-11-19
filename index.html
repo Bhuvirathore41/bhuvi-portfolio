@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bhuvi Rathore | Software Engineer & B.Tech Portfolio</title>
+  <meta name="description" content="Official portfolio of Bhuvi Rathore - B.Tech student at Maharana Pratap College of Technology, Gwalior, MP. Graduating June 2026 with 7.17 CGPA. Aspiring Software Engineer & Full-Stack Developer.">
+  <meta name="keywords" content="Bhuvi Rathore, Portfolio, Gwalior, Maharana Pratap College of Technology, MPCT, Software Engineer, Web Developer, B.Tech 2026">
+  <meta name="author" content="Bhuvi Rathore">
+
+  <!-- Open Graph / Social Sharing -->
+  <meta property="og:title" content="Bhuvi Rathore | Professional Portfolio">
+  <meta property="og:description" content="B.Tech Candidate at MPCT Gwalior (June 2026) | 7.17 CGPA | Aspiring Software Engineer">
+  <meta property="og:type" content="website">
+
+  <!-- Google Fonts: Plus Jakarta Sans & Outfit -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+  <!-- Main Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-theme="dark">
+
+  <!-- Ambient Background Glows -->
+  <div class="glow-orb orb-1"></div>
+  <div class="glow-orb orb-2"></div>
+  <div class="glow-orb orb-3"></div>
+
+  <!-- Toast Notification for Copy Actions -->
+  <div id="toast" class="toast hidden">
+    <i class="fa-solid fa-circle-check"></i>
+    <span id="toast-message">Copied to clipboard!</span>
+  </div>
+
+  <!-- Navigation Bar -->
+  <header class="navbar" id="navbar">
+    <div class="container nav-container">
+      <a href="#hero" class="brand-logo" aria-label="Bhuvi Rathore Home">
+        <span class="logo-box">BR</span>
+        <span class="logo-text">Bhuvi<span>.Rathore</span></span>
+      </a>
+
+      <!-- Desktop Nav Links -->
+      <nav class="nav-menu" id="nav-menu">
+        <ul class="nav-list">
+          <li><a href="#hero" class="nav-link active"><i class="fa-solid fa-house"></i> Home</a></li>
+          <li><a href="#about" class="nav-link"><i class="fa-solid fa-user"></i> About</a></li>
+          <li><a href="#education" class="nav-link"><i class="fa-solid fa-graduation-cap"></i> Education</a></li>
+          <li><a href="#skills" class="nav-link"><i class="fa-solid fa-code"></i> Skills</a></li>
+          <li><a href="#projects" class="nav-link"><i class="fa-solid fa-laptop-code"></i> Projects</a></li>
+          <li><a href="#contact" class="nav-link"><i class="fa-solid fa-envelope"></i> Contact</a></li>
+        </ul>
+      </nav>
+
+      <!-- Nav Controls: Theme Switcher & CTA -->
+      <div class="nav-actions">
+        <button id="theme-toggle" class="icon-btn" aria-label="Toggle light and dark theme" title="Toggle Theme">
+          <i class="fa-solid fa-sun" id="theme-icon"></i>
+        </button>
+        <a href="#contact" class="btn btn-sm btn-primary nav-cta">Let's Talk</a>
+        <button id="mobile-toggle" class="icon-btn mobile-toggle" aria-label="Toggle mobile menu">
+          <i class="fa-solid fa-bars" id="menu-icon"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- HERO SECTION (Center Aligned as requested) -->
+    <section id="hero" class="hero-section">
+      <div class="container hero-container text-center">
+        
+        <!-- Status Pill -->
+        <div class="hero-badge-wrapper fade-in-up">
+          <div class="status-pill">
+            <span class="pulse-dot"></span>
+            <span>Available for Internships & Full-Time Opportunities</span>
+          </div>
+        </div>
+
+        <!-- Avatar / Visual Monogram -->
+        <div class="hero-avatar-wrapper fade-in-up">
+          <div class="avatar-ring">
+            <div class="avatar-inner">
+              <span class="avatar-initials">BR</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Name in Front & Center -->
+        <h1 class="hero-title fade-in-up">
+          Bhuvi Rathore
+        </h1>
+
+        <!-- Professional Title / Dynamic Typing -->
+        <div class="hero-subtitle fade-in-up">
+          <span class="typing-prefix">I am an </span>
+          <span class="typing-text" id="typing-text">Aspiring Software Engineer</span>
+          <span class="typing-cursor">|</span>
+        </div>
+
+        <!-- Address: Center Below Name -->
+        <div class="hero-location fade-in-up">
+          <div class="location-pill">
+            <i class="fa-solid fa-location-dot"></i>
+            <span>Gwalior, Madhya Pradesh, India</span>
+          </div>
+        </div>
+
+        <!-- Direct Contact Badges (Email & Phone) -->
+        <div class="hero-contacts fade-in-up">
+          <a href="mailto:rathorebhuvi52@gmail.com" class="contact-pill email-pill" title="Send Email">
+            <i class="fa-solid fa-envelope"></i>
+            <span class="contact-text">rathorebhuvi52@gmail.com</span>
+            <button type="button" class="copy-inline-btn" onclick="copyText('rathorebhuvi52@gmail.com', 'Email copied!')" title="Copy Email">
+              <i class="fa-regular fa-copy"></i>
+            </button>
+          </a>
+
+          <a href="tel:+917999510832" class="contact-pill phone-pill" title="Call Bhuvi">
+            <i class="fa-solid fa-phone"></i>
+            <span class="contact-text">+91 7999510832</span>
+            <button type="button" class="copy-inline-btn" onclick="copyText('7999510832', 'Phone number copied!')" title="Copy Phone Number">
+              <i class="fa-regular fa-copy"></i>
+            </button>
+          </a>
+        </div>
+
+        <!-- Hero Action Buttons -->
+        <div class="hero-cta-group fade-in-up">
+          <a href="#projects" class="btn btn-primary">
+            <i class="fa-solid fa-laptop-code"></i> View My Work
+          </a>
+          <a href="#education" class="btn btn-secondary">
+            <i class="fa-solid fa-graduation-cap"></i> Education & Profile
+          </a>
+          <a href="#contact" class="btn btn-outline">
+            <i class="fa-solid fa-paper-plane"></i> Get In Touch
+          </a>
+        </div>
+
+        <!-- Quick Social Links -->
+        <div class="hero-socials fade-in-up">
+          <a href="mailto:rathorebhuvi52@gmail.com" class="social-icon" aria-label="Email" title="Email Bhuvi">
+            <i class="fa-solid fa-envelope"></i>
+          </a>
+          <a href="tel:7999510832" class="social-icon" aria-label="Phone" title="Call Bhuvi">
+            <i class="fa-solid fa-phone"></i>
+          </a>
+          <a href="https://wa.me/917999510832" target="_blank" rel="noopener noreferrer" class="social-icon whatsapp-color" aria-label="WhatsApp" title="WhatsApp Message">
+            <i class="fa-brands fa-whatsapp"></i>
+          </a>
+          <a href="https://github.com" target="_blank" rel="noopener noreferrer" class="social-icon" aria-label="GitHub" title="GitHub Profile">
+            <i class="fa-brands fa-github"></i>
+          </a>
+          <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" class="social-icon" aria-label="LinkedIn" title="LinkedIn Profile">
+            <i class="fa-brands fa-linkedin-in"></i>
+          </a>
+        </div>
+
+        <!-- Scroll Down Cue -->
+        <div class="scroll-cue">
+          <a href="#about" aria-label="Scroll to About section">
+            <span>Scroll Down</span>
+            <i class="fa-solid fa-chevron-down bounce"></i>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABOUT SECTION -->
+    <section id="about" class="section about-section">
+      <div class="container">
+        <div class="section-header text-center">
+          <span class="section-tag"><i class="fa-solid fa-user-astronaut"></i> Discover</span>
+          <h2 class="section-title">About Me</h2>
+          <div class="section-line"></div>
+          <p class="section-subtitle">A dedicated technologist driven by curiosity, code, and building high-impact software.</p>
+        </div>
+
+        <div class="about-grid">
+          <div class="about-card main-bio-card">
+            <div class="bio-header">
+              <div class="bio-icon-box">
+                <i class="fa-solid fa-terminal"></i>
+              </div>
+              <div>
+                <h3 class="bio-name">Bhuvi Rathore</h3>
+                <p class="bio-role">B.Tech Student & Software Engineering Enthusiast</p>
+              </div>
+            </div>
+            
+            <p class="bio-text">
+              Hello! I'm <strong>Bhuvi Rathore</strong>, currently pursuing my <strong>Bachelor of Technology (B.Tech)</strong> at <strong>Maharana Pratap College of Technology, Gwalior</strong>, with expected completion in <strong>June 2026</strong> and a current academic score of <strong>7.17 CGPA</strong>.
+            </p>
+            <p class="bio-text">
+              I have a strong passion for software engineering, full-stack web development, and problem solving. I enjoy architecting clean, intuitive, and responsive digital solutions using modern technologies. Based in <strong>Gwalior, Madhya Pradesh</strong>, I am actively seeking software engineering internships, entry-level developer roles, and collaborative tech ventures.
+            </p>
+
+            <div class="bio-badges">
+              <span class="bio-badge"><i class="fa-solid fa-check-circle"></i> Quick Learner</span>
+              <span class="bio-badge"><i class="fa-solid fa-check-circle"></i> Problem Solver</span>
+              <span class="bio-badge"><i class="fa-solid fa-check-circle"></i> Clean Code Advocate</span>
+              <span class="bio-badge"><i class="fa-solid fa-check-circle"></i> Team Collaborator</span>
+            </div>
+          </div>
+
+          <div class="about-stats-grid">
+            <div class="stat-card">
+              <div class="stat-icon"><i class="fa-solid fa-graduation-cap"></i></div>
+              <div class="stat-value">7.17</div>
+              <div class="stat-label">B.Tech CGPA</div>
+              <div class="stat-sub">MPCT Gwalior</div>
+            </div>
+
+            <div class="stat-card">
+              <div class="stat-icon"><i class="fa-solid fa-calendar-check"></i></div>
+              <div class="stat-value">June 2026</div>
+              <div class="stat-label">Graduation Year</div>
+              <div class="stat-sub">B.Tech Completed</div>
+            </div>
+
+            <div class="stat-card">
+              <div class="stat-icon"><i class="fa-solid fa-location-dot"></i></div>
+              <div class="stat-value">Gwalior</div>
+              <div class="stat-label">Madhya Pradesh</div>
+              <div class="stat-sub">Open to Relocation & Remote</div>
+            </div>
+
+            <div class="stat-card">
+              <div class="stat-icon"><i class="fa-solid fa-code-branch"></i></div>
+              <div class="stat-value">100%</div>
+              <div class="stat-label">Commitment</div>
+              <div class="stat-sub">Continuous Learning</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- EDUCATION SECTION (Configured exactly as requested) -->
+    <section id="education" class="section education-section">
+      <div class="container">
+        <div class="section-header text-center">
+          <span class="section-tag"><i class="fa-solid fa-graduation-cap"></i> Academic Journey</span>
+          <h2 class="section-title">Education Details</h2>
+          <div class="section-line"></div>
+          <p class="section-subtitle">Academic background, technical foundations, and milestones.</p>
+        </div>
+
+        <div class="education-timeline">
+
+          <!-- Card 1: B.Tech (Primary Highlight) -->
+          <div class="edu-card highlighted-card">
+            <div class="edu-card-glow"></div>
+            
+            <div class="edu-top-row">
+              <div class="edu-title-group">
+                <div class="edu-icon-badge">
+                  <i class="fa-solid fa-user-graduate"></i>
+                </div>
+                <div>
+                  <span class="edu-level-badge">Undergraduate Degree</span>
+                  <h3 class="edu-degree">Bachelor of Technology (B.Tech)</h3>
+                  <h4 class="edu-institution">
+                    <i class="fa-solid fa-building-columns"></i> Maharana Pratap College of Technology
+                  </h4>
+                  <p class="edu-location">
+                    <i class="fa-solid fa-map-pin"></i> Gwalior, Madhya Pradesh
+                  </p>
+                </div>
+              </div>
+
+              <!-- Right side shows: June 2026 as requested -->
+              <div class="edu-right-badge">
+                <div class="year-badge primary-year">
+                  <i class="fa-regular fa-calendar-days"></i>
+                  <span class="year-text">June 2026</span>
+                </div>
+                <span class="status-sub-text">Completion Year</span>
+              </div>
+            </div>
+
+            <div class="edu-divider"></div>
+
+            <div class="edu-body">
+              <div class="edu-grade-box">
+                <div class="grade-label">Cumulative Performance</div>
+                <div class="grade-score">
+                  <span class="score-number">7.17</span>
+                  <span class="score-scale">/ 10.0 CGPA</span>
+                </div>
+                <div class="grade-progress-bar">
+                  <div class="grade-progress-fill" style="width: 71.7%;"></div>
+                </div>
+              </div>
+
+              <div class="edu-details-content">
+                <h5 class="content-subheading"><i class="fa-solid fa-book-open"></i> Key Areas & Technical Study:</h5>
+                <ul class="edu-highlights-list">
+                  <li><span>Data Structures & Algorithms</span> (DSA) and Problem Solving</li>
+                  <li><span>Object-Oriented Programming</span> (Java / C++)</li>
+                  <li><span>Database Management Systems</span> (DBMS & SQL)</li>
+                  <li><span>Full-Stack Web Development</span> (Frontend & Backend technologies)</li>
+                  <li><span>Operating Systems & Computer Networks</span></li>
+                  <li><span>Software Engineering Principles</span> & Project Development</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 2: Intermediate (Directly after B.Tech as requested) -->
+          <div class="edu-card">
+            <div class="edu-top-row">
+              <div class="edu-title-group">
+                <div class="edu-icon-badge secondary-icon">
+                  <i class="fa-solid fa-school"></i>
+                </div>
+                <div>
+                  <span class="edu-level-badge secondary-level">Senior Secondary (10+2)</span>
+                  <h3 class="edu-degree">Intermediate</h3>
+                  <h4 class="edu-institution">
+                    <i class="fa-solid fa-building-columns"></i> Higher Secondary Education
+                  </h4>
+                  <p class="edu-location">
+                    <i class="fa-solid fa-map-pin"></i> Madhya Pradesh, India
+                  </p>
+                </div>
+              </div>
+
+              <!-- Right side shows Year -->
+              <div class="edu-right-badge">
+                <div class="year-badge secondary-year">
+                  <i class="fa-regular fa-calendar-check"></i>
+                  <span class="year-text">Completed</span>
+                </div>
+                <span class="status-sub-text">Pre-University</span>
+              </div>
+            </div>
+
+            <div class="edu-divider"></div>
+
+            <div class="edu-body">
+              <div class="edu-details-content full-width">
+                <h5 class="content-subheading"><i class="fa-solid fa-atom"></i> Academic Stream & Foundation:</h5>
+                <p class="edu-desc-text">
+                  Completed Senior Secondary (Class XII) education with a core concentration in <strong>Science & Mathematics (PCM: Physics, Chemistry, and Mathematics)</strong>. Built strong analytical, numerical, and logical reasoning skills that serve as the backbone for computer science and engineering coursework.
+                </p>
+                <div class="edu-subject-tags">
+                  <span class="subject-tag">Mathematics</span>
+                  <span class="subject-tag">Physics</span>
+                  <span class="subject-tag">Chemistry</span>
+                  <span class="subject-tag">Computer Science</span>
+                  <span class="subject-tag">English</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 3: High School / Matriculation -->
+          <div class="edu-card compact-card">
+            <div class="edu-top-row">
+              <div class="edu-title-group">
+                <div class="edu-icon-badge neutral-icon">
+                  <i class="fa-solid fa-award"></i>
+                </div>
+                <div>
+                  <span class="edu-level-badge neutral-level">Secondary School (10th)</span>
+                  <h3 class="edu-degree">High School / Matriculation</h3>
+                  <h4 class="edu-institution">
+                    <i class="fa-solid fa-building-columns"></i> Board of Secondary Education
+                  </h4>
+                </div>
+              </div>
+
+              <div class="edu-right-badge">
+                <div class="year-badge neutral-year">
+                  <i class="fa-solid fa-circle-check"></i>
+                  <span class="year-text">Completed</span>
+                </div>
+                <span class="status-sub-text">Foundational Schooling</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- SKILLS SECTION -->
+    <section id="skills" class="section skills-section">
+      <div class="container">
+        <div class="section-header text-center">
+          <span class="section-tag"><i class="fa-solid fa-laptop-code"></i> Capabilities</span>
+          <h2 class="section-title">Technical Skills</h2>
+          <div class="section-line"></div>
+          <p class="section-subtitle">Technologies, programming languages, and engineering tools I work with.</p>
+        </div>
+
+        <div class="skills-categories-grid">
+          
+          <!-- Category 1: Programming Languages -->
+          <div class="skill-category-card">
+            <div class="cat-header">
+              <i class="fa-solid fa-code cat-icon"></i>
+              <h3>Programming Languages</h3>
+            </div>
+            <div class="skill-tags">
+              <div class="skill-pill"><i class="fa-brands fa-java color-java"></i> Java</div>
+              <div class="skill-pill"><i class="fa-brands fa-js color-js"></i> JavaScript (ES6+)</div>
+              <div class="skill-pill"><i class="fa-solid fa-c color-c"></i> C / C++</div>
+              <div class="skill-pill"><i class="fa-brands fa-python color-python"></i> Python</div>
+              <div class="skill-pill"><i class="fa-solid fa-database color-sql"></i> SQL</div>
+            </div>
+          </div>
+
+          <!-- Category 2: Web Development -->
+          <div class="skill-category-card">
+            <div class="cat-header">
+              <i class="fa-solid fa-globe cat-icon"></i>
+              <h3>Web & Frontend</h3>
+            </div>
+            <div class="skill-tags">
+              <div class="skill-pill"><i class="fa-brands fa-html5 color-html"></i> HTML5</div>
+              <div class="skill-pill"><i class="fa-brands fa-css3-alt color-css"></i> CSS3 / SCSS</div>
+              <div class="skill-pill"><i class="fa-brands fa-react color-react"></i> React.js</div>
+              <div class="skill-pill"><i class="fa-brands fa-bootstrap color-bs"></i> Bootstrap</div>
+              <div class="skill-pill"><i class="fa-solid fa-mobile-screen-button"></i> Responsive Design</div>
+            </div>
+          </div>
+
+          <!-- Category 3: Backend & Database -->
+          <div class="skill-category-card">
+            <div class="cat-header">
+              <i class="fa-solid fa-server cat-icon"></i>
+              <h3>Backend & Database</h3>
+            </div>
+            <div class="skill-tags">
+              <div class="skill-pill"><i class="fa-brands fa-node-js color-node"></i> Node.js</div>
+              <div class="skill-pill"><i class="fa-solid fa-network-wired"></i> Express.js</div>
+              <div class="skill-pill"><i class="fa-solid fa-database color-mysql"></i> MySQL</div>
+              <div class="skill-pill"><i class="fa-solid fa-leaf color-mongo"></i> MongoDB</div>
+              <div class="skill-pill"><i class="fa-solid fa-arrows-split-up-and-left"></i> RESTful APIs</div>
+            </div>
+          </div>
+
+          <!-- Category 4: Tools & Core CS Concepts -->
+          <div class="skill-category-card">
+            <div class="cat-header">
+              <i class="fa-solid fa-toolbox cat-icon"></i>
+              <h3>Tools & Concepts</h3>
+            </div>
+            <div class="skill-tags">
+              <div class="skill-pill"><i class="fa-brands fa-git-alt color-git"></i> Git & GitHub</div>
+              <div class="skill-pill"><i class="fa-solid fa-code-branch"></i> VS Code</div>
+              <div class="skill-pill"><i class="fa-solid fa-cube"></i> Data Structures (DSA)</div>
+              <div class="skill-pill"><i class="fa-solid fa-diagram-project"></i> OOP Concepts</div>
+              <div class="skill-pill"><i class="fa-solid fa-paper-plane"></i> Postman</div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- PROJECTS SECTION -->
+    <section id="projects" class="section projects-section">
+      <div class="container">
+        <div class="section-header text-center">
+          <span class="section-tag"><i class="fa-solid fa-rocket"></i> Portfolio Work</span>
+          <h2 class="section-title">Featured Projects</h2>
+          <div class="section-line"></div>
+          <p class="section-subtitle">Real-world applications and engineering projects I've built.</p>
+        </div>
+
+        <div class="projects-grid">
+
+          <!-- Project 1 -->
+          <div class="project-card">
+            <div class="project-img-box">
+              <div class="project-mockup mockup-1">
+                <i class="fa-solid fa-cart-shopping project-large-icon"></i>
+                <span class="mockup-label">E-Commerce Platform</span>
+              </div>
+              <div class="project-overlay">
+                <a href="#contact" class="btn btn-sm btn-primary">Inquire Demo</a>
+              </div>
+            </div>
+            <div class="project-content">
+              <div class="project-category">Full-Stack Web App</div>
+              <h3 class="project-title">Modern E-Commerce Web Store</h3>
+              <p class="project-description">
+                A responsive full-stack shopping portal featuring product search, dynamic filtering, interactive shopping cart, secure checkout simulation, and order status updates.
+              </p>
+              <div class="project-tech-stack">
+                <span>React.js</span>
+                <span>Node.js</span>
+                <span>Express</span>
+                <span>MongoDB</span>
+                <span>CSS3</span>
+              </div>
+              <div class="project-links">
+                <a href="https://github.com" target="_blank" rel="noopener noreferrer" class="link-btn">
+                  <i class="fa-brands fa-github"></i> Code
+                </a>
+                <a href="#contact" class="link-btn">
+                  <i class="fa-solid fa-arrow-up-right-from-square"></i> Live Demo
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Project 2 -->
+          <div class="project-card">
+            <div class="project-img-box">
+              <div class="project-mockup mockup-2">
+                <i class="fa-solid fa-list-check project-large-icon"></i>
+                <span class="mockup-label">Task Management App</span>
+              </div>
+              <div class="project-overlay">
+                <a href="#contact" class="btn btn-sm btn-primary">Inquire Demo</a>
+              </div>
+            </div>
+            <div class="project-content">
+              <div class="project-category">Productivity Tool</div>
+              <h3 class="project-title">Kanban Task & Project Board</h3>
+              <p class="project-description">
+                Interactive project organizer allowing users to create, categorize, prioritize, and drag-and-drop tasks across custom sprint stages with persistent local storage.
+              </p>
+              <div class="project-tech-stack">
+                <span>JavaScript</span>
+                <span>HTML5</span>
+                <span>CSS Grid</span>
+                <span>LocalStorage</span>
+              </div>
+              <div class="project-links">
+                <a href="https://github.com" target="_blank" rel="noopener noreferrer" class="link-btn">
+                  <i class="fa-brands fa-github"></i> Code
+                </a>
+                <a href="#contact" class="link-btn">
+                  <i class="fa-solid fa-arrow-up-right-from-square"></i> Live Demo
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Project 3 -->
+          <div class="project-card">
+            <div class="project-img-box">
+              <div class="project-mockup mockup-3">
+                <i class="fa-solid fa-database project-large-icon"></i>
+                <span class="mockup-label">Academic Portal</span>
+              </div>
+              <div class="project-overlay">
+                <a href="#contact" class="btn btn-sm btn-primary">Inquire Demo</a>
+              </div>
+            </div>
+            <div class="project-content">
+              <div class="project-category">Database & Management</div>
+              <h3 class="project-title">Student Information Management System</h3>
+              <p class="project-description">
+                Database-driven desktop and web management portal enabling student enrollment records, semester grading, attendance computation, and reporting with relational SQL schemas.
+              </p>
+              <div class="project-tech-stack">
+                <span>Java</span>
+                <span>MySQL</span>
+                <span>JDBC</span>
+                <span>OOP</span>
+              </div>
+              <div class="project-links">
+                <a href="https://github.com" target="_blank" rel="noopener noreferrer" class="link-btn">
+                  <i class="fa-brands fa-github"></i> Code
+                </a>
+                <a href="#contact" class="link-btn">
+                  <i class="fa-solid fa-arrow-up-right-from-square"></i> Details
+                </a>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTACT SECTION (Featuring Email, Phone & Gwalior Address) -->
+    <section id="contact" class="section contact-section">
+      <div class="container">
+        <div class="section-header text-center">
+          <span class="section-tag"><i class="fa-solid fa-paper-plane"></i> Get in Touch</span>
+          <h2 class="section-title">Contact Me</h2>
+          <div class="section-line"></div>
+          <p class="section-subtitle">Have a project, role opening, or want to connect? Reach out anytime!</p>
+        </div>
+
+        <div class="contact-grid">
+          
+          <!-- Contact Info Left Column -->
+          <div class="contact-info-panel">
+            <h3 class="contact-panel-title">Let's Connect & Collaborate</h3>
+            <p class="contact-panel-desc">
+              I am actively looking for software engineering roles, internships, and exciting tech projects. Feel free to contact me via email, phone, or by submitting the message form.
+            </p>
+
+            <div class="contact-cards-stack">
+
+              <!-- Email Card -->
+              <div class="contact-detail-card">
+                <div class="contact-card-icon">
+                  <i class="fa-solid fa-envelope"></i>
+                </div>
+                <div class="contact-card-info">
+                  <span class="info-label">Email Address</span>
+                  <a href="mailto:rathorebhuvi52@gmail.com" class="info-value email-link">
+                    rathorebhuvi52@gmail.com
+                  </a>
+                </div>
+                <button type="button" class="btn-copy-card" onclick="copyText('rathorebhuvi52@gmail.com', 'Email copied!')" title="Copy Email">
+                  <i class="fa-regular fa-copy"></i>
+                </button>
+              </div>
+
+              <!-- Phone Card -->
+              <div class="contact-detail-card">
+                <div class="contact-card-icon">
+                  <i class="fa-solid fa-phone"></i>
+                </div>
+                <div class="contact-card-info">
+                  <span class="info-label">Phone & WhatsApp</span>
+                  <a href="tel:+917999510832" class="info-value">
+                    +91 7999510832
+                  </a>
+                </div>
+                <button type="button" class="btn-copy-card" onclick="copyText('7999510832', 'Phone copied!')" title="Copy Phone Number">
+                  <i class="fa-regular fa-copy"></i>
+                </button>
+              </div>
+
+              <!-- Location Card -->
+              <div class="contact-detail-card">
+                <div class="contact-card-icon">
+                  <i class="fa-solid fa-location-dot"></i>
+                </div>
+                <div class="contact-card-info">
+                  <span class="info-label">Current Location</span>
+                  <div class="info-value">
+                    Gwalior, Madhya Pradesh, India
+                  </div>
+                </div>
+                <div class="location-badge-icon">
+                  <i class="fa-solid fa-map-location-dot"></i>
+                </div>
+              </div>
+
+              <!-- Education Quick Card -->
+              <div class="contact-detail-card">
+                <div class="contact-card-icon">
+                  <i class="fa-solid fa-graduation-cap"></i>
+                </div>
+                <div class="contact-card-info">
+                  <span class="info-label">Academic Profile</span>
+                  <div class="info-value">
+                    B.Tech (7.17 CGPA) • MPCT Gwalior
+                  </div>
+                </div>
+                <span class="status-pill-small">June 2026</span>
+              </div>
+
+            </div>
+
+            <!-- Social Media Buttons -->
+            <div class="contact-social-bar">
+              <a href="https://wa.me/917999510832" target="_blank" rel="noopener noreferrer" class="social-btn whatsapp-btn" title="Chat on WhatsApp">
+                <i class="fa-brands fa-whatsapp"></i> Chat on WhatsApp
+              </a>
+              <a href="mailto:rathorebhuvi52@gmail.com" class="social-btn mail-btn" title="Send Email">
+                <i class="fa-solid fa-envelope"></i> Send Direct Mail
+              </a>
+            </div>
+          </div>
+
+          <!-- Contact Form Right Column -->
+          <div class="contact-form-panel">
+            <h3 class="form-title">Send Me a Message</h3>
+            <p class="form-subtitle">Fill in the form below and I will respond promptly.</p>
+
+            <form id="contact-form" class="interactive-form">
+              <div class="form-group">
+                <label for="name">Your Name <span class="required">*</span></label>
+                <div class="input-with-icon">
+                  <i class="fa-regular fa-user input-icon"></i>
+                  <input type="text" id="name" name="name" placeholder="e.g. John Doe" required>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="email">Your Email <span class="required">*</span></label>
+                <div class="input-with-icon">
+                  <i class="fa-regular fa-envelope input-icon"></i>
+                  <input type="email" id="email" name="email" placeholder="e.g. johndoe@example.com" required>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="subject">Subject <span class="required">*</span></label>
+                <div class="input-with-icon">
+                  <i class="fa-solid fa-pen-nib input-icon"></i>
+                  <input type="text" id="subject" name="subject" placeholder="e.g. Job Opportunity / Collaboration" required>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="message">Message <span class="required">*</span></label>
+                <div class="input-with-icon textarea-icon">
+                  <i class="fa-regular fa-comment-dots input-icon"></i>
+                  <textarea id="message" name="message" rows="5" placeholder="Write your message here..." required></textarea>
+                </div>
+              </div>
+
+              <button type="submit" class="btn btn-primary btn-block submit-btn" id="submit-btn">
+                <span><i class="fa-solid fa-paper-plane"></i> Send Message</span>
+              </button>
+            </form>
+          </div>
+
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="container footer-container">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <div class="footer-logo">BR</div>
+          <div>
+            <h3 class="footer-name">Bhuvi Rathore</h3>
+            <p class="footer-desc">B.Tech Graduate (June 2026) | MPCT Gwalior, Madhya Pradesh</p>
+          </div>
+        </div>
+
+        <div class="footer-nav-links">
+          <a href="#hero">Home</a>
+          <a href="#about">About</a>
+          <a href="#education">Education</a>
+          <a href="#skills">Skills</a>
+          <a href="#projects">Projects</a>
+          <a href="#contact">Contact</a>
+        </div>
+      </div>
+
+      <div class="footer-divider"></div>
+
+      <div class="footer-bottom">
+        <p class="copyright">
+          &copy; 2026 <strong>Bhuvi Rathore</strong>. Built with precision and passion.
+        </p>
+        <div class="footer-contacts-compact">
+          <span><i class="fa-solid fa-location-dot"></i> Gwalior, MP</span>
+          <span>•</span>
+          <a href="mailto:rathorebhuvi52@gmail.com"><i class="fa-solid fa-envelope"></i> rathorebhuvi52@gmail.com</a>
+          <span>•</span>
+          <a href="tel:7999510832"><i class="fa-solid fa-phone"></i> +91 7999510832</a>
+        </div>
+        <a href="#hero" class="back-to-top" aria-label="Back to top" title="Scroll to top">
+          <i class="fa-solid fa-arrow-up"></i>
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Main JavaScript File -->
+  <script src="script.js"></script>
+</body>
+</html>
