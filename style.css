@@ -121,53 +121,65 @@ button, input, textarea {
   font-family: inherit;
 }
 
-/* 3D WebGL Canvas Background */
-#webgl-canvas {
+/* --------------------------------------------------------------------------
+   Professional Clean Background System (Subtle Tech Grid & Ambient Accents)
+   -------------------------------------------------------------------------- */
+.bg-grid-pattern {
   position: fixed;
   top: 0;
   left: 0;
   width: 100vw;
   height: 100vh;
-  z-index: 0;
   pointer-events: none;
-  opacity: 0.85;
-  transition: opacity 0.4s ease;
+  z-index: 0;
+  background-image: 
+    radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px),
+    linear-gradient(to right, rgba(255, 255, 255, 0.012) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.012) 1px, transparent 1px);
+  background-size: 32px 32px, 64px 64px, 64px 64px;
+  mask-image: radial-gradient(ellipse 90% 70% at 50% 30%, black 40%, transparent 95%);
+  -webkit-mask-image: radial-gradient(ellipse 90% 70% at 50% 30%, black 40%, transparent 95%);
+  transition: opacity var(--transition-normal);
 }
 
-[data-theme="light"] #webgl-canvas {
-  opacity: 0.55;
+[data-theme="light"] .bg-grid-pattern {
+  background-image: 
+    radial-gradient(rgba(15, 23, 42, 0.06) 1px, transparent 1px),
+    linear-gradient(to right, rgba(15, 23, 42, 0.015) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 23, 42, 0.015) 1px, transparent 1px);
 }
 
 /* Ambient Glow Orbs */
 .glow-orb {
   position: fixed;
   border-radius: 50%;
-  filter: blur(120px);
+  filter: blur(140px);
   pointer-events: none;
   z-index: 0;
-  opacity: 0.18;
+  opacity: 0.16;
   transition: opacity var(--transition-normal);
 }
 .orb-1 {
-  width: 500px;
-  height: 500px;
+  width: 600px;
+  height: 600px;
   background: var(--primary);
-  top: -100px;
-  left: 20%;
+  top: -150px;
+  left: 50%;
+  transform: translateX(-50%);
 }
 .orb-2 {
-  width: 450px;
-  height: 450px;
+  width: 500px;
+  height: 500px;
   background: var(--secondary);
   top: 40%;
-  right: -100px;
+  right: -120px;
 }
 .orb-3 {
-  width: 400px;
-  height: 400px;
+  width: 450px;
+  height: 450px;
   background: var(--accent);
   bottom: 5%;
-  left: -100px;
+  left: -120px;
 }
 
 /* Container */
