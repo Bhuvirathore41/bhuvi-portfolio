@@ -1455,7 +1455,7 @@ button, input, textarea {
    -------------------------------------------------------------------------- */
 .projects-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
   gap: 2rem;
 }
 
@@ -1474,6 +1474,14 @@ button, input, textarea {
   border-color: var(--border-highlight);
   box-shadow: var(--shadow-md);
   transform: translateY(-5px);
+}
+
+.featured-project-card {
+  border: 1px solid rgba(6, 182, 212, 0.35);
+}
+.featured-project-card:hover {
+  border-color: #06b6d4;
+  box-shadow: 0 12px 35px rgba(6, 182, 212, 0.22);
 }
 
 .project-img-box {
@@ -1496,6 +1504,9 @@ button, input, textarea {
   transform: scale(1.05);
 }
 
+.mockup-doctor {
+  background: linear-gradient(135deg, #0d9488 0%, #0284c7 50%, #4338ca 100%);
+}
 .mockup-1 {
   background: linear-gradient(135deg, #1e1e38 0%, #312e81 100%);
 }
@@ -1541,6 +1552,31 @@ button, input, textarea {
   display: flex;
   flex-direction: column;
   flex-grow: 1;
+}
+
+.project-highlights {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  margin-bottom: 1.25rem;
+  background: var(--bg-card-elevated);
+  padding: 0.85rem 1rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-color);
+}
+
+.highlight-item {
+  font-size: 0.84rem;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  line-height: 1.4;
+}
+.highlight-item i {
+  color: #10b981;
+  font-size: 0.85rem;
+  flex-shrink: 0;
 }
 
 .project-category {
