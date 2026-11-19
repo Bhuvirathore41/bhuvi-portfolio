@@ -121,6 +121,23 @@ button, input, textarea {
   font-family: inherit;
 }
 
+/* 3D WebGL Canvas Background */
+#webgl-canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.85;
+  transition: opacity 0.4s ease;
+}
+
+[data-theme="light"] #webgl-canvas {
+  opacity: 0.55;
+}
+
 /* Ambient Glow Orbs */
 .glow-orb {
   position: fixed;
