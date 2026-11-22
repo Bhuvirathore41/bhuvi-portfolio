@@ -1,0 +1,19 @@
+{
+  "name": "bhuvi-rathore-portfolio",
+  "version": "1.0.0",
+  "description": "Professional Full-Stack Developer & B.Tech Portfolio - Bhuvi Rathore",
+  "main": "index.html",
+  "scripts": {
+    "build": "echo 'Static build ready - No compilation step required'",
+    "start": "python -m http.server 8000"
+  },
+  "keywords": [
+    "portfolio",
+    "bhuvi-rathore",
+    "full-stack",
+    "mern",
+    "developer"
+  ],
+  "author": "Bhuvi Rathore",
+  "license": "MIT"
+}

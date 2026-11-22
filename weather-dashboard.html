@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SkyPulse | Real-Time Weather Analytics & Forecasting Dashboard</title>
+  <meta name="description" content="A real-world weather dashboard featuring OpenWeatherMap API integration, live city search, 24-hour hourly forecast, and 7-day extended forecasts. Built by Bhuvi Rathore.">
+  
+  <!-- Google Fonts: Inter & Outfit -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Font Awesome 6.5 Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  
+  <!-- Weather Dashboard Stylesheet -->
+  <link rel="stylesheet" href="weather-dashboard.css?v=2.0">
+</head>
+<body class="theme-sunny">
+
+  <!-- Night Sky Animated Star Field (Active during night mode) -->
+  <div class="night-stars-container" id="night-stars-container"></div>
+
+  <!-- Top Navigation Header -->
+  <header class="weather-navbar">
+    <div class="nav-container">
+      <div class="brand-logo">
+        <a href="weather-dashboard.html" class="brand-link">
+          <div class="brand-icon-wrap">
+            <i class="fa-solid fa-cloud-sun-rain"></i>
+          </div>
+          <div class="brand-text">
+            <span>Sky</span>Pulse
+            <small class="brand-badge">Weather Pro</small>
+          </div>
+        </a>
+      </div>
+
+      <!-- Quick Search Bar inside Nav -->
+      <div class="nav-search-wrap">
+        <form id="nav-search-form" class="search-form">
+          <i class="fa-solid fa-magnifying-glass search-icon"></i>
+          <input type="text" id="city-search-input" placeholder="Search city, e.g. Gwalior, Mumbai, London, Tokyo..." autocomplete="off" required>
+          <button type="button" id="btn-geolocation" class="icon-action-btn" title="Detect Current Location">
+            <i class="fa-solid fa-location-crosshairs"></i>
+          </button>
+          <button type="submit" class="search-submit-btn">Search</button>
+        </form>
+      </div>
+
+      <!-- Header Controls: Units, API Key, Portfolio Link -->
+      <div class="nav-actions">
+        <!-- Units Toggle (°C / °F) -->
+        <div class="unit-toggle" id="unit-toggle">
+          <button class="unit-btn active" data-unit="metric">°C</button>
+          <button class="unit-btn" data-unit="imperial">°F</button>
+        </div>
+
+        <!-- OpenWeatherMap API Key Settings -->
+        <button class="btn btn-outline-light btn-sm" id="btn-api-modal" title="Configure OpenWeatherMap API">
+          <i class="fa-solid fa-key"></i> <span class="hide-mobile">API Config</span>
+        </button>
+
+        <!-- Back to Portfolio -->
+        <a href="index.html#projects" class="btn btn-primary btn-sm">
+          <i class="fa-solid fa-arrow-left"></i> <span class="hide-mobile">Portfolio</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main App Shell -->
+  <main class="main-content">
+    <div class="container">
+
+      <!-- Real-World Weather Status Bar -->
+      <section class="quick-status-bar">
+        <div class="status-left">
+          <div class="api-status-pill" id="api-status-pill">
+            <span class="status-indicator live"></span>
+            <span id="api-mode-text">OpenWeatherMap API: Active</span>
+          </div>
+          <div class="last-updated-text" id="last-updated-text">
+            <i class="fa-regular fa-clock"></i> Updated just now
+          </div>
+        </div>
+
+        <!-- Popular City Quick Selector Pills -->
+        <div class="quick-cities">
+          <span class="quick-label">Trending Cities:</span>
+          <div class="quick-pills-list">
+            <button class="city-pill active" data-city="Gwalior">Gwalior</button>
+            <button class="city-pill" data-city="New Delhi">New Delhi</button>
+            <button class="city-pill" data-city="Mumbai">Mumbai</button>
+            <button class="city-pill" data-city="Bengaluru">Bengaluru</button>
+            <button class="city-pill" data-city="London">London</button>
+            <button class="city-pill" data-city="New York">New York</button>
+            <button class="city-pill" data-city="Tokyo">Tokyo</button>
+            <button class="city-pill" data-city="Dubai">Dubai</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Real-World Use Case Alert / Advisory Banner -->
+      <section class="weather-alert-banner" id="weather-advisory-banner">
+        <div class="advisory-icon"><i class="fa-solid fa-lightbulb"></i></div>
+        <div class="advisory-text">
+          <strong id="advisory-title">Real-World Meteorological Advisory:</strong>
+          <span id="advisory-desc">Optimal conditions for travel, outdoor commutes, and solar power generation across the region.</span>
+        </div>
+        <button class="advisory-dismiss" id="advisory-dismiss-btn" title="Dismiss">&times;</button>
+      </section>
+
+      <!-- Atmospheric Vision & Time-of-Day Bar (Sunrise / Day / Night Vision) -->
+      <section class="atmosphere-control-bar">
+        <div class="tod-control-left">
+          <div class="tod-mode-indicator" id="tod-mode-indicator">
+            <span class="tod-dot-pulse"></span>
+            <span class="tod-title">Atmospheric Vision:</span>
+          </div>
+          <span class="tod-current-desc" id="tod-current-desc">Daylight Active • Sun is Bright & Visible</span>
+        </div>
+        <div class="tod-pills" id="tod-pills">
+          <button class="tod-btn active" data-tod="auto" id="tod-btn-auto" title="Synchronize with Local Clock & Sun Times">
+            <i class="fa-solid fa-clock-rotate-left"></i> Auto (Clock)
+          </button>
+          <button class="tod-btn" data-tod="sunrise" id="tod-btn-sunrise" title="View Sunrise (Sun is visibly rising above the horizon)">
+            <i class="fa-solid fa-mountain-sun"></i> 🌅 Sunrise (Sun Visible)
+          </button>
+          <button class="tod-btn" data-tod="day" id="tod-btn-day" title="View Daylight (Radiant golden sun)">
+            <i class="fa-solid fa-sun"></i> ☀️ Daytime
+          </button>
+          <button class="tod-btn" data-tod="night" id="tod-btn-night" title="View Starry Night (Night Vision with moon and stars)">
+            <i class="fa-solid fa-moon"></i> 🌙 Night
+          </button>
+        </div>
+      </section>
+
+      <!-- Central Weather Grid -->
+      <div class="weather-dashboard-grid">
+
+        <!-- Left / Primary Column: Current Weather & Key Metrics -->
+        <div class="weather-primary-col">
+
+          <!-- Current Weather Hero Card -->
+          <div class="weather-card current-weather-card" id="current-weather-card">
+            <div class="card-glass-glow"></div>
+            
+            <div class="card-header-flex">
+              <div class="location-group">
+                <h1 class="city-name" id="display-city">Gwalior, IN</h1>
+                <p class="current-date" id="display-date">Friday, 20 November 2026</p>
+              </div>
+              <div class="condition-badge" id="display-condition-badge">
+                <i class="fa-solid fa-sun condition-icon-mini"></i>
+                <span id="display-condition-text">Clear Sky</span>
+              </div>
+            </div>
+
+            <div class="current-temp-flex">
+              <div class="temp-huge-wrap">
+                <span class="temp-number" id="display-temp">28</span>
+                <span class="temp-unit" id="display-temp-unit">°C</span>
+              </div>
+              <div class="weather-illustration-box">
+                <div class="weather-hero-icon icon-day" id="display-weather-icon">
+                  <i class="fa-solid fa-sun"></i>
+                </div>
+                <div class="hero-sky-badge" id="hero-sky-badge">
+                  <i class="fa-solid fa-sun"></i> Sun Visible
+                </div>
+              </div>
+            </div>
+
+            <div class="temp-extremes-row">
+              <span class="extreme-item">
+                <i class="fa-solid fa-temperature-arrow-up high-color"></i> High: <strong id="display-high">31°C</strong>
+              </span>
+              <span class="extreme-item">
+                <i class="fa-solid fa-temperature-arrow-down low-color"></i> Low: <strong id="display-low">17°C</strong>
+              </span>
+              <span class="extreme-item">
+                <i class="fa-solid fa-person-shelter"></i> Feels Like: <strong id="display-feels-like">29°C</strong>
+              </span>
+            </div>
+          </div>
+
+          <!-- Real-Time Atmospheric Metrics Grid (Key Features) -->
+          <div class="metrics-grid">
+
+            <!-- Metric 1: Humidity -->
+            <div class="metric-card">
+              <div class="metric-icon-box blue-grad">
+                <i class="fa-solid fa-droplet"></i>
+              </div>
+              <div class="metric-info">
+                <span class="metric-label">Humidity</span>
+                <h3 class="metric-value" id="display-humidity">42%</h3>
+                <span class="metric-sub" id="display-humidity-sub">Optimal Comfort</span>
+              </div>
+            </div>
+
+            <!-- Metric 2: Wind Speed & Direction -->
+            <div class="metric-card">
+              <div class="metric-icon-box cyan-grad">
+                <i class="fa-solid fa-wind"></i>
+              </div>
+              <div class="metric-info">
+                <span class="metric-label">Wind Velocity</span>
+                <h3 class="metric-value" id="display-wind">14 km/h</h3>
+                <span class="metric-sub" id="display-wind-dir"><i class="fa-solid fa-compass"></i> NNW (330°)</span>
+              </div>
+            </div>
+
+            <!-- Metric 3: Atmospheric Pressure -->
+            <div class="metric-card">
+              <div class="metric-icon-box purple-grad">
+                <i class="fa-solid fa-gauge-high"></i>
+              </div>
+              <div class="metric-info">
+                <span class="metric-label">Barometric Pressure</span>
+                <h3 class="metric-value" id="display-pressure">1014 hPa</h3>
+                <span class="metric-sub" id="display-pressure-sub">Stable High</span>
+              </div>
+            </div>
+
+            <!-- Metric 4: UV Index -->
+            <div class="metric-card">
+              <div class="metric-icon-box orange-grad">
+                <i class="fa-solid fa-sun"></i>
+              </div>
+              <div class="metric-info">
+                <span class="metric-label">UV Index</span>
+                <h3 class="metric-value" id="display-uv">5.8</h3>
+                <span class="metric-sub uv-badge moderate" id="display-uv-badge">Moderate</span>
+              </div>
+            </div>
+
+            <!-- Metric 5: Air Quality Index (AQI) -->
+            <div class="metric-card">
+              <div class="metric-icon-box green-grad">
+                <i class="fa-solid fa-lungs"></i>
+              </div>
+              <div class="metric-info">
+                <span class="metric-label">Air Quality (AQI)</span>
+                <h3 class="metric-value" id="display-aqi">68 AQI</h3>
+                <span class="metric-sub aqi-badge good" id="display-aqi-badge">Good (PM2.5)</span>
+              </div>
+            </div>
+
+            <!-- Metric 6: Visibility & Clouds -->
+            <div class="metric-card">
+              <div class="metric-icon-box teal-grad">
+                <i class="fa-solid fa-eye"></i>
+              </div>
+              <div class="metric-info">
+                <span class="metric-label">Visibility</span>
+                <h3 class="metric-value" id="display-visibility">10.0 km</h3>
+                <span class="metric-sub" id="display-cloud-cover">Clear View (12% Clouds)</span>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Hourly Forecast Section (Next 24 Hours) -->
+          <div class="weather-card hourly-forecast-card">
+            <div class="card-section-header">
+              <div class="title-with-icon">
+                <i class="fa-regular fa-clock"></i>
+                <h3>Hourly Forecast (Next 24 Hours)</h3>
+              </div>
+              <span class="section-tag-mini">Real-Time Progression</span>
+            </div>
+
+            <div class="hourly-slider-wrap">
+              <div class="hourly-track" id="hourly-track">
+                <!-- Dynamically generated 24-hour forecast items -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Sun & Astronomy Schedule -->
+          <div class="weather-card astronomy-card">
+            <div class="astronomy-grid">
+              <div class="astro-item">
+                <div class="astro-icon-sun" id="astro-icon-sun"><i class="fa-solid fa-mountain-sun"></i></div>
+                <div>
+                  <span class="astro-label">Sunrise</span>
+                  <h4 class="astro-time" id="display-sunrise">06:42 AM</h4>
+                </div>
+              </div>
+              <div class="astro-progress-bar">
+                <div class="sun-arc-visual" id="sun-arc-visual">
+                  <div class="sun-arc-fill" id="sun-arc-fill" style="width: 50%;"></div>
+                  <div class="sun-dot" id="sun-dot" style="left: 50%;">
+                    <i class="fa-solid fa-sun" id="sun-dot-icon"></i>
+                  </div>
+                </div>
+                <div class="daylight-label" id="daylight-label">☀️ Sun Visible • Daylight Active</div>
+              </div>
+              <div class="astro-item">
+                <div class="astro-icon-sunset" id="astro-icon-sunset"><i class="fa-solid fa-moon"></i></div>
+                <div>
+                  <span class="astro-label">Sunset</span>
+                  <h4 class="astro-time" id="display-sunset">05:30 PM</h4>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Right Column: 7-Day Weekly Forecast & Real-World Use Case Widgets -->
+        <div class="weather-sidebar-col">
+
+          <!-- 7-Day Weekly Extended Forecast -->
+          <div class="weather-card weekly-forecast-card">
+            <div class="card-section-header">
+              <div class="title-with-icon">
+                <i class="fa-solid fa-calendar-week"></i>
+                <h3>7-Day Weekly Forecast</h3>
+              </div>
+              <span class="section-tag-mini">Extended</span>
+            </div>
+
+            <div class="weekly-list" id="weekly-forecast-list">
+              <!-- Dynamically generated 7-day forecast rows -->
+            </div>
+          </div>
+
+          <!-- Real-World Industrial & Daily Use Case Card -->
+          <div class="weather-card usecases-card">
+            <div class="card-section-header">
+              <div class="title-with-icon">
+                <i class="fa-solid fa-earth-americas"></i>
+                <h3>Real-World Decision Insights</h3>
+              </div>
+            </div>
+
+            <div class="usecase-items">
+              <div class="usecase-item">
+                <div class="usecase-icon"><i class="fa-solid fa-person-walking"></i></div>
+                <div class="usecase-content">
+                  <h4>Outdoor & Commute</h4>
+                  <p id="usecase-outdoor">Great day for jogging and commute. Zero rain risk until late evening.</p>
+                </div>
+              </div>
+              <div class="usecase-item">
+                <div class="usecase-icon"><i class="fa-solid fa-wheat-awn"></i></div>
+                <div class="usecase-content">
+                  <h4>Agriculture & Irrigation</h4>
+                  <p id="usecase-agri">Low soil moisture evaporation rate; suitable window for crop watering.</p>
+                </div>
+              </div>
+              <div class="usecase-item">
+                <div class="usecase-icon"><i class="fa-solid fa-solar-panel"></i></div>
+                <div class="usecase-content">
+                  <h4>Renewable Solar Energy</h4>
+                  <p id="usecase-solar">Estimated solar irradiance at 94% capacity due to high sky transparency.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Recent Searches List -->
+          <div class="weather-card recent-searches-card">
+            <div class="card-section-header">
+              <div class="title-with-icon">
+                <i class="fa-solid fa-clock-rotate-left"></i>
+                <h3>Recent Search History</h3>
+              </div>
+              <button class="clear-history-btn" id="btn-clear-history">Clear</button>
+            </div>
+            <div class="recent-chips" id="recent-chips-container">
+              <!-- Dynamically populated -->
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+  </main>
+
+  <!-- OpenWeatherMap API Configuration Modal -->
+  <div class="modal-overlay hidden" id="api-modal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <i class="fa-solid fa-key modal-icon"></i>
+          <div>
+            <h3>OpenWeatherMap API Settings</h3>
+            <p>Connect your own live OpenWeather API key or utilize the high-speed fallback simulator</p>
+          </div>
+        </div>
+        <button class="modal-close" id="modal-close-btn">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <form id="api-key-form">
+          <div class="form-group">
+            <label for="input-api-key">OpenWeatherMap API Key (v2.5 / v3.0)</label>
+            <div class="api-input-wrap">
+              <input type="text" id="input-api-key" placeholder="Paste your 32-character API Key here..." autocomplete="off">
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-test-api">Test Key</button>
+            </div>
+            <small class="form-hint">
+              Free OpenWeatherMap keys can be generated at <a href="https://home.openweathermap.org/users/sign_up" target="_blank" rel="noopener noreferrer">openweathermap.org</a>.
+            </small>
+          </div>
+
+          <div class="api-mode-selector">
+            <label class="mode-card active" id="mode-auto">
+              <input type="radio" name="api-mode" value="auto" checked>
+              <div class="mode-text">
+                <strong>Automatic Smart Mode (Recommended)</strong>
+                <p>Uses your live API key if valid, and falls back to accurate high-speed meteorological data if offline or key is empty.</p>
+              </div>
+            </label>
+            <label class="mode-card" id="mode-demo">
+              <input type="radio" name="api-mode" value="demo">
+              <div class="mode-text">
+                <strong>Fast Realistic Demo Mode</strong>
+                <p>Operates completely client-side without any API limits or network quota consumption.</p>
+              </div>
+            </label>
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline" id="btn-cancel-api-modal">Cancel</button>
+            <button type="submit" class="btn btn-primary"><i class="fa-solid fa-check"></i> Save & Apply Configuration</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-box hidden" id="toast">
+    <i class="fa-solid fa-circle-info toast-icon"></i>
+    <span id="toast-msg">Weather updated!</span>
+  </div>
+
+  <!-- Footer -->
+  <footer class="weather-footer">
+    <div class="container footer-content">
+      <div class="footer-left">
+        <div class="footer-brand"><i class="fa-solid fa-cloud-sun-rain"></i> Sky<span>Pulse</span></div>
+        <p>A real-world Weather Forecasting & Analytics Dashboard built by <strong>Bhuvi Rathore</strong> using modern JavaScript, CSS Glassmorphism, and OpenWeatherMap API integration.</p>
+      </div>
+      <div class="footer-right">
+        <a href="index.html" class="footer-link"><i class="fa-solid fa-user"></i> Portfolio Home</a>
+        <a href="doctor-appointment.html" class="footer-link"><i class="fa-solid fa-user-doctor"></i> Doctor Booking</a>
+        <a href="ecommerce.html" class="footer-link"><i class="fa-solid fa-cart-shopping"></i> E-Commerce</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Weather Application JavaScript (v2.0 Atmosphere Vision) -->
+  <script src="weather-dashboard.js?v=2.0"></script>
+</body>
+</html>

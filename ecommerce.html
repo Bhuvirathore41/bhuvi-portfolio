@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NexusStore - Modern E-Commerce Platform | MERN Stack</title>
+  <meta name="description" content="Full-featured modern e-commerce web platform developed by Bhuvi Rathore using MERN stack architecture. Featuring dynamic catalog, cart drawer, coupon codes, and simulated checkout.">
+
+  <!-- Favicon -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🛍️</text></svg>">
+
+  <!-- Google Fonts: Plus Jakarta Sans & Outfit -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="ecommerce.css">
+</head>
+<body>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden">
+    <i class="fa-solid fa-circle-check" id="toast-icon"></i>
+    <span id="toast-msg">Added to cart!</span>
+  </div>
+
+  <!-- Top Announcement Bar -->
+  <div class="top-bar">
+    <div class="container top-bar-flex">
+      <div class="top-bar-left">
+        <span>⚡ Flash Sale: Use code <strong>BHUVI10</strong> for extra 10% OFF</span>
+        <span class="bar-sep">•</span>
+        <span><i class="fa-solid fa-truck-fast"></i> Free Express Shipping Nationwide</span>
+      </div>
+      <div class="top-bar-right">
+        <a href="doctor-appointment.html" class="top-bar-link"><i class="fa-solid fa-hospital-user"></i> Doctor App</a>
+        <span class="bar-sep">•</span>
+        <a href="index.html" class="top-bar-link"><i class="fa-solid fa-arrow-left"></i> Back to Bhuvi's Portfolio</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Navbar -->
+  <header class="navbar">
+    <div class="container nav-container">
+      <a href="#" class="brand">
+        <div class="brand-logo"><i class="fa-solid fa-bag-shopping"></i></div>
+        <div class="brand-name">Nexus<span>Store</span></div>
+      </a>
+
+      <!-- Search Input -->
+      <div class="nav-search-box">
+        <i class="fa-solid fa-magnifying-glass search-icon"></i>
+        <input type="text" id="search-input" placeholder="Search laptops, smartphones, audio, gaming...">
+        <button class="search-clear-btn hidden" id="search-clear-btn">&times;</button>
+      </div>
+
+      <!-- Nav Actions (Cart, Wishlist, Account) -->
+      <div class="nav-actions">
+        <button class="nav-icon-btn" id="btn-wishlist" title="Wishlist">
+          <i class="fa-regular fa-heart"></i>
+          <span class="badge-count" id="wishlist-count">0</span>
+        </button>
+
+        <button class="nav-icon-btn cart-btn" id="btn-cart-toggle" title="Shopping Cart">
+          <i class="fa-solid fa-cart-shopping"></i>
+          <span class="badge-count" id="cart-count">0</span>
+          <span class="cart-btn-label">Cart</span>
+        </button>
+
+        <button class="btn btn-primary btn-sm nav-login-btn" id="btn-orders-toggle">
+          <i class="fa-solid fa-box-open"></i> My Orders
+        </button>
+      </div>
+    </div>
+
+    <!-- Category Tabs Navigation -->
+    <div class="category-bar">
+      <div class="container category-container">
+        <button class="cat-pill active" data-cat="all"><i class="fa-solid fa-border-all"></i> All Products</button>
+        <button class="cat-pill" data-cat="laptops"><i class="fa-solid fa-laptop"></i> Laptops</button>
+        <button class="cat-pill" data-cat="phones"><i class="fa-solid fa-mobile-screen"></i> Smartphones</button>
+        <button class="cat-pill" data-cat="audio"><i class="fa-solid fa-headphones"></i> Audio & Sound</button>
+        <button class="cat-pill" data-cat="gaming"><i class="fa-solid fa-gamepad"></i> Gaming</button>
+        <button class="cat-pill" data-cat="accessories"><i class="fa-solid fa-keyboard"></i> Accessories</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Banner -->
+  <section class="hero-banner">
+    <div class="container hero-banner-layout">
+      <div class="hero-banner-content">
+        <span class="banner-pill">Next-Gen Premium Gear • 2026 Edition</span>
+        <h1 class="hero-banner-title">
+          Elevate Your Setup With <br><span class="gradient-text">Top Tier Tech</span>
+        </h1>
+        <p class="hero-banner-desc">
+          Experience ultra-responsive shopping with real-time cart calculations, instant coupon application, and simulated multi-gateway checkout. Built with MERN stack architecture.
+        </p>
+        <div class="hero-banner-cta">
+          <a href="#product-section" class="btn btn-primary"><i class="fa-solid fa-bolt"></i> Shop Trending Items</a>
+          <button class="btn btn-outline" id="btn-view-coupons"><i class="fa-solid fa-ticket"></i> View Coupons</button>
+        </div>
+      </div>
+
+      <div class="hero-promo-card">
+        <div class="promo-badge-tag">Featured Tech</div>
+        <div class="promo-img-wrapper">
+          <img src="https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=400&q=80" alt="Pro Workstations" class="promo-card-img" onerror="this.style.display='none'">
+        </div>
+        <div class="promo-info">
+          <h3>Pro Performance Workstations</h3>
+          <p>M3 & RTX 4090 Powered Systems</p>
+          <div class="promo-price-row">
+            <span class="promo-price">From ₹89,999</span>
+            <span class="promo-discount">Save 25%</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Store Features Row -->
+  <div class="features-bar">
+    <div class="container features-grid">
+      <div class="feature-item">
+        <i class="fa-solid fa-truck-fast feature-icon"></i>
+        <div>
+          <strong>Free Express Shipping</strong>
+          <span>Orders over ₹999</span>
+        </div>
+      </div>
+      <div class="feature-item">
+        <i class="fa-solid fa-shield-halved feature-icon"></i>
+        <div>
+          <strong>2-Year Warranty</strong>
+          <span>100% Genuine Brand Guarantee</span>
+        </div>
+      </div>
+      <div class="feature-item">
+        <i class="fa-solid fa-rotate-left feature-icon"></i>
+        <div>
+          <strong>30 Days Return</strong>
+          <span>Hassle-free instant refunds</span>
+        </div>
+      </div>
+      <div class="feature-item">
+        <i class="fa-solid fa-credit-card feature-icon"></i>
+        <div>
+          <strong>Flexible Payments</strong>
+          <span>UPI, Cards, EMI & COD</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Product Catalog Section -->
+  <section class="section product-section" id="product-section">
+    <div class="container">
+      
+      <!-- Controls Bar: Result Count & Sorters -->
+      <div class="catalog-header">
+        <div>
+          <h2 class="catalog-title">Explore Tech Catalog</h2>
+          <p class="catalog-subtitle" id="catalog-count-label">Showing all 15 premium tech products & iPhone variants</p>
+        </div>
+
+        <div class="catalog-sort-wrap">
+          <label for="sort-select">Sort By:</label>
+          <select id="sort-select" class="sort-select">
+            <option value="featured">Featured / Trending</option>
+            <option value="price-low">Price: Low to High</option>
+            <option value="price-high">Price: High to Low</option>
+            <option value="rating">Top Customer Rated</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Product Cards Grid -->
+      <div class="products-grid" id="products-grid">
+        <!-- Rendered dynamically by ecommerce.js -->
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE-OUT CART DRAWER -->
+  <div class="cart-drawer-overlay hidden" id="cart-drawer-overlay"></div>
+  <aside class="cart-drawer" id="cart-drawer">
+    <div class="cart-drawer-header">
+      <div class="cart-title-row">
+        <i class="fa-solid fa-bag-shopping"></i>
+        <h3>Your Shopping Bag</h3>
+        <span class="cart-items-tag" id="drawer-item-count">0 items</span>
+      </div>
+      <button class="cart-close-btn" id="cart-close-btn">&times;</button>
+    </div>
+
+    <!-- Cart Items List -->
+    <div class="cart-drawer-body" id="cart-drawer-body">
+      <!-- Rendered dynamically -->
+    </div>
+
+    <!-- Cart Footer & Checkout Summary -->
+    <div class="cart-drawer-footer" id="cart-drawer-footer">
+      <!-- Promo Coupon Box -->
+      <div class="coupon-box">
+        <input type="text" id="coupon-input" placeholder="Promo Code (Try BHUVI10)">
+        <button class="btn btn-secondary btn-sm" id="btn-apply-coupon">Apply</button>
+      </div>
+      <div id="coupon-applied-tag" class="coupon-tag hidden">
+        <span><i class="fa-solid fa-check"></i> Code <strong>BHUVI10</strong> (-10% Applied)</span>
+        <button id="btn-remove-coupon">&times;</button>
+      </div>
+
+      <!-- Pricing Breakdown -->
+      <div class="cart-summary-breakdown">
+        <div class="summary-line">
+          <span>Subtotal:</span>
+          <span id="summary-subtotal">₹0</span>
+        </div>
+        <div class="summary-line" id="discount-line" style="display: none; color: #10b981;">
+          <span>Coupon Discount:</span>
+          <span id="summary-discount">-₹0</span>
+        </div>
+        <div class="summary-line">
+          <span>Shipping:</span>
+          <span id="summary-shipping">FREE</span>
+        </div>
+        <div class="summary-line">
+          <span>Estimated GST (18%):</span>
+          <span id="summary-tax">₹0</span>
+        </div>
+        <div class="summary-total-line">
+          <span>Total:</span>
+          <strong id="summary-total">₹0</strong>
+        </div>
+      </div>
+
+      <button class="btn btn-primary btn-block checkout-btn" id="btn-proceed-checkout">
+        <i class="fa-solid fa-lock"></i> Proceed to Checkout
+      </button>
+    </div>
+  </aside>
+
+  <!-- CHECKOUT MODAL -->
+  <div class="modal-overlay hidden" id="checkout-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-shield-check"></i> Secure Checkout</h3>
+        <button class="modal-close" id="checkout-close-btn">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="checkout-form">
+          <h4 class="form-section-title"><i class="fa-solid fa-truck"></i> 1. Shipping Address</h4>
+          
+          <div class="form-row">
+            <div class="form-group">
+              <label>Full Name *</label>
+              <input type="text" id="ship-name" value="Bhuvi Rathore" required>
+            </div>
+            <div class="form-group">
+              <label>Phone Number *</label>
+              <input type="tel" id="ship-phone" value="7999510832" required>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Street Address *</label>
+            <input type="text" id="ship-address" value="City Center, Near MPCT Campus" required>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>City *</label>
+              <input type="text" id="ship-city" value="Gwalior" required>
+            </div>
+            <div class="form-group">
+              <label>State *</label>
+              <input type="text" id="ship-state" value="Madhya Pradesh" required>
+            </div>
+            <div class="form-group">
+              <label>PIN Code *</label>
+              <input type="text" id="ship-pin" value="474001" required>
+            </div>
+          </div>
+
+          <h4 class="form-section-title"><i class="fa-solid fa-credit-card"></i> 2. Payment Method</h4>
+          
+          <div class="payment-options">
+            <label class="pay-option active">
+              <input type="radio" name="pay-method" value="UPI / QR" checked>
+              <div class="pay-info">
+                <strong><i class="fa-solid fa-qrcode"></i> Instant UPI / QR Code</strong>
+                <span>Google Pay, PhonePe, Paytm, BHIM</span>
+              </div>
+            </label>
+            <label class="pay-option">
+              <input type="radio" name="pay-method" value="Cards">
+              <div class="pay-info">
+                <strong><i class="fa-regular fa-credit-card"></i> Credit / Debit Card</strong>
+                <span>Visa, Mastercard, RuPay</span>
+              </div>
+            </label>
+            <label class="pay-option">
+              <input type="radio" name="pay-method" value="COD">
+              <div class="pay-info">
+                <strong><i class="fa-solid fa-hand-holding-dollar"></i> Cash on Delivery (COD)</strong>
+                <span>Pay when package arrives at your door</span>
+              </div>
+            </label>
+          </div>
+
+          <div class="checkout-total-card">
+            <span>Total Payable Amount:</span>
+            <strong id="checkout-amount-display">₹0</strong>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-block" id="btn-place-order">
+            <i class="fa-solid fa-check"></i> Place Order Now
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ORDER SUCCESS RECEIPT MODAL -->
+  <div class="modal-overlay hidden" id="order-success-modal">
+    <div class="modal-card modal-card-sm text-center">
+      <div class="success-icon-wrap">
+        <i class="fa-solid fa-circle-check"></i>
+      </div>
+      <h2>Order Placed Successfully!</h2>
+      <p class="success-desc">Thank you for your order. A simulated confirmation email has been dispatched.</p>
+
+      <div class="order-receipt-box">
+        <div class="receipt-line">
+          <span>Order Number:</span>
+          <strong id="order-receipt-id">#ORD-94821</strong>
+        </div>
+        <div class="receipt-line">
+          <span>Delivery To:</span>
+          <strong id="order-receipt-name">Bhuvi Rathore</strong>
+        </div>
+        <div class="receipt-line">
+          <span>Shipping City:</span>
+          <strong id="order-receipt-city">Gwalior, MP</strong>
+        </div>
+        <div class="receipt-line">
+          <span>Total Amount:</span>
+          <strong id="order-receipt-total" class="highlight-price">₹0</strong>
+        </div>
+        <div class="receipt-line">
+          <span>Estimated Delivery:</span>
+          <strong id="order-receipt-eta">2-3 Business Days</strong>
+        </div>
+      </div>
+
+      <button class="btn btn-primary btn-block" id="btn-continue-shopping">
+        Continue Shopping
+      </button>
+    </div>
+  </div>
+
+  <!-- MY ORDERS MODAL -->
+  <div class="modal-overlay hidden" id="orders-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-box-archive"></i> My Order History</h3>
+        <button class="modal-close" id="orders-close-btn">&times;</button>
+      </div>
+      <div class="modal-body" id="orders-list-body">
+        <!-- Rendered dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- QUICK VIEW PRODUCT MODAL -->
+  <div class="modal-overlay hidden" id="quick-view-modal">
+    <div class="modal-card modal-card-lg">
+      <div class="modal-header">
+        <h3 id="qv-title">Product Details</h3>
+        <button class="modal-close" id="qv-close-btn">&times;</button>
+      </div>
+      <div class="modal-body qv-body-grid">
+        <div class="qv-img-box" id="qv-img-box">
+          <i class="fa-solid fa-laptop qv-icon"></i>
+        </div>
+        <div class="qv-info-box">
+          <div class="qv-category" id="qv-category">Laptops</div>
+          <h2 id="qv-name">Product Name</h2>
+          <div class="qv-rating-row">
+            <span class="stars" id="qv-stars">★★★★★</span>
+            <span id="qv-rating-count">(120 reviews)</span>
+          </div>
+          <div class="qv-price-row">
+            <span class="qv-price" id="qv-price">₹99,999</span>
+            <span class="qv-old-price" id="qv-old-price">₹1,20,000</span>
+            <span class="qv-discount-pill" id="qv-discount">20% OFF</span>
+          </div>
+          <p class="qv-description" id="qv-desc">Description text...</p>
+          
+          <!-- Interactive Variant Selectors (Storage & Color) -->
+          <div class="qv-variants-wrap" id="qv-variants-wrap">
+            <div class="variant-group" id="vg-storage">
+              <label class="variant-label"><i class="fa-solid fa-hard-drive"></i> Storage Capacity:</label>
+              <div class="variant-pills" id="qv-storage-pills"></div>
+            </div>
+            <div class="variant-group" id="vg-color">
+              <label class="variant-label"><i class="fa-solid fa-palette"></i> Color Finish:</label>
+              <div class="variant-pills" id="qv-color-pills"></div>
+            </div>
+          </div>
+
+          <div class="qv-features" id="qv-features">
+            <!-- Bullet specs -->
+          </div>
+          <div class="qv-actions">
+            <button class="btn btn-primary" id="qv-add-cart-btn"><i class="fa-solid fa-cart-plus"></i> Add to Cart</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Store Footer -->
+  <footer class="store-footer">
+    <div class="container footer-grid">
+      <div class="footer-col brand-col">
+        <div class="brand">
+          <div class="brand-logo"><i class="fa-solid fa-bag-shopping"></i></div>
+          <div class="brand-name">Nexus<span>Store</span></div>
+        </div>
+        <p>A full-stack, responsive E-Commerce Web Store engineered by <strong>Bhuvi Rathore</strong> featuring cart management, simulated checkout, and dynamic catalogs.</p>
+      </div>
+
+      <div class="footer-col">
+        <h4>Navigation</h4>
+        <ul>
+          <li><a href="index.html">Portfolio Home</a></li>
+          <li><a href="doctor-appointment.html">Doctor Appointment App</a></li>
+          <li><a href="index.html#projects">Featured Projects</a></li>
+          <li><a href="index.html#skills">Technical Stack</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>Developer Details</h4>
+        <ul>
+          <li><span>Developer: Bhuvi Rathore</span></li>
+          <li><span>Degree: B.Tech (2026) • MPCT</span></li>
+          <li><span>Location: Gwalior, Madhya Pradesh</span></li>
+          <li><span>Email: rathorebhuvi52@gmail.com</span></li>
+          <li><span>Phone: +91 7999510832</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="container footer-bottom text-center">
+      &copy; 2026 NexusStore • Designed & Built by Bhuvi Rathore • All Rights Reserved.
+    </div>
+  </footer>
+
+  <!-- Main JavaScript File -->
+  <script src="ecommerce.js"></script>
+</body>
+</html>

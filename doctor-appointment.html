@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DocCare - Online Doctor Appointment Booking System</title>
+  <meta name="description"
+    content="Complete Doctor Appointment Booking System built by Bhuvi Rathore using MERN stack principles. Schedule appointments, view doctor profiles, and manage healthcare records.">
+
+  <!-- Favicon -->
+  <link rel="icon"
+    href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🩺</text></svg>">
+
+  <!-- Google Fonts: Plus Jakarta Sans & Outfit -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet">
+
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA=="
+    crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+  <!-- Stylesheet (v2.8 cache-bust) -->
+  <link rel="stylesheet" href="doctor-app.css?v=2.8">
+</head>
+
+<body>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden">
+    <i class="fa-solid fa-circle-check" id="toast-icon"></i>
+    <span id="toast-msg">Action successful!</span>
+  </div>
+
+  <!-- FULL WEBSITE SECURITY LOCK GATE (Active when unauthenticated) -->
+  <div id="full-website-lock-screen" class="full-lock-wrapper">
+    <!-- Top mini brand bar -->
+    <div class="lock-top-bar">
+      <div class="brand">
+        <div class="brand-icon"><i class="fa-solid fa-heart-pulse"></i></div>
+        <div class="brand-text"><span>DocCare</span></div>
+      </div>
+      <a href="index.html" class="portfolio-back-link"><i class="fa-solid fa-arrow-left"></i> Back to Portfolio</a>
+    </div>
+
+    <div class="lock-hero-container">
+      <div class="lock-security-badge">
+        <i class="fa-solid fa-shield-halved"></i>
+        <span>RESTRICTED ACCESS • PATIENT AUTHENTICATION REQUIRED</span>
+      </div>
+
+      <h1 class="lock-main-title">
+        Patient Sign In & Verification
+      </h1>
+      <p class="lock-sub-text">
+        The DocCare healthcare scheduling system, verified doctor directory, live duty availability, and online
+        appointment booking are protected. Please sign in or register to unlock and access the full hospital platform.
+      </p>
+
+      <!-- The Complete Dedicated Auth Box (Directly on screen, no popup required!) -->
+      <div class="lock-auth-card">
+        <!-- Error Alert -->
+        <div id="gate-error-alert" class="auth-alert hidden">
+          <i class="fa-solid fa-circle-exclamation"></i>
+          <span id="gate-error-text">Invalid credentials.</span>
+        </div>
+
+        <!-- Auth Tabs -->
+        <div class="auth-tabs">
+          <button class="auth-tab active" id="gate-tab-login" type="button"><i
+              class="fa-solid fa-arrow-right-to-bracket"></i> Patient Sign In</button>
+          <button class="auth-tab" id="gate-tab-register" type="button"><i class="fa-solid fa-user-plus"></i> Register
+            Patient</button>
+        </div>
+
+        <form id="gate-auth-form" novalidate>
+          <div class="form-group" id="gate-group-name" style="display: none;">
+            <label for="gate-auth-name">Full Name *</label>
+            <input type="text" id="gate-auth-name" placeholder="e.g. Bhuvi Rathore">
+          </div>
+          <div class="form-group" id="gate-group-phone" style="display: none;">
+            <label for="gate-auth-phone">Mobile Phone (10 Digits) *</label>
+            <input type="tel" id="gate-auth-phone" placeholder="e.g. 7999510832" maxlength="10">
+          </div>
+          <div class="form-group">
+            <label for="gate-auth-email">Email Address *</label>
+            <input type="email" id="gate-auth-email" placeholder="e.g. user@example.com" required>
+          </div>
+          <div class="form-group">
+            <label for="gate-auth-password">Password (Min 6 Characters) *</label>
+            <input type="password" id="gate-auth-password" placeholder="••••••••" required minlength="6">
+          </div>
+          <div class="form-group" id="gate-group-confirm-password" style="display: none;">
+            <label for="gate-auth-confirm-password">Confirm Password *</label>
+            <input type="password" id="gate-auth-confirm-password" placeholder="Re-enter password">
+          </div>
+          <button type="submit" class="btn btn-primary btn-block" id="gate-auth-submit-btn">
+            <i class="fa-solid fa-lock-open"></i> Unlock Website & View Doctors
+          </button>
+        </form>
+
+        <!-- Quick Demo Credentials Box -->
+        <div class="auth-demo-hint">
+          <div class="demo-hint-title"><i class="fa-solid fa-key"></i> Quick Demo Patient Account:</div>
+          <div class="demo-hint-details">
+            <span><strong>rathorebhuvi52@gmail.com</strong> (pw: password123)</span>
+            <button type="button" class="auth-demo-btn" id="gate-btn-fill-demo">Auto-Fill</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- AUTHENTICATED SITE CONTENT (Unlocked only when signed in) -->
+  <div id="app-site-content" style="display: none;">
+
+    <!-- Top Emergency / Info Banner -->
+    <div class="top-banner">
+      <div class="container banner-flex">
+        <div class="banner-left">
+          <span><i class="fa-solid fa-phone-volume"></i> 24/7 Medical Hotline: <strong>+91 7999510832</strong></span>
+          <span class="banner-separator">•</span>
+          <span><i class="fa-solid fa-location-dot"></i> Available in Gwalior & Nationwide</span>
+        </div>
+        <div class="banner-right">
+          <a href="index.html" class="portfolio-back-link"><i class="fa-solid fa-arrow-left"></i> Back to Bhuvi's
+            Portfolio</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Navbar -->
+    <header class="navbar">
+      <div class="container nav-content">
+        <a href="#" class="brand">
+          <div class="brand-icon"><i class="fa-solid fa-heart-pulse"></i></div>
+          <div class="brand-text">Doc<span>Care</span></div>
+        </a>
+
+        <nav class="nav-links" id="nav-links">
+          <a href="#find-doctors" class="nav-item active"><i class="fa-solid fa-user-doctor"></i> Find Doctors</a>
+          <a href="#departments" class="nav-item"><i class="fa-solid fa-stethoscope"></i> Specialities</a>
+          <a href="#my-appointments" class="nav-item"><i class="fa-solid fa-calendar-check"></i> My Appointments</a>
+          <a href="#doctor-portal" class="nav-item" id="nav-portal-item"><i class="fa-solid fa-hospital-user"></i>
+            Doctor Portal</a>
+        </nav>
+
+        <div class="nav-actions">
+          <div id="user-display" class="user-display hidden">
+            <i class="fa-solid fa-circle-user"></i>
+            <span id="user-display-name">John Doe</span>
+            <button class="btn-logout" id="btn-logout" title="Logout"><i
+                class="fa-solid fa-arrow-right-from-bracket"></i></button>
+          </div>
+          <button class="btn btn-primary btn-sm" id="btn-open-auth">
+            <i class="fa-solid fa-user"></i> <span id="auth-btn-text">Sign In / Register</span>
+          </button>
+          <button class="mobile-toggle" id="mobile-toggle" aria-label="Toggle Navigation">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Front Welcome Banner (Shown when user logs in) -->
+    <div id="login-welcome-banner" class="welcome-front-banner" style="display: none;">
+      <div class="container welcome-banner-flex">
+        <div class="welcome-banner-left">
+          <div class="welcome-icon-wrap">
+            <i class="fa-solid fa-hand-holding-heart"></i>
+          </div>
+          <div>
+            <h3 class="welcome-title">Welcome to DocCare in my Doctor Appointment Booking System!</h3>
+            <p class="welcome-desc">Hello, <strong id="welcome-user-name">Patient</strong>! You are securely logged in. You can now explore specialist doctors, call directly, and schedule instant appointments.</p>
+          </div>
+        </div>
+        <button type="button" class="btn-close-welcome" id="btn-close-welcome" title="Close Banner" aria-label="Close Welcome Banner">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Hero Section -->
+    <section class="hero-section">
+      <div class="container hero-layout">
+        <div class="hero-content">
+          <div class="hero-pill">
+            <span class="pulse-dot"></span>
+            <span>Instant Healthcare • Real-Time Doctor Scheduling</span>
+          </div>
+          <h1 class="hero-heading">
+            Find & Book Verified <br><span class="highlight">Specialist Doctors</span> Online
+          </h1>
+          <p class="hero-subtext">
+            Connect with top certified doctors across various medical fields. Instant booking confirmation, flexible
+            appointment schedules, and secure patient health record management.
+          </p>
+
+          <!-- Search & Filter Bar -->
+          <div class="search-card">
+            <div class="search-field">
+              <i class="fa-solid fa-magnifying-glass field-icon"></i>
+              <input type="text" id="search-input" placeholder="Search doctor by name or condition...">
+            </div>
+            <div class="search-divider"></div>
+            <div class="search-field">
+              <i class="fa-solid fa-stethoscope field-icon"></i>
+              <select id="specialty-select">
+                <option value="all">All Specialities</option>
+                <option value="Cardiology">Cardiology (Heart)</option>
+                <option value="Dermatology">Dermatology (Skin)</option>
+                <option value="Neurology">Neurology (Brain & Nerves)</option>
+                <option value="Pediatrics">Pediatrics (Child Health)</option>
+                <option value="Orthopedics">Orthopedics (Bones & Joints)</option>
+                <option value="General Medicine">General Medicine</option>
+              </select>
+            </div>
+            <button class="btn btn-primary search-btn" id="btn-search">
+              <i class="fa-solid fa-search"></i> Find Doctor
+            </button>
+          </div>
+
+          <div class="hero-stats-row">
+            <div class="hero-stat">
+              <span class="stat-num">50+</span>
+              <span class="stat-desc">Certified Doctors</span>
+            </div>
+            <div class="stat-sep"></div>
+            <div class="hero-stat">
+              <span class="stat-num">98.9%</span>
+              <span class="stat-desc">Patient Satisfaction</span>
+            </div>
+            <div class="stat-sep"></div>
+            <div class="hero-stat">
+              <span class="stat-num">24/7</span>
+              <span class="stat-desc">Instant Booking</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-visual">
+          <div class="hero-card-floating card-1">
+            <i class="fa-solid fa-shield-halved floating-icon"></i>
+            <div>
+              <strong>100% Verified</strong>
+              <span>Medical Council Approved</span>
+            </div>
+          </div>
+          <div class="hero-card-floating card-2">
+            <i class="fa-solid fa-clock floating-icon green"></i>
+            <div>
+              <strong>Zero Waiting Time</strong>
+              <span>Instant slot reservation</span>
+            </div>
+          </div>
+          <div class="hero-visual-frame">
+            <div class="hero-img-overlay"></div>
+            <img src="https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&w=800&q=80"
+              alt="Doctor Consultation" class="hero-frame-bg-img" onerror="this.style.display='none'">
+            <div class="medical-badge">
+              <div class="doctor-badge-photo-wrap">
+                <img src="https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&w=300&q=80"
+                  alt="Chief Specialist Doctor" class="doctor-badge-photo">
+              </div>
+              <h3>Doctor Appointment System</h3>
+              <p>Developed with MERN Stack Architecture</p>
+              <div class="tag-row">
+                <span class="badge-tag">React.js</span>
+                <span class="badge-tag">Node.js</span>
+                <span class="badge-tag">MongoDB</span>
+                <span class="badge-tag">Express</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Specialities Section -->
+    <section id="departments" class="section departments-section">
+      <div class="container">
+        <div class="section-title-wrap text-center">
+          <span class="sec-tag">Departments</span>
+          <h2 class="sec-heading">Browse by Speciality</h2>
+          <p class="sec-sub">Select a medical department to view specialist consultants</p>
+        </div>
+
+        <div class="specialties-grid" id="specialties-grid">
+          <div class="specialty-card active" data-spec="all">
+            <div class="spec-icon"><i class="fa-solid fa-hospital"></i></div>
+            <h4>All Specialities</h4>
+            <span>View All Doctors</span>
+          </div>
+          <div class="specialty-card" data-spec="Cardiology">
+            <div class="spec-icon"><i class="fa-solid fa-heart-pulse"></i></div>
+            <h4>Cardiology</h4>
+            <span>Heart & Vascular</span>
+          </div>
+          <div class="specialty-card" data-spec="Dermatology">
+            <div class="spec-icon"><i class="fa-solid fa-hand-dots"></i></div>
+            <h4>Dermatology</h4>
+            <span>Skin & Hair Care</span>
+          </div>
+          <div class="specialty-card" data-spec="Neurology">
+            <div class="spec-icon"><i class="fa-solid fa-brain"></i></div>
+            <h4>Neurology</h4>
+            <span>Brain & Nervous System</span>
+          </div>
+          <div class="specialty-card" data-spec="Pediatrics">
+            <div class="spec-icon"><i class="fa-solid fa-baby"></i></div>
+            <h4>Pediatrics</h4>
+            <span>Infant & Child Health</span>
+          </div>
+          <div class="specialty-card" data-spec="Orthopedics">
+            <div class="spec-icon"><i class="fa-solid fa-bone"></i></div>
+            <h4>Orthopedics</h4>
+            <span>Bones, Spine & Joints</span>
+          </div>
+          <div class="specialty-card" data-spec="General Medicine">
+            <div class="spec-icon"><i class="fa-solid fa-stethoscope"></i></div>
+            <h4>General Medicine</h4>
+            <span>Family Health & Wellness</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Doctors Directory Section -->
+    <section id="find-doctors" class="section doctors-section">
+      <div class="container">
+        <div class="section-title-wrap">
+          <div class="flex-between">
+            <div>
+              <span class="sec-tag">Verified Specialists</span>
+              <h2 class="sec-heading">Available Doctors</h2>
+              <p class="sec-sub" id="results-count">Showing all available specialists</p>
+            </div>
+            <div class="doctor-filter-controls">
+              <button class="btn btn-outline btn-sm active" id="filter-all">All</button>
+              <button class="btn btn-outline btn-sm" id="filter-available">Available Today</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Doctors Card Grid -->
+        <div class="doctors-grid" id="doctors-grid">
+          <!-- Rendered dynamically by doctor-app.js -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Patient Bookings Section ("My Appointments") -->
+    <section id="my-appointments" class="section my-appointments-section">
+      <div class="container">
+        <div class="section-title-wrap text-center">
+          <span class="sec-tag">Patient Portal</span>
+          <h2 class="sec-heading">My Scheduled Appointments</h2>
+          <p class="sec-sub">Track, view details, or cancel your upcoming doctor consultations</p>
+        </div>
+
+        <div class="appointments-container" id="appointments-container">
+          <!-- Rendered dynamically -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Doctor & Hospital Management Portal -->
+    <section id="doctor-portal" class="section doctor-portal-section">
+      <div class="container">
+        <div class="portal-card">
+          <div class="portal-header">
+            <div class="portal-title-group">
+              <div class="portal-icon"><i class="fa-solid fa-hospital-user"></i></div>
+              <div>
+                <h3>Doctor & Clinic Management Dashboard</h3>
+                <p>Manage doctor schedules, view incoming patient appointments, and control clinic capacity</p>
+              </div>
+            </div>
+            <div class="portal-badge">
+              <span class="badge-dot"></span> Admin / Doctor Mode
+            </div>
+          </div>
+
+          <div class="portal-stats-grid">
+            <div class="portal-stat-box">
+              <span class="p-num" id="stat-total-doctors">6</span>
+              <span class="p-label">Registered Doctors</span>
+            </div>
+            <div class="portal-stat-box">
+              <span class="p-num" id="stat-total-bookings">0</span>
+              <span class="p-label">Total Appointments</span>
+            </div>
+            <div class="portal-stat-box">
+              <span class="p-num" id="stat-pending-bookings">0</span>
+              <span class="p-label">Pending Consultations</span>
+            </div>
+            <div class="portal-stat-box">
+              <span class="p-num">100%</span>
+              <span class="p-label">System Uptime</span>
+            </div>
+          </div>
+
+          <!-- Add Doctor Form Collapsible -->
+          <div class="portal-actions-bar">
+            <button class="btn btn-secondary btn-sm" id="btn-toggle-add-doctor">
+              <i class="fa-solid fa-user-plus"></i> Add New Doctor Profile
+            </button>
+          </div>
+
+          <div class="add-doctor-panel hidden" id="add-doctor-panel">
+            <h4 class="form-sec-heading"><i class="fa-solid fa-id-card"></i> Register New Doctor</h4>
+            <form id="add-doctor-form" class="grid-form">
+              <div class="form-group">
+                <label>Doctor Full Name *</label>
+                <input type="text" id="doc-name" placeholder="e.g. Dr. Bhuvi Rathore" required>
+              </div>
+              <div class="form-group">
+                <label>Specialization *</label>
+                <select id="doc-specialty" required>
+                  <option value="Cardiology">Cardiology</option>
+                  <option value="Dermatology">Dermatology</option>
+                  <option value="Neurology">Neurology</option>
+                  <option value="Pediatrics">Pediatrics</option>
+                  <option value="Orthopedics">Orthopedics</option>
+                  <option value="General Medicine">General Medicine</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Qualifications *</label>
+                <input type="text" id="doc-qual" placeholder="e.g. MBBS, MD, DM" required>
+              </div>
+              <div class="form-group">
+                <label>Doctor Contact Number *</label>
+                <input type="tel" id="doc-phone" placeholder="e.g. +91 98261 45890" required>
+              </div>
+              <div class="form-group">
+                <label>Experience (Years) *</label>
+                <input type="number" id="doc-exp" placeholder="e.g. 8" min="1" max="50" required>
+              </div>
+              <div class="form-group">
+                <label>Consultation Fee (₹) *</label>
+                <input type="number" id="doc-fee" placeholder="e.g. 600" min="100" required>
+              </div>
+              <div class="form-group">
+                <label>Hospital / Clinic Location *</label>
+                <input type="text" id="doc-loc" placeholder="e.g. Apollo Clinic, Gwalior" required>
+              </div>
+              <div class="form-group full-col">
+                <button type="submit" class="btn btn-primary"><i class="fa-solid fa-check"></i> Save Doctor</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Doctor Management Table -->
+          <div class="table-responsive">
+            <table class="portal-table">
+              <thead>
+                <tr>
+                  <th>Doctor</th>
+                  <th>Speciality</th>
+                  <th>Experience</th>
+                  <th>Contact Phone</th>
+                  <th>Consultation Fee</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="portal-doctor-tbody">
+                <!-- Rendered dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BOOKING MODAL -->
+    <div class="modal-overlay hidden" id="booking-modal">
+      <div class="modal-box">
+        <div class="modal-header">
+          <div class="modal-doctor-snippet">
+            <div class="snippet-avatar" id="modal-doc-avatar"><i class="fa-solid fa-user-doctor"></i></div>
+            <div>
+              <h3 id="modal-doc-name">Dr. Name</h3>
+              <p id="modal-doc-spec">Speciality • Experience</p>
+              <p class="snippet-phone" id="modal-doc-phone"><i class="fa-solid fa-phone"></i> Clinic Contact:
+                <strong>+91 98261 45890</strong>
+              </p>
+            </div>
+          </div>
+          <button class="modal-close" id="modal-close-btn">&times;</button>
+        </div>
+
+        <div class="modal-body">
+          <form id="appointment-form">
+            <input type="hidden" id="form-doc-id">
+
+            <!-- Step 1: Select Date & Time Slot -->
+            <div class="modal-step-header">
+              <span class="step-badge">1</span>
+              <h4>Choose Date & Available Slot</h4>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="booking-date">Appointment Date *</label>
+                <input type="date" id="booking-date" required>
+              </div>
+              <div class="form-group">
+                <label>Consultation Fee</label>
+                <div class="fee-display" id="modal-doc-fee">₹500</div>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Available Time Slots *</label>
+              <div class="slots-container" id="time-slots">
+                <label class="slot-item"><input type="radio" name="time-slot" value="09:30 AM" required><span>09:30
+                    AM</span></label>
+                <label class="slot-item"><input type="radio" name="time-slot" value="10:30 AM"><span>10:30
+                    AM</span></label>
+                <label class="slot-item"><input type="radio" name="time-slot" value="11:30 AM"><span>11:30
+                    AM</span></label>
+                <label class="slot-item"><input type="radio" name="time-slot" value="02:00 PM"><span>02:00
+                    PM</span></label>
+                <label class="slot-item"><input type="radio" name="time-slot" value="03:30 PM"><span>03:30
+                    PM</span></label>
+                <label class="slot-item"><input type="radio" name="time-slot" value="05:00 PM"><span>05:00
+                    PM</span></label>
+                <label class="slot-item"><input type="radio" name="time-slot" value="06:30 PM"><span>06:30
+                    PM</span></label>
+              </div>
+            </div>
+
+            <!-- Step 2: Patient Information -->
+            <div class="modal-step-header">
+              <span class="step-badge">2</span>
+              <h4>Patient Information</h4>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="patient-name">Patient Full Name *</label>
+                <input type="text" id="patient-name" placeholder="e.g. Ramesh Rathore" required>
+              </div>
+              <div class="form-group">
+                <label for="patient-phone">Contact Phone *</label>
+                <input type="tel" id="patient-phone" placeholder="e.g. 7999510832" required>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="patient-email">Email Address *</label>
+                <input type="email" id="patient-email" placeholder="e.g. patient@example.com" required>
+              </div>
+              <div class="form-group">
+                <label for="patient-age">Age & Gender *</label>
+                <div class="dual-inputs">
+                  <input type="number" id="patient-age" placeholder="Age" min="1" max="120" required>
+                  <select id="patient-gender" required>
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
+                    <option value="Other">Other</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="patient-symptoms">Symptoms / Reason for Consultation *</label>
+              <textarea id="patient-symptoms" rows="2"
+                placeholder="Describe symptoms or reasons (e.g. Routine checkup, chest pain, fever)..."
+                required></textarea>
+            </div>
+
+            <!-- Step 3: Online Payment via UPI -->
+            <div class="modal-step-header">
+              <span class="step-badge">3</span>
+              <h4>Consultation Fee Payment</h4>
+            </div>
+
+            <div class="pay-method-selector">
+              <label class="pay-method-card active" id="label-pay-upi">
+                <input type="radio" name="booking-pay-method" value="UPI" checked>
+                <div class="pay-card-content">
+                  <div class="pay-card-top">
+                    <div class="pay-icon-name">
+                      <i class="fa-solid fa-qrcode pay-icon-upi"></i>
+                      <strong>Instant Online UPI Payment</strong>
+                    </div>
+                    <span class="upi-recommend-tag">Recommended</span>
+                  </div>
+                  <p>Pay instantly with Google Pay, PhonePe, Paytm, BHIM or any UPI ID</p>
+                </div>
+              </label>
+
+              <label class="pay-method-card" id="label-pay-clinic">
+                <input type="radio" name="booking-pay-method" value="Clinic">
+                <div class="pay-card-content">
+                  <div class="pay-card-top">
+                    <div class="pay-icon-name">
+                      <i class="fa-solid fa-hospital-user pay-icon-clinic"></i>
+                      <strong>Pay at Hospital / Clinic Counter</strong>
+                    </div>
+                    <span class="pay-cash-tag">Pay Later</span>
+                  </div>
+                  <p>Pay cash or card at the clinic desk upon arrival</p>
+                </div>
+              </label>
+            </div>
+
+            <!-- Dynamic UPI Online Payment Box -->
+            <div class="upi-box" id="upi-box">
+              <div class="upi-top-bar">
+                <div class="upi-fee-row">
+                  <span>Total Consultation Fee:</span>
+                  <strong class="upi-highlight-amount" id="upi-fee-amount">₹750</strong>
+                </div>
+                <span class="upi-security-note"><i class="fa-solid fa-shield-halved"></i> 256-Bit Encrypted UPI</span>
+              </div>
+
+              <!-- UPI App Selectors -->
+              <div class="upi-app-pills">
+                <button type="button" class="upi-app-pill active" data-app="qr">
+                  <i class="fa-solid fa-qrcode"></i> Scan QR
+                </button>
+                <button type="button" class="upi-app-pill" data-app="gpay">
+                  <i class="fa-brands fa-google-pay"></i> GPay
+                </button>
+                <button type="button" class="upi-app-pill" data-app="phonepe">
+                  <i class="fa-solid fa-mobile-screen"></i> PhonePe
+                </button>
+                <button type="button" class="upi-app-pill" data-app="paytm">
+                  <i class="fa-solid fa-wallet"></i> Paytm
+                </button>
+              </div>
+
+              <!-- UPI QR & VPA Section -->
+              <div class="upi-interactive-body">
+                <div class="upi-qr-column">
+                  <div class="qr-container" id="qr-container">
+                    <!-- Generated dynamically via doctor-app.js -->
+                  </div>
+                  <div class="qr-helper-text">
+                    <i class="fa-solid fa-camera"></i> Scan with any UPI app
+                  </div>
+                </div>
+
+                <div class="upi-vpa-column">
+                  <label for="upi-vpa-input">Or Enter UPI ID / Mobile Number:</label>
+                  <div class="upi-vpa-input-group">
+                    <input type="text" id="upi-vpa-input" value="rathorebhuvi52@okaxis" placeholder="yourname@bank">
+                    <button type="button" class="btn btn-secondary btn-sm" id="btn-verify-vpa">
+                      <i class="fa-solid fa-check"></i> Verify
+                    </button>
+                  </div>
+                  <div class="vpa-status-box" id="vpa-status-box">
+                    <i class="fa-solid fa-circle-check"></i> Verified: <strong>DocCare Clinic (Bhuvi Rathore)</strong>
+                  </div>
+                  <div class="upi-utr-hint">
+                    <i class="fa-solid fa-bolt"></i> Instant booking confirmation upon payment
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="modal-footer">
+              <button type="button" class="btn btn-outline" id="btn-cancel-modal">Cancel</button>
+              <button type="submit" class="btn btn-primary" id="btn-confirm-booking">
+                <i class="fa-solid fa-lock"></i> Pay ₹<span id="btn-pay-amount">750</span> via UPI & Confirm
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- AUTHENTICATION MODAL (Patient Login / Register - Strict Security) -->
+    <div class="modal-overlay hidden" id="auth-modal">
+      <div class="modal-box modal-box-sm">
+        <div class="modal-header">
+          <h3 id="auth-modal-title"><i class="fa-solid fa-lock" style="color: var(--primary);"></i> Patient Sign In</h3>
+          <button class="modal-close" id="auth-close-btn">&times;</button>
+        </div>
+        <div class="modal-body">
+          <!-- Context notice shown when opened from clicking Book Visit -->
+          <div id="auth-context-notice" class="auth-notice hidden">
+            <i class="fa-solid fa-shield-halved"></i>
+            <span id="auth-context-text">Authentication required to schedule an appointment.</span>
+          </div>
+
+          <!-- Validation Error Alert -->
+          <div id="auth-error-alert" class="auth-alert hidden">
+            <i class="fa-solid fa-circle-exclamation"></i>
+            <span id="auth-error-text">Invalid credentials.</span>
+          </div>
+
+          <div class="auth-tabs">
+            <button class="auth-tab active" id="tab-login" type="button"><i
+                class="fa-solid fa-arrow-right-to-bracket"></i> Sign In</button>
+            <button class="auth-tab" id="tab-register" type="button"><i class="fa-solid fa-user-plus"></i> Register
+              Patient</button>
+          </div>
+
+          <form id="auth-form" novalidate>
+            <div class="form-group" id="group-name" style="display: none;">
+              <label for="auth-name">Full Name *</label>
+              <input type="text" id="auth-name" placeholder="e.g. Bhuvi Rathore">
+            </div>
+            <div class="form-group" id="group-phone" style="display: none;">
+              <label for="auth-phone">Mobile Phone (10 Digits) *</label>
+              <input type="tel" id="auth-phone" placeholder="e.g. 7999510832" maxlength="10">
+            </div>
+            <div class="form-group">
+              <label for="auth-email">Email Address *</label>
+              <input type="email" id="auth-email" placeholder="e.g. user@example.com" required>
+            </div>
+            <div class="form-group">
+              <label for="auth-password">Password (Min 6 Characters) *</label>
+              <input type="password" id="auth-password" placeholder="••••••••" required minlength="6">
+            </div>
+            <div class="form-group" id="group-confirm-password" style="display: none;">
+              <label for="auth-confirm-password">Confirm Password *</label>
+              <input type="password" id="auth-confirm-password" placeholder="Re-enter password">
+            </div>
+            <button type="submit" class="btn btn-primary btn-block" id="auth-submit-btn">
+              <i class="fa-solid fa-lock-open"></i> Sign In to Proceed
+            </button>
+          </form>
+
+          <div class="auth-demo-hint">
+            <div class="demo-hint-title"><i class="fa-solid fa-key"></i> Quick Demo Patient Account:</div>
+            <div class="demo-hint-details">
+              <span><strong>rathorebhuvi52@gmail.com</strong> (pw: password123)</span>
+              <button type="button" class="auth-demo-btn" id="btn-fill-demo-login">Auto-Fill</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BOOKING SUCCESS MODAL -->
+    <div class="modal-overlay hidden" id="success-modal">
+      <div class="modal-box modal-box-sm text-center">
+        <div class="success-icon-wrap">
+          <i class="fa-solid fa-circle-check"></i>
+        </div>
+        <h2>Appointment Confirmed!</h2>
+        <p class="success-subtext">Your doctor appointment has been successfully scheduled.</p>
+
+        <div class="receipt-card" id="receipt-card">
+          <div class="receipt-row">
+            <span>Appointment ID:</span>
+            <strong id="receipt-id">#APT-84920</strong>
+          </div>
+          <div class="receipt-row">
+            <span>Doctor:</span>
+            <strong id="receipt-doc">Dr. Rajesh Sharma</strong>
+          </div>
+          <div class="receipt-row">
+            <span>Date & Time:</span>
+            <strong id="receipt-datetime">Tomorrow, 10:30 AM</strong>
+          </div>
+          <div class="receipt-row">
+            <span>Patient Name:</span>
+            <strong id="receipt-patient">Ramesh Rathore</strong>
+          </div>
+          <div class="receipt-row">
+            <span>Payment Method:</span>
+            <strong id="receipt-payment" style="color: #10b981;"><i class="fa-solid fa-circle-check"></i> Online UPI
+              (Paid)</strong>
+          </div>
+          <div class="receipt-row" id="receipt-utr-row">
+            <span>UPI Ref / Transaction ID:</span>
+            <strong id="receipt-utr">UPI/849204918231</strong>
+          </div>
+          <div class="receipt-row">
+            <span>Consultation Fee:</span>
+            <strong id="receipt-fee" class="receipt-price">₹600</strong>
+          </div>
+        </div>
+
+        <div class="success-actions">
+          <button class="btn btn-primary btn-block" id="btn-close-success">
+            <i class="fa-solid fa-calendar-days"></i> View in My Appointments
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- LOGOUT CONFIRMATION MODAL -->
+    <div class="modal-overlay hidden" id="logout-modal">
+      <div class="modal-box modal-box-sm text-center">
+        <div
+          style="width: 64px; height: 64px; border-radius: 50%; background: #fef2f2; color: #dc2626; display: flex; align-items: center; justify-content: center; font-size: 1.8rem; margin: 0 auto 1.25rem;">
+          <i class="fa-solid fa-arrow-right-from-bracket"></i>
+        </div>
+        <h3 style="font-size: 1.4rem; margin-bottom: 0.5rem; color: #0f172a;">Confirm Sign Out</h3>
+        <p style="color: var(--text-muted); font-size: 0.95rem; line-height: 1.5; margin-bottom: 1.5rem;">
+          Are you sure you want to log out of your DocCare account? Your active doctor booking session will be closed
+          and the directory will be protected.
+        </p>
+        <div style="display: flex; gap: 0.75rem; justify-content: center;">
+          <button type="button" class="btn btn-outline" id="btn-cancel-logout">Cancel</button>
+          <button type="button" class="btn btn-primary" id="btn-confirm-logout"
+            style="background: #dc2626; border-color: #dc2626;">
+            <i class="fa-solid fa-arrow-right-from-bracket"></i> Yes, Log Out
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+      <div class="container footer-flex">
+        <div class="footer-left">
+          <div class="brand-text">Doc<span>Care</span></div>
+          <p>A full-stack Doctor Appointment Booking System built by <strong>Bhuvi Rathore</strong> using the MERN
+            stack.</p>
+        </div>
+        <div class="footer-links">
+          <a href="index.html">Portfolio Home</a>
+          <a href="index.html#projects">Featured Projects</a>
+          <a href="index.html#contact">Contact Bhuvi</a>
+          <a href="mailto:rathorebhuvi52@gmail.com">rathorebhuvi52@gmail.com</a>
+        </div>
+      </div>
+      <div class="container text-center footer-copy">
+        &copy; 2026 DocCare • Built with MERN Stack Principles • Bhuvi Rathore
+      </div>
+    </footer>
+
+  </div> <!-- End #app-site-content -->
+
+  <!-- Main JavaScript File (v2.8 cache-bust) -->
+  <script src="doctor-app.js?v=2.8"></script>
+</body>
+
+</html>

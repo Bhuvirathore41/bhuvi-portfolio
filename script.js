@@ -60,8 +60,12 @@ document.addEventListener('DOMContentLoaded', () => {
   const themeIcon = document.getElementById('theme-icon');
   const body = document.body;
 
-  // Retrieve saved theme or default to 'dark'
-  const savedTheme = localStorage.getItem('portfolio-theme') || 'dark';
+  // Retrieve saved theme or default to 'dark' for the flagship dark gradient showcase
+  let savedTheme = localStorage.getItem('portfolio-theme-v2');
+  if (!savedTheme) {
+    savedTheme = 'dark';
+    localStorage.setItem('portfolio-theme-v2', 'dark');
+  }
   applyTheme(savedTheme);
 
   if (themeToggle) {
@@ -69,6 +73,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const currentTheme = body.getAttribute('data-theme') || 'dark';
       const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
       applyTheme(newTheme);
+      localStorage.setItem('portfolio-theme-v2', newTheme);
       showToast(`Switched to ${newTheme === 'dark' ? 'Dark' : 'Light'} Mode`);
     });
   }
@@ -85,10 +90,6 @@ document.addEventListener('DOMContentLoaded', () => {
         themeIcon.classList.remove('fa-moon');
         themeIcon.classList.add('fa-sun');
       }
-    }
-
-    if (typeof applyCustomBgOverlay === 'function') {
-      applyCustomBgOverlay();
     }
   }
 
@@ -196,6 +197,40 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  // --------------------------------------------------------------------------
+  // 6. Flagship Project Showcase Filtering Logic
+  // --------------------------------------------------------------------------
+  const showcaseTabs = document.querySelectorAll('.showcase-tab');
+  const projectCards = document.querySelectorAll('.projects-grid .project-card');
+
+  if (showcaseTabs.length > 0 && projectCards.length > 0) {
+    showcaseTabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        const filter = tab.getAttribute('data-filter');
+
+        // Update active tab state
+        showcaseTabs.forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+
+        // Filter project cards with smooth entrance animation
+        projectCards.forEach(card => {
+          const cardCategory = card.getAttribute('data-showcase');
+
+          if (filter === 'all' || cardCategory === filter) {
+            card.classList.remove('is-hidden');
+            // Retrigger smooth entry keyframe
+            card.classList.remove('is-animating');
+            void card.offsetWidth; // Force CSS reflow
+            card.classList.add('is-animating');
+          } else {
+            card.classList.add('is-hidden');
+            card.classList.remove('is-animating');
+          }
+        });
+      });
+    });
+  }
+
 });
 
 // ----------------------------------------------------------------------------
@@ -249,51 +284,42 @@ function fallbackCopy(text, successMessage) {
 }
 
 // ----------------------------------------------------------------------------
-// 7. Dynamic Custom Background Image Detector & Theme Adapter
+// 9. Certificate Lightbox / Modal Handlers
 // ----------------------------------------------------------------------------
-let activeBackgroundImageUrl = null;
-
-function detectCustomBackgroundImage() {
-  const bgElement = document.getElementById('custom-bg-image');
-  if (!bgElement) return;
-
-  const candidateNames = [
-    'background.jpg',
-    'background.jpeg',
-    'background.png',
-    'background.webp',
-    'bg.jpg',
-    'bg.png',
-    'bg.jpeg'
-  ];
-
-  for (const name of candidateNames) {
-    const testImg = new Image();
-    testImg.src = name;
-    testImg.onload = function() {
-      if (!activeBackgroundImageUrl) {
-        activeBackgroundImageUrl = name;
-        applyCustomBgOverlay();
-      }
-    };
+window.openCertModal = function(type) {
+  const modal = document.getElementById('cert-modal');
+  if (modal) {
+    modal.style.display = 'flex';
+    document.body.style.overflow = 'hidden';
   }
-}
+};
 
-function applyCustomBgOverlay() {
-  const bgElement = document.getElementById('custom-bg-image');
-  if (!bgElement || !activeBackgroundImageUrl) return;
+window.closeCertModal = function() {
+  const modal = document.getElementById('cert-modal');
+  if (modal) {
+    modal.style.display = 'none';
+    document.body.style.overflow = '';
+  }
+};
 
-  const isLight = document.body.getAttribute('data-theme') === 'light';
-  const overlay = isLight
-    ? 'linear-gradient(to bottom, rgba(248, 250, 252, 0.88), rgba(248, 250, 252, 0.94))'
-    : 'linear-gradient(to bottom, rgba(11, 15, 25, 0.88), rgba(11, 15, 25, 0.94))';
+document.addEventListener('DOMContentLoaded', () => {
+  const btnCloseCert = document.getElementById('btn-close-cert-modal');
+  if (btnCloseCert) {
+    btnCloseCert.addEventListener('click', window.closeCertModal);
+  }
 
-  bgElement.style.backgroundImage = `${overlay}, url('${activeBackgroundImageUrl}')`;
-}
+  const certModal = document.getElementById('cert-modal');
+  if (certModal) {
+    certModal.addEventListener('click', (e) => {
+      if (e.target === certModal) {
+        window.closeCertModal();
+      }
+    });
+  }
 
-// Run on page load
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', detectCustomBackgroundImage);
-} else {
-  detectCustomBackgroundImage();
-}
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      window.closeCertModal();
+    }
+  });
+});
