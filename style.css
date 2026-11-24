@@ -570,55 +570,56 @@ button, input, textarea {
   margin-bottom: 1.5rem;
 }
 
-/* Avatar / Ring */
-.hero-avatar-wrapper {
-  margin-bottom: 1.75rem;
+/* Hero Avatar & Name Row (Small circle beside name) */
+.hero-name-row {
+  display: flex;
+  align-items: center;
+  gap: 1.15rem;
+  margin-bottom: 0.65rem;
+  flex-wrap: wrap;
 }
 
-.avatar-ring {
-  width: 100px;
-  height: 100px;
+.hero-avatar-circle {
+  width: 68px;
+  height: 68px;
   border-radius: 50%;
-  padding: 4px;
+  padding: 3px;
   background: var(--accent-gradient);
-  box-shadow: var(--shadow-glow);
+  box-shadow: 0 0 22px rgba(168, 85, 247, 0.55), 0 4px 14px rgba(0, 0, 0, 0.4);
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  animation: float 4s ease-in-out infinite, avatarGlowPulse 4s ease-in-out infinite alternate;
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
 }
 
-@keyframes avatarGlowPulse {
-  0% {
-    box-shadow: 0 0 25px rgba(168, 85, 247, 0.4), 0 0 50px rgba(99, 102, 241, 0.2);
-  }
-  100% {
-    box-shadow: 0 0 35px rgba(56, 189, 248, 0.5), 0 0 65px rgba(168, 85, 247, 0.35);
-  }
+.hero-avatar-circle:hover {
+  transform: scale(1.08) rotate(3deg);
+  box-shadow: 0 0 30px rgba(168, 85, 247, 0.8), 0 6px 20px rgba(0, 0, 0, 0.6);
 }
 
-.avatar-inner {
+.hero-avatar-img {
   width: 100%;
   height: 100%;
   border-radius: 50%;
-  background: var(--bg-secondary);
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  object-fit: cover;
+  object-position: center 20%;
+  display: block;
 }
 
-.avatar-initials {
-  font-family: 'Outfit', sans-serif;
-  font-size: 2.2rem;
-  font-weight: 800;
-  background: var(--accent-text-gradient);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
+.hero-name-row .hero-title {
+  margin-bottom: 0;
 }
 
-@keyframes float {
-  0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-8px); }
+@media (max-width: 480px) {
+  .hero-avatar-circle {
+    width: 54px;
+    height: 54px;
+    padding: 2.5px;
+  }
+  .hero-name-row {
+    gap: 0.85rem;
+  }
 }
 
 /* Hero Name: Prominently In Front & Center */
@@ -3514,6 +3515,10 @@ button, input, textarea {
 }
 
 /* Hero Section */
+[data-theme="light"] .hero-avatar-circle {
+  background: linear-gradient(135deg, #7c3aed, #4f46e5) !important;
+  box-shadow: 0 4px 20px rgba(124, 58, 237, 0.35) !important;
+}
 [data-theme="light"] .hero-title {
   color: #0f172a !important;
 }
