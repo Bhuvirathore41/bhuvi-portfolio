@@ -398,15 +398,18 @@ button, input, textarea {
   left: 0;
   right: 0;
   height: var(--nav-height);
-  background: rgba(11, 15, 25, 0.8);
-  backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
-  border-bottom: 1px solid var(--border-color);
+  background: rgba(4, 2, 12, 0.88);
+  backdrop-filter: blur(24px) saturate(200%);
+  -webkit-backdrop-filter: blur(24px) saturate(200%);
+  border-bottom: 1px solid rgba(168, 85, 247, 0.35);
+  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.9), 0 1px 18px rgba(168, 85, 247, 0.25);
   z-index: 1000;
   transition: all var(--transition-normal);
 }
 [data-theme="light"] .navbar {
-  background: rgba(255, 255, 255, 0.85);
+  background: rgba(255, 255, 255, 0.9);
+  border-bottom-color: rgba(99, 102, 241, 0.2);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
 }
 
 .nav-container {
@@ -417,74 +420,107 @@ button, input, textarea {
 }
 
 .brand-logo {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 0.75rem;
-  font-family: 'Outfit', sans-serif;
+  gap: 0.65rem;
+  font-family: var(--font-display);
   font-weight: 700;
   font-size: 1.25rem;
+  text-decoration: none;
+  color: #ffffff;
+  letter-spacing: -0.01em;
+  transition: transform var(--transition-fast);
+  flex-shrink: 0;
+}
+.brand-logo:hover {
+  transform: scale(1.02);
 }
 
 .logo-box {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 38px;
-  height: 38px;
+  width: 36px;
+  height: 36px;
   background: var(--accent-gradient);
   color: #ffffff;
   border-radius: 10px;
   font-weight: 800;
-  font-size: 1rem;
-  box-shadow: 0 4px 12px var(--primary-glow);
+  font-size: 0.92rem;
+  box-shadow: 0 0 15px rgba(168, 85, 247, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.3);
 }
 
+.logo-text {
+  font-family: var(--font-display);
+  font-weight: 700;
+  color: #ffffff;
+}
 .logo-text span {
-  color: var(--primary);
+  color: var(--primary-bright);
 }
 
 .nav-list {
   display: flex;
   align-items: center;
-  gap: 1.75rem;
+  gap: 0.55rem;
   list-style: none;
+  margin: 0;
+  padding: 0;
 }
 
 .nav-link {
-  font-size: 0.92rem;
-  font-weight: 500;
-  color: var(--text-muted);
-  display: flex;
+  font-family: var(--font-display);
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: #cbd5e1;
+  display: inline-flex;
   align-items: center;
   gap: 0.4rem;
   position: relative;
-  padding: 0.4rem 0;
+  padding: 0.45rem 0.75rem;
+  border-radius: var(--radius-full);
+  border: 1px solid transparent;
+  transition: all var(--transition-fast);
+  text-decoration: none;
+  white-space: nowrap;
 }
 .nav-link i {
-  font-size: 0.85rem;
-  opacity: 0.7;
+  font-size: 0.8rem;
+  color: #c084fc;
+  transition: transform var(--transition-fast);
 }
-.nav-link:hover, .nav-link.active {
-  color: var(--text-main);
+.nav-link:hover {
+  color: #ffffff;
+  background: rgba(168, 85, 247, 0.18);
+  border-color: rgba(168, 85, 247, 0.35);
 }
-.nav-link.active::after {
-  content: '';
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  width: 100%;
-  height: 2px;
-  background: var(--accent-gradient);
-  border-radius: 2px;
+.nav-link:hover i {
+  transform: translateY(-1px);
+  color: #ffffff;
+}
+.nav-link.active {
+  color: #ffffff;
+  background: rgba(168, 85, 247, 0.28);
+  border: 1px solid rgba(168, 85, 247, 0.55);
+  box-shadow: 0 0 18px rgba(168, 85, 247, 0.4);
+}
+.nav-link.active i {
+  color: #ffffff;
 }
 
 .nav-actions {
   display: flex;
   align-items: center;
-  gap: 0.85rem;
+  gap: 0.75rem;
+  flex-shrink: 0;
 }
 
 .mobile-toggle {
+  display: none;
+}
+
+.nav-overlay {
   display: none;
 }
 
@@ -2345,20 +2381,70 @@ button, input, textarea {
   }
 }
 
-@media (max-width: 768px) {
+/* Intermediate Laptops & Tablets (Nav links compact) */
+@media (max-width: 1220px) and (min-width: 993px) {
+  .nav-list {
+    gap: 0.35rem;
+  }
+  .nav-link {
+    font-size: 0.8rem;
+    padding: 0.4rem 0.55rem;
+    gap: 0.3rem;
+  }
+  .nav-cta {
+    padding: 0.45rem 0.95rem;
+    font-size: 0.84rem;
+  }
+  .brand-logo {
+    font-size: 1.15rem;
+  }
+}
+
+/* Tablet & Mobile Nav Drawer (Clean Modern Responsive Drawer) */
+@media (max-width: 992px) {
+  .mobile-toggle {
+    display: inline-flex;
+  }
+  .nav-cta {
+    display: none;
+  }
+  .nav-overlay {
+    display: block;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(3, 1, 10, 0.7);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    z-index: 998;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--transition-normal);
+  }
+  .nav-overlay.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
   .nav-menu {
     position: fixed;
     top: var(--nav-height);
     left: 0;
     width: 100%;
-    background: var(--bg-secondary);
-    border-bottom: 1px solid var(--border-color);
-    padding: 1.5rem 2rem;
-    box-shadow: var(--shadow-lg);
-    transform: translateY(-120%);
+    background: rgba(8, 4, 20, 0.96);
+    backdrop-filter: blur(28px) saturate(200%);
+    -webkit-backdrop-filter: blur(28px) saturate(200%);
+    border-bottom: 1px solid rgba(168, 85, 247, 0.4);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.95), 0 0 35px rgba(168, 85, 247, 0.35);
+    padding: 1.25rem 1.5rem 1.75rem;
+    transform: translateY(-130%);
     opacity: 0;
-    transition: all var(--transition-normal);
+    transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
     pointer-events: none;
+    max-height: calc(100vh - var(--nav-height));
+    overflow-y: auto;
+    z-index: 999;
   }
   .nav-menu.open {
     transform: translateY(0);
@@ -2367,15 +2453,29 @@ button, input, textarea {
   }
   .nav-list {
     flex-direction: column;
-    align-items: flex-start;
-    gap: 1.25rem;
+    align-items: stretch;
+    gap: 0.65rem;
+    width: 100%;
   }
-  .nav-cta {
-    display: none;
+  .nav-link {
+    font-size: 0.95rem;
+    padding: 0.75rem 1.15rem;
+    width: 100%;
+    border-radius: var(--radius-md);
+    border: 1px solid rgba(168, 85, 247, 0.15);
+    background: rgba(255, 255, 255, 0.02);
   }
-  .mobile-toggle {
-    display: inline-flex;
+  .nav-link:hover {
+    background: rgba(168, 85, 247, 0.2);
+    border-color: rgba(168, 85, 247, 0.45);
   }
+  .nav-link.active {
+    background: rgba(168, 85, 247, 0.28);
+    border-color: rgba(168, 85, 247, 0.6);
+  }
+}
+
+@media (max-width: 768px) {
 
   .projects-grid {
     grid-template-columns: 1fr;

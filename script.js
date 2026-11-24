@@ -94,39 +94,75 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // --------------------------------------------------------------------------
-  // 3. Mobile Navigation Menu Toggle
+  // 3. Mobile Navigation Menu Toggle & Overlay
   // --------------------------------------------------------------------------
   const mobileToggle = document.getElementById('mobile-toggle');
   const navMenu = document.getElementById('nav-menu');
   const menuIcon = document.getElementById('menu-icon');
+  const navOverlay = document.getElementById('nav-overlay');
+
+  function closeMobileNav() {
+    if (navMenu) navMenu.classList.remove('open');
+    if (navOverlay) navOverlay.classList.remove('open');
+    if (mobileToggle) mobileToggle.setAttribute('aria-expanded', 'false');
+    if (menuIcon) menuIcon.className = 'fa-solid fa-bars';
+  }
+
+  function openMobileNav() {
+    if (navMenu) navMenu.classList.add('open');
+    if (navOverlay) navOverlay.classList.add('open');
+    if (mobileToggle) mobileToggle.setAttribute('aria-expanded', 'true');
+    if (menuIcon) menuIcon.className = 'fa-solid fa-xmark';
+  }
 
   if (mobileToggle && navMenu) {
-    mobileToggle.addEventListener('click', () => {
-      const isOpen = navMenu.classList.toggle('open');
-      if (menuIcon) {
-        menuIcon.className = isOpen ? 'fa-solid fa-xmark' : 'fa-solid fa-bars';
+    mobileToggle.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const isOpen = navMenu.classList.contains('open');
+      if (isOpen) {
+        closeMobileNav();
+      } else {
+        openMobileNav();
       }
     });
 
     // Close mobile menu on clicking any navigation link
     document.querySelectorAll('.nav-link').forEach(link => {
-      link.addEventListener('click', () => {
-        navMenu.classList.remove('open');
-        if (menuIcon) {
-          menuIcon.className = 'fa-solid fa-bars';
-        }
-      });
+      link.addEventListener('click', closeMobileNav);
+    });
+
+    // Close on clicking backdrop overlay
+    if (navOverlay) {
+      navOverlay.addEventListener('click', closeMobileNav);
+    }
+
+    // Close on Escape key press
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && navMenu.classList.contains('open')) {
+        closeMobileNav();
+      }
     });
   }
 
   // --------------------------------------------------------------------------
-  // 4. Active Navigation State on Scroll
+  // 4. Active Navigation State on Scroll (Accurate Scrollspy)
   // --------------------------------------------------------------------------
   const sections = document.querySelectorAll('section[id]');
   const navLinks = document.querySelectorAll('.nav-link');
 
   function highlightNavigation() {
-    const scrollY = window.pageYOffset + 140;
+    const scrollY = window.pageYOffset + 120;
+    const isAtBottom = (window.innerHeight + window.pageYOffset) >= (document.documentElement.scrollHeight - 60);
+
+    if (isAtBottom) {
+      navLinks.forEach(link => {
+        link.classList.remove('active');
+        if (link.getAttribute('href') === '#contact') {
+          link.classList.add('active');
+        }
+      });
+      return;
+    }
 
     sections.forEach(section => {
       const sectionHeight = section.offsetHeight;
@@ -144,7 +180,8 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  window.addEventListener('scroll', highlightNavigation);
+  window.addEventListener('scroll', highlightNavigation, { passive: true });
+  highlightNavigation();
 
   // --------------------------------------------------------------------------
   // 5. Contact Form Handler (Direct Mailto / Interactive Feedback)
