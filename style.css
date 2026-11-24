@@ -3357,4 +3357,561 @@ button, input, textarea {
   border: 1px solid rgba(255, 255, 255, 0.15);
 }
 
+/* ==========================================================================
+   LIGHT MODE: HIGH-CONTRAST CRISP WHITE BACKGROUND & BLACK TYPOGRAPHY
+   ========================================================================== */
+[data-theme="light"] body {
+  background-color: #f8fafc !important;
+  background-image: 
+    radial-gradient(ellipse 90% 60% at 50% -10%, rgba(192, 132, 252, 0.18), transparent 70%),
+    radial-gradient(ellipse 70% 50% at 85% 30%, rgba(168, 85, 247, 0.12), transparent 60%),
+    radial-gradient(ellipse 70% 50% at 15% 65%, rgba(147, 51, 234, 0.12), transparent 60%),
+    radial-gradient(ellipse 80% 60% at 50% 100%, rgba(216, 180, 254, 0.22), transparent 70%) !important;
+  color: #0f172a !important;
+}
+
+/* Hide / Soften dark-mode effects */
+[data-theme="light"] .glow-orb {
+  opacity: 0.1 !important;
+}
+[data-theme="light"] .bg-grid-pattern {
+  opacity: 0.04 !important;
+  background-image: radial-gradient(#6d28d9 1px, transparent 1px) !important;
+}
+[data-theme="light"] .project-card::before,
+[data-theme="light"] .exp-card::before,
+[data-theme="light"] .about-card::before,
+[data-theme="light"] .skill-category-card::before,
+[data-theme="light"] .edu-card::before,
+[data-theme="light"] .achievement-card::before {
+  display: none !important;
+}
+
+/* Navbar in Light Mode */
+[data-theme="light"] .navbar {
+  background: rgba(255, 255, 255, 0.94) !important;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08) !important;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06) !important;
+}
+[data-theme="light"] .brand-logo .logo-text {
+  color: #0f172a !important;
+}
+[data-theme="light"] .brand-logo .logo-text span {
+  color: #7c3aed !important;
+}
+[data-theme="light"] .nav-link {
+  color: #475569 !important;
+}
+[data-theme="light"] .nav-link:hover {
+  color: #7c3aed !important;
+}
+[data-theme="light"] .nav-link.active {
+  color: #7c3aed !important;
+}
+[data-theme="light"] .nav-link.active::after {
+  background: #7c3aed !important;
+  box-shadow: 0 0 10px rgba(124, 58, 237, 0.6) !important;
+}
+[data-theme="light"] .nav-link i {
+  color: #7c3aed !important;
+}
+[data-theme="light"] .icon-btn {
+  background: #f1f5f9 !important;
+  border-color: #cbd5e1 !important;
+  color: #475569 !important;
+}
+[data-theme="light"] .icon-btn:hover {
+  background: #e2e8f0 !important;
+  color: #7c3aed !important;
+  box-shadow: 0 0 12px rgba(124, 58, 237, 0.3) !important;
+}
+[data-theme="light"] .nav-menu {
+  background: rgba(255, 255, 255, 0.98) !important;
+  border-bottom-color: rgba(0, 0, 0, 0.1) !important;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.12) !important;
+}
+[data-theme="light"] .nav-overlay {
+  background: rgba(15, 23, 42, 0.35) !important;
+}
+
+/* Headings & Typography */
+[data-theme="light"] h1,
+[data-theme="light"] h2,
+[data-theme="light"] h3,
+[data-theme="light"] h4,
+[data-theme="light"] h5,
+[data-theme="light"] h6 {
+  color: #0f172a !important;
+}
+[data-theme="light"] p,
+[data-theme="light"] li,
+[data-theme="light"] .project-description,
+[data-theme="light"] .edu-desc-text,
+[data-theme="light"] .achievement-summary-text,
+[data-theme="light"] .bullet-text,
+[data-theme="light"] .status-sub-text,
+[data-theme="light"] .score-scale,
+[data-theme="light"] .grade-label,
+[data-theme="light"] .cert-status-indicator {
+  color: #334155 !important;
+}
+[data-theme="light"] strong,
+[data-theme="light"] b,
+[data-theme="light"] .content-subheading,
+[data-theme="light"] .takeaways-heading {
+  color: #0f172a !important;
+}
+
+/* Hero Section */
+[data-theme="light"] .hero-title {
+  color: #0f172a !important;
+}
+[data-theme="light"] .purple-glow-text {
+  background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 60%, #4f46e5 100%) !important;
+  -webkit-background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  filter: none !important;
+  text-shadow: none !important;
+}
+[data-theme="light"] .hero-role-title {
+  color: #7c3aed !important;
+  text-shadow: none !important;
+}
+[data-theme="light"] .role-bracket {
+  color: #7c3aed !important;
+  text-shadow: none !important;
+}
+[data-theme="light"] .typing-prefix {
+  color: #475569 !important;
+}
+[data-theme="light"] .typing-text {
+  color: #7c3aed !important;
+}
+[data-theme="light"] .typing-cursor {
+  color: #7c3aed !important;
+}
+
+/* Pills & Badges in Hero */
+[data-theme="light"] .location-pill,
+[data-theme="light"] .contact-pill {
+  background: #ffffff !important;
+  border-color: #cbd5e1 !important;
+  color: #0f172a !important;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05) !important;
+}
+[data-theme="light"] .location-pill span,
+[data-theme="light"] .contact-text {
+  color: #0f172a !important;
+}
+[data-theme="light"] .contact-pill:hover {
+  border-color: #a855f7 !important;
+  box-shadow: 0 4px 18px rgba(124, 58, 237, 0.2) !important;
+}
+[data-theme="light"] .copy-inline-btn {
+  color: #64748b !important;
+}
+[data-theme="light"] .copy-inline-btn:hover {
+  color: #7c3aed !important;
+}
+[data-theme="light"] .bio-badge {
+  background: #f1f5f9 !important;
+  color: #334155 !important;
+  border-color: #cbd5e1 !important;
+}
+
+/* Section Headers */
+[data-theme="light"] .section-title {
+  background: linear-gradient(135deg, #0f172a 0%, #334155 100%) !important;
+  -webkit-background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  filter: none !important;
+}
+[data-theme="light"] .section-subtitle {
+  color: #64748b !important;
+}
+[data-theme="light"] .section-tag {
+  background: rgba(168, 85, 247, 0.1) !important;
+  color: #7c3aed !important;
+  border-color: rgba(168, 85, 247, 0.35) !important;
+  box-shadow: none !important;
+}
+[data-theme="light"] .section-line {
+  background: linear-gradient(90deg, #7c3aed, #a855f7) !important;
+  box-shadow: none !important;
+}
+
+/* Cards (Pure Crisp White in Light Mode) */
+[data-theme="light"] .project-card,
+[data-theme="light"] .about-card,
+[data-theme="light"] .stat-card,
+[data-theme="light"] .skill-category-card,
+[data-theme="light"] .edu-card,
+[data-theme="light"] .exp-card,
+[data-theme="light"] .achievement-card,
+[data-theme="light"] .contact-info-card,
+[data-theme="light"] .contact-form-panel {
+  background: #ffffff !important;
+  border: 1px solid rgba(0, 0, 0, 0.08) !important;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05), 0 1px 3px rgba(0, 0, 0, 0.03) !important;
+}
+[data-theme="light"] .project-card:hover,
+[data-theme="light"] .about-card:hover,
+[data-theme="light"] .stat-card:hover,
+[data-theme="light"] .skill-category-card:hover,
+[data-theme="light"] .edu-card:hover,
+[data-theme="light"] .exp-card:hover,
+[data-theme="light"] .achievement-card:hover,
+[data-theme="light"] .contact-info-card:hover {
+  border-color: rgba(124, 58, 237, 0.45) !important;
+  box-shadow: 0 14px 35px rgba(124, 58, 237, 0.12), 0 4px 12px rgba(0, 0, 0, 0.05) !important;
+}
+
+/* Stat Cards */
+[data-theme="light"] .stat-value {
+  color: #7c3aed !important;
+  text-shadow: none !important;
+}
+[data-theme="light"] .stat-label {
+  color: #0f172a !important;
+}
+[data-theme="light"] .stat-sub {
+  color: #64748b !important;
+}
+[data-theme="light"] .stat-icon {
+  background: rgba(124, 58, 237, 0.1) !important;
+  color: #7c3aed !important;
+}
+
+/* Experience & Education */
+[data-theme="light"] .exp-role,
+[data-theme="light"] .edu-degree {
+  color: #0f172a !important;
+}
+[data-theme="light"] .exp-company,
+[data-theme="light"] .edu-institution {
+  color: #7c3aed !important;
+}
+[data-theme="light"] .exp-location,
+[data-theme="light"] .edu-location {
+  color: #64748b !important;
+}
+[data-theme="light"] .edu-icon-badge,
+[data-theme="light"] .exp-icon-badge {
+  background: rgba(124, 58, 237, 0.1) !important;
+  color: #7c3aed !important;
+}
+[data-theme="light"] .year-badge {
+  background: rgba(124, 58, 237, 0.08) !important;
+  color: #7c3aed !important;
+  border-color: rgba(124, 58, 237, 0.25) !important;
+}
+[data-theme="light"] .edu-level-badge,
+[data-theme="light"] .exp-level-badge {
+  background: rgba(124, 58, 237, 0.08) !important;
+  color: #7c3aed !important;
+  border-color: rgba(124, 58, 237, 0.25) !important;
+}
+[data-theme="light"] .edu-divider {
+  background: #e2e8f0 !important;
+}
+[data-theme="light"] .edu-grade-box {
+  background: #f8fafc !important;
+  border: 1px solid #e2e8f0 !important;
+}
+[data-theme="light"] .score-number {
+  color: #7c3aed !important;
+  text-shadow: none !important;
+}
+[data-theme="light"] .subject-tag {
+  background: #f1f5f9 !important;
+  color: #334155 !important;
+  border-color: #cbd5e1 !important;
+}
+[data-theme="light"] .tech-tag {
+  background: rgba(124, 58, 237, 0.07) !important;
+  color: #6d28d9 !important;
+  border-color: rgba(124, 58, 237, 0.2) !important;
+}
+[data-theme="light"] .bullet-icon {
+  background: rgba(124, 58, 237, 0.1) !important;
+  color: #7c3aed !important;
+}
+
+/* Skills Section */
+[data-theme="light"] .cat-header h3 {
+  color: #0f172a !important;
+}
+[data-theme="light"] .skill-pill {
+  background: #f8fafc !important;
+  border-color: #cbd5e1 !important;
+  color: #1e293b !important;
+}
+[data-theme="light"] .skill-pill:hover {
+  background: #ffffff !important;
+  border-color: #7c3aed !important;
+  color: #7c3aed !important;
+  box-shadow: 0 4px 15px rgba(124, 58, 237, 0.18) !important;
+}
+
+/* Achievements & Certifications */
+[data-theme="light"] .achievement-title {
+  color: #0f172a !important;
+}
+[data-theme="light"] .achievement-subtitle {
+  color: #7c3aed !important;
+}
+[data-theme="light"] .cert-pill-highlight {
+  background: rgba(124, 58, 237, 0.1) !important;
+  color: #7c3aed !important;
+  border-color: rgba(124, 58, 237, 0.3) !important;
+  box-shadow: none !important;
+}
+[data-theme="light"] .cert-duration-pill {
+  background: #f1f5f9 !important;
+  color: #475569 !important;
+  border-color: #cbd5e1 !important;
+}
+[data-theme="light"] .cert-spec-list {
+  background: #f8fafc !important;
+  border: 1px solid #e2e8f0 !important;
+}
+[data-theme="light"] .cert-spec-item {
+  color: #334155 !important;
+}
+[data-theme="light"] .cert-spec-item strong {
+  color: #0f172a !important;
+}
+[data-theme="light"] .cert-spec-item i {
+  color: #7c3aed !important;
+}
+[data-theme="light"] .cert-link-callout-box {
+  background: rgba(124, 58, 237, 0.05) !important;
+  border: 1px solid rgba(124, 58, 237, 0.25) !important;
+}
+[data-theme="light"] .cert-link-title {
+  color: #0f172a !important;
+}
+[data-theme="light"] .cert-link-title i {
+  color: #7c3aed !important;
+}
+[data-theme="light"] .cert-direct-link-pill {
+  background: #ffffff !important;
+  color: #6d28d9 !important;
+  border-color: rgba(124, 58, 237, 0.35) !important;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05) !important;
+}
+[data-theme="light"] .cert-direct-link-pill:hover {
+  background: #f3e8ff !important;
+  border-color: #7c3aed !important;
+  color: #5b21b6 !important;
+}
+[data-theme="light"] .ach-tag {
+  background: rgba(124, 58, 237, 0.07) !important;
+  color: #6d28d9 !important;
+  border-color: rgba(124, 58, 237, 0.2) !important;
+}
+[data-theme="light"] .achievement-takeaways {
+  background: #f8fafc !important;
+  border: 1px solid #e2e8f0 !important;
+}
+[data-theme="light"] .takeaways-heading {
+  color: #0f172a !important;
+}
+[data-theme="light"] .takeaway-item strong {
+  color: #0f172a !important;
+}
+[data-theme="light"] .takeaway-item p {
+  color: #475569 !important;
+}
+[data-theme="light"] .takeaway-icon {
+  background: rgba(124, 58, 237, 0.1) !important;
+  color: #7c3aed !important;
+  border-color: rgba(124, 58, 237, 0.25) !important;
+}
+[data-theme="light"] .achievement-footer-bar {
+  border-top: 1px solid #e2e8f0 !important;
+}
+[data-theme="light"] .exp-cert-action-row {
+  border-top-color: #e2e8f0 !important;
+}
+
+/* Projects Section */
+[data-theme="light"] .showcase-controls {
+  background: #ffffff !important;
+  border: 1px solid #e2e8f0 !important;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05) !important;
+}
+[data-theme="light"] .showcase-tab {
+  color: #64748b !important;
+}
+[data-theme="light"] .showcase-tab:hover {
+  color: #0f172a !important;
+  background: #f1f5f9 !important;
+}
+[data-theme="light"] .showcase-tab.active {
+  background: #7c3aed !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 15px rgba(124, 58, 237, 0.35) !important;
+}
+[data-theme="light"] .project-category {
+  color: #7c3aed !important;
+}
+[data-theme="light"] .project-title {
+  color: #0f172a !important;
+}
+[data-theme="light"] .project-description {
+  color: #475569 !important;
+}
+[data-theme="light"] .highlight-item {
+  color: #334155 !important;
+}
+[data-theme="light"] .highlight-item i {
+  color: #7c3aed !important;
+}
+[data-theme="light"] .project-tech-stack span {
+  background: #f1f5f9 !important;
+  color: #334155 !important;
+  border-color: #cbd5e1 !important;
+}
+[data-theme="light"] .link-btn.code-link {
+  background: #f1f5f9 !important;
+  color: #0f172a !important;
+  border-color: #cbd5e1 !important;
+}
+[data-theme="light"] .link-btn.code-link:hover {
+  background: #e2e8f0 !important;
+  color: #0f172a !important;
+}
+
+/* Contact Section & Form */
+[data-theme="light"] .contact-heading {
+  color: #0f172a !important;
+}
+[data-theme="light"] .contact-desc {
+  color: #475569 !important;
+}
+[data-theme="light"] .contact-link-item {
+  background: #ffffff !important;
+  border-color: #e2e8f0 !important;
+  color: #0f172a !important;
+}
+[data-theme="light"] .contact-link-item strong {
+  color: #0f172a !important;
+}
+[data-theme="light"] .contact-link-item span {
+  color: #64748b !important;
+}
+[data-theme="light"] .contact-link-icon {
+  background: rgba(124, 58, 237, 0.1) !important;
+  color: #7c3aed !important;
+}
+[data-theme="light"] .contact-form-panel {
+  background: #ffffff !important;
+  border-color: #e2e8f0 !important;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05) !important;
+}
+[data-theme="light"] .form-header h3 {
+  color: #0f172a !important;
+}
+[data-theme="light"] .form-header p {
+  color: #64748b !important;
+}
+[data-theme="light"] .form-group label {
+  color: #1e293b !important;
+}
+[data-theme="light"] input[type="text"],
+[data-theme="light"] input[type="email"],
+[data-theme="light"] textarea {
+  background: #ffffff !important;
+  border-color: #cbd5e1 !important;
+  color: #0f172a !important;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.04) !important;
+}
+[data-theme="light"] input:focus,
+[data-theme="light"] textarea:focus {
+  border-color: #7c3aed !important;
+  box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.15) !important;
+}
+[data-theme="light"] input::placeholder,
+[data-theme="light"] textarea::placeholder {
+  color: #94a3b8 !important;
+}
+[data-theme="light"] .input-icon {
+  color: #94a3b8 !important;
+}
+
+/* Footer in Light Mode */
+[data-theme="light"] .footer {
+  background: #f8fafc !important;
+  border-top: 1px solid #e2e8f0 !important;
+}
+[data-theme="light"] .footer-name {
+  color: #0f172a !important;
+}
+[data-theme="light"] .footer-desc {
+  color: #64748b !important;
+}
+[data-theme="light"] .copyright {
+  color: #64748b !important;
+}
+[data-theme="light"] .footer-contacts-compact a,
+[data-theme="light"] .footer-contacts-compact span {
+  color: #64748b !important;
+}
+[data-theme="light"] .footer-divider {
+  background: #e2e8f0 !important;
+}
+[data-theme="light"] .back-to-top {
+  background: #ffffff !important;
+  border-color: #cbd5e1 !important;
+  color: #0f172a !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06) !important;
+}
+
+/* Modal in Light Mode */
+[data-theme="light"] .cert-modal-box {
+  background: #ffffff !important;
+  border: 1px solid #cbd5e1 !important;
+  box-shadow: 0 25px 70px rgba(0, 0, 0, 0.25) !important;
+}
+[data-theme="light"] .cert-modal-header {
+  border-bottom: 1px solid #e2e8f0 !important;
+}
+[data-theme="light"] .cert-modal-title {
+  color: #0f172a !important;
+}
+[data-theme="light"] .cert-modal-sub {
+  color: #64748b !important;
+}
+[data-theme="light"] .cert-modal-body {
+  background: #f8fafc !important;
+}
+[data-theme="light"] .cert-modal-close {
+  background: #f1f5f9 !important;
+  border-color: #cbd5e1 !important;
+  color: #0f172a !important;
+}
+
+/* Secondary & Outline Buttons */
+[data-theme="light"] .btn-secondary {
+  background: #f1f5f9 !important;
+  border-color: #cbd5e1 !important;
+  color: #0f172a !important;
+}
+[data-theme="light"] .btn-secondary:hover {
+  background: #e2e8f0 !important;
+  border-color: #7c3aed !important;
+  color: #6d28d9 !important;
+}
+[data-theme="light"] .btn-outline {
+  color: #0f172a !important;
+  border-color: #cbd5e1 !important;
+}
+[data-theme="light"] .btn-outline:hover {
+  border-color: #7c3aed !important;
+  color: #7c3aed !important;
+  background: rgba(124, 58, 237, 0.08) !important;
+}
+
+
 
