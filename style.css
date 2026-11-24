@@ -557,11 +557,11 @@ button, input, textarea {
 .hero-container {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: center;
   justify-content: center;
   width: 100%;
-  max-width: var(--container-max);
-  text-align: left;
+  max-width: 900px;
+  text-align: center;
   position: relative;
   z-index: 2;
 }
@@ -574,9 +574,11 @@ button, input, textarea {
 .hero-name-row {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 1.15rem;
   margin-bottom: 0.65rem;
   flex-wrap: wrap;
+  text-align: center;
 }
 
 .hero-avatar-circle {
@@ -643,8 +645,8 @@ button, input, textarea {
   min-height: 2.2rem;
   display: flex;
   align-items: center;
-  justify-content: flex-start;
-  text-align: left;
+  justify-content: center;
+  text-align: center;
 }
 
 .typing-text {
@@ -700,7 +702,7 @@ button, input, textarea {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: flex-start;
+  justify-content: center;
   gap: 1rem;
   margin-bottom: 2.2rem;
 }
@@ -751,7 +753,7 @@ button, input, textarea {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: flex-start;
+  justify-content: center;
   gap: 1rem;
   margin-bottom: 2.5rem;
 }
@@ -760,7 +762,7 @@ button, input, textarea {
 .hero-socials {
   display: flex;
   align-items: center;
-  justify-content: flex-start;
+  justify-content: center;
   gap: 0.85rem;
   margin-bottom: 3rem;
 }
