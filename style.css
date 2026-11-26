@@ -2529,14 +2529,44 @@ button, input, textarea {
 }
 
 @media (max-width: 768px) {
-
+  .container {
+    padding: 0 1.25rem;
+  }
+  .section {
+    padding: 3.5rem 0;
+  }
+  .section-title {
+    font-size: clamp(1.85rem, 5.5vw, 2.3rem);
+  }
+  .showcase-controls {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.65rem 0.85rem;
+    border-radius: var(--radius-lg);
+    width: 100%;
+  }
+  .showcase-tab {
+    padding: 0.45rem 0.85rem;
+    font-size: 0.82rem;
+    flex-grow: 1;
+    text-align: center;
+    justify-content: center;
+  }
   .projects-grid {
     grid-template-columns: 1fr;
+    gap: 1.75rem;
+  }
+  .project-content {
+    padding: 1.35rem 1.15rem;
+  }
+  .project-img-box {
+    height: 190px;
   }
   .about-stats-grid {
     grid-template-columns: 1fr 1fr;
   }
-
   .edu-top-row {
     flex-direction: column;
     align-items: flex-start;
@@ -2544,11 +2574,9 @@ button, input, textarea {
   .edu-right-badge {
     text-align: left;
   }
-
   .edu-highlights-list {
     grid-template-columns: 1fr;
   }
-
   .footer-top, .footer-bottom {
     flex-direction: column;
     align-items: flex-start;
@@ -2558,9 +2586,83 @@ button, input, textarea {
   }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 576px) {
+  .hero-name-row {
+    flex-direction: column !important;
+    gap: 0.75rem !important;
+    margin-bottom: 0.85rem !important;
+  }
+  .hero-avatar-circle {
+    width: 65px !important;
+    height: 65px !important;
+    padding: 2.5px !important;
+  }
   .hero-title {
-    font-size: 2.4rem;
+    font-size: clamp(1.75rem, 6.5vw, 2.25rem) !important;
+    line-height: 1.22 !important;
+    word-break: break-word !important;
+    text-align: center !important;
+  }
+  .hero-role-title {
+    font-size: clamp(0.92rem, 3.8vw, 1.18rem) !important;
+    line-height: 1.4 !important;
+    word-break: break-word !important;
+    padding: 0 0.5rem !important;
+    margin-bottom: 0.95rem !important;
+  }
+  .hero-subtitle {
+    font-size: clamp(0.85rem, 3.4vw, 1.05rem) !important;
+    min-height: auto !important;
+    flex-wrap: wrap !important;
+    justify-content: center !important;
+    text-align: center !important;
+    margin-bottom: 1.15rem !important;
+  }
+  .location-pill {
+    font-size: 0.88rem !important;
+    padding: 0.45rem 1rem !important;
+    max-width: 100% !important;
+  }
+  .hero-contacts {
+    flex-direction: column !important;
+    width: 100% !important;
+    gap: 0.65rem !important;
+    align-items: center !important;
+    margin-bottom: 1.75rem !important;
+  }
+  .contact-pill {
+    width: 100% !important;
+    max-width: 320px !important;
+    justify-content: center !important;
+    font-size: 0.82rem !important;
+    padding: 0.5rem 0.85rem !important;
+  }
+  .contact-pill .contact-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 210px;
+  }
+  .hero-cta-group {
+    flex-direction: column !important;
+    width: 100% !important;
+    max-width: 320px !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    gap: 0.75rem !important;
+    margin-bottom: 1.85rem !important;
+  }
+  .hero-cta-group .btn {
+    width: 100% !important;
+    justify-content: center !important;
+    padding: 0.75rem 1.25rem !important;
+    font-size: 0.92rem !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .container {
+    padding: 0 1rem !important;
   }
   .about-stats-grid {
     grid-template-columns: 1fr;
@@ -2569,7 +2671,7 @@ button, input, textarea {
     flex-direction: column;
   }
   .contact-form-panel {
-    padding: 1.5rem 1.25rem;
+    padding: 1.35rem 1.15rem;
   }
 }
 
