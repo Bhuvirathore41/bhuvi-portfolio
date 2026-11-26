@@ -15,5 +15,8 @@
     "developer"
   ],
   "author": "Bhuvi Rathore",
-  "license": "MIT"
+  "license": "MIT",
+  "devDependencies": {
+    "surge": "^0.58.0"
+  }
 }
