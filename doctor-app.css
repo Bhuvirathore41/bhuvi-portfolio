@@ -1692,31 +1692,55 @@ textarea {
   display: flex;
   flex-direction: column;
   gap: 0.45rem;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
 }
 
 .upi-vpa-column label {
   font-size: 0.8rem;
   font-weight: 600;
   color: var(--text-muted);
+  text-align: left;
 }
 
 .upi-vpa-input-group {
   display: flex;
   gap: 0.45rem;
+  align-items: center;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
 }
 
 .upi-vpa-input-group input {
-  flex: 1;
+  flex: 1 1 0;
+  width: 0;
+  min-width: 0;
   padding: 0.55rem 0.75rem;
   border: 1px solid var(--border-color);
   border-radius: var(--radius-sm);
   font-size: 0.85rem;
   outline: none;
   background: #ffffff;
+  box-sizing: border-box;
 }
 
 .upi-vpa-input-group input:focus {
   border-color: var(--primary);
+}
+
+#btn-verify-vpa {
+  flex-shrink: 0;
+  white-space: nowrap;
+  padding: 0.52rem 0.95rem;
+  font-size: 0.84rem;
+  gap: 0.35rem;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .vpa-status-box {
@@ -2572,7 +2596,7 @@ textarea {
   }
 
   .upi-interactive-body {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     justify-items: center;
     text-align: center;
     gap: 1rem;
@@ -2582,19 +2606,34 @@ textarea {
 
   .upi-vpa-column {
     width: 100%;
+    max-width: 100%;
+    min-width: 0;
     box-sizing: border-box;
   }
 
   .upi-vpa-input-group {
     width: 100%;
+    max-width: 100%;
     display: flex;
     gap: 0.4rem;
     box-sizing: border-box;
+    align-items: center;
   }
 
   .upi-vpa-input-group input {
-    flex: 1;
+    flex: 1 1 0;
+    width: 0;
     min-width: 0;
+    box-sizing: border-box;
+    padding: 0.5rem 0.65rem;
+  }
+
+  #btn-verify-vpa {
+    flex-shrink: 0;
+    white-space: nowrap;
+    padding: 0.48rem 0.85rem;
+    font-size: 0.82rem;
+    gap: 0.3rem;
     box-sizing: border-box;
   }
 
@@ -2758,9 +2797,43 @@ textarea {
     align-items: flex-start;
     gap: 0.35rem;
   }
+
+  .upi-vpa-input-group {
+    gap: 0.35rem;
+  }
+
+  .upi-vpa-input-group input {
+    padding: 0.48rem 0.55rem;
+    font-size: 0.82rem;
+  }
+
+  #btn-verify-vpa {
+    padding: 0.46rem 0.72rem;
+    font-size: 0.8rem;
+    gap: 0.25rem;
+  }
 }
 
 @media (max-width: 380px) {
+  .upi-box {
+    padding: 0.75rem 0.55rem;
+  }
+
+  .upi-vpa-input-group {
+    gap: 0.3rem;
+  }
+
+  .upi-vpa-input-group input {
+    padding: 0.44rem 0.5rem;
+    font-size: 0.8rem;
+  }
+
+  #btn-verify-vpa {
+    padding: 0.44rem 0.65rem;
+    font-size: 0.78rem;
+    gap: 0.2rem;
+  }
+
   .appointment-item-card {
     padding: 0.85rem 0.7rem;
   }
