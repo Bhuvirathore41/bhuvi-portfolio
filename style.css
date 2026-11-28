@@ -97,6 +97,14 @@
   box-sizing: border-box;
 }
 
+/* Suppress jarring transitions during theme toggle to eliminate screen blink/flicker */
+html.theme-changing,
+html.theme-changing *,
+html.theme-changing *::before,
+html.theme-changing *::after {
+  transition: none !important;
+}
+
 html {
   scroll-behavior: smooth;
   scroll-padding-top: calc(var(--nav-height) + 20px);
@@ -105,6 +113,11 @@ html {
   max-width: 100%;
   overflow-x: hidden;
   background-color: #030014;
+}
+
+html[data-theme="light"],
+[data-theme="light"] {
+  background-color: #f8fafc !important;
 }
 
 body {
@@ -190,14 +203,17 @@ button, input, textarea {
   overflow: hidden;
   pointer-events: none;
   z-index: 0;
+  transform: translateZ(0);
 }
 .glow-orb {
   position: absolute;
   border-radius: 50%;
-  filter: blur(85px);
+  filter: blur(40px);
   pointer-events: none;
   opacity: 0.55;
   transition: opacity var(--transition-normal);
+  will-change: transform, opacity;
+  transform: translateZ(0);
 }
 .orb-1 {
   width: 800px;
@@ -2594,6 +2610,9 @@ button, input, textarea {
 @media (max-width: 768px) {
   .container {
     padding: 0 1.25rem;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
   }
   .section {
     padding: 3.5rem 0;
@@ -2601,6 +2620,29 @@ button, input, textarea {
   .section-title {
     font-size: clamp(1.85rem, 5.5vw, 2.3rem);
   }
+
+  /* Optimize glow orbs on mobile to stop GPU overload and eliminate screen blinking */
+  .glow-orb {
+    animation: none !important;
+    filter: blur(20px) !important;
+    opacity: 0.35 !important;
+  }
+  .orb-1 { width: 340px !important; height: 340px !important; top: -80px !important; }
+  .orb-2 { width: 280px !important; height: 280px !important; top: 35% !important; right: -40px !important; }
+  .orb-3 { width: 260px !important; height: 260px !important; bottom: 8% !important; left: -40px !important; }
+  .orb-4 { display: none !important; }
+
+  /* Disable continuous laserSweep animation on mobile to prevent compositor tearing */
+  .project-card::before,
+  .exp-card::before,
+  .about-card::before,
+  .skill-category-card::before,
+  .edu-card::before,
+  .achievement-card::before {
+    display: none !important;
+    animation: none !important;
+  }
+
   .showcase-controls {
     display: flex;
     flex-wrap: wrap;
@@ -2652,6 +2694,8 @@ button, input, textarea {
   .contact-detail-card,
   .contact-form-panel {
     padding: 1.45rem 1.15rem !important;
+    backdrop-filter: blur(8px) !important;
+    -webkit-backdrop-filter: blur(8px) !important;
   }
   .exp-top-row {
     flex-direction: column;
@@ -2726,6 +2770,95 @@ button, input, textarea {
     width: 100%;
     justify-content: center;
   }
+
+  /* Full-width Responsive Contact Section */
+  .contact-grid {
+    display: flex !important;
+    flex-direction: column !important;
+    width: 100% !important;
+    gap: 1.5rem !important;
+  }
+  .contact-info-panel,
+  .contact-form-panel {
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+  .contact-cards-stack {
+    width: 100% !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 0.85rem !important;
+  }
+  .contact-detail-card {
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+    padding: 1rem 1.15rem !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 0.85rem !important;
+  }
+  .contact-card-info {
+    min-width: 0 !important;
+    flex: 1 !important;
+    overflow: hidden !important;
+  }
+  .info-label {
+    font-size: 0.72rem !important;
+  }
+  .info-value {
+    font-size: 0.9rem !important;
+    word-break: break-word !important;
+    overflow-wrap: anywhere !important;
+  }
+  .info-value.email-link {
+    word-break: break-all !important;
+  }
+  .btn-copy-card {
+    flex-shrink: 0 !important;
+    padding: 6px !important;
+  }
+  .status-pill-small {
+    flex-shrink: 0 !important;
+    white-space: nowrap !important;
+    font-size: 0.72rem !important;
+    padding: 0.25rem 0.6rem !important;
+  }
+  .location-badge-icon {
+    flex-shrink: 0 !important;
+  }
+  .contact-social-bar {
+    display: flex !important;
+    flex-direction: column !important;
+    width: 100% !important;
+    gap: 0.65rem !important;
+  }
+  .social-btn {
+    width: 100% !important;
+    box-sizing: border-box !important;
+    padding: 0.75rem 1rem !important;
+    justify-content: center !important;
+  }
+  .contact-form-panel {
+    padding: 1.4rem 1.15rem !important;
+  }
+  .input-with-icon {
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
+  .input-with-icon input,
+  .input-with-icon textarea {
+    width: 100% !important;
+    box-sizing: border-box !important;
+    font-size: 16px !important; /* Prevents iOS auto-zoom shift */
+  }
+  .submit-btn {
+    width: 100% !important;
+    padding: 0.85rem 1.25rem !important;
+    font-size: 1rem !important;
+  }
+
   .footer-top, .footer-bottom {
     flex-direction: column;
     align-items: flex-start;
@@ -2739,6 +2872,9 @@ button, input, textarea {
 @media (max-width: 576px) {
   .container {
     padding: 0 1rem;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
   }
   .hero-name-row {
     flex-direction: column !important;
@@ -2785,7 +2921,7 @@ button, input, textarea {
   }
   .contact-pill {
     width: 100% !important;
-    max-width: 320px !important;
+    max-width: 100% !important;
     justify-content: center !important;
     font-size: 0.82rem !important;
     padding: 0.5rem 0.85rem !important;
@@ -2799,7 +2935,7 @@ button, input, textarea {
   .hero-cta-group {
     flex-direction: column !important;
     width: 100% !important;
-    max-width: 320px !important;
+    max-width: 100% !important;
     margin-left: auto !important;
     margin-right: auto !important;
     gap: 0.75rem !important;
@@ -2815,7 +2951,20 @@ button, input, textarea {
 
 @media (max-width: 480px) {
   .container {
-    padding: 0 1rem !important;
+    padding: 0 0.85rem !important;
+  }
+  .contact-detail-card {
+    padding: 0.85rem 0.85rem !important;
+    gap: 0.65rem !important;
+  }
+  .contact-card-icon {
+    width: 38px !important;
+    height: 38px !important;
+    font-size: 1rem !important;
+  }
+  .status-pill-small {
+    font-size: 0.68rem !important;
+    padding: 0.2rem 0.5rem !important;
   }
   .about-stats-grid {
     grid-template-columns: 1fr;
@@ -2824,7 +2973,7 @@ button, input, textarea {
     flex-direction: column;
   }
   .contact-form-panel {
-    padding: 1.35rem 1.15rem;
+    padding: 1.15rem 0.85rem !important;
   }
 }
 
@@ -2889,7 +3038,7 @@ button, input, textarea {
   border: 1px solid rgba(168, 85, 247, 0.35) !important;
   border-radius: 18px !important;
   box-shadow: 0 12px 45px rgba(0, 0, 0, 0.85), 0 0 20px rgba(168, 85, 247, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.18) !important;
-  transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease, background-color 0.25s ease !important;
   position: relative !important;
   overflow: hidden !important;
 }
@@ -4163,11 +4312,35 @@ button, input, textarea {
 }
 
 /* Contact Section & Form */
-[data-theme="light"] .contact-heading {
+[data-theme="light"] .contact-heading,
+[data-theme="light"] .contact-panel-title {
   color: #0f172a !important;
 }
-[data-theme="light"] .contact-desc {
+[data-theme="light"] .contact-desc,
+[data-theme="light"] .contact-panel-desc {
   color: #475569 !important;
+}
+[data-theme="light"] .info-label {
+  color: #64748b !important;
+}
+[data-theme="light"] .info-value {
+  color: #0f172a !important;
+}
+[data-theme="light"] .contact-card-icon {
+  background: rgba(124, 58, 237, 0.1) !important;
+  color: #7c3aed !important;
+}
+[data-theme="light"] .btn-copy-card {
+  color: #64748b !important;
+}
+[data-theme="light"] .btn-copy-card:hover {
+  color: #7c3aed !important;
+}
+[data-theme="light"] .form-title {
+  color: #0f172a !important;
+}
+[data-theme="light"] .form-subtitle {
+  color: #64748b !important;
 }
 [data-theme="light"] .contact-link-item {
   background: #ffffff !important;

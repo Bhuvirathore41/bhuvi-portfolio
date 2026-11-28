@@ -66,19 +66,25 @@ document.addEventListener('DOMContentLoaded', () => {
     savedTheme = 'dark';
     localStorage.setItem('portfolio-theme-v2', 'dark');
   }
-  applyTheme(savedTheme);
+  applyTheme(savedTheme, false);
 
   if (themeToggle) {
     themeToggle.addEventListener('click', () => {
-      const currentTheme = body.getAttribute('data-theme') || 'dark';
+      const currentTheme = document.documentElement.getAttribute('data-theme') || body.getAttribute('data-theme') || 'dark';
       const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
-      applyTheme(newTheme);
+      applyTheme(newTheme, true);
       localStorage.setItem('portfolio-theme-v2', newTheme);
       showToast(`Switched to ${newTheme === 'dark' ? 'Dark' : 'Light'} Mode`);
     });
   }
 
-  function applyTheme(theme) {
+  function applyTheme(theme, animate = false) {
+    // Suppress transitions during theme change to eliminate screen blinking/flicker
+    if (animate) {
+      document.documentElement.classList.add('theme-changing');
+    }
+
+    document.documentElement.setAttribute('data-theme', theme);
     body.setAttribute('data-theme', theme);
     localStorage.setItem('portfolio-theme', theme);
 
@@ -90,6 +96,12 @@ document.addEventListener('DOMContentLoaded', () => {
         themeIcon.classList.remove('fa-moon');
         themeIcon.classList.add('fa-sun');
       }
+    }
+
+    if (animate) {
+      setTimeout(() => {
+        document.documentElement.classList.remove('theme-changing');
+      }, 60);
     }
   }
 
