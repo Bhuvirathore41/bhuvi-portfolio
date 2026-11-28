@@ -24,8 +24,8 @@
     integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA=="
     crossorigin="anonymous" referrerpolicy="no-referrer" />
 
-  <!-- Stylesheet (v3.6 cache-bust) -->
-  <link rel="stylesheet" href="doctor-app.css?v=3.6">
+  <!-- Stylesheet (v3.5 cache-bust) -->
+  <link rel="stylesheet" href="doctor-app.css?v=3.7">
 </head>
 
 <body>
@@ -38,6 +38,38 @@
 
   <!-- FULL WEBSITE SECURITY LOCK GATE (Active when unauthenticated) -->
   <div id="full-website-lock-screen" class="full-lock-wrapper">
+    <!-- Top Medical Marquee Ticker on Lock Screen -->
+    <div class="doccare-top-marquee lock-marquee" role="region" aria-label="Hospital Notice Ticker">
+      <div class="marquee-track">
+        <div class="marquee-content">
+          <span class="doccare-marquee-badge"><i class="fa-solid fa-shield-halved"></i> PATIENT PORTAL</span>
+          <span class="marquee-item"><i class="fa-solid fa-phone-volume"></i> 24/7 Medical Helpline: <strong>+91 7999510832</strong></span>
+          <span class="marquee-sep">•</span>
+          <span class="marquee-item"><i class="fa-solid fa-hospital"></i> DocCare Healthcare Booking System</span>
+          <span class="marquee-sep">•</span>
+          <span class="marquee-item"><i class="fa-solid fa-lock"></i> Patient Sign-In &amp; Registration Required to Unlock Directory</span>
+          <span class="marquee-sep">•</span>
+          <span class="marquee-item"><i class="fa-solid fa-user-doctor"></i> 6 Verified Specialists on Duty</span>
+          <span class="marquee-sep">•</span>
+          <a href="index.html" class="doccare-marquee-link"><i class="fa-solid fa-arrow-left"></i> Back to Portfolio</a>
+          <span class="marquee-sep">•</span>
+        </div>
+        <div class="marquee-content" aria-hidden="true">
+          <span class="doccare-marquee-badge"><i class="fa-solid fa-shield-halved"></i> PATIENT PORTAL</span>
+          <span class="marquee-item"><i class="fa-solid fa-phone-volume"></i> 24/7 Medical Helpline: <strong>+91 7999510832</strong></span>
+          <span class="marquee-sep">•</span>
+          <span class="marquee-item"><i class="fa-solid fa-hospital"></i> DocCare Healthcare Booking System</span>
+          <span class="marquee-sep">•</span>
+          <span class="marquee-item"><i class="fa-solid fa-lock"></i> Patient Sign-In &amp; Registration Required to Unlock Directory</span>
+          <span class="marquee-sep">•</span>
+          <span class="marquee-item"><i class="fa-solid fa-user-doctor"></i> 6 Verified Specialists on Duty</span>
+          <span class="marquee-sep">•</span>
+          <a href="index.html" class="doccare-marquee-link"><i class="fa-solid fa-arrow-left"></i> Back to Portfolio</a>
+          <span class="marquee-sep">•</span>
+        </div>
+      </div>
+    </div>
+
     <!-- Top mini brand bar -->
     <div class="lock-top-bar">
       <div class="brand">
@@ -109,35 +141,76 @@
   <!-- AUTHENTICATED SITE CONTENT (Unlocked only when signed in) -->
   <div id="app-site-content" style="display: none;">
 
-    <!-- Top Emergency / Info Banner -->
-    <div class="top-banner">
-      <div class="container banner-flex">
-        <div class="banner-left">
-          <span><i class="fa-solid fa-phone-volume"></i> 24/7 Medical Hotline: <strong>+91 7999510832</strong></span>
-          <span class="banner-separator">•</span>
-          <span><i class="fa-solid fa-location-dot"></i> Available in Gwalior & Nationwide</span>
+    <!-- Top Medical Marquee Ticker Strip (Infinite smooth loop, no mobile clipping) -->
+    <div class="doccare-top-marquee" role="region" aria-label="Medical Hotline & Hospital Highlights">
+      <div class="marquee-track">
+        <div class="marquee-content">
+          <span class="doccare-marquee-badge"><i class="fa-solid fa-truck-medical"></i> 24/7 EMERGENCY</span>
+          <span class="marquee-item"><i class="fa-solid fa-phone-volume"></i> Medical Hotline: <strong>+91 7999510832</strong></span>
+          <span class="marquee-sep">•</span>
+          <span class="marquee-item"><i class="fa-solid fa-hospital"></i> DocCare Multi-Speciality Clinic</span>
+          <span class="marquee-sep">•</span>
+          <span class="marquee-item"><i class="fa-solid fa-location-dot"></i> Gwalior, MP &amp; Nationwide Telehealth</span>
+          <span class="marquee-sep">•</span>
+          <span class="marquee-item"><i class="fa-solid fa-user-doctor"></i> 6 Verified Specialists on Duty</span>
+          <span class="marquee-sep">•</span>
+          <span class="marquee-item"><i class="fa-solid fa-bolt"></i> Instant Slot Booking &amp; Verified UPI Checkout</span>
+          <span class="marquee-sep">•</span>
+          <a href="index.html" class="doccare-marquee-link"><i class="fa-solid fa-arrow-left"></i> Back to Portfolio</a>
+          <span class="marquee-sep">•</span>
         </div>
-        <div class="banner-right">
-          <a href="index.html" class="portfolio-back-link"><i class="fa-solid fa-arrow-left"></i> Back to Bhuvi's
-            Portfolio</a>
+        <!-- Duplicate for infinite seamless loop -->
+        <div class="marquee-content" aria-hidden="true">
+          <span class="doccare-marquee-badge"><i class="fa-solid fa-truck-medical"></i> 24/7 EMERGENCY</span>
+          <span class="marquee-item"><i class="fa-solid fa-phone-volume"></i> Medical Hotline: <strong>+91 7999510832</strong></span>
+          <span class="marquee-sep">•</span>
+          <span class="marquee-item"><i class="fa-solid fa-hospital"></i> DocCare Multi-Speciality Clinic</span>
+          <span class="marquee-sep">•</span>
+          <span class="marquee-item"><i class="fa-solid fa-location-dot"></i> Gwalior, MP &amp; Nationwide Telehealth</span>
+          <span class="marquee-sep">•</span>
+          <span class="marquee-item"><i class="fa-solid fa-user-doctor"></i> 6 Verified Specialists on Duty</span>
+          <span class="marquee-sep">•</span>
+          <span class="marquee-item"><i class="fa-solid fa-bolt"></i> Instant Slot Booking &amp; Verified UPI Checkout</span>
+          <span class="marquee-sep">•</span>
+          <a href="index.html" class="doccare-marquee-link"><i class="fa-solid fa-arrow-left"></i> Back to Portfolio</a>
+          <span class="marquee-sep">•</span>
         </div>
       </div>
     </div>
 
     <!-- Navbar -->
-    <header class="navbar">
+    <header class="navbar" id="doccare-navbar">
       <div class="container nav-content">
         <a href="#" class="brand">
           <div class="brand-icon"><i class="fa-solid fa-heart-pulse"></i></div>
           <div class="brand-text">Doc<span>Care</span></div>
         </a>
 
-        <nav class="nav-links" id="nav-links">
+        <!-- Mobile Drawer Backdrop Overlay -->
+        <div id="doccare-nav-overlay" class="doccare-nav-overlay"></div>
+
+        <!-- Navigation Links / Mobile Drawer -->
+        <nav class="nav-links" id="nav-links" aria-label="DocCare Navigation">
+          <div class="mobile-drawer-header">
+            <div class="brand">
+              <div class="brand-icon"><i class="fa-solid fa-heart-pulse"></i></div>
+              <div class="brand-text">Doc<span>Care</span></div>
+            </div>
+            <button type="button" class="mobile-drawer-close" id="mobile-drawer-close" aria-label="Close navigation menu">
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+          </div>
           <a href="#find-doctors" class="nav-item active"><i class="fa-solid fa-user-doctor"></i> Find Doctors</a>
           <a href="#departments" class="nav-item"><i class="fa-solid fa-stethoscope"></i> Specialities</a>
           <a href="#my-appointments" class="nav-item"><i class="fa-solid fa-calendar-check"></i> My Appointments</a>
           <a href="#doctor-portal" class="nav-item" id="nav-portal-item"><i class="fa-solid fa-hospital-user"></i>
             Doctor Portal</a>
+          <a href="index.html" class="nav-item nav-item-back"><i class="fa-solid fa-arrow-left"></i> Back to Portfolio Home</a>
+          <div class="mobile-drawer-footer">
+            <div class="mobile-drawer-hotline">
+              <i class="fa-solid fa-phone-volume"></i> 24/7 Helpline: <strong>+91 7999510832</strong>
+            </div>
+          </div>
         </nav>
 
         <div class="nav-actions">
@@ -150,8 +223,8 @@
           <button class="btn btn-primary btn-sm" id="btn-open-auth">
             <i class="fa-solid fa-user"></i> <span id="auth-btn-text">Sign In / Register</span>
           </button>
-          <button class="mobile-toggle" id="mobile-toggle" aria-label="Toggle Navigation">
-            <i class="fa-solid fa-bars"></i>
+          <button class="mobile-toggle" id="mobile-toggle" aria-label="Toggle Navigation" aria-expanded="false" aria-controls="nav-links">
+            <i class="fa-solid fa-bars" id="doccare-menu-icon"></i>
           </button>
         </div>
       </div>
@@ -800,53 +873,119 @@
       </div>
     </div>
 
-    <!-- Professional Footer Navigation Bar -->
+    <!-- Redesigned Comprehensive DocCare Footer -->
     <footer class="app-footer">
-      <div class="container footer-nav-container">
-        <!-- Brand -->
-        <a href="#" class="footer-brand" aria-label="DocCare Home">
-          <div class="brand-icon"><i class="fa-solid fa-heart-pulse"></i></div>
-          <div class="brand-text footer-brand-text">Doc<span>Care</span></div>
-        </a>
+      <div class="container">
+        <!-- Top Footer Grid -->
+        <div class="footer-main-grid">
+          <!-- Column 1: Brand & Identity -->
+          <div class="footer-col footer-col-brand">
+            <a href="#" class="brand footer-brand-link">
+              <div class="brand-icon"><i class="fa-solid fa-heart-pulse"></i></div>
+              <div class="brand-text footer-brand-text">Doc<span>Care</span></div>
+            </a>
+            <p class="footer-tagline">
+              A premium, full-stack Doctor Appointment Booking System built by <strong>Bhuvi Rathore</strong> using modern MERN stack architecture, dynamic slot reservation, and instant UPI checkout.
+            </p>
+            <div class="footer-trust-badges">
+              <span class="trust-badge"><i class="fa-solid fa-shield-halved"></i> 256-Bit SSL Secure</span>
+              <span class="trust-badge"><i class="fa-solid fa-circle-check"></i> Verified Specialists</span>
+            </div>
+            <div class="footer-social-links">
+              <a href="https://www.linkedin.com/in/bhupendr-rathore-15872524b" target="_blank" rel="noopener noreferrer" title="LinkedIn" aria-label="LinkedIn">
+                <i class="fa-brands fa-linkedin-in"></i>
+              </a>
+              <a href="mailto:rathorebhuvi52@gmail.com" title="Email Bhuvi" aria-label="Email Bhuvi">
+                <i class="fa-solid fa-envelope"></i>
+              </a>
+              <a href="tel:7999510832" title="Call / WhatsApp" aria-label="Phone">
+                <i class="fa-solid fa-phone"></i>
+              </a>
+              <a href="index.html" title="Portfolio Home" aria-label="Portfolio Home">
+                <i class="fa-solid fa-globe"></i>
+              </a>
+            </div>
+          </div>
 
-        <!-- Horizontal Footer Navigation Bar -->
-        <nav class="footer-nav-bar" aria-label="Footer Navigation">
-          <a href="#find-doctors" class="footer-nav-link"><i class="fa-solid fa-user-doctor"></i> Find Doctors</a>
-          <a href="#departments" class="footer-nav-link"><i class="fa-solid fa-stethoscope"></i> Specialities</a>
-          <a href="#my-appointments" class="footer-nav-link"><i class="fa-solid fa-calendar-check"></i> My Appointments</a>
-          <a href="#doctor-portal" class="footer-nav-link"><i class="fa-solid fa-hospital-user"></i> Doctor Portal</a>
-          <a href="index.html" class="footer-nav-link"><i class="fa-solid fa-house"></i> Portfolio Home</a>
-        </nav>
+          <!-- Column 2: Clinical Specialities -->
+          <div class="footer-col">
+            <h4 class="footer-col-title"><i class="fa-solid fa-stethoscope"></i> Clinical Specialties</h4>
+            <ul class="footer-menu">
+              <li><a href="#departments"><i class="fa-solid fa-heart-pulse"></i> Cardiology</a></li>
+              <li><a href="#departments"><i class="fa-solid fa-brain"></i> Neurology</a></li>
+              <li><a href="#departments"><i class="fa-solid fa-baby"></i> Pediatrics</a></li>
+              <li><a href="#departments"><i class="fa-solid fa-bone"></i> Orthopedics</a></li>
+              <li><a href="#departments"><i class="fa-solid fa-hand-dots"></i> Dermatology</a></li>
+              <li><a href="#departments"><i class="fa-solid fa-user-doctor"></i> General Medicine</a></li>
+            </ul>
+          </div>
 
-        <!-- Social & Contact Actions -->
-        <div class="footer-nav-actions">
-          <a href="https://www.linkedin.com/in/bhupendr-rathore-15872524b" target="_blank" rel="noopener noreferrer" class="footer-action-btn" title="LinkedIn Profile" aria-label="LinkedIn">
-            <i class="fa-brands fa-linkedin-in"></i>
-          </a>
-          <a href="mailto:rathorebhuvi52@gmail.com" class="footer-action-btn" title="Email Bhuvi" aria-label="Email">
-            <i class="fa-solid fa-envelope"></i>
-          </a>
-          <a href="tel:7999510832" class="footer-action-btn" title="Phone / WhatsApp" aria-label="Phone">
-            <i class="fa-solid fa-phone"></i>
-          </a>
-          <a href="#app-site-content" class="footer-scroll-top" title="Back to Top" aria-label="Back to Top">
-            <i class="fa-solid fa-arrow-up"></i>
-          </a>
+          <!-- Column 3: Quick Navigation -->
+          <div class="footer-col">
+            <h4 class="footer-col-title"><i class="fa-solid fa-compass"></i> Portal Navigation</h4>
+            <ul class="footer-menu">
+              <li><a href="#find-doctors"><i class="fa-solid fa-magnifying-glass"></i> Find Doctors</a></li>
+              <li><a href="#departments"><i class="fa-solid fa-hospital"></i> Medical Departments</a></li>
+              <li><a href="#my-appointments"><i class="fa-solid fa-calendar-check"></i> My Appointments</a></li>
+              <li><a href="#doctor-portal"><i class="fa-solid fa-hospital-user"></i> Doctor Portal</a></li>
+              <li><a href="index.html"><i class="fa-solid fa-arrow-left"></i> Back to Main Portfolio</a></li>
+            </ul>
+          </div>
+
+          <!-- Column 4: Engineer & Contact Info -->
+          <div class="footer-col footer-col-developer">
+            <h4 class="footer-col-title"><i class="fa-solid fa-code"></i> Engineering & Contact</h4>
+            <div class="footer-developer-card">
+              <div class="developer-info-header">
+                <div class="dev-avatar">BR</div>
+                <div>
+                  <div class="dev-name">Bhuvi Rathore</div>
+                  <div class="dev-title">LLM Intern @ Ethara AI</div>
+                </div>
+              </div>
+              <ul class="footer-contact-list">
+                <li>
+                  <i class="fa-solid fa-location-dot"></i>
+                  <span>Gwalior, Madhya Pradesh, India</span>
+                </li>
+                <li>
+                  <i class="fa-solid fa-graduation-cap"></i>
+                  <span>B.Tech CSE (June 2026) • MPCT</span>
+                </li>
+                <li>
+                  <i class="fa-solid fa-envelope"></i>
+                  <a href="mailto:rathorebhuvi52@gmail.com">rathorebhuvi52@gmail.com</a>
+                </li>
+                <li>
+                  <i class="fa-solid fa-phone"></i>
+                  <a href="tel:7999510832">+91 7999510832</a>
+                </li>
+              </ul>
+            </div>
+          </div>
         </div>
-      </div>
 
-      <!-- Copyright Sub-strip -->
-      <div class="container footer-bottom-strip">
-        <p class="footer-copy-line">
-          &copy; 2026 <strong>DocCare</strong> • Built with MERN Stack Principles by <strong>Bhuvi Rathore</strong>. All Rights Reserved.
-        </p>
+        <!-- Footer Bottom Bar -->
+        <div class="footer-bottom-bar">
+          <p class="footer-copy-text">
+            &copy; 2026 <strong>DocCare Portal</strong> • Engineered with MERN Stack Principles • Designed & Developed by <strong>Bhuvi Rathore</strong>.
+          </p>
+          <div class="footer-bottom-actions">
+            <span class="footer-status-pill">
+              <span class="status-dot"></span> System Live & Operational
+            </span>
+            <a href="#app-site-content" class="back-to-top-btn" title="Back to top" aria-label="Back to top">
+              <i class="fa-solid fa-arrow-up"></i>
+            </a>
+          </div>
+        </div>
       </div>
     </footer>
 
   </div> <!-- End #app-site-content -->
 
-  <!-- Main JavaScript File (v3.6 cache-bust) -->
-  <script src="doctor-app.js?v=3.6"></script>
+  <!-- Main JavaScript File (v3.5 cache-bust) -->
+  <script src="doctor-app.js?v=3.7"></script>
 </body>
 
 </html>

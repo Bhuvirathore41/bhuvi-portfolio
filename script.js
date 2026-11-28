@@ -138,8 +138,8 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
 
-    // Close mobile menu on clicking any navigation link
-    document.querySelectorAll('.nav-link').forEach(link => {
+    // Close mobile menu on clicking any navigation link or drawer CTA
+    document.querySelectorAll('.nav-link, .mobile-drawer-cta').forEach(link => {
       link.addEventListener('click', closeMobileNav);
     });
 

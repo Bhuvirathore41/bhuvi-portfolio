@@ -1556,26 +1556,61 @@ function setupEventListeners() {
     });
   }
 
-  // Mobile navigation drawer toggle
+  // Mobile navigation drawer toggle with full backdrop overlay & animated icon
   const mobileToggle = document.getElementById('mobile-toggle');
   const navLinks = document.getElementById('nav-links');
+  const navOverlay = document.getElementById('doccare-nav-overlay');
+  const menuIcon = document.getElementById('doccare-menu-icon');
+  const drawerCloseBtn = document.getElementById('mobile-drawer-close');
+
+  function openDocCareMobileNav() {
+    if (navLinks) navLinks.classList.add('mobile-open');
+    if (navOverlay) navOverlay.classList.add('open');
+    if (mobileToggle) mobileToggle.setAttribute('aria-expanded', 'true');
+    if (menuIcon) menuIcon.className = 'fa-solid fa-xmark';
+  }
+
+  function closeDocCareMobileNav() {
+    if (navLinks) navLinks.classList.remove('mobile-open');
+    if (navOverlay) navOverlay.classList.remove('open');
+    if (mobileToggle) mobileToggle.setAttribute('aria-expanded', 'false');
+    if (menuIcon) menuIcon.className = 'fa-solid fa-bars';
+  }
+
   if (mobileToggle && navLinks) {
     mobileToggle.addEventListener('click', (e) => {
       e.stopPropagation();
-      navLinks.classList.toggle('mobile-open');
+      if (navLinks.classList.contains('mobile-open')) {
+        closeDocCareMobileNav();
+      } else {
+        openDocCareMobileNav();
+      }
     });
+
+    if (drawerCloseBtn) {
+      drawerCloseBtn.addEventListener('click', closeDocCareMobileNav);
+    }
+
+    if (navOverlay) {
+      navOverlay.addEventListener('click', closeDocCareMobileNav);
+    }
 
     // Close mobile nav when clicking any nav item
     navLinks.querySelectorAll('.nav-item').forEach(link => {
-      link.addEventListener('click', () => {
-        navLinks.classList.remove('mobile-open');
-      });
+      link.addEventListener('click', closeDocCareMobileNav);
     });
 
     // Close when clicking outside
     document.addEventListener('click', (e) => {
-      if (!navLinks.contains(e.target) && e.target !== mobileToggle) {
-        navLinks.classList.remove('mobile-open');
+      if (!navLinks.contains(e.target) && e.target !== mobileToggle && !mobileToggle.contains(e.target)) {
+        closeDocCareMobileNav();
+      }
+    });
+
+    // Close on Escape key press
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && navLinks.classList.contains('mobile-open')) {
+        closeDocCareMobileNav();
       }
     });
   }
