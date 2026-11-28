@@ -2370,9 +2370,13 @@ button, input, textarea {
   font-size: 0.92rem;
   color: var(--text-muted);
   font-weight: 500;
+  text-decoration: none;
+  transition: all var(--transition-fast);
+  padding: 0.2rem 0;
 }
 .footer-nav-links a:hover {
   color: var(--primary);
+  transform: translateY(-1px);
 }
 
 .footer-divider {
@@ -2862,6 +2866,13 @@ button, input, textarea {
   .footer-top, .footer-bottom {
     flex-direction: column;
     align-items: flex-start;
+  }
+  .footer-nav-links {
+    gap: 0.75rem 1.25rem;
+    width: 100%;
+  }
+  .footer-nav-links a {
+    font-size: 0.88rem;
   }
   .footer-contacts-compact {
     flex-wrap: wrap;
