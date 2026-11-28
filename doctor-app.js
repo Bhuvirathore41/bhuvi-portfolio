@@ -441,7 +441,7 @@ function renderAppointments() {
               <span><i class="fa-regular fa-clock"></i> ${apt.time}</span>
               <span><i class="fa-regular fa-user"></i> ${apt.patientName}</span>
               <span><i class="fa-solid fa-receipt"></i> ${apt.id}</span>
-              <span><i class="fa-solid fa-indian-rupee-sign"></i> ₹${apt.fee}</span>
+              <span class="apt-fee-badge"><i class="fa-solid fa-tag"></i> ₹${apt.fee}</span>
               ${apt.paymentMethod === 'UPI' || apt.paymentStatus === 'Paid' ? `
                 <span class="pay-badge-upi"><i class="fa-solid fa-circle-check"></i> UPI Paid</span>
               ` : `
