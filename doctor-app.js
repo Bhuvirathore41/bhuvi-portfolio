@@ -103,41 +103,164 @@ const DEFAULT_DOCTORS = [
     nextSlot: 'Today, 06:30 PM',
     image: 'https://images.unsplash.com/photo-1551836022-d5d88e9218df?auto=format&fit=crop&w=600&q=80',
     avatarBg: 'linear-gradient(135deg, #0284c7 0%, #0369a1 100%)'
+  },
+  {
+    id: 'doc-7',
+    name: 'Dr. Ananya Mishra',
+    specialty: 'Cardiology',
+    qualification: 'MBBS, MD, DM (Cardiology), FACC',
+    phone: '+91 98263 11245',
+    experience: 12,
+    fee: 700,
+    rating: 4.9,
+    reviews: 168,
+    location: 'Fortis Heart Institute, City Center, Gwalior',
+    available: true,
+    nextSlot: 'Today, 04:00 PM',
+    image: 'https://images.unsplash.com/photo-1594824813571-638f02636136?auto=format&fit=crop&w=600&q=80',
+    avatarBg: 'linear-gradient(135deg, #ef4444 0%, #dc2626 100%)'
+  },
+  {
+    id: 'doc-8',
+    name: 'Dr. Rakesh Agrawal',
+    specialty: 'Dermatology',
+    qualification: 'MBBS, DVD, MD (Dermatology & Cosmetology)',
+    phone: '+91 98260 88721',
+    experience: 15,
+    fee: 650,
+    rating: 4.8,
+    reviews: 135,
+    location: 'DermaCare Skin & Laser Hospital, Lashkar, Gwalior',
+    available: true,
+    nextSlot: 'Tomorrow, 01:15 PM',
+    image: 'https://images.unsplash.com/photo-1582750433449-648ed127bb54?auto=format&fit=crop&w=600&q=80',
+    avatarBg: 'linear-gradient(135deg, #0284c7 0%, #0369a1 100%)'
+  },
+  {
+    id: 'doc-9',
+    name: 'Dr. Meenakshi Sundaram',
+    specialty: 'Neurology',
+    qualification: 'MBBS, MD, DM (Neurology), NIMHANS Alumnus',
+    phone: '+91 94257 66530',
+    experience: 18,
+    fee: 950,
+    rating: 4.9,
+    reviews: 189,
+    location: 'Advanced Brain & Spine Center, Morar, Gwalior',
+    available: true,
+    nextSlot: 'Today, 03:00 PM',
+    image: 'https://images.unsplash.com/photo-1651008376811-b90baee60c1f?auto=format&fit=crop&w=600&q=80',
+    avatarBg: 'linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%)'
+  },
+  {
+    id: 'doc-10',
+    name: 'Dr. Rohan Kapoor',
+    specialty: 'Pediatrics',
+    qualification: 'MBBS, MD (Pediatrics), Fellowship in Neonatology',
+    phone: '+91 97552 44318',
+    experience: 10,
+    fee: 500,
+    rating: 4.8,
+    reviews: 104,
+    location: 'Mother & Child Healthcare Hospital, Thatipur, Gwalior',
+    available: true,
+    nextSlot: 'Today, 07:00 PM',
+    image: 'https://images.unsplash.com/photo-1622253694242-abeb37a33e97?auto=format&fit=crop&w=600&q=80',
+    avatarBg: 'linear-gradient(135deg, #f59e0b 0%, #d97706 100%)'
+  },
+  {
+    id: 'doc-11',
+    name: 'Dr. Sunita Choudhary',
+    specialty: 'Orthopedics',
+    qualification: 'MBBS, MS (Orthopedics), Joint Replacement Specialist',
+    phone: '+91 98930 55192',
+    experience: 14,
+    fee: 750,
+    rating: 4.9,
+    reviews: 152,
+    location: 'Apex Orthopedic & Trauma Center, Gwalior',
+    available: true,
+    nextSlot: 'Tomorrow, 10:00 AM',
+    image: 'https://images.unsplash.com/photo-1594824813636-e822003cbb8a?auto=format&fit=crop&w=600&q=80',
+    avatarBg: 'linear-gradient(135deg, #0d9488 0%, #0f766e 100%)'
+  },
+  {
+    id: 'doc-12',
+    name: 'Dr. Deepak Bhargava',
+    specialty: 'General Medicine',
+    qualification: 'MBBS, MD (General Medicine), DNB (Family Medicine)',
+    phone: '+91 99815 33481',
+    experience: 17,
+    fee: 500,
+    rating: 4.9,
+    reviews: 220,
+    location: 'Lifeline Multispecialty Clinic, City Center, Gwalior',
+    available: true,
+    nextSlot: 'Today, 01:30 PM',
+    image: 'https://images.unsplash.com/photo-1537368910025-700350fe46c7?auto=format&fit=crop&w=600&q=80',
+    avatarBg: 'linear-gradient(135deg, #0284c7 0%, #0369a1 100%)'
+  },
+  {
+    id: 'doc-13',
+    name: 'Dr. Alok Shrivastava',
+    specialty: 'Cardiology',
+    qualification: 'MBBS, MD, DNB (Cardiology), Interventional Cardiologist',
+    phone: '+91 94253 88129',
+    experience: 19,
+    fee: 850,
+    rating: 5.0,
+    reviews: 248,
+    location: 'Birla Heart Hospital & Research Center, Gwalior',
+    available: true,
+    nextSlot: 'Tomorrow, 12:00 PM',
+    image: 'https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?auto=format&fit=crop&w=600&q=80',
+    avatarBg: 'linear-gradient(135deg, #ef4444 0%, #991b1b 100%)'
+  },
+  {
+    id: 'doc-14',
+    name: 'Dr. Shweta Kushwah',
+    specialty: 'Dermatology',
+    qualification: 'MBBS, MD (Dermatology), Trichology & Aesthetics Fellow',
+    phone: '+91 98267 99014',
+    experience: 11,
+    fee: 550,
+    rating: 4.9,
+    reviews: 118,
+    location: 'Aura Skin & Hair Institute, City Center, Gwalior',
+    available: true,
+    nextSlot: 'Today, 05:45 PM',
+    image: 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=600&q=80',
+    avatarBg: 'linear-gradient(135deg, #0284c7 0%, #0284c7 100%)'
   }
 ];
 
-// Version Migration & State Synchronization (v2.8 - Front Welcome Banner on Login)
-const APP_DATA_VERSION = 'v2.8_welcome_banner';
+// Version Migration & State Synchronization (v3.1 - Expanded 14 Doctor Roster)
+const APP_DATA_VERSION = 'v3.1_expanded_doctors';
 const storedAppVer = localStorage.getItem('doccare_system_version');
 
 if (storedAppVer !== APP_DATA_VERSION) {
   localStorage.setItem('doccare_system_version', APP_DATA_VERSION);
   // Clear any previous dummy/auto-saved login so user starts strictly unauthenticated as a guest
   localStorage.removeItem('doccare_user');
-  // Refresh doctor directory with guaranteed phone numbers and verified bios
+  // Refresh doctor directory with full 14 doctor roster
   localStorage.setItem('doccare_doctors', JSON.stringify(DEFAULT_DOCTORS));
   // Initialize persistent user database with seed accounts
   localStorage.setItem('doccare_users_db', JSON.stringify(DEFAULT_USERS_DB));
 }
 
-// Load doctors with telephone numbers guaranteed
+// Load doctors with telephone numbers guaranteed & sync with default list
 let savedDocs = null;
-try { savedDocs = JSON.parse(localStorage.getItem('doccare_doctors')); } catch(e){}
+try { savedDocs = JSON.parse(localStorage.getItem('doccare_doctors')); } catch (e) { }
 
 let doctors;
-if (savedDocs && Array.isArray(savedDocs) && savedDocs.length >= 6) {
-  doctors = savedDocs.map(d => {
-    const match = DEFAULT_DOCTORS.find(def => def.id === d.id);
-    return {
-      ...d,
-      phone: d.phone || (match ? match.phone : '+91 98261 45890'),
-      name: (d.id === 'doc-2' && (!d.name || d.name.includes('Pankaj'))) ? 'Dr. Pankaj Verma' : d.name
-    };
-  });
-  try { localStorage.setItem('doccare_doctors', JSON.stringify(doctors)); } catch(e){}
+if (savedDocs && Array.isArray(savedDocs) && savedDocs.length >= DEFAULT_DOCTORS.length) {
+  const defaultIds = new Set(DEFAULT_DOCTORS.map(d => d.id));
+  const customDocs = savedDocs.filter(d => !defaultIds.has(d.id));
+  doctors = [...DEFAULT_DOCTORS, ...customDocs];
+  try { localStorage.setItem('doccare_doctors', JSON.stringify(doctors)); } catch (e) { }
 } else {
   doctors = DEFAULT_DOCTORS;
-  try { localStorage.setItem('doccare_doctors', JSON.stringify(DEFAULT_DOCTORS)); } catch(e){}
+  try { localStorage.setItem('doccare_doctors', JSON.stringify(DEFAULT_DOCTORS)); } catch (e) { }
 }
 
 let appointments = JSON.parse(localStorage.getItem('doccare_appointments')) || [
@@ -173,7 +296,7 @@ const DEFAULT_USERS_DB = [
 let usersDb = [];
 try {
   usersDb = JSON.parse(localStorage.getItem('doccare_users_db')) || DEFAULT_USERS_DB;
-} catch(e) {
+} catch (e) {
   usersDb = DEFAULT_USERS_DB;
 }
 
@@ -181,7 +304,7 @@ try {
 let currentUser = null;
 try {
   currentUser = JSON.parse(localStorage.getItem('doccare_user'));
-} catch(e) {
+} catch (e) {
   currentUser = null;
 }
 
@@ -371,7 +494,7 @@ function copyDoctorPhone(phone, btn) {
     try {
       document.execCommand('copy');
       onCopied();
-    } catch(e) {
+    } catch (e) {
       showToast(`Doctor Phone: ${text}`);
     }
     document.body.removeChild(input);
@@ -778,9 +901,9 @@ function setupEventListeners() {
 
     let filtered = doctors.filter(doc => {
       const matchQuery = doc.name.toLowerCase().includes(query) ||
-                         doc.specialty.toLowerCase().includes(query) ||
-                         doc.location.toLowerCase().includes(query) ||
-                         doc.qualification.toLowerCase().includes(query);
+        doc.specialty.toLowerCase().includes(query) ||
+        doc.location.toLowerCase().includes(query) ||
+        doc.qualification.toLowerCase().includes(query);
 
       const matchSpecialty = (selectedSpecialty === 'all') || (doc.specialty === selectedSpecialty);
 
