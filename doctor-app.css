@@ -3008,6 +3008,16 @@ textarea {
   font-size: 1rem;
 }
 
+.auth-alert.auth-alert-success {
+  background: #f0fdf4 !important;
+  border-color: #86efac !important;
+  color: #166534 !important;
+}
+
+.auth-alert.auth-alert-success i {
+  color: #16a34a !important;
+}
+
 .auth-demo-hint {
   background: var(--bg-subtle);
   border: 1px dashed var(--border-color);

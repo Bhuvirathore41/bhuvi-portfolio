@@ -839,6 +839,21 @@ function showAuthAlert(msg) {
   const alertBox = document.getElementById('auth-error-alert');
   const alertText = document.getElementById('auth-error-text');
   if (alertBox && alertText) {
+    alertBox.classList.remove('auth-alert-success');
+    const icon = alertBox.querySelector('i');
+    if (icon) icon.className = 'fa-solid fa-circle-exclamation';
+    alertText.textContent = msg;
+    alertBox.classList.remove('hidden');
+  }
+}
+
+function showAuthSuccess(msg) {
+  const alertBox = document.getElementById('auth-error-alert');
+  const alertText = document.getElementById('auth-error-text');
+  if (alertBox && alertText) {
+    alertBox.classList.add('auth-alert-success');
+    const icon = alertBox.querySelector('i');
+    if (icon) icon.className = 'fa-solid fa-circle-check';
     alertText.textContent = msg;
     alertBox.classList.remove('hidden');
   }
@@ -846,7 +861,10 @@ function showAuthAlert(msg) {
 
 function hideAuthAlert() {
   const alertBox = document.getElementById('auth-error-alert');
-  if (alertBox) alertBox.classList.add('hidden');
+  if (alertBox) {
+    alertBox.classList.add('hidden');
+    alertBox.classList.remove('auth-alert-success');
+  }
 }
 
 function setAuthMode(register) {
@@ -868,7 +886,7 @@ function setAuthMode(register) {
     if (groupPhone) groupPhone.style.display = 'block';
     if (groupConfirmPassword) groupConfirmPassword.style.display = 'block';
     if (authTitle) authTitle.innerHTML = '<i class="fa-solid fa-user-plus" style="color: var(--primary);"></i> Patient Registration';
-    if (authSubmitBtn) authSubmitBtn.innerHTML = '<i class="fa-solid fa-shield-check"></i> Register & Verify Account';
+    if (authSubmitBtn) authSubmitBtn.innerHTML = '<i class="fa-solid fa-user-plus"></i> Register Patient Account';
   } else {
     if (tabLogin) tabLogin.classList.add('active');
     if (tabRegister) tabRegister.classList.remove('active');
@@ -1194,7 +1212,6 @@ function setupEventListeners() {
   const tabLogin = document.getElementById('tab-login');
   const tabRegister = document.getElementById('tab-register');
   const authForm = document.getElementById('auth-form');
-  const btnFillDemo = document.getElementById('btn-fill-demo-login');
 
   if (btnOpenAuth) {
     btnOpenAuth.addEventListener('click', () => {
@@ -1211,19 +1228,6 @@ function setupEventListeners() {
   if (tabLogin && tabRegister) {
     tabLogin.addEventListener('click', () => setAuthMode(false));
     tabRegister.addEventListener('click', () => setAuthMode(true));
-  }
-
-  // Quick Demo credentials auto-fill button
-  if (btnFillDemo) {
-    btnFillDemo.addEventListener('click', () => {
-      setAuthMode(false);
-      const emailInput = document.getElementById('auth-email');
-      const passInput = document.getElementById('auth-password');
-      if (emailInput) emailInput.value = 'rathorebhuvi52@gmail.com';
-      if (passInput) passInput.value = 'password123';
-      hideAuthAlert();
-      showToast('Demo patient credentials auto-filled!');
-    });
   }
 
   // Strict Patient Authentication Form Submit (Login & Signup)
@@ -1294,27 +1298,21 @@ function setupEventListeners() {
         };
 
         usersDb.push(newUser);
-        currentUser = {
-          name: newUser.name,
-          email: newUser.email,
-          phone: newUser.phone,
-          role: 'patient'
-        };
-
         saveState();
-        updateUserDisplay();
-        renderDoctors(doctors); // Unlocks Doctor Directory immediately
-        renderAppointments();
-        closeAuthModal();
-        authForm.reset();
-        showWelcomeMessage(currentUser.name);
 
-        // Seamless resumption: open pending booking modal
-        if (pendingBookingDocId) {
-          const targetDocId = pendingBookingDocId;
-          pendingBookingDocId = null;
-          openBookingModal(targetDocId);
+        // Switch to Sign In tab without auto-signing in
+        setAuthMode(false);
+        if (emailInput) emailInput.value = email;
+        if (passInput) {
+          passInput.value = '';
+          passInput.focus();
         }
+        if (nameInput) nameInput.value = '';
+        if (phoneInput) phoneInput.value = '';
+        if (confirmPassInput) confirmPassInput.value = '';
+
+        showAuthSuccess('Account registered successfully! Please enter your password to sign in.');
+        showToast('Account registered! Please sign in with your credentials.');
       } else {
         // --- STRICT PATIENT SIGN IN ---
         const matchedUser = usersDb.find(u => u.email.toLowerCase() === email);
@@ -1397,19 +1395,34 @@ function setupEventListeners() {
   const gateAuthForm = document.getElementById('gate-auth-form');
   const gateAlert = document.getElementById('gate-error-alert');
   const gateAlertText = document.getElementById('gate-error-text');
-  const gateBtnFillDemo = document.getElementById('gate-btn-fill-demo');
 
   let isGateRegisterMode = false;
 
   function showGateAlert(msg) {
     if (gateAlert && gateAlertText) {
+      gateAlert.classList.remove('auth-alert-success');
+      const icon = gateAlert.querySelector('i');
+      if (icon) icon.className = 'fa-solid fa-circle-exclamation';
+      gateAlertText.textContent = msg;
+      gateAlert.classList.remove('hidden');
+    }
+  }
+
+  function showGateSuccess(msg) {
+    if (gateAlert && gateAlertText) {
+      gateAlert.classList.add('auth-alert-success');
+      const icon = gateAlert.querySelector('i');
+      if (icon) icon.className = 'fa-solid fa-circle-check';
       gateAlertText.textContent = msg;
       gateAlert.classList.remove('hidden');
     }
   }
 
   function hideGateAlert() {
-    if (gateAlert) gateAlert.classList.add('hidden');
+    if (gateAlert) {
+      gateAlert.classList.add('hidden');
+      gateAlert.classList.remove('auth-alert-success');
+    }
   }
 
   if (gateTabLogin && gateTabRegister) {
@@ -1432,19 +1445,7 @@ function setupEventListeners() {
       if (gateGroupName) gateGroupName.style.display = 'block';
       if (gateGroupPhone) gateGroupPhone.style.display = 'block';
       if (gateGroupConfirmPass) gateGroupConfirmPass.style.display = 'block';
-      if (gateSubmitBtn) gateSubmitBtn.innerHTML = '<i class="fa-solid fa-user-plus"></i> Register & Unlock Website';
-    });
-  }
-
-  if (gateBtnFillDemo) {
-    gateBtnFillDemo.addEventListener('click', () => {
-      if (gateTabLogin) gateTabLogin.click();
-      const emailInput = document.getElementById('gate-auth-email');
-      const passInput = document.getElementById('gate-auth-password');
-      if (emailInput) emailInput.value = 'rathorebhuvi52@gmail.com';
-      if (passInput) passInput.value = 'password123';
-      hideGateAlert();
-      showToast('Demo patient credentials auto-filled!');
+      if (gateSubmitBtn) gateSubmitBtn.innerHTML = '<i class="fa-solid fa-user-plus"></i> Register Patient Account';
     });
   }
 
@@ -1510,19 +1511,21 @@ function setupEventListeners() {
         };
 
         usersDb.push(newUser);
-        currentUser = {
-          name: newUser.name,
-          email: newUser.email,
-          phone: newUser.phone,
-          role: 'patient'
-        };
-
         saveState();
-        updateUserDisplay();
-        renderDoctors(doctors);
-        renderAppointments();
-        gateAuthForm.reset();
-        showWelcomeMessage(currentUser.name);
+
+        // Switch to Sign In tab without auto-signing in
+        if (gateTabLogin) gateTabLogin.click();
+        if (emailInput) emailInput.value = email;
+        if (passInput) {
+          passInput.value = '';
+          passInput.focus();
+        }
+        if (nameInput) nameInput.value = '';
+        if (phoneInput) phoneInput.value = '';
+        if (confirmPassInput) confirmPassInput.value = '';
+
+        showGateSuccess('Account registered successfully! Please enter your password to sign in.');
+        showToast('Account registered! Please sign in with your credentials.');
       } else {
         const matchedUser = usersDb.find(u => u.email.toLowerCase() === email);
 
