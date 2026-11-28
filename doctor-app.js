@@ -117,7 +117,7 @@ const DEFAULT_DOCTORS = [
     location: 'Fortis Heart Institute, City Center, Gwalior',
     available: true,
     nextSlot: 'Today, 04:00 PM',
-    image: 'https://images.unsplash.com/photo-1594824813571-638f02636136?auto=format&fit=crop&w=600&q=80',
+    image: 'https://images.unsplash.com/photo-1527613426441-4da17471b66d?auto=format&fit=crop&w=600&q=80',
     avatarBg: 'linear-gradient(135deg, #ef4444 0%, #dc2626 100%)'
   },
   {
@@ -181,7 +181,7 @@ const DEFAULT_DOCTORS = [
     location: 'Apex Orthopedic & Trauma Center, Gwalior',
     available: true,
     nextSlot: 'Tomorrow, 10:00 AM',
-    image: 'https://images.unsplash.com/photo-1594824813636-e822003cbb8a?auto=format&fit=crop&w=600&q=80',
+    image: 'https://images.unsplash.com/photo-1584467735871-8e85353a8413?auto=format&fit=crop&w=600&q=80',
     avatarBg: 'linear-gradient(135deg, #0d9488 0%, #0f766e 100%)'
   },
   {
@@ -234,8 +234,8 @@ const DEFAULT_DOCTORS = [
   }
 ];
 
-// Version Migration & State Synchronization (v3.1 - Expanded 14 Doctor Roster)
-const APP_DATA_VERSION = 'v3.1_expanded_doctors';
+// Version Migration & State Synchronization (v3.2 - Verified Doctor Photos & Responsive Payment Box)
+const APP_DATA_VERSION = 'v3.2_doctor_photos_payment_fix';
 const storedAppVer = localStorage.getItem('doccare_system_version');
 
 if (storedAppVer !== APP_DATA_VERSION) {
