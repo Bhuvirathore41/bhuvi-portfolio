@@ -101,6 +101,10 @@ html {
   scroll-behavior: smooth;
   scroll-padding-top: calc(var(--nav-height) + 20px);
   font-size: 16px;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+  background-color: #030014;
 }
 
 body {
@@ -113,8 +117,12 @@ body {
     radial-gradient(ellipse 80% 60% at 50% 100%, rgba(88, 28, 135, 0.38), transparent 70%);
   background-attachment: fixed;
   background-repeat: no-repeat;
+  background-size: cover;
   color: var(--text-main);
   line-height: 1.65;
+  width: 100%;
+  max-width: 100%;
+  min-height: 100vh;
   overflow-x: hidden;
   position: relative;
   transition: background-color var(--transition-normal), color var(--transition-normal);
@@ -152,8 +160,8 @@ button, input, textarea {
   position: fixed;
   top: 0;
   left: 0;
-  width: 100vw;
-  height: 100vh;
+  width: 100%;
+  height: 100%;
   pointer-events: none;
   z-index: 0;
   background-image: 
@@ -173,12 +181,21 @@ button, input, textarea {
 }
 
 /* Ambient Glow Orbs - Futuristic Neon Purple Laser / Nebula Glow */
-.glow-orb {
+.glow-orb-container {
   position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+.glow-orb {
+  position: absolute;
   border-radius: 50%;
   filter: blur(85px);
   pointer-events: none;
-  z-index: 0;
   opacity: 0.55;
   transition: opacity var(--transition-normal);
 }
@@ -196,7 +213,7 @@ button, input, textarea {
   height: 650px;
   background: radial-gradient(circle, #c084fc 0%, #9333ea 50%, transparent 75%);
   top: 30%;
-  right: -150px;
+  right: -100px;
   animation: orbFloatRight 14s ease-in-out infinite;
 }
 .orb-3 {
@@ -204,7 +221,7 @@ button, input, textarea {
   height: 600px;
   background: radial-gradient(circle, #d946ef 0%, #7e22ce 50%, transparent 75%);
   bottom: 8%;
-  left: -150px;
+  left: -100px;
   animation: orbFloatLeft 12s ease-in-out infinite;
 }
 .orb-4 {
@@ -212,7 +229,7 @@ button, input, textarea {
   height: 550px;
   background: radial-gradient(circle, #8b5cf6 0%, #6366f1 50%, transparent 75%);
   top: 65%;
-  right: 12%;
+  right: 5%;
   animation: orbPulseDeep 16s ease-in-out infinite;
 }
 
@@ -2283,6 +2300,9 @@ button, input, textarea {
   padding: 4rem 0 2rem;
   position: relative;
   z-index: 1;
+  width: 100%;
+  max-width: 100%;
+  overflow: hidden;
 }
 
 .footer-top {
@@ -2501,8 +2521,8 @@ button, input, textarea {
     position: fixed;
     top: 0;
     left: 0;
-    width: 100vw;
-    height: 100vh;
+    width: 100%;
+    height: 100%;
     background: rgba(3, 1, 10, 0.7);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
@@ -2652,16 +2672,74 @@ button, input, textarea {
   .edu-highlights-list {
     grid-template-columns: 1fr;
   }
+  .achievement-header-flex {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+  .achievement-header-text {
+    width: 100%;
+    min-width: 0;
+  }
+  .achievement-title {
+    font-size: clamp(1.2rem, 5vw, 1.5rem);
+    word-break: break-word;
+  }
+  .cert-pill-highlight,
+  .cert-duration-pill {
+    white-space: normal;
+    word-break: break-word;
+    font-size: 0.72rem;
+  }
+  .cert-spec-list {
+    grid-template-columns: 1fr;
+    padding: 0.85rem 1rem;
+  }
+  .cert-spec-item {
+    font-size: 0.82rem;
+    word-break: break-word;
+  }
+  .cert-link-callout-box {
+    padding: 0.85rem 1rem;
+  }
+  .cert-direct-link-pill {
+    max-width: 100%;
+    word-break: break-word;
+  }
+  .achievement-footer-bar {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.85rem;
+  }
+  .cert-status-indicator {
+    white-space: normal;
+    word-break: break-word;
+    font-size: 0.78rem;
+  }
+  .cert-actions {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  .cert-actions .btn {
+    width: 100%;
+    justify-content: center;
+  }
   .footer-top, .footer-bottom {
     flex-direction: column;
     align-items: flex-start;
   }
   .footer-contacts-compact {
     flex-wrap: wrap;
+    word-break: break-word;
   }
 }
 
 @media (max-width: 576px) {
+  .container {
+    padding: 0 1rem;
+  }
   .hero-name-row {
     flex-direction: column !important;
     gap: 0.75rem !important;
@@ -2985,6 +3063,10 @@ button, input, textarea {
 .achievement-card {
   padding: 2.2rem;
   border-radius: var(--radius-lg);
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  max-width: 100%;
 }
 
 .highlighted-achievement-card {
@@ -2995,9 +3077,10 @@ button, input, textarea {
 .achievement-card-glow {
   position: absolute;
   top: -50px;
-  right: -50px;
+  right: 0;
   width: 250px;
   height: 250px;
+  max-width: 100%;
   background: radial-gradient(circle, rgba(168, 85, 247, 0.25) 0%, transparent 70%);
   pointer-events: none;
 }
@@ -3050,6 +3133,7 @@ button, input, textarea {
 
 .achievement-header-text {
   flex: 1;
+  min-width: 0;
 }
 
 .achievement-top-meta {
@@ -3353,7 +3437,7 @@ button, input, textarea {
   border-radius: var(--radius-md);
   padding: 1.1rem 1.3rem;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
   gap: 0.85rem 1.5rem;
   margin-top: 1rem;
 }
@@ -3457,8 +3541,8 @@ button, input, textarea {
   position: fixed;
   top: 0;
   left: 0;
-  width: 100vw;
-  height: 100vh;
+  width: 100%;
+  height: 100%;
   background: rgba(4, 2, 12, 0.88);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
