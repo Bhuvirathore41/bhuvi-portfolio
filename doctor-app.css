@@ -193,7 +193,7 @@ textarea {
   display: flex;
   align-items: center;
   position: relative;
-  z-index: 101;
+  z-index: 90;
 }
 
 .doccare-top-marquee.lock-marquee {
@@ -242,8 +242,17 @@ textarea {
 }
 
 @keyframes doccarePulseRed {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.4; transform: scale(0.85); }
+
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  50% {
+    opacity: 0.4;
+    transform: scale(0.85);
+  }
 }
 
 .doccare-top-marquee .marquee-item {
@@ -288,8 +297,13 @@ textarea {
 }
 
 @keyframes doccareMarqueeScroll {
-  0% { transform: translate3d(0, 0, 0); }
-  100% { transform: translate3d(-50%, 0, 0); }
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
 }
 
 /* Mobile Drawer Overlay */
@@ -320,6 +334,10 @@ textarea {
 }
 
 .mobile-drawer-footer {
+  display: none;
+}
+
+.nav-item.nav-item-back {
   display: none;
 }
 
@@ -2366,6 +2384,10 @@ textarea {
     box-sizing: border-box;
     position: sticky;
     top: 0;
+    background: #ffffff;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    z-index: 1000;
   }
 
   .nav-content {
@@ -2492,7 +2514,8 @@ textarea {
     font-weight: 600;
   }
 
-  .nav-item-back {
+  .nav-item.nav-item-back {
+    display: flex;
     color: #0284c7;
     font-weight: 600;
     margin-top: 0.25rem;
@@ -3305,27 +3328,34 @@ textarea {
     padding: 0.45rem 0.35rem;
     font-size: 0.78rem;
   }
+
   .brand-text {
     font-size: 1rem;
   }
+
   .brand-icon {
     width: 30px;
     height: 30px;
     font-size: 0.95rem;
   }
+
   .nav-actions {
     gap: 0.35rem;
   }
+
   #btn-open-auth {
     padding: 0.35rem 0.55rem;
     font-size: 0.72rem;
   }
+
   #btn-open-auth span {
     display: none;
   }
+
   #btn-open-auth::after {
     content: 'Sign In';
   }
+
   .mobile-toggle {
     width: 34px;
     height: 34px;
@@ -3618,6 +3648,7 @@ textarea {
     opacity: 0;
     transform: translateY(-20px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);

@@ -682,6 +682,10 @@ button, input, textarea {
   flex-shrink: 0;
 }
 
+.mobile-nav-footer {
+  display: none;
+}
+
 .mobile-toggle {
   display: none;
 }
@@ -2674,7 +2678,7 @@ button, input, textarea {
   }
   .nav-menu {
     position: fixed;
-    top: calc(var(--nav-height) + var(--marquee-height));
+    top: var(--nav-height);
     left: 0;
     width: 100%;
     background: rgba(8, 4, 20, 0.96);
@@ -4087,6 +4091,18 @@ button, input, textarea {
 }
 [data-theme="light"] .nav-overlay {
   background: rgba(15, 23, 42, 0.35) !important;
+}
+[data-theme="light"] .mobile-nav-footer {
+  border-top-color: rgba(124, 58, 237, 0.15) !important;
+}
+[data-theme="light"] .mobile-nav-socials a {
+  background: rgba(124, 58, 237, 0.08) !important;
+  border-color: rgba(124, 58, 237, 0.25) !important;
+  color: #7c3aed !important;
+}
+[data-theme="light"] .mobile-nav-socials a:hover {
+  background: #7c3aed !important;
+  color: #ffffff !important;
 }
 
 /* Headings & Typography */
