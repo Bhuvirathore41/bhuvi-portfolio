@@ -4141,6 +4141,10 @@ button, input, textarea {
 }
 [data-theme="light"] .hero-title {
   color: #0f172a !important;
+  background: none !important;
+  -webkit-background-clip: border-box !important;
+  -webkit-text-fill-color: #0f172a !important;
+  text-shadow: none !important;
 }
 [data-theme="light"] .purple-glow-text {
   background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 60%, #4f46e5 100%) !important;
