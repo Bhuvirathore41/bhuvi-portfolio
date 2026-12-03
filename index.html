@@ -34,7 +34,7 @@
     crossorigin="anonymous" referrerpolicy="no-referrer" />
 
   <!-- Main Stylesheet (v8.9 cache-bust) -->
-  <link rel="stylesheet" href="style.css?v=9.3">
+  <link rel="stylesheet" href="style.css?v=9.4">
 </head>
 
 <body data-theme="dark">
@@ -112,7 +112,7 @@
         </ul>
         <!-- Mobile Drawer Bottom CTA & Social Links -->
         <div class="mobile-nav-footer">
-          <a href="#contact" class="btn btn-primary btn-block mobile-drawer-cta">
+          <a href="#contact" class="btn btn-primary btn-block mobile-drawer-cta js-open-lets-talk">
             <i class="fa-solid fa-paper-plane"></i> Let's Talk
           </a>
           <div class="mobile-nav-socials">
@@ -126,7 +126,7 @@
 
       <!-- Nav Controls: Theme Switcher, CTA & Mobile Toggle -->
       <div class="nav-actions">
-        <a href="#contact" class="btn btn-sm btn-primary nav-cta">Let's Talk</a>
+        <a href="#contact" class="btn btn-sm btn-primary nav-cta js-open-lets-talk">Let's Talk</a>
         <button id="theme-toggle" class="icon-btn" aria-label="Toggle light and dark theme" title="Toggle Theme">
           <i class="fa-solid fa-sun" id="theme-icon"></i>
         </button>
@@ -1275,8 +1275,63 @@
     </div>
   </div>
 
-  <!-- Main JavaScript File (v9.3 cache-bust) -->
-  <script src="script.js?v=9.3"></script>
+  <!-- Let's Talk / Send Me a Message Modal -->
+  <div id="lets-talk-modal" class="cert-modal-backdrop talk-modal-backdrop" style="display: none;" role="dialog" aria-modal="true" aria-labelledby="talk-modal-title">
+    <div class="cert-modal-box talk-modal-box">
+      <div class="cert-modal-header">
+        <div class="cert-modal-title-wrap">
+          <i class="fa-solid fa-paper-plane modal-cert-icon"></i>
+          <div>
+            <h3 class="cert-modal-title" id="talk-modal-title">Send Me a Message</h3>
+            <p class="cert-modal-sub">Fill in the form below and I will respond promptly.</p>
+          </div>
+        </div>
+        <button type="button" class="cert-modal-close" id="btn-close-talk-modal" aria-label="Close Message Form">&times;</button>
+      </div>
+      <div class="cert-modal-body talk-modal-body">
+        <form id="lets-talk-form" class="interactive-form">
+          <div class="form-group">
+            <label for="talk-name">Your Name <span class="required">*</span></label>
+            <div class="input-with-icon">
+              <i class="fa-regular fa-user input-icon"></i>
+              <input type="text" id="talk-name" name="name" placeholder="e.g. John Doe" required>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="talk-email">Your Email <span class="required">*</span></label>
+            <div class="input-with-icon">
+              <i class="fa-regular fa-envelope input-icon"></i>
+              <input type="email" id="talk-email" name="email" placeholder="e.g. johndoe@example.com" required>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="talk-subject">Subject <span class="required">*</span></label>
+            <div class="input-with-icon">
+              <i class="fa-solid fa-pen-nib input-icon"></i>
+              <input type="text" id="talk-subject" name="subject" placeholder="e.g. Job Opportunity / Collaboration" required>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="talk-message">Message <span class="required">*</span></label>
+            <div class="input-with-icon textarea-icon">
+              <i class="fa-regular fa-comment-dots input-icon"></i>
+              <textarea id="talk-message" name="message" rows="4" placeholder="Write your message here..." required></textarea>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-block submit-btn" id="talk-submit-btn">
+            <span><i class="fa-solid fa-paper-plane"></i> Send Message</span>
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main JavaScript File (v9.4 cache-bust) -->
+  <script src="script.js?v=9.4"></script>
 </body>
 
 </html>

@@ -196,55 +196,118 @@ document.addEventListener('DOMContentLoaded', () => {
   highlightNavigation();
 
   // --------------------------------------------------------------------------
-  // 5. Contact Form Handler (Direct Mailto / Interactive Feedback)
+  // 5. Shared Contact / Send Me a Message Form Handler & Modal Controls
   // --------------------------------------------------------------------------
-  const contactForm = document.getElementById('contact-form');
-  const submitBtn = document.getElementById('submit-btn');
+  function attachMessageFormHandler({ form, submitBtn, nameEl, emailEl, subjectEl, messageEl, onAfterSend }) {
+    if (!form) return;
 
-  if (contactForm) {
-    contactForm.addEventListener('submit', (e) => {
+    form.addEventListener('submit', (e) => {
       e.preventDefault();
 
-      const name = document.getElementById('name').value.trim();
-      const email = document.getElementById('email').value.trim();
-      const subject = document.getElementById('subject').value.trim();
-      const message = document.getElementById('message').value.trim();
+      const name = nameEl ? nameEl.value.trim() : '';
+      const email = emailEl ? emailEl.value.trim() : '';
+      const subject = subjectEl ? subjectEl.value.trim() : '';
+      const message = messageEl ? messageEl.value.trim() : '';
 
       if (!name || !email || !subject || !message) {
         showToast('Please fill out all required fields.');
         return;
       }
 
-      // Visual feedback on button
       if (submitBtn) {
         submitBtn.innerHTML = `<span><i class="fa-solid fa-circle-notch fa-spin"></i> Preparing...</span>`;
         submitBtn.disabled = true;
       }
 
       setTimeout(() => {
-        // Construct mailto link to Bhuvi's email
         const mailtoSubject = encodeURIComponent(`[Portfolio Contact] ${subject} - from ${name}`);
         const mailtoBody = encodeURIComponent(
           `Hi Bhuvi,\n\nName: ${name}\nEmail: ${email}\n\nMessage:\n${message}\n\nSent from your portfolio website.`
         );
         const mailtoUrl = `mailto:rathorebhuvi52@gmail.com?subject=${mailtoSubject}&body=${mailtoBody}`;
 
-        // Open user's email client
         window.location.href = mailtoUrl;
 
         showToast('Email client opened! Thank you for reaching out.');
-        contactForm.reset();
+        form.reset();
 
         if (submitBtn) {
           submitBtn.innerHTML = `<span><i class="fa-solid fa-check"></i> Message Ready!</span>`;
           setTimeout(() => {
             submitBtn.innerHTML = `<span><i class="fa-solid fa-paper-plane"></i> Send Message</span>`;
             submitBtn.disabled = false;
-          }, 3000);
+            if (typeof onAfterSend === 'function') onAfterSend();
+          }, 1200);
+        } else if (typeof onAfterSend === 'function') {
+          onAfterSend();
         }
       }, 700);
     });
   }
+
+  attachMessageFormHandler({
+    form: document.getElementById('contact-form'),
+    submitBtn: document.getElementById('submit-btn'),
+    nameEl: document.getElementById('name'),
+    emailEl: document.getElementById('email'),
+    subjectEl: document.getElementById('subject'),
+    messageEl: document.getElementById('message')
+  });
+
+  const letsTalkModal = document.getElementById('lets-talk-modal');
+  const btnCloseTalkModal = document.getElementById('btn-close-talk-modal');
+  const talkNameInput = document.getElementById('talk-name');
+
+  function openLetsTalkModal() {
+    closeMobileNav();
+    if (!letsTalkModal) return;
+    letsTalkModal.style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+    if (talkNameInput) {
+      setTimeout(() => talkNameInput.focus(), 80);
+    }
+  }
+
+  function closeLetsTalkModal() {
+    if (!letsTalkModal) return;
+    letsTalkModal.style.display = 'none';
+    document.body.style.overflow = '';
+  }
+
+  document.querySelectorAll('.js-open-lets-talk').forEach(trigger => {
+    trigger.addEventListener('click', (e) => {
+      e.preventDefault();
+      openLetsTalkModal();
+    });
+  });
+
+  if (btnCloseTalkModal) {
+    btnCloseTalkModal.addEventListener('click', closeLetsTalkModal);
+  }
+
+  if (letsTalkModal) {
+    letsTalkModal.addEventListener('click', (e) => {
+      if (e.target === letsTalkModal) {
+        closeLetsTalkModal();
+      }
+    });
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && letsTalkModal && letsTalkModal.style.display === 'flex') {
+      closeLetsTalkModal();
+    }
+  });
+
+  attachMessageFormHandler({
+    form: document.getElementById('lets-talk-form'),
+    submitBtn: document.getElementById('talk-submit-btn'),
+    nameEl: talkNameInput,
+    emailEl: document.getElementById('talk-email'),
+    subjectEl: document.getElementById('talk-subject'),
+    messageEl: document.getElementById('talk-message'),
+    onAfterSend: closeLetsTalkModal
+  });
 
   // --------------------------------------------------------------------------
   // 6. Flagship Project Showcase Filtering Logic
