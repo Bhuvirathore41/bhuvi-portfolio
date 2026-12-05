@@ -1,2 +1,9 @@
 # Netlify Drop package
 portfolio-netlify-drop.zip
+
+# Local dependencies & build/deploy caches
+node_modules/
+.surge/
+.vercel/
+scratch/
+package-lock.json

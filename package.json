@@ -4,7 +4,6 @@
   "description": "Professional Full-Stack Developer & B.Tech Portfolio - Bhuvi Rathore",
   "main": "index.html",
   "scripts": {
-    "build": "echo 'Static build ready - No compilation step required'",
     "start": "python -m http.server 8000"
   },
   "keywords": [
