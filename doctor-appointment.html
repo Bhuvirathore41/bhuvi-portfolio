@@ -25,7 +25,7 @@
     crossorigin="anonymous" referrerpolicy="no-referrer" />
 
   <!-- Stylesheet (v3.5 cache-bust) -->
-  <link rel="stylesheet" href="doctor-app.css?v=4.4">
+  <link rel="stylesheet" href="doctor-app.css?v=4.5">
 </head>
 
 <body>
@@ -802,49 +802,53 @@
 
     <!-- BOOKING SUCCESS MODAL -->
     <div class="modal-overlay hidden" id="success-modal">
-      <div class="modal-box modal-box-sm text-center">
-        <div class="success-icon-wrap">
-          <i class="fa-solid fa-circle-check"></i>
-        </div>
-        <h2>Appointment Confirmed!</h2>
-        <p class="success-subtext">Your doctor appointment has been successfully scheduled.</p>
+      <div class="modal-box modal-box-sm success-modal-box text-center">
+        <button type="button" class="modal-close success-modal-close" id="success-close-btn"
+          aria-label="Close Confirmation Modal" title="Close">&times;</button>
+        <div class="modal-body success-modal-body">
+          <div class="success-icon-wrap">
+            <i class="fa-solid fa-circle-check"></i>
+          </div>
+          <h2>Appointment Confirmed!</h2>
+          <p class="success-subtext">Your doctor appointment has been successfully scheduled.</p>
 
-        <div class="receipt-card" id="receipt-card">
-          <div class="receipt-row">
-            <span>Appointment ID:</span>
-            <strong id="receipt-id">#APT-84920</strong>
+          <div class="receipt-card" id="receipt-card">
+            <div class="receipt-row">
+              <span>Appointment ID:</span>
+              <strong id="receipt-id">#APT-84920</strong>
+            </div>
+            <div class="receipt-row">
+              <span>Doctor:</span>
+              <strong id="receipt-doc">Dr. Rajesh Sharma</strong>
+            </div>
+            <div class="receipt-row">
+              <span>Date &amp; Time:</span>
+              <strong id="receipt-datetime">Tomorrow, 10:30 AM</strong>
+            </div>
+            <div class="receipt-row">
+              <span>Patient Name:</span>
+              <strong id="receipt-patient">Ramesh Rathore</strong>
+            </div>
+            <div class="receipt-row">
+              <span>Payment Method:</span>
+              <strong id="receipt-payment" style="color: #10b981;"><i class="fa-solid fa-circle-check"></i> Online UPI
+                (Paid)</strong>
+            </div>
+            <div class="receipt-row" id="receipt-utr-row">
+              <span>UPI Ref / Transaction ID:</span>
+              <strong id="receipt-utr">UPI/849204918231</strong>
+            </div>
+            <div class="receipt-row">
+              <span>Consultation Fee:</span>
+              <strong id="receipt-fee" class="receipt-price">₹600</strong>
+            </div>
           </div>
-          <div class="receipt-row">
-            <span>Doctor:</span>
-            <strong id="receipt-doc">Dr. Rajesh Sharma</strong>
-          </div>
-          <div class="receipt-row">
-            <span>Date & Time:</span>
-            <strong id="receipt-datetime">Tomorrow, 10:30 AM</strong>
-          </div>
-          <div class="receipt-row">
-            <span>Patient Name:</span>
-            <strong id="receipt-patient">Ramesh Rathore</strong>
-          </div>
-          <div class="receipt-row">
-            <span>Payment Method:</span>
-            <strong id="receipt-payment" style="color: #10b981;"><i class="fa-solid fa-circle-check"></i> Online UPI
-              (Paid)</strong>
-          </div>
-          <div class="receipt-row" id="receipt-utr-row">
-            <span>UPI Ref / Transaction ID:</span>
-            <strong id="receipt-utr">UPI/849204918231</strong>
-          </div>
-          <div class="receipt-row">
-            <span>Consultation Fee:</span>
-            <strong id="receipt-fee" class="receipt-price">₹600</strong>
-          </div>
-        </div>
 
-        <div class="success-actions">
-          <button class="btn btn-primary btn-block" id="btn-close-success">
-            <i class="fa-solid fa-calendar-days"></i> View in My Appointments
-          </button>
+          <div class="success-actions">
+            <button type="button" class="btn btn-primary btn-block" id="btn-close-success">
+              <i class="fa-solid fa-calendar-days"></i> View in My Appointments
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -978,8 +982,8 @@
 
   </div> <!-- End #app-site-content -->
 
-  <!-- Main JavaScript File (v4.4 cache-bust) -->
-  <script src="doctor-app.js?v=4.4"></script>
+  <!-- Main JavaScript File (v4.5 cache-bust) -->
+  <script src="doctor-app.js?v=4.5"></script>
 </body>
 
 </html>

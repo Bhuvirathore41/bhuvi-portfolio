@@ -1166,13 +1166,32 @@ function setupEventListeners() {
   const modalCloseBtn = document.getElementById('modal-close-btn');
   const btnCancelModal = document.getElementById('btn-cancel-modal');
   const btnCloseSuccess = document.getElementById('btn-close-success');
+  const successCloseBtn = document.getElementById('success-close-btn');
+  const successModalEl = document.getElementById('success-modal');
+
+  function closeSuccessModal() {
+    if (successModalEl) successModalEl.classList.add('hidden');
+  }
 
   if (modalCloseBtn) modalCloseBtn.addEventListener('click', closeBookingModal);
   if (btnCancelModal) btnCancelModal.addEventListener('click', closeBookingModal);
+  if (successCloseBtn) successCloseBtn.addEventListener('click', closeSuccessModal);
+
+  if (successModalEl) {
+    successModalEl.addEventListener('click', (e) => {
+      if (e.target === successModalEl) closeSuccessModal();
+    });
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && successModalEl && !successModalEl.classList.contains('hidden')) {
+      closeSuccessModal();
+    }
+  });
 
   if (btnCloseSuccess) {
     btnCloseSuccess.addEventListener('click', () => {
-      document.getElementById('success-modal').classList.add('hidden');
+      closeSuccessModal();
       const aptSec = document.getElementById('my-appointments');
       if (aptSec) aptSec.scrollIntoView({ behavior: 'smooth' });
     });
