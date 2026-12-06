@@ -25,7 +25,7 @@
     crossorigin="anonymous" referrerpolicy="no-referrer" />
 
   <!-- Stylesheet (v3.5 cache-bust) -->
-  <link rel="stylesheet" href="doctor-app.css?v=4.2">
+  <link rel="stylesheet" href="doctor-app.css?v=4.3">
 </head>
 
 <body>
@@ -871,53 +871,115 @@
       </div>
     </div>
 
-    <!-- Professional Horizontal Footer Navigation Bar -->
+    <!-- Structured 5-Section DocCare Footer -->
     <footer class="app-footer">
-      <div class="container footer-nav-container">
-        <!-- Brand -->
-        <a href="#" class="footer-brand" aria-label="DocCare Home">
-          <div class="brand-icon"><i class="fa-solid fa-heart-pulse"></i></div>
-          <div class="brand-text footer-brand-text">Doc<span>Care</span></div>
-        </a>
+      <div class="container">
+        <div class="footer-grid-5">
+          <!-- Section 1: Brand -->
+          <div class="footer-section footer-section-brand">
+            <a href="#app-site-content" class="footer-brand" aria-label="DocCare Home">
+              <div class="brand-icon"><i class="fa-solid fa-heart-pulse"></i></div>
+              <div class="brand-text footer-brand-text">Doc<span>Care</span></div>
+            </a>
+            <p class="footer-brand-tagline">Your Health, Our Priority.</p>
+            <p class="footer-brand-desc">
+              A modern healthcare appointment platform enabling seamless doctor discovery, real-time slot reservation, and secure online consultation scheduling.
+            </p>
+          </div>
 
-        <!-- Horizontal Footer Navigation Bar -->
-        <nav class="footer-nav-bar" aria-label="Footer Navigation">
-          <a href="#find-doctors" class="footer-nav-link"><i class="fa-solid fa-user-doctor"></i> Find Doctors</a>
-          <a href="#departments" class="footer-nav-link"><i class="fa-solid fa-stethoscope"></i> Specialities</a>
-          <a href="#my-appointments" class="footer-nav-link"><i class="fa-solid fa-calendar-check"></i> My Appointments</a>
-          <a href="#doctor-portal" class="footer-nav-link"><i class="fa-solid fa-hospital-user"></i> Doctor Portal</a>
-          <a href="index.html" class="footer-nav-link"><i class="fa-solid fa-house"></i> Portfolio Home</a>
-        </nav>
+          <!-- Section 2: Quick Links -->
+          <div class="footer-section">
+            <h4 class="footer-heading">Quick Links</h4>
+            <ul class="footer-links-list">
+              <li><a href="#app-site-content">Home</a></li>
+              <li><a href="#find-doctors">Find Doctors</a></li>
+              <li><a href="#departments">Specialities</a></li>
+              <li><a href="#app-site-content" class="js-footer-info" data-info="about">About Us</a></li>
+              <li><a href="#footer-contact">Contact Us</a></li>
+            </ul>
+          </div>
 
-        <!-- Social & Contact Actions -->
-        <div class="footer-nav-actions">
-          <a href="https://www.linkedin.com/in/bhupendr-rathore-15872524b" target="_blank" rel="noopener noreferrer" class="footer-action-btn" title="LinkedIn Profile" aria-label="LinkedIn">
-            <i class="fa-brands fa-linkedin-in"></i>
-          </a>
-          <a href="mailto:rathorebhuvi52@gmail.com" class="footer-action-btn" title="Email Bhuvi" aria-label="Email">
-            <i class="fa-solid fa-envelope"></i>
-          </a>
-          <a href="tel:7999510832" class="footer-action-btn" title="Phone / WhatsApp" aria-label="Phone">
-            <i class="fa-solid fa-phone"></i>
-          </a>
-          <a href="#app-site-content" class="footer-scroll-top" title="Back to Top" aria-label="Back to Top">
-            <i class="fa-solid fa-arrow-up"></i>
-          </a>
+          <!-- Section 3: For Patients -->
+          <div class="footer-section">
+            <h4 class="footer-heading">For Patients</h4>
+            <ul class="footer-links-list">
+              <li><a href="#find-doctors">Book Appointment</a></li>
+              <li><a href="#my-appointments">My Appointments</a></li>
+              <li><a href="#" id="footer-patient-login">Patient Login</a></li>
+              <li><a href="#" class="js-footer-info" data-info="faqs">FAQs</a></li>
+            </ul>
+          </div>
+
+          <!-- Section 4: For Doctors -->
+          <div class="footer-section">
+            <h4 class="footer-heading">For Doctors</h4>
+            <ul class="footer-links-list">
+              <li><a href="#doctor-portal" class="js-footer-doctor-action" data-action="portal">Doctor Portal</a></li>
+              <li><a href="#" class="js-footer-doctor-action" data-action="login">Doctor Login</a></li>
+              <li><a href="#doctor-portal" class="js-footer-doctor-action" data-action="register">Doctor Registration</a></li>
+            </ul>
+          </div>
+
+          <!-- Section 5: Contact Us -->
+          <div class="footer-section" id="footer-contact">
+            <h4 class="footer-heading">Contact Us</h4>
+            <ul class="footer-contact-items">
+              <li>
+                <i class="fa-solid fa-envelope"></i>
+                <a href="mailto:rathorebhuvi52@gmail.com">rathorebhuvi52@gmail.com</a>
+              </li>
+              <li>
+                <i class="fa-solid fa-phone"></i>
+                <a href="tel:7999510832">+91 7999510832</a>
+              </li>
+              <li>
+                <i class="fa-solid fa-location-dot"></i>
+                <span>Gwalior, Madhya Pradesh, India</span>
+              </li>
+            </ul>
+            <div class="footer-socials-row">
+              <a href="https://www.linkedin.com/in/bhupendr-rathore-15872524b" target="_blank" rel="noopener noreferrer" class="footer-action-btn" title="LinkedIn" aria-label="LinkedIn">
+                <i class="fa-brands fa-linkedin-in"></i>
+              </a>
+              <a href="https://wa.me/917999510832" target="_blank" rel="noopener noreferrer" class="footer-action-btn" title="WhatsApp" aria-label="WhatsApp">
+                <i class="fa-brands fa-whatsapp"></i>
+              </a>
+              <a href="mailto:rathorebhuvi52@gmail.com" class="footer-action-btn" title="Email" aria-label="Email">
+                <i class="fa-solid fa-envelope"></i>
+              </a>
+            </div>
+          </div>
         </div>
-      </div>
 
-      <!-- Copyright Sub-strip -->
-      <div class="container footer-bottom-strip">
-        <p class="footer-copy-line">
-          &copy; 2026 <strong>DocCare</strong> • Built with MERN Stack Principles by <strong>Bhuvi Rathore</strong>. All Rights Reserved.
-        </p>
+        <!-- Bottom Footer -->
+        <div class="footer-bottom-bar">
+          <p class="footer-copy-line">&copy; 2026 <strong>DocCare</strong>. All Rights Reserved.</p>
+          <div class="footer-legal-links">
+            <a href="#" class="js-footer-info" data-info="privacy">Privacy Policy</a>
+            <span class="legal-sep">|</span>
+            <a href="#" class="js-footer-info" data-info="terms">Terms &amp; Conditions</a>
+            <span class="legal-sep">|</span>
+            <a href="#footer-contact">Contact Us</a>
+          </div>
+        </div>
       </div>
     </footer>
 
+    <!-- Footer Info Modal (FAQs, About Us, Privacy Policy, Terms & Conditions) -->
+    <div class="modal-overlay hidden" id="footer-info-modal">
+      <div class="modal-box modal-box-sm">
+        <div class="modal-header">
+          <h3 id="footer-info-title"><i class="fa-solid fa-circle-info" style="color: var(--primary);"></i> Information</h3>
+          <button type="button" class="modal-close" id="btn-close-footer-info" aria-label="Close Modal">&times;</button>
+        </div>
+        <div class="modal-body" id="footer-info-body"></div>
+      </div>
+    </div>
+
   </div> <!-- End #app-site-content -->
 
-  <!-- Main JavaScript File (v4.2 cache-bust) -->
-  <script src="doctor-app.js?v=4.2"></script>
+  <!-- Main JavaScript File (v4.3 cache-bust) -->
+  <script src="doctor-app.js?v=4.3"></script>
 </body>
 
 </html>

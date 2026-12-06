@@ -1649,6 +1649,89 @@ function setupEventListeners() {
       if (banner) banner.style.display = 'none';
     });
   }
+
+  // Footer interactive info modal (About Us, FAQs, Privacy Policy, Terms & Conditions)
+  const footerInfoModal = document.getElementById('footer-info-modal');
+  const footerInfoTitle = document.getElementById('footer-info-title');
+  const footerInfoBody = document.getElementById('footer-info-body');
+  const btnCloseFooterInfo = document.getElementById('btn-close-footer-info');
+
+  const FOOTER_INFO_CONTENT = {
+    about: {
+      title: '<i class="fa-solid fa-heart-pulse" style="color: var(--primary);"></i> About DocCare',
+      html: '<p style="color: var(--text-muted); line-height: 1.65;"><strong>DocCare — Your Health, Our Priority.</strong><br><br>DocCare connects patients with verified specialists across Cardiology, Dermatology, Neurology, Pediatrics, Orthopedics, and General Medicine with real-time slot reservation and instant booking confirmations.</p>'
+    },
+    faqs: {
+      title: '<i class="fa-solid fa-circle-question" style="color: var(--primary);"></i> Frequently Asked Questions',
+      html: '<div style="display:flex; flex-direction:column; gap:0.85rem; color: var(--text-muted); font-size:0.92rem; line-height:1.55;"><div><strong style="color:var(--text-main);">1. How do I book an appointment?</strong><br>Search or pick a speciality, select a verified doctor, pick your date &amp; time slot, and confirm instantly via UPI or pay at clinic.</div><div><strong style="color:var(--text-main);">2. Can I cancel my booking?</strong><br>Yes, visit <em>My Appointments</em> to track or cancel upcoming visits anytime.</div><div><strong style="color:var(--text-main);">3. How can doctors register?</strong><br>Authorized clinic admins can add new specialist profiles directly from the Doctor Portal.</div></div>'
+    },
+    privacy: {
+      title: '<i class="fa-solid fa-shield-halved" style="color: var(--primary);"></i> Privacy Policy',
+      html: '<p style="color: var(--text-muted); line-height: 1.65;">DocCare protects patient identity and appointment records. Booking preferences and session details are stored securely in your browser session and used strictly to manage your medical schedule.</p>'
+    },
+    terms: {
+      title: '<i class="fa-solid fa-file-contract" style="color: var(--primary);"></i> Terms &amp; Conditions',
+      html: '<p style="color: var(--text-muted); line-height: 1.65;">Appointments scheduled through DocCare are subject to specialist slot availability. Please arrive 10 minutes before your confirmed slot or cancel in advance under My Appointments.</p>'
+    }
+  };
+
+  function closeFooterInfoModal() {
+    if (footerInfoModal) footerInfoModal.classList.add('hidden');
+  }
+
+  document.querySelectorAll('.js-footer-info').forEach(link => {
+    link.addEventListener('click', (e) => {
+      e.preventDefault();
+      const info = FOOTER_INFO_CONTENT[link.dataset.info];
+      if (!info || !footerInfoModal) return;
+      if (footerInfoTitle) footerInfoTitle.innerHTML = info.title;
+      if (footerInfoBody) footerInfoBody.innerHTML = info.html;
+      footerInfoModal.classList.remove('hidden');
+    });
+  });
+
+  if (btnCloseFooterInfo) btnCloseFooterInfo.addEventListener('click', closeFooterInfoModal);
+  if (footerInfoModal) {
+    footerInfoModal.addEventListener('click', (e) => {
+      if (e.target === footerInfoModal) closeFooterInfoModal();
+    });
+  }
+
+  const footerPatientLogin = document.getElementById('footer-patient-login');
+  if (footerPatientLogin) {
+    footerPatientLogin.addEventListener('click', (e) => {
+      e.preventDefault();
+      if (currentUser) {
+        showToast(`Signed in as ${currentUser.name}`);
+      } else {
+        openAuthModal('Sign in to book and manage your appointments.');
+      }
+    });
+  }
+
+  document.querySelectorAll('.js-footer-doctor-action').forEach(link => {
+    link.addEventListener('click', (e) => {
+      const action = link.dataset.action;
+      if (action === 'login') {
+        e.preventDefault();
+        openAuthModal('Sign in with administrator credentials to access Doctor Portal.');
+        return;
+      }
+      const portalEl = document.getElementById('doctor-portal');
+      if (portalEl && window.getComputedStyle(portalEl).display === 'none') {
+        e.preventDefault();
+        showToast('Doctor Portal & Registration require clinic administrator login.');
+        return;
+      }
+      if (action === 'register') {
+        const addPanel = document.getElementById('add-doctor-panel');
+        const toggleBtn = document.getElementById('btn-toggle-add-doctor');
+        if (addPanel && addPanel.classList.contains('hidden') && toggleBtn) {
+          toggleBtn.click();
+        }
+      }
+    });
+  });
 }
 
 // ----------------------------------------------------------------------------
