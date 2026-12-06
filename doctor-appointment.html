@@ -25,7 +25,7 @@
     crossorigin="anonymous" referrerpolicy="no-referrer" />
 
   <!-- Stylesheet (v3.5 cache-bust) -->
-  <link rel="stylesheet" href="doctor-app.css?v=4.1">
+  <link rel="stylesheet" href="doctor-app.css?v=4.2">
 </head>
 
 <body>
@@ -205,6 +205,31 @@
           <a href="#find-doctors" class="nav-item active"><i class="fa-solid fa-user-doctor"></i> Find Doctors</a>
           <a href="#departments" class="nav-item"><i class="fa-solid fa-stethoscope"></i> Specialities</a>
           <a href="#my-appointments" class="nav-item"><i class="fa-solid fa-calendar-check"></i> My Appointments</a>
+
+          <!-- Search & Filter Bar shifted into Navigation Bar after My Appointments -->
+          <div class="search-card nav-search-card">
+            <div class="search-field">
+              <i class="fa-solid fa-magnifying-glass field-icon"></i>
+              <input type="text" id="search-input" placeholder="Search doctor by name or...">
+            </div>
+            <div class="search-divider"></div>
+            <div class="search-field search-field-select">
+              <i class="fa-solid fa-stethoscope field-icon"></i>
+              <select id="specialty-select">
+                <option value="all">All Specialities</option>
+                <option value="Cardiology">Cardiology (Heart)</option>
+                <option value="Dermatology">Dermatology (Skin)</option>
+                <option value="Neurology">Neurology (Brain & Nerves)</option>
+                <option value="Pediatrics">Pediatrics (Child Health)</option>
+                <option value="Orthopedics">Orthopedics (Bones & Joints)</option>
+                <option value="General Medicine">General Medicine</option>
+              </select>
+            </div>
+            <button type="button" class="btn btn-primary search-btn" id="btn-search">
+              <i class="fa-solid fa-search"></i> Find Doctor
+            </button>
+          </div>
+
           <a href="#doctor-portal" class="nav-item" id="nav-portal-item"><i class="fa-solid fa-hospital-user"></i>
             Doctor Portal</a>
           <a href="index.html" class="nav-item nav-item-back"><i class="fa-solid fa-arrow-left"></i> Back to Portfolio
@@ -269,30 +294,6 @@
             Connect with top certified doctors across various medical fields. Instant booking confirmation, flexible
             appointment schedules, and secure patient health record management.
           </p>
-
-          <!-- Search & Filter Bar -->
-          <div class="search-card">
-            <div class="search-field">
-              <i class="fa-solid fa-magnifying-glass field-icon"></i>
-              <input type="text" id="search-input" placeholder="Search doctor by name or condition...">
-            </div>
-            <div class="search-divider"></div>
-            <div class="search-field">
-              <i class="fa-solid fa-stethoscope field-icon"></i>
-              <select id="specialty-select">
-                <option value="all">All Specialities</option>
-                <option value="Cardiology">Cardiology (Heart)</option>
-                <option value="Dermatology">Dermatology (Skin)</option>
-                <option value="Neurology">Neurology (Brain & Nerves)</option>
-                <option value="Pediatrics">Pediatrics (Child Health)</option>
-                <option value="Orthopedics">Orthopedics (Bones & Joints)</option>
-                <option value="General Medicine">General Medicine</option>
-              </select>
-            </div>
-            <button class="btn btn-primary search-btn" id="btn-search">
-              <i class="fa-solid fa-search"></i> Find Doctor
-            </button>
-          </div>
 
           <div class="hero-stats-row">
             <div class="hero-stat">
@@ -915,8 +916,8 @@
 
   </div> <!-- End #app-site-content -->
 
-  <!-- Main JavaScript File (v4.1 cache-bust) -->
-  <script src="doctor-app.js?v=4.1"></script>
+  <!-- Main JavaScript File (v4.2 cache-bust) -->
+  <script src="doctor-app.js?v=4.2"></script>
 </body>
 
 </html>

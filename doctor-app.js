@@ -931,8 +931,34 @@ function setupEventListeners() {
     renderDoctors(filtered);
   }
 
-  if (searchBtn) searchBtn.addEventListener('click', applyFilters);
-  if (searchInput) searchInput.addEventListener('input', applyFilters);
+  if (searchBtn) {
+    searchBtn.addEventListener('click', () => {
+      applyFilters();
+      if (navLinks && navLinks.classList.contains('mobile-open')) {
+        closeDocCareMobileNav();
+      }
+      const doctorsSection = document.getElementById('find-doctors');
+      if (doctorsSection && currentUser) {
+        doctorsSection.scrollIntoView({ behavior: 'smooth' });
+      }
+    });
+  }
+  if (searchInput) {
+    searchInput.addEventListener('input', applyFilters);
+    searchInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        applyFilters();
+        if (navLinks && navLinks.classList.contains('mobile-open')) {
+          closeDocCareMobileNav();
+        }
+        const doctorsSection = document.getElementById('find-doctors');
+        if (doctorsSection && currentUser) {
+          doctorsSection.scrollIntoView({ behavior: 'smooth' });
+        }
+      }
+    });
+  }
   if (specialtySelect) specialtySelect.addEventListener('change', applyFilters);
 
   // Specialty category cards
