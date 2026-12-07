@@ -15,20 +15,20 @@ const PRODUCTS = [
     name: 'MacBook Pro 16" M3 Max',
     category: 'laptops',
     categoryLabel: 'Laptops',
-    image: 'https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=800&q=80',
-    price: 249999,
-    oldPrice: 289999,
+    image: 'assets/products/macbook-pro-16-m3-max.webp',
+    price: 329900,
+    oldPrice: 349900,
     tag: 'tag-popular',
     tagText: 'Bestseller',
     icon: 'fa-laptop',
     rating: 4.9,
     reviews: 142,
-    storages: ['512GB SSD', '1TB SSD', '2TB SSD'],
-    storagePrices: { '512GB SSD': 0, '1TB SSD': 20000, '2TB SSD': 60000 },
+    storages: ['1TB SSD', '2TB SSD', '4TB SSD'],
+    storagePrices: { '1TB SSD': 0, '2TB SSD': 40000, '4TB SSD': 100000 },
     colors: ['Space Black', 'Silver'],
-    description: 'Apple M3 Max chip with 16-core CPU and 40-core GPU, 36GB Unified Memory, 1TB SSD, and Liquid Retina XDR display with ProMotion 120Hz.',
+    description: 'Apple M3 Max chip with 14-core/16-core CPU, 36GB Unified Memory, 1TB SSD, and 16.2" Liquid Retina XDR display with ProMotion 120Hz.',
     specs: [
-      'Apple M3 Max 16-Core CPU & 40-Core GPU',
+      'Apple M3 Max 14/16-Core CPU & 30/40-Core GPU',
       '36GB Unified Memory + 1TB Fast NVMe SSD',
       '16.2" Liquid Retina XDR (1600 nits peak)',
       'Up to 22 Hours Battery Life & MagSafe 3'
@@ -36,29 +36,29 @@ const PRODUCTS = [
   },
 
   // --- ALL IPHONE VARIANTS (SMARTPHONES) ---
-  // --- NEXT-GEN IPHONE 17 SERIES (2026) ---
+  // --- NEXT-GEN IPHONE 17 SERIES ---
   {
     id: 'p2_17promax',
     name: 'iPhone 17 Pro Max',
     category: 'phones',
     categoryLabel: 'Smartphones',
-    image: 'https://images.unsplash.com/photo-1591337676887-a217a6970a8a?auto=format&fit=crop&w=800&q=80',
-    price: 159900,
-    oldPrice: 174900,
+    image: 'assets/products/iphone-17-pro-max.jpg',
+    price: 149900,
+    oldPrice: null,
     tag: 'tag-new',
-    tagText: 'Next-Gen 2026',
+    tagText: '2026 Flagship',
     icon: 'fa-mobile-screen',
     rating: 5.0,
     reviews: 110,
     storages: ['256GB', '512GB', '1TB', '2TB'],
     storagePrices: { '256GB': 0, '512GB': 20000, '1TB': 40000, '2TB': 80000 },
-    colors: ['Cosmic Orange Titanium', 'Deep Blue Titanium', 'Natural Titanium', 'Space Black'],
-    description: 'Next-generation iPhone 17 Pro Max powered by the breakthrough A19 Pro 2nm processor with 12GB Unified RAM, triple 48MP periscope telephoto lens system, anti-reflective ceramic shield, and sub-1mm micro bezels.',
+    colors: ['Cosmic Orange', 'Deep Blue', 'Silver'],
+    description: 'Flagship iPhone 17 Pro Max powered by the A19 Pro processor with vapor chamber cooling, triple 48MP Fusion cameras with telephoto zoom, and 6.9-inch Super Retina XDR display.',
     specs: [
-      'A19 Pro 2nm Chip with 16-Core Neural Engine',
+      'A19 Pro Chip with Vapor Chamber Thermal Design',
       '6.9" 120Hz ProMotion Super Retina XDR Display',
-      'Triple 48MP Fusion + Periscope Ultra-Zoom Cameras',
-      'Anti-Reflective Scratch-Resistant Ceramic Shield 2'
+      'Triple 48MP Fusion Camera System',
+      'Ceramic Shield 2 Front & Unibody Build'
     ]
   },
   {
@@ -66,9 +66,9 @@ const PRODUCTS = [
     name: 'iPhone 17 Pro',
     category: 'phones',
     categoryLabel: 'Smartphones',
-    image: 'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=800&q=80',
+    image: 'assets/products/iphone-17-pro.jpg',
     price: 134900,
-    oldPrice: 149900,
+    oldPrice: null,
     tag: 'tag-popular',
     tagText: 'Pro Flagship',
     icon: 'fa-mobile-screen',
@@ -76,13 +76,13 @@ const PRODUCTS = [
     reviews: 95,
     storages: ['256GB', '512GB', '1TB'],
     storagePrices: { '256GB': 0, '512GB': 20000, '1TB': 40000 },
-    colors: ['Natural Titanium', 'Deep Blue Titanium', 'Space Black', 'White Titanium'],
-    description: 'Compact Pro powerhouse boasting the 6.3-inch edge-to-edge ProMotion display, A19 Pro silicon, aluminum-titanium hybrid cooling chamber, and 24MP Center Stage front camera.',
+    colors: ['Deep Blue', 'Cosmic Orange', 'Silver'],
+    description: 'Compact Pro powerhouse featuring a 6.3-inch 120Hz ProMotion display, A19 Pro silicon, vapor chamber cooling, and triple 48MP Fusion pro camera system.',
     specs: [
-      'A19 Pro Bionic with Apple Intelligence 2.0',
+      'A19 Pro Chip with Apple Intelligence',
       '6.3" ProMotion 1-120Hz Always-On OLED',
-      '48MP Pro Triple Camera with 4K Spatial Audio',
-      'Face ID Under-Display & Action Control'
+      '48MP Pro Fusion Triple Camera System',
+      'Camera Control & Action Button'
     ]
   },
   {
@@ -90,23 +90,23 @@ const PRODUCTS = [
     name: 'iPhone 17 Air (Ultra-Slim)',
     category: 'phones',
     categoryLabel: 'Smartphones',
-    image: 'https://images.unsplash.com/photo-1575695342320-d2d2d2f9b73f?auto=format&fit=crop&w=800&q=80',
-    price: 99900,
-    oldPrice: 109900,
+    image: 'assets/products/iphone-17-air.jpg',
+    price: 119900,
+    oldPrice: null,
     tag: 'tag-new',
-    tagText: '5.5mm Slim',
+    tagText: 'Ultra-Slim',
     icon: 'fa-mobile-screen',
     rating: 4.9,
     reviews: 140,
-    storages: ['128GB', '256GB', '512GB'],
-    storagePrices: { '128GB': 0, '256GB': 10000, '512GB': 30000 },
-    colors: ['Sky Blue', 'Silver Cloud', 'Starlight', 'Midnight'],
-    description: 'The thinnest iPhone ever engineered at just 5.5mm. Featherlight aerospace aluminum enclosure, 6.6-inch ProMotion display, and A19 performance without compromising battery life.',
+    storages: ['256GB', '512GB', '1TB'],
+    storagePrices: { '256GB': 0, '512GB': 20000, '1TB': 40000 },
+    colors: ['Sky Blue', 'Light Gold', 'Cloud White', 'Space Black'],
+    description: 'The thinnest iPhone ever engineered with a titanium frame, 6.5-inch ProMotion display, A19 Pro performance, and 48MP Fusion camera.',
     specs: [
-      'Revolutionary 5.5mm Ultra-Thin Profile',
-      '6.6" 120Hz ProMotion Dynamic Island Display',
-      'A19 Next-Gen Architecture with On-Device AI',
-      'Single 48MP High-Resolution Fusion Camera'
+      'Ultra-Thin Titanium Chassis',
+      '6.5" 120Hz ProMotion Super Retina XDR Display',
+      'A19 Pro Chip with Apple Intelligence',
+      '48MP Fusion Main Camera & Center Stage Front'
     ]
   },
   {
@@ -114,23 +114,23 @@ const PRODUCTS = [
     name: 'iPhone 17',
     category: 'phones',
     categoryLabel: 'Smartphones',
-    image: 'https://images.unsplash.com/photo-1523206489230-c012c64b2b48?auto=format&fit=crop&w=800&q=80',
+    image: 'assets/products/iphone-17.jpg',
     price: 82900,
-    oldPrice: 92900,
+    oldPrice: null,
     tag: 'tag-popular',
     tagText: '120Hz Base',
     icon: 'fa-mobile-screen',
     rating: 4.8,
     reviews: 210,
-    storages: ['128GB', '256GB', '512GB'],
-    storagePrices: { '128GB': 0, '256GB': 10000, '512GB': 30000 },
-    colors: ['Lavender', 'Mint Green', 'Ultramarine', 'White', 'Black'],
-    description: 'The standard iPhone redefined. Now featuring a smooth 120Hz ProMotion display, A19 Bionic chip, upgraded 24MP selfie camera, and tactile Camera Control button.',
+    storages: ['256GB', '512GB'],
+    storagePrices: { '256GB': 0, '512GB': 20000 },
+    colors: ['Lavender', 'Mist Blue', 'Sage', 'White', 'Black'],
+    description: 'The standard iPhone redefined with a 6.3-inch 120Hz ProMotion display, A19 chip, 256GB base storage, and Dual 48MP Fusion camera system.',
     specs: [
       '6.3" Super Retina XDR with 120Hz ProMotion',
-      'A19 Bionic Chip with High-Speed Neural Engine',
+      'A19 Chip with Next-Gen Neural Engine',
       'Dual 48MP Fusion Camera System',
-      'All-Day 28-Hour Video Playback Battery'
+      '256GB Base Storage & Fast USB-C Charging'
     ]
   },
 
@@ -140,18 +140,18 @@ const PRODUCTS = [
     name: 'iPhone 16 Pro Max',
     category: 'phones',
     categoryLabel: 'Smartphones',
-    image: 'https://images.unsplash.com/photo-1695048133142-1a20484d2569?auto=format&fit=crop&w=800&q=80',
-    price: 144900,
-    oldPrice: 159900,
-    tag: 'tag-new',
-    tagText: 'Flagship 2026',
+    image: 'assets/products/iphone-16-pro-max.jpg',
+    price: 134900,
+    oldPrice: 144900,
+    tag: 'tag-deal',
+    tagText: '₹10K OFF',
     icon: 'fa-mobile-screen',
     rating: 4.9,
     reviews: 320,
     storages: ['256GB', '512GB', '1TB'],
     storagePrices: { '256GB': 0, '512GB': 20000, '1TB': 40000 },
-    colors: ['Desert Titanium', 'Natural Titanium', 'Black Titanium', 'White Titanium'],
-    description: 'The pinnacle of iPhone innovation. Grade 5 Titanium design, groundbreaking tactile Camera Control button, 48MP Fusion camera with 5x Telephoto, and A18 Pro 3nm chip.',
+    colors: ['Black Titanium', 'Desert Titanium', 'Natural Titanium', 'White Titanium'],
+    description: 'Grade 5 Titanium flagship with tactile Camera Control, 48MP Fusion camera with 5x Telephoto zoom, and A18 Pro 3nm chip.',
     specs: [
       'A18 Pro Bionic 3nm Chip with 6-core GPU',
       '6.9" Super Retina XDR with ProMotion 120Hz',
@@ -164,9 +164,9 @@ const PRODUCTS = [
     name: 'iPhone 16 Pro',
     category: 'phones',
     categoryLabel: 'Smartphones',
-    image: 'https://images.unsplash.com/photo-1603791440384-56cd371ee9a7?auto=format&fit=crop&w=800&q=80',
-    price: 119900,
-    oldPrice: 134900,
+    image: 'assets/products/iphone-16-pro.jpg',
+    price: 109900,
+    oldPrice: 119900,
     tag: 'tag-popular',
     tagText: 'Pro Power',
     icon: 'fa-mobile-screen',
@@ -174,8 +174,8 @@ const PRODUCTS = [
     reviews: 245,
     storages: ['128GB', '256GB', '512GB', '1TB'],
     storagePrices: { '128GB': 0, '256GB': 10000, '512GB': 30000, '1TB': 50000 },
-    colors: ['Natural Titanium', 'Desert Titanium', 'Black Titanium', 'White Titanium'],
-    description: 'Pro performance in a 6.3-inch form factor. Features the A18 Pro processor, advanced 48MP camera system, and ultra-durable titanium construction.',
+    colors: ['White Titanium', 'Natural Titanium', 'Desert Titanium', 'Black Titanium'],
+    description: 'Pro performance in a 6.3-inch titanium form factor. Features the A18 Pro processor, 48MP Fusion camera system, and 4K 120fps Dolby Vision.',
     specs: [
       'A18 Pro 3nm Processor with Apple Intelligence',
       '6.3" Always-On Super Retina XDR Display',
@@ -188,9 +188,9 @@ const PRODUCTS = [
     name: 'iPhone 16 Plus',
     category: 'phones',
     categoryLabel: 'Smartphones',
-    image: 'https://images.unsplash.com/photo-1592750475338-74b7b21085ab?auto=format&fit=crop&w=800&q=80',
-    price: 89900,
-    oldPrice: 99900,
+    image: 'assets/products/iphone-16-plus.jpg',
+    price: 79900,
+    oldPrice: 89900,
     tag: 'tag-new',
     tagText: 'Big Screen',
     icon: 'fa-mobile-screen',
@@ -198,11 +198,11 @@ const PRODUCTS = [
     reviews: 180,
     storages: ['128GB', '256GB', '512GB'],
     storagePrices: { '128GB': 0, '256GB': 10000, '512GB': 30000 },
-    colors: ['Ultramarine', 'Teal', 'Pink', 'White', 'Black'],
-    description: 'Expansive 6.7-inch display packed with the ultra-efficient A18 chip, Camera Control, 48MP Fusion 2-in-1 camera, and best-in-class battery life.',
+    colors: ['Pink', 'Ultramarine', 'Teal', 'White', 'Black'],
+    description: 'Expansive 6.7-inch display powered by the A18 chip, Camera Control, 48MP Fusion 2-in-1 camera, and all-day battery endurance.',
     specs: [
       '6.7" Super Retina XDR with Ceramic Shield',
-      'A18 Next-Gen 3nm Bionic Processor',
+      'A18 3nm Processor with Apple Intelligence',
       '48MP 2-in-1 Fusion Camera with 2x Telephoto',
       'Up to 27 Hours Video Playback Battery'
     ]
@@ -212,9 +212,9 @@ const PRODUCTS = [
     name: 'iPhone 16',
     category: 'phones',
     categoryLabel: 'Smartphones',
-    image: 'https://images.unsplash.com/photo-1510557880182-3d4d3cba35a5?auto=format&fit=crop&w=800&q=80',
-    price: 79900,
-    oldPrice: 89900,
+    image: 'assets/products/iphone-16.jpg',
+    price: 69900,
+    oldPrice: 79900,
     tag: 'tag-popular',
     tagText: 'Latest Base',
     icon: 'fa-mobile-screen',
@@ -222,12 +222,12 @@ const PRODUCTS = [
     reviews: 412,
     storages: ['128GB', '256GB', '512GB'],
     storagePrices: { '128GB': 0, '256GB': 10000, '512GB': 30000 },
-    colors: ['Teal', 'Ultramarine', 'Pink', 'White', 'Black'],
-    description: 'Built for Apple Intelligence. Includes the versatile Action Button, Camera Control, 48MP Fusion camera system, and aerospace-grade aluminum enclosure.',
+    colors: ['Ultramarine', 'Teal', 'Pink', 'White', 'Black'],
+    description: 'Built for Apple Intelligence. Includes the Action Button, Camera Control, 48MP Fusion camera system, and color-infused glass back.',
     specs: [
       '6.1" Super Retina XDR with 2000 nits peak',
       'A18 Chip with 16-Core Neural Engine',
-      'Spatial Photos & Video Capture for Vision Pro',
+      'Spatial Photos & Video Capture',
       'Action Button for customizable shortcuts'
     ]
   },
@@ -236,18 +236,18 @@ const PRODUCTS = [
     name: 'iPhone 15 Pro Max',
     category: 'phones',
     categoryLabel: 'Smartphones',
-    image: 'https://images.unsplash.com/photo-1696446701796-da61225697cc?auto=format&fit=crop&w=800&q=80',
+    image: 'assets/products/iphone-15-pro-max.jpg',
     price: 129900,
-    oldPrice: 149900,
+    oldPrice: 159900,
     tag: 'tag-deal',
-    tagText: '₹20K OFF',
+    tagText: '₹30K OFF',
     icon: 'fa-mobile-screen',
     rating: 4.8,
     reviews: 580,
     storages: ['256GB', '512GB', '1TB'],
     storagePrices: { '256GB': 0, '512GB': 20000, '1TB': 40000 },
-    colors: ['Blue Titanium', 'Natural Titanium', 'Black Titanium', 'White Titanium'],
-    description: 'Forged in titanium with the ground-breaking A17 Pro chip, customizable Action button, and 5x optical telephoto camera.',
+    colors: ['Natural Titanium', 'Blue Titanium', 'Black Titanium', 'White Titanium'],
+    description: 'Forged in aerospace titanium with the A17 Pro chip, customizable Action button, and 5x optical telephoto camera.',
     specs: [
       'A17 Pro 3nm Chip with hardware Ray Tracing',
       'Lightweight Aerospace-Grade Titanium Frame',
@@ -260,18 +260,18 @@ const PRODUCTS = [
     name: 'iPhone 15 (Dynamic Island)',
     category: 'phones',
     categoryLabel: 'Smartphones',
-    image: 'https://images.unsplash.com/photo-1574944985070-8f3ebc6b79d2?auto=format&fit=crop&w=800&q=80',
-    price: 64990,
+    image: 'assets/products/iphone-15.jpg',
+    price: 59990,
     oldPrice: 79900,
     tag: 'tag-deal',
-    tagText: '19% OFF',
+    tagText: '25% OFF',
     icon: 'fa-mobile-screen',
     rating: 4.7,
     reviews: 620,
     storages: ['128GB', '256GB', '512GB'],
     storagePrices: { '128GB': 0, '256GB': 10000, '512GB': 30000 },
     colors: ['Pink', 'Blue', 'Green', 'Yellow', 'Black'],
-    description: 'Features Dynamic Island, 48MP main camera with 2x Telephoto, color-infused glass back, and convenient universal USB-C charging.',
+    description: 'Features Dynamic Island, 48MP main camera with 2x Telephoto, color-infused glass back, and universal USB-C charging.',
     specs: [
       'Dynamic Island interactive alerts & activities',
       '48MP Main Camera with super-high resolution',
@@ -284,11 +284,11 @@ const PRODUCTS = [
     name: 'iPhone 14',
     category: 'phones',
     categoryLabel: 'Smartphones',
-    image: 'https://images.unsplash.com/photo-1565849904461-04a58ad377e0?auto=format&fit=crop&w=800&q=80',
+    image: 'assets/products/iphone-14.jpg',
     price: 54990,
-    oldPrice: 69900,
+    oldPrice: 79900,
     tag: 'tag-deal',
-    tagText: 'Great Value',
+    tagText: '31% OFF',
     icon: 'fa-mobile-screen',
     rating: 4.7,
     reviews: 790,
@@ -308,9 +308,9 @@ const PRODUCTS = [
     name: 'iPhone SE (3rd Gen)',
     category: 'phones',
     categoryLabel: 'Smartphones',
-    image: 'https://images.unsplash.com/photo-1530319067432-f2a729c03db5?auto=format&fit=crop&w=800&q=80',
-    price: 42900,
-    oldPrice: 49900,
+    image: 'assets/products/iphone-se-3rd-gen.jpg',
+    price: 39900,
+    oldPrice: 43900,
     tag: 'tag-deal',
     tagText: 'Budget King',
     icon: 'fa-mobile-screen',
@@ -318,8 +318,8 @@ const PRODUCTS = [
     reviews: 350,
     storages: ['64GB', '128GB', '256GB'],
     storagePrices: { '64GB': 0, '128GB': 5000, '256GB': 15000 },
-    colors: ['Midnight', 'Starlight', '(PRODUCT)RED'],
-    description: 'Iconic compact design with Touch ID home button, driven by the blazing-fast A15 Bionic chip and ultra-fast 5G wireless capabilities.',
+    colors: ['Starlight', 'Midnight', '(PRODUCT)RED'],
+    description: 'Iconic compact 4.7-inch design with Touch ID home button, powered by the A15 Bionic chip and 5G connectivity.',
     specs: [
       'Compact 4.7" Retina HD display',
       'A15 Bionic Chip (Same as iPhone 13/14)',
@@ -334,7 +334,7 @@ const PRODUCTS = [
     name: 'Sony WH-1000XM5 Wireless',
     category: 'audio',
     categoryLabel: 'Audio & Sound',
-    image: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=800&q=80',
+    image: 'assets/products/sony-wh1000xm5.png',
     price: 26990,
     oldPrice: 34990,
     tag: 'tag-deal',
@@ -356,9 +356,9 @@ const PRODUCTS = [
     name: 'PlayStation 5 Slim 1TB',
     category: 'gaming',
     categoryLabel: 'Gaming Consoles',
-    image: 'https://images.unsplash.com/photo-1606813907291-d86efa9b94db?auto=format&fit=crop&w=800&q=80',
+    image: 'assets/products/ps5-slim-1tb.webp',
     price: 44990,
-    oldPrice: 54990,
+    oldPrice: 49990,
     tag: 'tag-deal',
     tagText: 'Deal of the Day',
     icon: 'fa-gamepad',
@@ -380,11 +380,11 @@ const PRODUCTS = [
     name: 'Samsung 34" Odyssey OLED G8',
     category: 'gaming',
     categoryLabel: 'Gaming Monitors',
-    image: 'https://images.unsplash.com/photo-1527443224154-c4a3942d3acf?auto=format&fit=crop&w=800&q=80',
+    image: 'assets/products/samsung-odyssey-oled-g8.jpg',
     price: 89999,
     oldPrice: 119999,
     tag: 'tag-popular',
-    tagText: 'Top Pick',
+    tagText: '25% OFF',
     icon: 'fa-desktop',
     rating: 4.7,
     reviews: 88,
@@ -402,8 +402,8 @@ const PRODUCTS = [
     name: 'Keychron Q1 Pro Wireless',
     category: 'accessories',
     categoryLabel: 'Mechanical Keyboards',
-    image: 'https://images.unsplash.com/photo-1587829741301-dc798b83add3?auto=format&fit=crop&w=800&q=80',
-    price: 17499,
+    image: 'assets/products/keychron-q1-pro.webp',
+    price: 17999,
     oldPrice: 19999,
     tag: 'tag-new',
     tagText: 'Custom Mod',
@@ -411,7 +411,7 @@ const PRODUCTS = [
     rating: 4.9,
     reviews: 95,
     colors: ['Carbon Black', 'Silver Grey', 'Shell White'],
-    description: 'Full metal QMK/VIA wireless custom mechanical keyboard with double-gasket design, CNC aluminum body, and hot-swappable tactile switches.',
+    description: 'Full metal QMK/VIA wireless custom mechanical keyboard with double-gasket design, CNC aluminum body, rotary knob, and hot-swappable tactile switches.',
     specs: [
       'Full CNC 6063 Aluminum Body & Double-Gasket',
       'QMK & VIA Key Remapping Support',
@@ -424,9 +424,9 @@ const PRODUCTS = [
     name: 'Apple Watch Series 10 GPS',
     category: 'accessories',
     categoryLabel: 'Wearables',
-    image: 'https://images.unsplash.com/photo-1546868871-7041f2a55e12?auto=format&fit=crop&w=800&q=80',
+    image: 'assets/products/apple-watch-series-10.jpg',
     price: 46900,
-    oldPrice: 52900,
+    oldPrice: null,
     tag: 'tag-new',
     tagText: 'Series 10',
     icon: 'fa-stopwatch',
@@ -434,7 +434,7 @@ const PRODUCTS = [
     reviews: 167,
     storages: ['42mm Case', '46mm Case'],
     storagePrices: { '42mm Case': 0, '46mm Case': 3000 },
-    colors: ['Jet Black', 'Rose Gold', 'Silver Aluminum'],
+    colors: ['Silver Aluminum', 'Jet Black', 'Rose Gold'],
     description: 'Thinnest Apple Watch ever with the largest display to date. Features advanced health sensors for sleep apnea notification, ECG, and fast charging.',
     specs: [
       'Wide-Angle OLED Always-On Retina Display',
@@ -448,7 +448,7 @@ const PRODUCTS = [
     name: 'Logitech MX Master 3S',
     category: 'accessories',
     categoryLabel: 'Ergonomic Mice',
-    image: 'https://images.unsplash.com/photo-1615663245857-ac93bb7c39e7?auto=format&fit=crop&w=800&q=80',
+    image: 'assets/products/logitech-mx-master-3s.webp',
     price: 8995,
     oldPrice: 10995,
     tag: 'tag-popular',
@@ -485,14 +485,14 @@ function loadState() {
     if (savedCart) {
       cart = JSON.parse(savedCart);
     } else {
-      // Default initial starter item (iPhone 16 Pro Max Desert Titanium)
+      // Default initial starter item (iPhone 16 Pro Max)
       cart = [{
         id: 'p2_16promax',
-        cartKey: 'p2_16promax_256GB_Desert Titanium',
+        cartKey: 'p2_16promax_256GB_Black Titanium',
         name: 'iPhone 16 Pro Max',
         storage: '256GB',
-        color: 'Desert Titanium',
-        unitPrice: 144900,
+        color: 'Black Titanium',
+        unitPrice: 134900,
         qty: 1
       }];
     }
@@ -633,7 +633,7 @@ function renderProducts() {
 
           <div class="product-price-row">
             <span class="price-current">${formatINR(product.price)}</span>
-            <span class="price-old">${formatINR(product.oldPrice)}</span>
+            ${product.oldPrice && product.oldPrice > product.price ? `<span class="price-old">${formatINR(product.oldPrice)}</span>` : ''}
           </div>
 
           ${product.storages ? `
@@ -850,12 +850,8 @@ function openQuickView(productId) {
   if (title) title.textContent = prod.name;
   if (name) name.textContent = prod.name;
   if (category) category.textContent = prod.categoryLabel;
-  if (oldPrice) oldPrice.textContent = formatINR(prod.oldPrice);
   if (ratingCount) ratingCount.textContent = `(${prod.reviews} customer reviews)`;
   if (desc) desc.textContent = prod.description;
-
-  const pct = Math.round(((prod.oldPrice - prod.price) / prod.oldPrice) * 100);
-  if (discount) discount.textContent = `${pct}% OFF`;
 
   if (imgBox) {
     imgBox.innerHTML = `
@@ -878,11 +874,21 @@ function openQuickView(productId) {
   let selectedColor = prod.colors ? prod.colors[0] : null;
 
   function updateQuickViewPrice() {
-    let currentPrice = prod.price;
-    if (selectedStorage && prod.storagePrices && prod.storagePrices[selectedStorage]) {
-      currentPrice += prod.storagePrices[selectedStorage];
-    }
+    const addPrice = (selectedStorage && prod.storagePrices && prod.storagePrices[selectedStorage]) || 0;
+    const currentPrice = prod.price + addPrice;
+    const variantOldPrice = prod.oldPrice ? prod.oldPrice + addPrice : null;
+    const hasDiscount = Boolean(variantOldPrice && variantOldPrice > currentPrice);
+
     if (price) price.textContent = formatINR(currentPrice);
+    if (oldPrice) {
+      oldPrice.textContent = hasDiscount ? formatINR(variantOldPrice) : '';
+      oldPrice.style.display = hasDiscount ? 'inline' : 'none';
+    }
+    if (discount) {
+      const pct = hasDiscount ? Math.round(((variantOldPrice - currentPrice) / variantOldPrice) * 100) : 0;
+      discount.textContent = hasDiscount ? `${pct}% OFF` : 'Official MRP';
+    }
+
     quickViewProduct._currentVariantPrice = currentPrice;
     quickViewProduct._selectedStorage = selectedStorage;
     quickViewProduct._selectedColor = selectedColor;

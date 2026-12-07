@@ -2109,6 +2109,68 @@ textarea {
   width: 100%;
 }
 
+/* Logout Confirmation Modal */
+.modal-body.logout-modal-body {
+  padding: 2.25rem 2rem 2rem;
+}
+
+.logout-icon-wrap {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: #fef2f2;
+  color: #dc2626;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.75rem;
+  margin: 0 auto 1.25rem;
+}
+
+.logout-modal-title {
+  font-size: 1.35rem;
+  font-weight: 700;
+  margin: 0 0 0.6rem;
+  color: #0f172a;
+}
+
+.logout-modal-desc {
+  color: var(--text-muted);
+  font-size: 0.94rem;
+  line-height: 1.55;
+  margin: 0 auto 1.75rem;
+  max-width: 340px;
+}
+
+.logout-modal-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.9rem;
+  margin-top: 0.25rem;
+  padding-top: 0.25rem;
+}
+
+.logout-modal-actions .btn {
+  min-width: 132px;
+  padding: 0.78rem 1.5rem;
+  margin: 0;
+  font-size: 0.92rem;
+}
+
+.btn-logout-confirm {
+  background: #dc2626;
+  border-color: #dc2626;
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(220, 38, 38, 0.28);
+}
+
+.btn-logout-confirm:hover {
+  background: #b91c1c;
+  border-color: #b91c1c;
+  box-shadow: 0 8px 20px rgba(220, 38, 38, 0.35);
+}
+
 /* Auth Tabs */
 .auth-tabs {
   display: flex;
@@ -3332,6 +3394,19 @@ textarea {
     padding: 0.46rem 0.72rem;
     font-size: 0.8rem;
     gap: 0.25rem;
+  }
+
+  .modal-body.logout-modal-body {
+    padding: 1.75rem 1.25rem 1.5rem;
+  }
+
+  .logout-modal-actions {
+    flex-direction: column-reverse;
+    gap: 0.65rem;
+  }
+
+  .logout-modal-actions .btn {
+    width: 100%;
   }
 }
 
