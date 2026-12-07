@@ -17,8 +17,8 @@
   <!-- Font Awesome Icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
 
-  <!-- Stylesheet (v2.0 cache-bust) -->
-  <link rel="stylesheet" href="ecommerce.css?v=2.0">
+  <!-- Stylesheet (v2.1 cache-bust) -->
+  <link rel="stylesheet" href="ecommerce.css?v=2.1">
 </head>
 <body>
 
@@ -427,45 +427,109 @@
     </div>
   </div>
 
+  <!-- STORE INFO MODAL (About Us, FAQs, Policies) -->
+  <div class="modal-overlay hidden" id="store-info-modal">
+    <div class="modal-card modal-card-sm">
+      <div class="modal-header">
+        <h3 id="store-info-title"><i class="fa-solid fa-circle-info"></i> Information</h3>
+        <button class="modal-close" id="store-info-close-btn" aria-label="Close Modal">&times;</button>
+      </div>
+      <div class="modal-body store-info-body" id="store-info-body"></div>
+    </div>
+  </div>
+
   <!-- Store Footer -->
   <footer class="store-footer">
-    <div class="container footer-grid">
-      <div class="footer-col brand-col">
-        <div class="brand">
-          <div class="brand-logo"><i class="fa-solid fa-bag-shopping"></i></div>
-          <div class="brand-name">Nexus<span>Store</span></div>
+    <div class="container">
+      <div class="footer-grid-4">
+        <!-- Column 1: Brand Information -->
+        <div class="footer-col brand-col">
+          <a href="#" class="brand footer-brand-link" aria-label="NexusStore Home">
+            <div class="brand-logo"><i class="fa-solid fa-bag-shopping"></i></div>
+            <div class="brand-name">Nexus<span>Store</span></div>
+          </a>
+          <p>Discover quality products at NexusStore. Enjoy a seamless shopping experience with a modern collection, easy checkout, and reliable service.</p>
+          <div class="footer-socials" aria-label="NexusStore Social Media">
+            <a href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer" class="footer-social-link" title="Instagram" aria-label="Instagram">
+              <i class="fa-brands fa-instagram"></i>
+            </a>
+            <a href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer" class="footer-social-link" title="Facebook" aria-label="Facebook">
+              <i class="fa-brands fa-facebook-f"></i>
+            </a>
+            <a href="https://www.linkedin.com/in/bhupendr-rathore-15872524b" target="_blank" rel="noopener noreferrer" class="footer-social-link" title="LinkedIn" aria-label="LinkedIn">
+              <i class="fa-brands fa-linkedin-in"></i>
+            </a>
+            <a href="https://github.com/Bhuvirathore41" target="_blank" rel="noopener noreferrer" class="footer-social-link" title="GitHub" aria-label="GitHub">
+              <i class="fa-brands fa-github"></i>
+            </a>
+          </div>
         </div>
-        <p>A full-stack, responsive E-Commerce Web Store engineered by <strong>Bhuvi Rathore</strong> featuring cart management, simulated checkout, and dynamic catalogs.</p>
+
+        <!-- Column 2: Quick Links -->
+        <div class="footer-col">
+          <h4>Quick Links</h4>
+          <ul>
+            <li><a href="#">Home</a></li>
+            <li><a href="#product-section" class="js-footer-filter" data-filter="shop-all">Shop All</a></li>
+            <li><a href="#product-section" class="js-footer-filter" data-filter="categories">Categories</a></li>
+            <li><a href="#product-section" class="js-footer-filter" data-filter="new-arrivals">New Arrivals</a></li>
+            <li><a href="#product-section" class="js-footer-filter" data-filter="best-sellers">Best Sellers</a></li>
+            <li><a href="#" class="js-footer-info" data-info="about">About Us</a></li>
+          </ul>
+        </div>
+
+        <!-- Column 3: Customer Support -->
+        <div class="footer-col">
+          <h4>Customer Support</h4>
+          <ul>
+            <li><a href="#footer-contact">Contact Us</a></li>
+            <li><a href="#" class="js-footer-info" data-info="faqs">FAQs</a></li>
+            <li><a href="#" class="js-footer-info" data-info="shipping">Shipping Information</a></li>
+            <li><a href="#" class="js-footer-info" data-info="refund">Return &amp; Refund Policy</a></li>
+            <li><a href="#" class="js-footer-info" data-info="privacy">Privacy Policy</a></li>
+            <li><a href="#" class="js-footer-info" data-info="terms">Terms &amp; Conditions</a></li>
+          </ul>
+        </div>
+
+        <!-- Column 4: Contact Us -->
+        <div class="footer-col" id="footer-contact">
+          <h4>Contact Us</h4>
+          <ul class="footer-contact-list">
+            <li>
+              <i class="fa-solid fa-envelope"></i>
+              <a href="mailto:rathorebhuvi52@gmail.com">rathorebhuvi52@gmail.com</a>
+            </li>
+            <li>
+              <i class="fa-solid fa-phone"></i>
+              <a href="tel:+917999510832">+91 7999510832</a>
+            </li>
+            <li>
+              <i class="fa-solid fa-location-dot"></i>
+              <span>Gwalior, Madhya Pradesh, India</span>
+            </li>
+            <li>
+              <i class="fa-solid fa-clock"></i>
+              <span>Mon – Sat: 9:00 AM – 8:00 PM IST</span>
+            </li>
+          </ul>
+        </div>
       </div>
 
-      <div class="footer-col">
-        <h4>Navigation</h4>
-        <ul>
-          <li><a href="index.html">Portfolio Home</a></li>
-          <li><a href="doctor-appointment.html">Doctor Appointment App</a></li>
-          <li><a href="index.html#projects">Featured Projects</a></li>
-          <li><a href="index.html#skills">Technical Stack</a></li>
-        </ul>
+      <!-- Bottom Footer -->
+      <div class="footer-bottom-bar">
+        <p class="footer-copy">&copy; 2026 <strong>NexusStore</strong>. All Rights Reserved.</p>
+        <div class="footer-legal-links">
+          <a href="#" class="js-footer-info" data-info="privacy">Privacy Policy</a>
+          <span class="legal-sep">|</span>
+          <a href="#" class="js-footer-info" data-info="terms">Terms &amp; Conditions</a>
+          <span class="legal-sep">|</span>
+          <a href="#" class="js-footer-info" data-info="refund">Refund Policy</a>
+        </div>
       </div>
-
-      <div class="footer-col">
-        <h4>Developer Details</h4>
-        <ul>
-          <li><span>Developer: Bhuvi Rathore</span></li>
-          <li><span>Degree: B.Tech (2026) • MPCT</span></li>
-          <li><span>Location: Gwalior, Madhya Pradesh</span></li>
-          <li><span>Email: rathorebhuvi52@gmail.com</span></li>
-          <li><span>Phone: +91 7999510832</span></li>
-        </ul>
-      </div>
-    </div>
-
-    <div class="container footer-bottom text-center">
-      &copy; 2026 NexusStore • Designed & Built by Bhuvi Rathore • All Rights Reserved.
     </div>
   </footer>
 
-  <!-- Main JavaScript File (v2.0 cache-bust) -->
-  <script src="ecommerce.js?v=2.0"></script>
+  <!-- Main JavaScript File (v2.1 cache-bust) -->
+  <script src="ecommerce.js?v=2.1"></script>
 </body>
 </html>

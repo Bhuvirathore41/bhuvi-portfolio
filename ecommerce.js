@@ -474,6 +474,7 @@ let cart = [];
 let wishlist = new Set();
 let appliedCoupon = null; // 'BHUVI10'
 let currentCategory = 'all';
+let specialTagFilter = null;
 let searchQuery = '';
 let currentSort = 'featured';
 let quickViewProduct = null;
@@ -538,9 +539,10 @@ function renderProducts() {
   const countLabel = document.getElementById('catalog-count-label');
   if (!grid) return;
 
-  // Filter by category
+  // Filter by category and footer quick filter
   let list = PRODUCTS.filter(p => {
     if (currentCategory !== 'all' && p.category !== currentCategory) return false;
+    if (specialTagFilter && p.tag !== specialTagFilter) return false;
     if (searchQuery.trim() !== '') {
       const q = searchQuery.toLowerCase().trim();
       const cleanQ = q.replace(/[^a-z0-9]/g, '');
@@ -766,6 +768,7 @@ function updateWishlistBadge() {
 // Reset filters
 window.resetFilters = function() {
   currentCategory = 'all';
+  specialTagFilter = null;
   searchQuery = '';
   currentSort = 'featured';
 
@@ -1218,6 +1221,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   if (searchInput) {
     searchInput.addEventListener('input', (e) => {
+      specialTagFilter = null;
       searchQuery = e.target.value;
       if (searchClear) {
         searchClear.classList.toggle('hidden', searchQuery.length === 0);
@@ -1245,6 +1249,7 @@ document.addEventListener('DOMContentLoaded', () => {
       document.querySelectorAll('.cat-pill').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
 
+      specialTagFilter = null;
       currentCategory = btn.getAttribute('data-cat') || 'all';
       renderProducts();
     });
@@ -1462,6 +1467,94 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  // Footer Info Modal (About Us, FAQs, Shipping, Refund, Privacy, Terms)
+  const storeInfoModal = document.getElementById('store-info-modal');
+  const storeInfoTitle = document.getElementById('store-info-title');
+  const storeInfoBody = document.getElementById('store-info-body');
+  const storeInfoCloseBtn = document.getElementById('store-info-close-btn');
+
+  const STORE_INFO_CONTENT = {
+    about: {
+      title: '<i class="fa-solid fa-bag-shopping"></i> About NexusStore',
+      html: '<h4>Modern Curated Tech Storefront</h4><p>NexusStore offers verified smartphones, laptops, audio gear, gaming consoles, and productivity accessories with transparent India MRP pricing, variant customization, and instant simulated checkout.</p><h4>Why Shop With Us</h4><p>Built by Bhuvi Rathore as a full-stack e-commerce platform with live search, wishlist persistence, promo code support (<strong>BHUVI10</strong>), and responsive multi-device design.</p>'
+    },
+    faqs: {
+      title: '<i class="fa-solid fa-circle-question"></i> Frequently Asked Questions',
+      html: '<h4>How do I apply promo code BHUVI10?</h4><p>Open your Shopping Cart drawer and enter <strong>BHUVI10</strong> in the promo code field for an instant 10% discount.</p><h4>Can I change storage capacity or color finish?</h4><p>Yes! Click the eye icon or any product card image to open Quick View and customize capacity and color before adding to cart.</p>'
+    },
+    shipping: {
+      title: '<i class="fa-solid fa-truck-fast"></i> Shipping Information',
+      html: '<h4>Free Express Shipping Nationwide</h4><p>Orders over ₹999 qualify for complimentary express courier shipping across India.</p><h4>Estimated Delivery Window</h4><p>In-stock products dispatch within 24 hours and typically arrive within 2–3 business days.</p>'
+    },
+    refund: {
+      title: '<i class="fa-solid fa-rotate-left"></i> Return &amp; Refund Policy',
+      html: '<h4>30-Day Hassle-Free Returns</h4><p>Unused products in original factory packaging with all accessories can be returned within 30 days of delivery.</p><h4>Refund Timeline</h4><p>Approved refunds are processed back to your original UPI, card, or bank payment method within 3–5 business days.</p>'
+    },
+    privacy: {
+      title: '<i class="fa-solid fa-shield-halved"></i> Privacy Policy',
+      html: '<h4>Data Protection</h4><p>NexusStore stores cart, wishlist, and order preferences locally in your browser (localStorage) for a seamless experience and does not sell personal contact information.</p>'
+    },
+    terms: {
+      title: '<i class="fa-solid fa-file-contract"></i> Terms &amp; Conditions',
+      html: '<h4>Order &amp; Pricing Terms</h4><p>All listed prices are in Indian Rupees (INR). Promotional coupon discounts apply before applicable 18% GST calculations at simulated checkout.</p>'
+    }
+  };
+
+  function closeStoreInfo() {
+    if (storeInfoModal) {
+      storeInfoModal.classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+  }
+
+  if (storeInfoCloseBtn) {
+    storeInfoCloseBtn.addEventListener('click', closeStoreInfo);
+  }
+
+  document.querySelectorAll('.js-footer-info').forEach(link => {
+    link.addEventListener('click', (e) => {
+      e.preventDefault();
+      const key = link.getAttribute('data-info');
+      const data = STORE_INFO_CONTENT[key];
+      if (!data || !storeInfoModal || !storeInfoTitle || !storeInfoBody) return;
+      storeInfoTitle.innerHTML = data.title;
+      storeInfoBody.innerHTML = data.html;
+      storeInfoModal.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    });
+  });
+
+  document.querySelectorAll('.js-footer-filter').forEach(link => {
+    link.addEventListener('click', (e) => {
+      e.preventDefault();
+      const filterType = link.getAttribute('data-filter');
+      currentCategory = 'all';
+      searchQuery = '';
+      if (searchInput) searchInput.value = '';
+      if (searchClear) searchClear.classList.add('hidden');
+
+      document.querySelectorAll('.cat-pill').forEach(b => {
+        b.classList.toggle('active', b.getAttribute('data-cat') === 'all');
+      });
+
+      if (filterType === 'new-arrivals') {
+        specialTagFilter = 'tag-new';
+        showToast('Showing New Arrivals in NexusStore');
+      } else if (filterType === 'best-sellers') {
+        specialTagFilter = 'tag-popular';
+        showToast('Showing Best Sellers in NexusStore');
+      } else {
+        specialTagFilter = null;
+      }
+
+      renderProducts();
+      const targetEl = filterType === 'categories'
+        ? document.querySelector('.category-bar')
+        : document.getElementById('product-section');
+      if (targetEl) targetEl.scrollIntoView({ behavior: 'smooth' });
+    });
+  });
+
   // Close modals on Escape key
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
@@ -1470,6 +1563,7 @@ document.addEventListener('DOMContentLoaded', () => {
       closeCheckout();
       closeOrders();
       closeSuccessReceipt();
+      closeStoreInfo();
     }
   });
 
