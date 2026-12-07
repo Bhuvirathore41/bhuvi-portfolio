@@ -156,6 +156,12 @@ const PRODUCTS = [
     storages: ['256GB', '512GB', '1TB'],
     storagePrices: { '256GB': 0, '512GB': 20000, '1TB': 40000 },
     colors: ['Sky Blue', 'Light Gold', 'Cloud White', 'Space Black'],
+    colorImages: {
+      'Sky Blue': 'assets/products/iphone-17-air.jpg',
+      'Light Gold': 'assets/products/colors/iphone-17-air-light-gold.png',
+      'Cloud White': 'assets/products/colors/iphone-17-air-cloud-white.png',
+      'Space Black': 'assets/products/colors/iphone-17-air-space-black.png'
+    },
     description: 'The thinnest iPhone ever engineered with a titanium frame, 6.5-inch ProMotion display, A19 Pro performance, and 48MP Fusion camera.',
     specs: [
       'Ultra-Thin Titanium Chassis',
@@ -329,6 +335,12 @@ const PRODUCTS = [
     storages: ['256GB', '512GB', '1TB'],
     storagePrices: { '256GB': 0, '512GB': 20000, '1TB': 40000 },
     colors: ['Natural Titanium', 'Blue Titanium', 'Black Titanium', 'White Titanium'],
+    colorImages: {
+      'Natural Titanium': 'assets/products/iphone-15-pro-max.jpg',
+      'Blue Titanium': 'assets/products/colors/iphone-15-pro-max-blue.png',
+      'Black Titanium': 'assets/products/colors/iphone-15-pro-max-black.png',
+      'White Titanium': 'assets/products/colors/iphone-15-pro-max-white.png'
+    },
     description: 'Forged in aerospace titanium with the A17 Pro chip, customizable Action button, and 5x optical telephoto camera.',
     specs: [
       'A17 Pro 3nm Chip with hardware Ray Tracing',
@@ -353,6 +365,13 @@ const PRODUCTS = [
     storages: ['128GB', '256GB', '512GB'],
     storagePrices: { '128GB': 0, '256GB': 10000, '512GB': 30000 },
     colors: ['Pink', 'Blue', 'Green', 'Yellow', 'Black'],
+    colorImages: {
+      'Pink': 'assets/products/iphone-15.jpg',
+      'Blue': 'assets/products/colors/iphone-15-blue.png',
+      'Green': 'assets/products/colors/iphone-15-green.png',
+      'Yellow': 'assets/products/colors/iphone-15-yellow.png',
+      'Black': 'assets/products/colors/iphone-15-black.png'
+    },
     description: 'Features Dynamic Island, 48MP main camera with 2x Telephoto, color-infused glass back, and universal USB-C charging.',
     specs: [
       'Dynamic Island interactive alerts & activities',
@@ -377,6 +396,13 @@ const PRODUCTS = [
     storages: ['128GB', '256GB'],
     storagePrices: { '128GB': 0, '256GB': 10000 },
     colors: ['Midnight', 'Starlight', 'Blue', 'Purple', '(PRODUCT)RED'],
+    colorImages: {
+      'Midnight': 'assets/products/iphone-14.jpg',
+      'Starlight': 'assets/products/colors/iphone-14-starlight.png',
+      'Blue': 'assets/products/colors/iphone-14-blue.png',
+      'Purple': 'assets/products/colors/iphone-14-purple.png',
+      '(PRODUCT)RED': 'assets/products/colors/iphone-14-red.png'
+    },
     description: 'Dual-camera system with Photonic Engine for low-light detail, A15 Bionic chip with 5-core GPU, Crash Detection safety, and all-day battery life.',
     specs: [
       '6.1" Super Retina XDR OLED Display',
@@ -401,6 +427,11 @@ const PRODUCTS = [
     storages: ['64GB', '128GB', '256GB'],
     storagePrices: { '64GB': 0, '128GB': 5000, '256GB': 15000 },
     colors: ['Starlight', 'Midnight', '(PRODUCT)RED'],
+    colorImages: {
+      'Starlight': 'assets/products/iphone-se-3rd-gen.jpg',
+      'Midnight': 'assets/products/colors/iphone-se-midnight.png',
+      '(PRODUCT)RED': 'assets/products/colors/iphone-se-red.png'
+    },
     description: 'Iconic compact 4.7-inch design with Touch ID home button, powered by the A15 Bionic chip and 5G connectivity.',
     specs: [
       'Compact 4.7" Retina HD display',
@@ -496,7 +527,10 @@ const PRODUCTS = [
     icon: 'fa-keyboard',
     rating: 4.9,
     reviews: 95,
-    colors: ['Carbon Black', 'Silver Grey', 'Shell White'],
+    colors: ['Carbon Black'],
+    colorImages: {
+      'Carbon Black': 'assets/products/keychron-q1-pro.webp'
+    },
     description: 'Full metal QMK/VIA wireless custom mechanical keyboard with double-gasket design, CNC aluminum body, rotary knob, and hot-swappable tactile switches.',
     specs: [
       'Full CNC 6063 Aluminum Body & Double-Gasket',
