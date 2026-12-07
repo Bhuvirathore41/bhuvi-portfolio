@@ -17,8 +17,8 @@
   <!-- Font Awesome Icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
 
-  <!-- Stylesheet (v2.3 cache-bust) -->
-  <link rel="stylesheet" href="ecommerce.css?v=2.3">
+  <!-- Stylesheet (v2.4 cache-bust) -->
+  <link rel="stylesheet" href="ecommerce.css?v=2.4">
 </head>
 <body>
 
@@ -47,26 +47,21 @@
   <!-- Main Navbar -->
   <header class="navbar">
     <div class="container nav-container">
-      <div class="nav-brand-group">
+      <div class="nav-left-group">
         <button type="button" class="hamburger-btn" id="btn-menu-toggle" title="All Categories & Menu"
           aria-label="Open Categories Menu" aria-expanded="false">
           <i class="fa-solid fa-bars"></i>
         </button>
 
-        <a href="#" class="brand">
-          <div class="brand-logo"><i class="fa-solid fa-bag-shopping"></i></div>
-          <div class="brand-name">Nexus<span>Store</span></div>
-        </a>
+        <!-- Search Input -->
+        <div class="nav-search-box">
+          <i class="fa-solid fa-magnifying-glass search-icon"></i>
+          <input type="text" id="search-input" placeholder="Search laptops, smartphones, audio, gaming...">
+          <button class="search-clear-btn hidden" id="search-clear-btn">&times;</button>
+        </div>
       </div>
 
-      <!-- Search Input -->
-      <div class="nav-search-box">
-        <i class="fa-solid fa-magnifying-glass search-icon"></i>
-        <input type="text" id="search-input" placeholder="Search laptops, smartphones, audio, gaming...">
-        <button class="search-clear-btn hidden" id="search-clear-btn">&times;</button>
-      </div>
-
-      <!-- Nav Actions (Cart, Wishlist, Account) -->
+      <!-- Nav Actions (Wishlist, Cart, My Orders, NexusStore Brand) -->
       <div class="nav-actions">
         <button class="nav-icon-btn" id="btn-wishlist" title="Wishlist">
           <i class="fa-regular fa-heart"></i>
@@ -82,6 +77,11 @@
         <button class="btn btn-primary btn-sm nav-login-btn" id="btn-orders-toggle" title="My Orders">
           <i class="fa-solid fa-box-open"></i> <span class="orders-btn-label">My Orders</span>
         </button>
+
+        <a href="#" class="brand nav-brand-right">
+          <div class="brand-logo"><i class="fa-solid fa-bag-shopping"></i></div>
+          <div class="brand-name">Nexus<span>Store</span></div>
+        </a>
       </div>
     </div>
   </header>
@@ -136,12 +136,6 @@
         <button type="button" class="menu-action-link" id="drawer-orders-btn">
           <i class="fa-solid fa-box-open"></i> My Orders
         </button>
-        <a href="doctor-appointment.html" class="menu-action-link">
-          <i class="fa-solid fa-hospital-user"></i> Doctor App
-        </a>
-        <a href="index.html" class="menu-action-link">
-          <i class="fa-solid fa-arrow-left"></i> Back to Bhuvi's Portfolio
-        </a>
       </div>
     </div>
   </aside>
@@ -584,7 +578,7 @@
     </div>
   </footer>
 
-  <!-- Main JavaScript File (v2.3 cache-bust) -->
-  <script src="ecommerce.js?v=2.3"></script>
+  <!-- Main JavaScript File (v2.4 cache-bust) -->
+  <script src="ecommerce.js?v=2.4"></script>
 </body>
 </html>
