@@ -1361,7 +1361,64 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Category navigation tabs
+  // Hamburger Category Menu Drawer
+  const btnMenuToggle = document.getElementById('btn-menu-toggle');
+  const menuDrawer = document.getElementById('menu-drawer');
+  const menuOverlay = document.getElementById('menu-drawer-overlay');
+  const menuCloseBtn = document.getElementById('menu-close-btn');
+  const drawerSearchInput = document.getElementById('drawer-search-input');
+  const drawerOrdersBtn = document.getElementById('drawer-orders-btn');
+
+  function openMenuDrawer() {
+    if (menuDrawer && menuOverlay) {
+      menuDrawer.classList.add('open');
+      menuDrawer.setAttribute('aria-hidden', 'false');
+      menuOverlay.classList.remove('hidden');
+      if (btnMenuToggle) btnMenuToggle.setAttribute('aria-expanded', 'true');
+      document.body.style.overflow = 'hidden';
+    }
+  }
+
+  function closeMenuDrawer() {
+    if (menuDrawer && menuOverlay) {
+      menuDrawer.classList.remove('open');
+      menuDrawer.setAttribute('aria-hidden', 'true');
+      menuOverlay.classList.add('hidden');
+      if (btnMenuToggle) btnMenuToggle.setAttribute('aria-expanded', 'false');
+      document.body.style.overflow = '';
+    }
+  }
+
+  if (btnMenuToggle) {
+    btnMenuToggle.addEventListener('click', () => {
+      if (menuDrawer && menuDrawer.classList.contains('open')) {
+        closeMenuDrawer();
+      } else {
+        openMenuDrawer();
+      }
+    });
+  }
+  if (menuCloseBtn) menuCloseBtn.addEventListener('click', closeMenuDrawer);
+  if (menuOverlay) menuOverlay.addEventListener('click', closeMenuDrawer);
+
+  if (drawerSearchInput) {
+    drawerSearchInput.addEventListener('input', (e) => {
+      specialTagFilter = null;
+      searchQuery = e.target.value;
+      if (searchInput) searchInput.value = searchQuery;
+      if (searchClear) searchClear.classList.toggle('hidden', searchQuery.length === 0);
+      renderProducts();
+    });
+  }
+
+  if (drawerOrdersBtn) {
+    drawerOrdersBtn.addEventListener('click', () => {
+      closeMenuDrawer();
+      openOrders();
+    });
+  }
+
+  // Category navigation tabs inside Hamburger Drawer
   const categoryContainer = document.querySelector('.category-container');
   if (categoryContainer) {
     categoryContainer.addEventListener('click', (e) => {
@@ -1374,6 +1431,9 @@ document.addEventListener('DOMContentLoaded', () => {
       specialTagFilter = null;
       currentCategory = btn.getAttribute('data-cat') || 'all';
       renderProducts();
+      closeMenuDrawer();
+      const prodSec = document.getElementById('product-section');
+      if (prodSec) prodSec.scrollIntoView({ behavior: 'smooth' });
     });
   }
 
@@ -1670,16 +1730,19 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       renderProducts();
-      const targetEl = filterType === 'categories'
-        ? document.querySelector('.category-bar')
-        : document.getElementById('product-section');
-      if (targetEl) targetEl.scrollIntoView({ behavior: 'smooth' });
+      if (filterType === 'categories') {
+        openMenuDrawer();
+      } else {
+        const prodSec = document.getElementById('product-section');
+        if (prodSec) prodSec.scrollIntoView({ behavior: 'smooth' });
+      }
     });
   });
 
   // Close modals on Escape key
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
+      closeMenuDrawer();
       closeCart();
       closeQuickView();
       closeCheckout();
