@@ -8,6 +8,47 @@
 // ==========================================
 // 1. PRODUCT CATALOG DATA (WITH ALL IPHONE VARIANTS)
 // ==========================================
+const COLOR_HEX_MAP = {
+  'Space Black': '#1e2022',
+  'Silver': '#d1d5db',
+  'Cosmic Orange': '#e86a2c',
+  'Deep Blue': '#283655',
+  'Sky Blue': '#bfdbfe',
+  'Light Gold': '#e5d3b3',
+  'Cloud White': '#f8fafc',
+  'Lavender': '#d8b4fe',
+  'Mist Blue': '#93c5fd',
+  'Sage': '#a3b899',
+  'White': '#f8fafc',
+  'Black': '#18181b',
+  'Black Titanium': '#27272a',
+  'Desert Titanium': '#c9ad93',
+  'Natural Titanium': '#a8a29e',
+  'White Titanium': '#f1f5f9',
+  'Pink': '#f472b6',
+  'Ultramarine': '#6366f1',
+  'Teal': '#5eead4',
+  'Blue Titanium': '#334155',
+  'Blue': '#60a5fa',
+  'Green': '#86efac',
+  'Yellow': '#fde047',
+  'Midnight': '#1e293b',
+  'Starlight': '#f5f5f4',
+  'Purple': '#c4b5fd',
+  '(PRODUCT)RED': '#dc2626',
+  'Midnight Blue': '#1e3a8a',
+  'Classic White': '#f8fafc',
+  'Silver Metallic': '#cbd5e1',
+  'Carbon Black': '#18181b',
+  'Silver Grey': '#94a3b8',
+  'Shell White': '#f8fafc',
+  'Silver Aluminum': '#cbd5e1',
+  'Jet Black': '#111827',
+  'Rose Gold': '#e0b09e',
+  'Graphite Black': '#27272a',
+  'Pale Grey': '#e2e8f0'
+};
+
 const PRODUCTS = [
   // --- LAPTOPS ---
   {
@@ -26,6 +67,10 @@ const PRODUCTS = [
     storages: ['1TB SSD', '2TB SSD', '4TB SSD'],
     storagePrices: { '1TB SSD': 0, '2TB SSD': 40000, '4TB SSD': 100000 },
     colors: ['Space Black', 'Silver'],
+    colorImages: {
+      'Space Black': 'assets/products/macbook-pro-16-m3-max.webp',
+      'Silver': 'assets/products/colors/macbook-pro-silver.png'
+    },
     description: 'Apple M3 Max chip with 14-core/16-core CPU, 36GB Unified Memory, 1TB SSD, and 16.2" Liquid Retina XDR display with ProMotion 120Hz.',
     specs: [
       'Apple M3 Max 14/16-Core CPU & 30/40-Core GPU',
@@ -53,6 +98,11 @@ const PRODUCTS = [
     storages: ['256GB', '512GB', '1TB', '2TB'],
     storagePrices: { '256GB': 0, '512GB': 20000, '1TB': 40000, '2TB': 80000 },
     colors: ['Cosmic Orange', 'Deep Blue', 'Silver'],
+    colorImages: {
+      'Cosmic Orange': 'assets/products/iphone-17-pro-max.jpg',
+      'Deep Blue': 'assets/products/iphone-17-pro.jpg',
+      'Silver': 'assets/products/colors/iphone-17-pro-silver.png'
+    },
     description: 'Flagship iPhone 17 Pro Max powered by the A19 Pro processor with vapor chamber cooling, triple 48MP Fusion cameras with telephoto zoom, and 6.9-inch Super Retina XDR display.',
     specs: [
       'A19 Pro Chip with Vapor Chamber Thermal Design',
@@ -77,6 +127,11 @@ const PRODUCTS = [
     storages: ['256GB', '512GB', '1TB'],
     storagePrices: { '256GB': 0, '512GB': 20000, '1TB': 40000 },
     colors: ['Deep Blue', 'Cosmic Orange', 'Silver'],
+    colorImages: {
+      'Deep Blue': 'assets/products/iphone-17-pro.jpg',
+      'Cosmic Orange': 'assets/products/iphone-17-pro-max.jpg',
+      'Silver': 'assets/products/colors/iphone-17-pro-silver.png'
+    },
     description: 'Compact Pro powerhouse featuring a 6.3-inch 120Hz ProMotion display, A19 Pro silicon, vapor chamber cooling, and triple 48MP Fusion pro camera system.',
     specs: [
       'A19 Pro Chip with Apple Intelligence',
@@ -124,7 +179,12 @@ const PRODUCTS = [
     reviews: 210,
     storages: ['256GB', '512GB'],
     storagePrices: { '256GB': 0, '512GB': 20000 },
-    colors: ['Lavender', 'Mist Blue', 'Sage', 'White', 'Black'],
+    colors: ['Lavender', 'Mist Blue', 'Black'],
+    colorImages: {
+      'Lavender': 'assets/products/iphone-17.jpg',
+      'Mist Blue': 'assets/products/colors/iphone-17-mist-blue.png',
+      'Black': 'assets/products/colors/iphone-17-black.png'
+    },
     description: 'The standard iPhone redefined with a 6.3-inch 120Hz ProMotion display, A19 chip, 256GB base storage, and Dual 48MP Fusion camera system.',
     specs: [
       '6.3" Super Retina XDR with 120Hz ProMotion',
@@ -151,6 +211,12 @@ const PRODUCTS = [
     storages: ['256GB', '512GB', '1TB'],
     storagePrices: { '256GB': 0, '512GB': 20000, '1TB': 40000 },
     colors: ['Black Titanium', 'Desert Titanium', 'Natural Titanium', 'White Titanium'],
+    colorImages: {
+      'Black Titanium': 'assets/products/iphone-16-pro-max.jpg',
+      'Desert Titanium': 'assets/products/colors/iphone-16-pro-desert.png',
+      'Natural Titanium': 'assets/products/iphone-15-pro-max.jpg',
+      'White Titanium': 'assets/products/iphone-16-pro.jpg'
+    },
     description: 'Grade 5 Titanium flagship with tactile Camera Control, 48MP Fusion camera with 5x Telephoto zoom, and A18 Pro 3nm chip.',
     specs: [
       'A18 Pro Bionic 3nm Chip with 6-core GPU',
@@ -174,7 +240,13 @@ const PRODUCTS = [
     reviews: 245,
     storages: ['128GB', '256GB', '512GB', '1TB'],
     storagePrices: { '128GB': 0, '256GB': 10000, '512GB': 30000, '1TB': 50000 },
-    colors: ['White Titanium', 'Natural Titanium', 'Desert Titanium', 'Black Titanium'],
+    colors: ['White Titanium', 'Desert Titanium', 'Natural Titanium', 'Black Titanium'],
+    colorImages: {
+      'White Titanium': 'assets/products/iphone-16-pro.jpg',
+      'Desert Titanium': 'assets/products/colors/iphone-16-pro-desert.png',
+      'Natural Titanium': 'assets/products/iphone-15-pro-max.jpg',
+      'Black Titanium': 'assets/products/iphone-16-pro-max.jpg'
+    },
     description: 'Pro performance in a 6.3-inch titanium form factor. Features the A18 Pro processor, 48MP Fusion camera system, and 4K 120fps Dolby Vision.',
     specs: [
       'A18 Pro 3nm Processor with Apple Intelligence',
@@ -198,7 +270,12 @@ const PRODUCTS = [
     reviews: 180,
     storages: ['128GB', '256GB', '512GB'],
     storagePrices: { '128GB': 0, '256GB': 10000, '512GB': 30000 },
-    colors: ['Pink', 'Ultramarine', 'Teal', 'White', 'Black'],
+    colors: ['Pink', 'Ultramarine', 'Teal'],
+    colorImages: {
+      'Pink': 'assets/products/iphone-16-plus.jpg',
+      'Ultramarine': 'assets/products/iphone-16.jpg',
+      'Teal': 'assets/products/colors/iphone-16-teal.png'
+    },
     description: 'Expansive 6.7-inch display powered by the A18 chip, Camera Control, 48MP Fusion 2-in-1 camera, and all-day battery endurance.',
     specs: [
       '6.7" Super Retina XDR with Ceramic Shield',
@@ -222,7 +299,12 @@ const PRODUCTS = [
     reviews: 412,
     storages: ['128GB', '256GB', '512GB'],
     storagePrices: { '128GB': 0, '256GB': 10000, '512GB': 30000 },
-    colors: ['Ultramarine', 'Teal', 'Pink', 'White', 'Black'],
+    colors: ['Ultramarine', 'Teal', 'Pink'],
+    colorImages: {
+      'Ultramarine': 'assets/products/iphone-16.jpg',
+      'Teal': 'assets/products/colors/iphone-16-teal.png',
+      'Pink': 'assets/products/iphone-16-plus.jpg'
+    },
     description: 'Built for Apple Intelligence. Includes the Action Button, Camera Control, 48MP Fusion camera system, and color-infused glass back.',
     specs: [
       '6.1" Super Retina XDR with 2000 nits peak',
@@ -342,7 +424,11 @@ const PRODUCTS = [
     icon: 'fa-headphones',
     rating: 4.8,
     reviews: 310,
-    colors: ['Black', 'Silver', 'Midnight Blue'],
+    colors: ['Black', 'Silver'],
+    colorImages: {
+      'Black': 'assets/products/sony-wh1000xm5.png',
+      'Silver': 'assets/products/colors/sony-wh1000xm5-silver.png'
+    },
     description: 'Industry-leading noise cancellation engineered with dual processors and 8 microphones. Hi-Res Audio wireless, Speak-to-Chat, and 30-hour battery life.',
     specs: [
       'Dual Processor QN1 & V1 Noise Cancelling',
@@ -435,6 +521,11 @@ const PRODUCTS = [
     storages: ['42mm Case', '46mm Case'],
     storagePrices: { '42mm Case': 0, '46mm Case': 3000 },
     colors: ['Silver Aluminum', 'Jet Black', 'Rose Gold'],
+    colorImages: {
+      'Silver Aluminum': 'assets/products/apple-watch-series-10.jpg',
+      'Jet Black': 'assets/products/colors/watch-series-10-black.png',
+      'Rose Gold': 'assets/products/colors/watch-series-10-rose-gold.png'
+    },
     description: 'Thinnest Apple Watch ever with the largest display to date. Features advanced health sensors for sleep apnea notification, ECG, and fast charging.',
     specs: [
       'Wide-Angle OLED Always-On Retina Display',
@@ -457,6 +548,10 @@ const PRODUCTS = [
     rating: 4.9,
     reviews: 420,
     colors: ['Graphite Black', 'Pale Grey'],
+    colorImages: {
+      'Graphite Black': 'assets/products/logitech-mx-master-3s.webp',
+      'Pale Grey': 'assets/products/colors/logitech-mx-master-3s-grey.png'
+    },
     description: 'Performance wireless ergonomic mouse with Quiet Clicks, 8,000 DPI track-on-glass sensor, and MagSpeed electromagnetic scroll wheel.',
     specs: [
       '8,000 DPI Sensor (Tracks on any surface)',
@@ -713,10 +808,12 @@ function renderCart() {
     const itemKey = item.cartKey || item.id;
     const variantTag = [item.storage, item.color].filter(Boolean).join(' • ');
 
+    const itemImg = (item.color && prod.colorImages && prod.colorImages[item.color]) || prod.image;
+
     return `
       <div class="cart-item" data-key="${itemKey}">
         <div class="cart-item-img">
-          <img src="${prod.image}" alt="${prod.name}" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+          <img src="${itemImg}" alt="${prod.name}" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
           <i class="fa-solid ${prod.icon}" style="display: none;"></i>
         </div>
         <div class="cart-item-details">
@@ -857,9 +954,13 @@ function openQuickView(productId) {
   if (desc) desc.textContent = prod.description;
 
   if (imgBox) {
+    const initialColor = prod.colors ? prod.colors[0] : null;
+    const initialImg = (initialColor && prod.colorImages && prod.colorImages[initialColor]) || prod.image;
+    const initialSwatch = (initialColor && COLOR_HEX_MAP[initialColor]) || '#cbd5e1';
     imgBox.innerHTML = `
-      <img src="${prod.image}" alt="${prod.name}" class="qv-img" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+      <img src="${initialImg}" alt="${prod.name}" class="qv-img" id="qv-active-img" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
       <i class="fa-solid ${prod.icon} qv-icon" style="display: none;"></i>
+      ${initialColor ? `<span class="qv-color-badge" id="qv-color-badge"><span class="color-swatch-dot" style="background: ${initialSwatch};"></span>${initialColor}</span>` : ''}
     `;
   }
 
@@ -875,6 +976,25 @@ function openQuickView(productId) {
   // --- Dynamic Variant Options ---
   let selectedStorage = prod.storages ? prod.storages[0] : null;
   let selectedColor = prod.colors ? prod.colors[0] : null;
+
+  function updateQuickViewVisuals() {
+    const activeImg = document.getElementById('qv-active-img');
+    const colorBadge = document.getElementById('qv-color-badge');
+    const targetSrc = (selectedColor && prod.colorImages && prod.colorImages[selectedColor]) || prod.image;
+
+    if (activeImg && targetSrc) {
+      activeImg.style.display = 'block';
+      if (activeImg.nextElementSibling) activeImg.nextElementSibling.style.display = 'none';
+      if (activeImg.getAttribute('src') !== targetSrc) {
+        activeImg.setAttribute('src', targetSrc);
+        activeImg.setAttribute('alt', `${prod.name} - ${selectedColor}`);
+      }
+    }
+    if (colorBadge && selectedColor) {
+      const hex = COLOR_HEX_MAP[selectedColor] || '#cbd5e1';
+      colorBadge.innerHTML = `<span class="color-swatch-dot" style="background: ${hex};"></span>${selectedColor}`;
+    }
+  }
 
   function updateQuickViewPrice() {
     const addPrice = (selectedStorage && prod.storagePrices && prod.storagePrices[selectedStorage]) || 0;
@@ -895,6 +1015,7 @@ function openQuickView(productId) {
     quickViewProduct._currentVariantPrice = currentPrice;
     quickViewProduct._selectedStorage = selectedStorage;
     quickViewProduct._selectedColor = selectedColor;
+    updateQuickViewVisuals();
   }
 
   // Handle storage pills
@@ -926,9 +1047,10 @@ function openQuickView(productId) {
   if (colorPillsWrap && vgColor) {
     if (prod.colors && prod.colors.length > 0) {
       vgColor.style.display = 'flex';
-      colorPillsWrap.innerHTML = prod.colors.map((c, idx) => `
-        <button class="v-pill ${idx === 0 ? 'active' : ''}" data-color="${c}">${c}</button>
-      `).join('');
+      colorPillsWrap.innerHTML = prod.colors.map((c, idx) => {
+        const hex = COLOR_HEX_MAP[c] || '#cbd5e1';
+        return `<button class="v-pill ${idx === 0 ? 'active' : ''}" data-color="${c}"><span class="color-swatch-dot" style="background: ${hex};"></span>${c}</button>`;
+      }).join('');
 
       colorPillsWrap.querySelectorAll('.v-pill').forEach(pill => {
         pill.addEventListener('click', () => {
