@@ -1342,6 +1342,16 @@ function applyCouponCode() {
   if (!input) return;
 
   const code = input.value.trim().toUpperCase();
+  if (appliedCoupon) {
+    if (code === '' || code === appliedCoupon) {
+      showToast(`Promo code ${appliedCoupon} is already applied.`, false);
+    } else {
+      showToast(`Promo code ${appliedCoupon} is already applied. Remove it before applying "${code}".`, false);
+    }
+    input.value = '';
+    return;
+  }
+
   if (code === 'BHUVI10') {
     appliedCoupon = 'BHUVI10';
     try { localStorage.setItem('nexus_coupon', 'BHUVI10'); } catch(e){}
