@@ -606,6 +606,12 @@ let currentCategory = 'all';
 let specialTagFilter = null;
 let searchQuery = '';
 let currentSort = 'featured';
+let selectedBrands = new Set();
+let priceRangeFilter = 'all';
+let minRatingFilter = 0;
+let availabilityFilter = 'all';
+let minDiscountFilter = 0;
+let cardSelectedColors = {};
 let quickViewProduct = null;
 
 // Load persisted state from localStorage
@@ -686,27 +692,74 @@ function matchesSearchProduct(p, rawQuery) {
   return Boolean(matchName || matchCat || matchDesc || matchSpecs || allWordsMatch);
 }
 
+// Resolve normalized metadata (brand, discount %, stock status) for filtering & cards
+function getProductMeta(product) {
+  const lower = product.name.toLowerCase();
+  let brand = 'Nexus';
+  if (lower.includes('iphone') || lower.includes('macbook') || lower.includes('apple')) {
+    brand = 'Apple';
+  } else if (lower.includes('sony') || lower.includes('playstation')) {
+    brand = 'Sony';
+  } else if (lower.includes('samsung')) {
+    brand = 'Samsung';
+  } else if (lower.includes('keychron')) {
+    brand = 'Keychron';
+  } else if (lower.includes('logitech')) {
+    brand = 'Logitech';
+  }
+
+  const discountPercent = product.oldPrice && product.oldPrice > product.price
+    ? Math.round(((product.oldPrice - product.price) / product.oldPrice) * 100)
+    : 0;
+  const isLowStock = ['p2_15promax', 'p4', 'p2_se'].includes(product.id);
+
+  return {
+    brand,
+    discountPercent,
+    stockType: isLowStock ? 'low-stock' : 'in-stock',
+    stockLabel: isLowStock ? 'Limited Stock' : 'In Stock'
+  };
+}
+
 // Render Product Catalog Cards
 function renderProducts() {
   const grid = document.getElementById('products-grid');
   const countLabel = document.getElementById('catalog-count-label');
   if (!grid) return;
 
-  // Filter by category, showcase tag filter, and search query
+  // Filter by sidebar criteria, showcase tag filter, and search query
   let list = PRODUCTS.filter(p => {
+    const meta = getProductMeta(p);
     if (currentCategory !== 'all' && p.category !== currentCategory) return false;
+    if (selectedBrands.size > 0 && !selectedBrands.has(meta.brand)) return false;
+    if (priceRangeFilter === 'under-50k' && p.price >= 50000) return false;
+    if (priceRangeFilter === '50k-100k' && (p.price < 50000 || p.price > 100000)) return false;
+    if (priceRangeFilter === 'above-100k' && p.price <= 100000) return false;
+    if (minRatingFilter > 0 && p.rating < minRatingFilter) return false;
+    if (availabilityFilter !== 'all' && meta.stockType !== availabilityFilter) return false;
+    if (minDiscountFilter > 0 && meta.discountPercent < minDiscountFilter) return false;
     if (specialTagFilter && p.tag !== specialTagFilter) return false;
     if (!matchesSearchProduct(p, searchQuery)) return false;
     return true;
   });
 
-  // Sort
+  // Sort across all 6 modes
   if (currentSort === 'price-low') {
     list.sort((a, b) => a.price - b.price);
   } else if (currentSort === 'price-high') {
     list.sort((a, b) => b.price - a.price);
+  } else if (currentSort === 'newest') {
+    list.sort((a, b) => {
+      const score = (p) => (p.tag === 'tag-new' ? 2 : 0) + (/17|series 10|q1 pro/i.test(p.name) ? 1 : 0);
+      return score(b) - score(a) || b.rating - a.rating;
+    });
   } else if (currentSort === 'rating') {
-    list.sort((a, b) => b.rating - a.rating);
+    list.sort((a, b) => b.rating - a.rating || b.reviews - a.reviews);
+  } else if (currentSort === 'best-selling') {
+    list.sort((a, b) => {
+      const popDiff = (b.tag === 'tag-popular' ? 1 : 0) - (a.tag === 'tag-popular' ? 1 : 0);
+      return popDiff || b.reviews - a.reviews;
+    });
   }
 
   // Update counter
@@ -714,12 +767,14 @@ function renderProducts() {
     countLabel.textContent = `Showing ${list.length} of ${PRODUCTS.length} premium products & iPhone variants`;
   }
 
+  renderActiveFilterChips();
+
   if (list.length === 0) {
     grid.innerHTML = `
       <div style="grid-column: 1 / -1; text-align: center; padding: 4rem 1rem;">
         <i class="fa-solid fa-box-open" style="font-size: 3.5rem; color: #94a3b8; margin-bottom: 1rem;"></i>
         <h3>No matching products found</h3>
-        <p style="color: #64748b; margin-top: 0.5rem;">Try adjusting your search terms or selecting a different category.</p>
+        <p style="color: #64748b; margin-top: 0.5rem;">Try adjusting your filters or search terms to see more gear.</p>
         <button class="btn btn-primary btn-sm" style="margin-top: 1.25rem;" onclick="resetFilters()">
           <i class="fa-solid fa-rotate-left"></i> Reset All Filters
         </button>
@@ -732,10 +787,62 @@ function renderProducts() {
   renderShowcaseSections();
 }
 
+// Render active sidebar filter chips above the catalog grid
+function renderActiveFilterChips() {
+  const bar = document.getElementById('active-filters-bar');
+  if (!bar) return;
+
+  const chips = [];
+  if (currentCategory !== 'all') {
+    chips.push({ key: 'category', label: `Category: ${currentCategory}` });
+  }
+  selectedBrands.forEach(brand => {
+    chips.push({ key: 'brand', value: brand, label: `Brand: ${brand}` });
+  });
+  if (priceRangeFilter !== 'all') {
+    const priceLabels = {
+      'under-50k': 'Under ₹50,000',
+      '50k-100k': '₹50,000 – ₹1,00,000',
+      'above-100k': 'Above ₹1,00,000'
+    };
+    chips.push({ key: 'price', label: priceLabels[priceRangeFilter] || priceRangeFilter });
+  }
+  if (minRatingFilter > 0) {
+    chips.push({ key: 'rating', label: `${minRatingFilter}★ & Above` });
+  }
+  if (availabilityFilter !== 'all') {
+    chips.push({ key: 'availability', label: availabilityFilter === 'low-stock' ? 'Limited Stock' : 'In Stock' });
+  }
+  if (minDiscountFilter > 0) {
+    chips.push({ key: 'discount', label: minDiscountFilter === 1 ? 'On Sale' : `${minDiscountFilter}%+ OFF` });
+  }
+  if (specialTagFilter) {
+    const tagLabels = { 'tag-popular': 'Best Sellers', 'tag-new': 'New Arrivals', 'tag-deal': 'Exclusive Deals' };
+    chips.push({ key: 'tag', label: tagLabels[specialTagFilter] || specialTagFilter });
+  }
+
+  if (chips.length === 0) {
+    bar.innerHTML = '';
+    bar.classList.add('hidden');
+    return;
+  }
+
+  bar.innerHTML = chips.map(ch => `
+    <button type="button" class="active-filter-chip" data-chip-key="${ch.key}" ${ch.value ? `data-chip-val="${ch.value}"` : ''}>
+      ${ch.label} <span aria-hidden="true">&times;</span>
+    </button>
+  `).join('');
+  bar.classList.remove('hidden');
+}
+
 // Build reusable HTML for a catalog or showcase product card
 function buildProductCardMarkup(product) {
   const isWishlisted = wishlist.has(product.id);
   const inCartItem = cart.find(item => item.id === product.id);
+  const meta = getProductMeta(product);
+  const activeColor = cardSelectedColors[product.id] || (product.colors ? product.colors[0] : null);
+  const displayImage = (activeColor && product.colorImages && product.colorImages[activeColor]) || product.image;
+  const hasDiscount = meta.discountPercent > 0;
 
   return `
     <article class="product-card" data-id="${product.id}">
@@ -750,37 +857,69 @@ function buildProductCardMarkup(product) {
         </button>
       </div>
 
-      <!-- Product Image / Icon Box -->
+      <!-- Product Image / Hover Quick View Box -->
       <div class="product-img-box" data-action="quickview" data-id="${product.id}">
-        <img src="${product.image}" 
-             alt="${product.name}" 
+        <img src="${displayImage}" 
+             alt="${product.name}${activeColor ? ` - ${activeColor}` : ''}" 
              class="product-img" 
              loading="lazy" 
              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
         <div class="product-fallback-icon" style="display: none; align-items: center; justify-content: center; height: 100%; width: 100%;">
           <i class="fa-solid ${product.icon} product-icon-large"></i>
         </div>
+        <button type="button" class="card-hover-qv-btn" data-action="quickview" data-id="${product.id}" title="Quick View Details & Variants">
+          <i class="fa-solid fa-eye"></i> Quick View
+        </button>
       </div>
 
       <!-- Product Info Body -->
       <div class="product-info">
-        <div class="product-category-name">${product.categoryLabel}</div>
+        <div class="product-meta-row">
+          <span class="product-brand-badge">${meta.brand}</span>
+          <span class="product-category-name">${product.categoryLabel}</span>
+        </div>
+
         <h3 class="product-title" data-action="quickview" data-id="${product.id}">${product.name}</h3>
 
-        <div class="product-rating">
-          <span class="stars">★★★★★</span>
-          <span>${product.rating} (${product.reviews})</span>
+        <div class="product-rating-stock-row">
+          <div class="product-rating">
+            <span class="stars">★★★★★</span>
+            <span>${product.rating} (${product.reviews})</span>
+          </div>
+          <span class="stock-pill ${meta.stockType === 'low-stock' ? 'low' : 'in'}">
+            <span class="stock-dot"></span>${meta.stockLabel}
+          </span>
         </div>
 
         <div class="product-price-row">
           <span class="price-current">${formatINR(product.price)}</span>
-          ${product.oldPrice && product.oldPrice > product.price ? `<span class="price-old">${formatINR(product.oldPrice)}</span>` : ''}
+          ${hasDiscount ? `<span class="price-old">${formatINR(product.oldPrice)}</span>` : ''}
+          ${hasDiscount ? `<span class="price-discount-badge">${meta.discountPercent}% OFF</span>` : ''}
         </div>
 
-        ${product.storages ? `
-          <div class="card-variant-snippet">
-            <i class="fa-solid fa-layer-group"></i>
-            <span>${product.storages.length} Capacities • ${product.colors ? product.colors.length + ' Colors' : ''}</span>
+        ${(product.colors && product.colors.length) || (product.storages && product.storages.length) ? `
+          <div class="card-variants-box">
+            ${product.colors && product.colors.length ? `
+              <div class="card-colors-row">
+                <span class="card-variant-label">Colors:</span>
+                ${product.colors.map(colorName => `
+                  <button type="button"
+                          class="card-color-dot ${activeColor === colorName ? 'active' : ''}"
+                          style="background: ${COLOR_HEX_MAP[colorName] || '#cbd5e1'};"
+                          data-action="card-color"
+                          data-id="${product.id}"
+                          data-color="${colorName}"
+                          title="${colorName}"
+                          aria-label="Select color ${colorName} for ${product.name}"></button>
+                `).join('')}
+              </div>
+            ` : ''}
+            ${product.storages && product.storages.length ? `
+              <div class="card-storages-row">
+                <span class="card-variant-label">Storage:</span>
+                ${product.storages.map(s => `<span class="card-storage-chip">${s}</span>`).join('')}
+              </div>
+            ` : ''}
           </div>
         ` : ''}
 
@@ -833,10 +972,32 @@ function renderShowcaseSections() {
   });
 }
 
+function syncSidebarControls() {
+  document.querySelectorAll('input[name="filter-category"]').forEach(r => {
+    r.checked = r.value === currentCategory;
+  });
+  document.querySelectorAll('input[name="filter-brand"]').forEach(cb => {
+    cb.checked = selectedBrands.has(cb.value);
+  });
+  document.querySelectorAll('input[name="filter-price"]').forEach(r => {
+    r.checked = r.value === priceRangeFilter;
+  });
+  document.querySelectorAll('input[name="filter-rating"]').forEach(r => {
+    r.checked = parseFloat(r.value) === minRatingFilter;
+  });
+  document.querySelectorAll('input[name="filter-availability"]').forEach(r => {
+    r.checked = r.value === availabilityFilter;
+  });
+  document.querySelectorAll('input[name="filter-discount"]').forEach(r => {
+    r.checked = parseFloat(r.value) === minDiscountFilter;
+  });
+}
+
 function syncCategoryActiveStates(cat) {
   document.querySelectorAll('.cat-pill, .category-card').forEach(btn => {
     btn.classList.toggle('active', btn.getAttribute('data-cat') === cat);
   });
+  syncSidebarControls();
 }
 
 // Render Cart Drawer & Calculate Subtotal / Discounts / Tax
@@ -953,6 +1114,11 @@ window.resetFilters = function() {
   specialTagFilter = null;
   searchQuery = '';
   currentSort = 'featured';
+  selectedBrands.clear();
+  priceRangeFilter = 'all';
+  minRatingFilter = 0;
+  availabilityFilter = 'all';
+  minDiscountFilter = 0;
 
   const searchInput = document.getElementById('search-input');
   if (searchInput) searchInput.value = '';
@@ -1664,6 +1830,79 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
+  // Left Filter Sidebar & Mobile Filter Toggle
+  const sidebarFiltersEl = document.getElementById('catalog-filters-sidebar');
+  const btnToggleFiltersMobile = document.getElementById('btn-toggle-filters-mobile');
+  const btnClearSidebarFilters = document.getElementById('btn-clear-sidebar-filters');
+  const activeFiltersBar = document.getElementById('active-filters-bar');
+
+  if (btnToggleFiltersMobile && sidebarFiltersEl) {
+    btnToggleFiltersMobile.addEventListener('click', () => {
+      const isOpen = sidebarFiltersEl.classList.toggle('open');
+      btnToggleFiltersMobile.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    });
+  }
+
+  if (btnClearSidebarFilters) {
+    btnClearSidebarFilters.addEventListener('click', () => {
+      resetFilters();
+      showToast('All catalog filters cleared.');
+    });
+  }
+
+  if (sidebarFiltersEl) {
+    sidebarFiltersEl.addEventListener('change', (e) => {
+      const input = e.target;
+      if (!input || !input.name) return;
+
+      if (input.name === 'filter-category') {
+        specialTagFilter = null;
+        currentCategory = input.value;
+        syncCategoryActiveStates(currentCategory);
+      } else if (input.name === 'filter-brand') {
+        if (input.checked) selectedBrands.add(input.value);
+        else selectedBrands.delete(input.value);
+      } else if (input.name === 'filter-price') {
+        priceRangeFilter = input.value;
+      } else if (input.name === 'filter-rating') {
+        minRatingFilter = parseFloat(input.value) || 0;
+      } else if (input.name === 'filter-availability') {
+        availabilityFilter = input.value;
+      } else if (input.name === 'filter-discount') {
+        minDiscountFilter = parseFloat(input.value) || 0;
+      }
+      renderProducts();
+    });
+  }
+
+  if (activeFiltersBar) {
+    activeFiltersBar.addEventListener('click', (e) => {
+      const chip = e.target.closest('.active-filter-chip');
+      if (!chip) return;
+      const key = chip.getAttribute('data-chip-key');
+      const val = chip.getAttribute('data-chip-val');
+
+      if (key === 'category') {
+        currentCategory = 'all';
+        syncCategoryActiveStates('all');
+      } else if (key === 'brand' && val) {
+        selectedBrands.delete(val);
+      } else if (key === 'price') {
+        priceRangeFilter = 'all';
+      } else if (key === 'rating') {
+        minRatingFilter = 0;
+      } else if (key === 'availability') {
+        availabilityFilter = 'all';
+      } else if (key === 'discount') {
+        minDiscountFilter = 0;
+      } else if (key === 'tag') {
+        specialTagFilter = null;
+      }
+      syncSidebarControls();
+      renderProducts();
+    });
+  }
+
   // Sort dropdown
   const sortSelect = document.getElementById('sort-select');
   if (sortSelect) {
@@ -1741,7 +1980,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Products grids delegation (add to cart, buy now, wishlist, quickview across catalog & showcase sections)
+  // Products grids delegation (add to cart, buy now, wishlist, quickview, color swatch preview across catalog & showcase sections)
   document.querySelectorAll('.products-grid').forEach(grid => {
     grid.addEventListener('click', (e) => {
       const target = e.target.closest('[data-action]');
@@ -1750,10 +1989,22 @@ document.addEventListener('DOMContentLoaded', () => {
       const action = target.getAttribute('data-action');
       const id = target.getAttribute('data-id');
 
+      if (action === 'card-color') {
+        const pickedColor = target.getAttribute('data-color');
+        if (pickedColor) {
+          cardSelectedColors[id] = pickedColor;
+          renderProducts();
+        }
+        return;
+      }
+
+      const selectedColor = cardSelectedColors[id];
+      const variantOverride = selectedColor ? { color: selectedColor } : null;
+
       if (action === 'add-cart') {
-        addToCart(id, 1);
+        addToCart(id, 1, variantOverride);
       } else if (action === 'buy-now') {
-        buyProductNow(id);
+        buyProductNow(id, variantOverride);
       } else if (action === 'wishlist') {
         toggleWishlist(id);
       } else if (action === 'quickview') {

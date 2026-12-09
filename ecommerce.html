@@ -17,8 +17,8 @@
   <!-- Font Awesome Icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
 
-  <!-- Stylesheet (v3.1 cache-bust) -->
-  <link rel="stylesheet" href="ecommerce.css?v=3.1">
+  <!-- Stylesheet (v3.2 cache-bust) -->
+  <link rel="stylesheet" href="ecommerce.css?v=3.2">
 </head>
 <body>
 
@@ -375,20 +375,108 @@
           <p class="catalog-subtitle" id="catalog-count-label">Showing 19 of 19 premium products & iPhone variants</p>
         </div>
 
-        <div class="catalog-sort-wrap">
-          <label for="sort-select">Sort By:</label>
-          <select id="sort-select" class="sort-select">
-            <option value="featured">Featured / Trending</option>
-            <option value="price-low">Price: Low to High</option>
-            <option value="price-high">Price: High to Low</option>
-            <option value="rating">Top Customer Rated</option>
-          </select>
+        <div class="catalog-controls-right">
+          <button type="button" class="btn btn-outline btn-sm mobile-filter-btn" id="btn-toggle-filters-mobile" aria-expanded="false">
+            <i class="fa-solid fa-sliders"></i> Filters
+          </button>
+          <div class="catalog-sort-wrap">
+            <label for="sort-select">Sort By:</label>
+            <select id="sort-select" class="sort-select">
+              <option value="featured">Featured</option>
+              <option value="price-low">Price: Low to High</option>
+              <option value="price-high">Price: High to Low</option>
+              <option value="newest">Newest Arrivals</option>
+              <option value="rating">Best Rated</option>
+              <option value="best-selling">Best Selling</option>
+            </select>
+          </div>
         </div>
       </div>
 
-      <!-- Product Cards Grid -->
-      <div class="products-grid" id="products-grid">
-        <!-- Rendered dynamically by ecommerce.js -->
+      <!-- Two-Column Catalog Layout: Left Filter Sidebar + Right Product Grid -->
+      <div class="catalog-layout">
+        <aside class="catalog-sidebar" id="catalog-filters-sidebar" aria-label="Product Filters">
+          <div class="sidebar-top-bar">
+            <h3><i class="fa-solid fa-filter"></i> Filters</h3>
+            <button type="button" class="filter-clear-btn" id="btn-clear-sidebar-filters">Clear All</button>
+          </div>
+
+          <!-- 1. Category -->
+          <div class="filter-group">
+            <h4>Category</h4>
+            <div class="filter-options-list" id="filter-category-list">
+              <label class="filter-option"><input type="radio" name="filter-category" value="all" checked> <span>All Products</span></label>
+              <label class="filter-option"><input type="radio" name="filter-category" value="laptops"> <span>Laptops</span></label>
+              <label class="filter-option"><input type="radio" name="filter-category" value="phones"> <span>Smartphones</span></label>
+              <label class="filter-option"><input type="radio" name="filter-category" value="audio"> <span>Audio &amp; Sound</span></label>
+              <label class="filter-option"><input type="radio" name="filter-category" value="gaming"> <span>Gaming</span></label>
+              <label class="filter-option"><input type="radio" name="filter-category" value="accessories"> <span>Accessories</span></label>
+            </div>
+          </div>
+
+          <!-- 2. Brand -->
+          <div class="filter-group">
+            <h4>Brand</h4>
+            <div class="filter-options-list" id="filter-brand-list">
+              <label class="filter-option"><input type="checkbox" name="filter-brand" value="Apple"> <span>Apple</span></label>
+              <label class="filter-option"><input type="checkbox" name="filter-brand" value="Sony"> <span>Sony</span></label>
+              <label class="filter-option"><input type="checkbox" name="filter-brand" value="Samsung"> <span>Samsung</span></label>
+              <label class="filter-option"><input type="checkbox" name="filter-brand" value="Keychron"> <span>Keychron</span></label>
+              <label class="filter-option"><input type="checkbox" name="filter-brand" value="Logitech"> <span>Logitech</span></label>
+            </div>
+          </div>
+
+          <!-- 3. Price Range -->
+          <div class="filter-group">
+            <h4>Price Range</h4>
+            <div class="filter-options-list" id="filter-price-list">
+              <label class="filter-option"><input type="radio" name="filter-price" value="all" checked> <span>All Prices</span></label>
+              <label class="filter-option"><input type="radio" name="filter-price" value="under-50k"> <span>Under ₹50,000</span></label>
+              <label class="filter-option"><input type="radio" name="filter-price" value="50k-100k"> <span>₹50,000 – ₹1,00,000</span></label>
+              <label class="filter-option"><input type="radio" name="filter-price" value="above-100k"> <span>Above ₹1,00,000</span></label>
+            </div>
+          </div>
+
+          <!-- 4. Rating -->
+          <div class="filter-group">
+            <h4>Customer Rating</h4>
+            <div class="filter-options-list" id="filter-rating-list">
+              <label class="filter-option"><input type="radio" name="filter-rating" value="0" checked> <span>Any Rating</span></label>
+              <label class="filter-option"><input type="radio" name="filter-rating" value="4.9"> <span>4.9★ &amp; Above</span></label>
+              <label class="filter-option"><input type="radio" name="filter-rating" value="4.8"> <span>4.8★ &amp; Above</span></label>
+              <label class="filter-option"><input type="radio" name="filter-rating" value="4.6"> <span>4.6★ &amp; Above</span></label>
+            </div>
+          </div>
+
+          <!-- 5. Availability -->
+          <div class="filter-group">
+            <h4>Availability</h4>
+            <div class="filter-options-list" id="filter-availability-list">
+              <label class="filter-option"><input type="radio" name="filter-availability" value="all" checked> <span>All Availability</span></label>
+              <label class="filter-option"><input type="radio" name="filter-availability" value="in-stock"> <span>In Stock</span></label>
+              <label class="filter-option"><input type="radio" name="filter-availability" value="low-stock"> <span>Limited Stock</span></label>
+            </div>
+          </div>
+
+          <!-- 6. Discount -->
+          <div class="filter-group">
+            <h4>Discount</h4>
+            <div class="filter-options-list" id="filter-discount-list">
+              <label class="filter-option"><input type="radio" name="filter-discount" value="0" checked> <span>All Items</span></label>
+              <label class="filter-option"><input type="radio" name="filter-discount" value="1"> <span>On Sale (Any Off)</span></label>
+              <label class="filter-option"><input type="radio" name="filter-discount" value="10"> <span>10% OFF or more</span></label>
+              <label class="filter-option"><input type="radio" name="filter-discount" value="20"> <span>20% OFF or more</span></label>
+            </div>
+          </div>
+        </aside>
+
+        <div class="catalog-main">
+          <div class="active-filters-bar hidden" id="active-filters-bar"></div>
+          <!-- Product Cards Grid -->
+          <div class="products-grid" id="products-grid">
+            <!-- Rendered dynamically by ecommerce.js -->
+          </div>
+        </div>
       </div>
     </div>
   </section>
@@ -834,7 +922,7 @@
     </div>
   </footer>
 
-  <!-- Main JavaScript File (v3.1 cache-bust) -->
-  <script src="ecommerce.js?v=3.1"></script>
+  <!-- Main JavaScript File (v3.2 cache-bust) -->
+  <script src="ecommerce.js?v=3.2"></script>
 </body>
 </html>
