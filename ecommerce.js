@@ -720,75 +720,118 @@ function renderProducts() {
         </button>
       </div>
     `;
-    return;
+  } else {
+    grid.innerHTML = list.map(buildProductCardMarkup).join('');
   }
 
-  grid.innerHTML = list.map(product => {
-    const isWishlisted = wishlist.has(product.id);
-    const inCartItem = cart.find(item => item.id === product.id);
+  renderShowcaseSections();
+}
 
-    return `
-      <article class="product-card" data-id="${product.id}">
-        <!-- Top Badges -->
-        <div class="card-top-badges">
-          <span class="product-tag ${product.tag}">${product.tagText}</span>
-          <button class="btn-wishlist-card ${isWishlisted ? 'active' : ''}" 
-                  data-action="wishlist" 
-                  data-id="${product.id}" 
-                  title="${isWishlisted ? 'Remove from wishlist' : 'Add to wishlist'}">
-            <i class="${isWishlisted ? 'fa-solid' : 'fa-regular'} fa-heart"></i>
+// Build reusable HTML for a catalog or showcase product card
+function buildProductCardMarkup(product) {
+  const isWishlisted = wishlist.has(product.id);
+  const inCartItem = cart.find(item => item.id === product.id);
+
+  return `
+    <article class="product-card" data-id="${product.id}">
+      <!-- Top Badges -->
+      <div class="card-top-badges">
+        <span class="product-tag ${product.tag}">${product.tagText}</span>
+        <button class="btn-wishlist-card ${isWishlisted ? 'active' : ''}" 
+                data-action="wishlist" 
+                data-id="${product.id}" 
+                title="${isWishlisted ? 'Remove from wishlist' : 'Add to wishlist'}">
+          <i class="${isWishlisted ? 'fa-solid' : 'fa-regular'} fa-heart"></i>
+        </button>
+      </div>
+
+      <!-- Product Image / Icon Box -->
+      <div class="product-img-box" data-action="quickview" data-id="${product.id}">
+        <img src="${product.image}" 
+             alt="${product.name}" 
+             class="product-img" 
+             loading="lazy" 
+             onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+        <div class="product-fallback-icon" style="display: none; align-items: center; justify-content: center; height: 100%; width: 100%;">
+          <i class="fa-solid ${product.icon} product-icon-large"></i>
+        </div>
+      </div>
+
+      <!-- Product Info Body -->
+      <div class="product-info">
+        <div class="product-category-name">${product.categoryLabel}</div>
+        <h3 class="product-title" data-action="quickview" data-id="${product.id}">${product.name}</h3>
+
+        <div class="product-rating">
+          <span class="stars">★★★★★</span>
+          <span>${product.rating} (${product.reviews})</span>
+        </div>
+
+        <div class="product-price-row">
+          <span class="price-current">${formatINR(product.price)}</span>
+          ${product.oldPrice && product.oldPrice > product.price ? `<span class="price-old">${formatINR(product.oldPrice)}</span>` : ''}
+        </div>
+
+        ${product.storages ? `
+          <div class="card-variant-snippet">
+            <i class="fa-solid fa-layer-group"></i>
+            <span>${product.storages.length} Capacities • ${product.colors ? product.colors.length + ' Colors' : ''}</span>
+          </div>
+        ` : ''}
+
+        <div class="product-actions">
+          <button class="btn btn-secondary btn-add-cart" data-action="add-cart" data-id="${product.id}">
+            <i class="fa-solid fa-cart-plus"></i> ${inCartItem ? `Added (${inCartItem.qty})` : 'Add to Cart'}
+          </button>
+          <button class="btn-quick-view" data-action="quickview" data-id="${product.id}" title="Quick View & Customize Variants">
+            <i class="fa-solid fa-eye"></i>
+          </button>
+          <button class="btn btn-primary btn-buy-now" data-action="buy-now" data-id="${product.id}">
+            <i class="fa-solid fa-bolt"></i> Buy Now
           </button>
         </div>
+      </div>
+    </article>
+  `;
+}
 
-        <!-- Product Image / Icon Box -->
-        <div class="product-img-box" data-action="quickview" data-id="${product.id}">
-          <img src="${product.image}" 
-               alt="${product.name}" 
-               class="product-img" 
-               loading="lazy" 
-               onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
-          <div class="product-fallback-icon" style="display: none; align-items: center; justify-content: center; height: 100%; width: 100%;">
-            <i class="fa-solid ${product.icon} product-icon-large"></i>
-          </div>
-        </div>
+// Populate curated showcase sections (Best Sellers, Trending, New Arrivals, Exclusive Deals)
+function renderShowcaseSections() {
+  const sectionConfigs = [
+    {
+      gridId: 'best-sellers-grid',
+      items: PRODUCTS.filter(p => p.tag === 'tag-popular').slice(0, 4)
+    },
+    {
+      gridId: 'trending-products-grid',
+      items: ['p2_17pro', 'p2_17promax', 'p5', 'p3']
+        .map(id => PRODUCTS.find(p => p.id === id))
+        .filter(Boolean)
+    },
+    {
+      gridId: 'new-arrivals-grid',
+      items: PRODUCTS.filter(p => p.tag === 'tag-new').slice(0, 4)
+    },
+    {
+      gridId: 'exclusive-deals-grid',
+      items: PRODUCTS.filter(p => p.tag === 'tag-deal' && p.oldPrice && p.oldPrice > p.price)
+        .sort((a, b) => ((b.oldPrice - b.price) / b.oldPrice) - ((a.oldPrice - a.price) / a.oldPrice))
+        .slice(0, 4)
+    }
+  ];
 
-        <!-- Product Info Body -->
-        <div class="product-info">
-          <div class="product-category-name">${product.categoryLabel}</div>
-          <h3 class="product-title" data-action="quickview" data-id="${product.id}">${product.name}</h3>
+  sectionConfigs.forEach(({ gridId, items }) => {
+    const el = document.getElementById(gridId);
+    if (el) {
+      el.innerHTML = items.map(buildProductCardMarkup).join('');
+    }
+  });
+}
 
-          <div class="product-rating">
-            <span class="stars">★★★★★</span>
-            <span>${product.rating} (${product.reviews})</span>
-          </div>
-
-          <div class="product-price-row">
-            <span class="price-current">${formatINR(product.price)}</span>
-            ${product.oldPrice && product.oldPrice > product.price ? `<span class="price-old">${formatINR(product.oldPrice)}</span>` : ''}
-          </div>
-
-          ${product.storages ? `
-            <div class="card-variant-snippet">
-              <i class="fa-solid fa-layer-group"></i>
-              <span>${product.storages.length} Capacities • ${product.colors ? product.colors.length + ' Colors' : ''}</span>
-            </div>
-          ` : ''}
-
-          <div class="product-actions">
-            <button class="btn btn-secondary btn-add-cart" data-action="add-cart" data-id="${product.id}">
-              <i class="fa-solid fa-cart-plus"></i> ${inCartItem ? `Added (${inCartItem.qty})` : 'Add to Cart'}
-            </button>
-            <button class="btn-quick-view" data-action="quickview" data-id="${product.id}" title="Quick View & Customize Variants">
-              <i class="fa-solid fa-eye"></i>
-            </button>
-            <button class="btn btn-primary btn-buy-now" data-action="buy-now" data-id="${product.id}">
-              <i class="fa-solid fa-bolt"></i> Buy Now
-            </button>
-          </div>
-        </div>
-      </article>
-    `;
-  }).join('');
+function syncCategoryActiveStates(cat) {
+  document.querySelectorAll('.cat-pill, .category-card').forEach(btn => {
+    btn.classList.toggle('active', btn.getAttribute('data-cat') === cat);
+  });
 }
 
 // Render Cart Drawer & Calculate Subtotal / Discounts / Tax
@@ -914,9 +957,7 @@ window.resetFilters = function() {
   const sortSelect = document.getElementById('sort-select');
   if (sortSelect) sortSelect.value = 'featured';
 
-  document.querySelectorAll('.cat-pill').forEach(btn => {
-    btn.classList.toggle('active', btn.getAttribute('data-cat') === 'all');
-  });
+  syncCategoryActiveStates('all');
 
   renderProducts();
 };
@@ -1481,24 +1522,59 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Category navigation tabs inside Hamburger Drawer
+  // Category navigation tabs inside Hamburger Drawer & Shop by Category cards
+  function applyCatalogDiscoveryFilter(cat, tagFilter = null, sortBy = null) {
+    currentCategory = cat || 'all';
+    specialTagFilter = tagFilter;
+    if (sortBy) {
+      currentSort = sortBy;
+      const sortSelectEl = document.getElementById('sort-select');
+      if (sortSelectEl) sortSelectEl.value = sortBy;
+    }
+    syncCategoryActiveStates(currentCategory);
+    renderProducts();
+    const prodSec = document.getElementById('product-section');
+    if (prodSec) prodSec.scrollIntoView({ behavior: 'smooth' });
+  }
+
   const categoryContainer = document.querySelector('.category-container');
   if (categoryContainer) {
     categoryContainer.addEventListener('click', (e) => {
       const btn = e.target.closest('.cat-pill');
       if (!btn) return;
 
-      document.querySelectorAll('.cat-pill').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-
-      specialTagFilter = null;
-      currentCategory = btn.getAttribute('data-cat') || 'all';
-      renderProducts();
       closeMenuDrawer();
-      const prodSec = document.getElementById('product-section');
-      if (prodSec) prodSec.scrollIntoView({ behavior: 'smooth' });
+      applyCatalogDiscoveryFilter(btn.getAttribute('data-cat') || 'all');
     });
   }
+
+  const categoryShowcaseGrid = document.getElementById('category-showcase-grid');
+  if (categoryShowcaseGrid) {
+    categoryShowcaseGrid.addEventListener('click', (e) => {
+      const card = e.target.closest('.category-card');
+      if (!card) return;
+
+      const selectedCat = card.getAttribute('data-cat') || 'all';
+      searchQuery = '';
+      if (searchInput) searchInput.value = '';
+      if (searchClear) searchClear.classList.add('hidden');
+      applyCatalogDiscoveryFilter(selectedCat);
+    });
+  }
+
+  document.querySelectorAll('.js-section-filter').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const tag = btn.getAttribute('data-tag');
+      applyCatalogDiscoveryFilter('all', tag);
+    });
+  });
+
+  document.querySelectorAll('.js-section-sort').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const sortBy = btn.getAttribute('data-sort') || 'featured';
+      applyCatalogDiscoveryFilter('all', null, sortBy);
+    });
+  });
 
   // Sort dropdown
   const sortSelect = document.getElementById('sort-select');
@@ -1509,12 +1585,39 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // View Coupons Banner Button
+  // View Coupons & Deals Code Copy helper
+  function copyPromoCodeBanner() {
+    showToast('Exclusive 10% OFF code: BHUVI10 — Auto-copied to clipboard!');
+    navigator.clipboard?.writeText('BHUVI10');
+  }
   const btnViewCoupons = document.getElementById('btn-view-coupons');
-  if (btnViewCoupons) {
-    btnViewCoupons.addEventListener('click', () => {
-      showToast('Exclusive 10% OFF code: BHUVI10 — Auto-copied to clipboard!');
-      navigator.clipboard?.writeText('BHUVI10');
+  const btnDealsCopyCode = document.getElementById('btn-deals-copy-code');
+  if (btnViewCoupons) btnViewCoupons.addEventListener('click', copyPromoCodeBanner);
+  if (btnDealsCopyCode) btnDealsCopyCode.addEventListener('click', copyPromoCodeBanner);
+
+  // Newsletter Subscription Handler
+  const newsletterForm = document.getElementById('newsletter-form');
+  const newsletterEmailInput = document.getElementById('newsletter-email');
+  if (newsletterForm && newsletterEmailInput) {
+    newsletterForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const email = newsletterEmailInput.value.trim().toLowerCase();
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        showToast('Please enter a valid email address to subscribe.', false);
+        return;
+      }
+
+      let existingSub = null;
+      try { existingSub = localStorage.getItem('nexus_newsletter_email'); } catch(err){}
+      if (existingSub === email) {
+        showToast(`"${email}" is already subscribed to NexusStore updates.`, false);
+        newsletterEmailInput.value = '';
+        return;
+      }
+
+      try { localStorage.setItem('nexus_newsletter_email', email); } catch(err){}
+      newsletterEmailInput.value = '';
+      showToast('Subscribed! Use promo code BHUVI10 for 10% OFF your order.');
     });
   }
 
@@ -1550,10 +1653,9 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Products grid delegation (add to cart, wishlist, quickview)
-  const productsGrid = document.getElementById('products-grid');
-  if (productsGrid) {
-    productsGrid.addEventListener('click', (e) => {
+  // Products grids delegation (add to cart, buy now, wishlist, quickview across catalog & showcase sections)
+  document.querySelectorAll('.products-grid').forEach(grid => {
+    grid.addEventListener('click', (e) => {
       const target = e.target.closest('[data-action]');
       if (!target) return;
 
@@ -1570,7 +1672,7 @@ document.addEventListener('DOMContentLoaded', () => {
         openQuickView(id);
       }
     });
-  }
+  });
 
   // Wishlist Navbar Button
   const btnWishlist = document.getElementById('btn-wishlist');
@@ -1809,9 +1911,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (searchInput) searchInput.value = '';
       if (searchClear) searchClear.classList.add('hidden');
 
-      document.querySelectorAll('.cat-pill').forEach(b => {
-        b.classList.toggle('active', b.getAttribute('data-cat') === 'all');
-      });
+      syncCategoryActiveStates('all');
 
       if (filterType === 'new-arrivals') {
         specialTagFilter = 'tag-new';
