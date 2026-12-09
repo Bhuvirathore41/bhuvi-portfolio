@@ -17,8 +17,8 @@
   <!-- Font Awesome Icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
 
-  <!-- Stylesheet (v3.5 cache-bust) -->
-  <link rel="stylesheet" href="ecommerce.css?v=3.5">
+  <!-- Stylesheet (v3.6 cache-bust) -->
+  <link rel="stylesheet" href="ecommerce.css?v=3.6">
 </head>
 <body>
 
@@ -68,20 +68,29 @@
           </button>
           <div class="account-dropdown hidden" id="account-dropdown" role="menu">
             <div class="account-dropdown-header">
-              <div class="account-avatar">BR</div>
+              <div class="account-avatar" id="header-account-avatar">BR</div>
               <div>
-                <strong>Bhuvi Rathore</strong>
-                <span>rathorebhuvi52@gmail.com</span>
+                <strong id="header-account-name">Bhuvi Rathore</strong>
+                <span id="header-account-email">rathorebhuvi52@gmail.com</span>
               </div>
             </div>
+            <button type="button" class="account-menu-item" id="acct-profile-btn" role="menuitem">
+              <i class="fa-regular fa-id-badge"></i> My Profile
+            </button>
             <button type="button" class="account-menu-item" id="acct-orders-btn" role="menuitem">
               <i class="fa-solid fa-box-open"></i> My Orders
+            </button>
+            <button type="button" class="account-menu-item" id="acct-track-btn" role="menuitem">
+              <i class="fa-solid fa-route"></i> Order Tracking
             </button>
             <button type="button" class="account-menu-item" id="acct-wishlist-btn" role="menuitem">
               <i class="fa-regular fa-heart"></i> Saved Wishlist
             </button>
             <button type="button" class="account-menu-item" id="acct-coupon-btn" role="menuitem">
               <i class="fa-solid fa-ticket"></i> Promo Code: BHUVI10
+            </button>
+            <button type="button" class="account-menu-item" id="acct-login-btn" role="menuitem">
+              <i class="fa-solid fa-right-to-bracket"></i> <span id="acct-auth-label">Sign In / Register</span>
             </button>
           </div>
         </div>
@@ -213,6 +222,8 @@
     </div>
   </aside>
 
+  <!-- Storefront Landing Wrapper (shown on Home route) -->
+  <div id="storefront-home">
   <!-- Hero Banner -->
   <section class="hero-banner">
     <div class="container hero-banner-layout">
@@ -629,6 +640,10 @@
       </div>
     </div>
   </section>
+  </div> <!-- End #storefront-home -->
+
+  <!-- Dynamic Dedicated Pages View (Product Details, Auth, Checkout, Success, Profile, Wishlist, Tracking, Contact, Legal) -->
+  <main class="store-page-view hidden" id="store-page-view" aria-live="polite"></main>
 
   <!-- SLIDE-OUT CART DRAWER -->
   <div class="cart-drawer-overlay hidden" id="cart-drawer-overlay"></div>
@@ -891,6 +906,7 @@
           <div class="qv-actions">
             <button class="btn btn-secondary" id="qv-add-cart-btn"><i class="fa-solid fa-cart-plus"></i> Add to Cart</button>
             <button class="btn btn-primary" id="qv-buy-now-btn"><i class="fa-solid fa-bolt"></i> Buy Now</button>
+            <button class="btn btn-outline btn-sm qv-full-page-btn" id="qv-full-details-btn">View Full Product Page <i class="fa-solid fa-arrow-up-right-from-square"></i></button>
           </div>
         </div>
       </div>
@@ -952,12 +968,13 @@
         <div class="footer-col">
           <h4>Customer Support</h4>
           <ul>
-            <li><a href="#footer-contact">Contact Us</a></li>
+            <li><a href="#contact" class="js-footer-info" data-info="contact">Contact Us</a></li>
+            <li><a href="#track-order" class="js-footer-info" data-info="track-order">Order Tracking</a></li>
             <li><a href="#" class="js-footer-info" data-info="faqs">FAQs</a></li>
             <li><a href="#" class="js-footer-info" data-info="shipping">Shipping Information</a></li>
-            <li><a href="#" class="js-footer-info" data-info="refund">Return &amp; Refund Policy</a></li>
-            <li><a href="#" class="js-footer-info" data-info="privacy">Privacy Policy</a></li>
-            <li><a href="#" class="js-footer-info" data-info="terms">Terms &amp; Conditions</a></li>
+            <li><a href="#refund" class="js-footer-info" data-info="refund">Return &amp; Refund Policy</a></li>
+            <li><a href="#privacy" class="js-footer-info" data-info="privacy">Privacy Policy</a></li>
+            <li><a href="#terms" class="js-footer-info" data-info="terms">Terms &amp; Conditions</a></li>
           </ul>
         </div>
 
@@ -999,7 +1016,7 @@
     </div>
   </footer>
 
-  <!-- Main JavaScript File (v3.5 cache-bust) -->
-  <script src="ecommerce.js?v=3.5"></script>
+  <!-- Main JavaScript File (v3.6 cache-bust) -->
+  <script src="ecommerce.js?v=3.6"></script>
 </body>
 </html>

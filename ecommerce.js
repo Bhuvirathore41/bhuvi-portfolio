@@ -614,6 +614,18 @@ let minDiscountFilter = 0;
 let cardSelectedColors = {};
 let pendingRemoveKey = null;
 let quickViewProduct = null;
+let currentPageState = { route: 'home', param: null };
+let lastPlacedOrderId = null;
+let currentUser = {
+  loggedIn: true,
+  name: 'Bhuvi Rathore',
+  email: 'rathorebhuvi52@gmail.com',
+  phone: '7999510832',
+  address: 'City Center, Near MPCT Campus',
+  city: 'Gwalior',
+  state: 'Madhya Pradesh',
+  pin: '474001'
+};
 
 // Load persisted state from localStorage
 function loadState() {
@@ -643,8 +655,40 @@ function loadState() {
     if (savedCoupon === 'BHUVI10') {
       appliedCoupon = 'BHUVI10';
     }
+
+    const savedUser = localStorage.getItem('nexus_user');
+    if (savedUser) {
+      currentUser = { ...currentUser, ...JSON.parse(savedUser) };
+    }
   } catch (err) {
     console.warn('Error loading localStorage state', err);
+  }
+}
+
+function saveUserSession() {
+  try {
+    localStorage.setItem('nexus_user', JSON.stringify(currentUser));
+  } catch (e) {}
+}
+
+function syncHeaderAccountUI() {
+  const avatarEl = document.getElementById('header-account-avatar');
+  const nameEl = document.getElementById('header-account-name');
+  const emailEl = document.getElementById('header-account-email');
+  const authLabelEl = document.getElementById('acct-auth-label');
+  if (!nameEl || !emailEl) return;
+
+  if (currentUser && currentUser.loggedIn) {
+    const initials = (currentUser.name || 'BR').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('') || 'BR';
+    if (avatarEl) avatarEl.textContent = initials;
+    nameEl.textContent = currentUser.name;
+    emailEl.textContent = currentUser.email;
+    if (authLabelEl) authLabelEl.textContent = 'Switch Account / Sign Out';
+  } else {
+    if (avatarEl) avatarEl.textContent = 'G';
+    nameEl.textContent = 'Guest Shopper';
+    emailEl.textContent = 'Sign in for personalized checkout';
+    if (authLabelEl) authLabelEl.textContent = 'Sign In / Register';
   }
 }
 
@@ -881,7 +925,7 @@ function buildProductCardMarkup(product) {
           <span class="product-category-name">${product.categoryLabel}</span>
         </div>
 
-        <h3 class="product-title" data-action="quickview" data-id="${product.id}">${product.name}</h3>
+        <h3 class="product-title" data-action="product-details" data-id="${product.id}">${product.name}</h3>
 
         <div class="product-rating-stock-row">
           <div class="product-rating">
@@ -1511,18 +1555,14 @@ function closeQuickView() {
   quickViewProduct = null;
 }
 
-// Checkout Modal
+// Checkout -> Dedicated Checkout Page
 function openCheckout() {
   if (cart.length === 0) {
     showToast('Your cart is empty! Add items to checkout.', false);
     return;
   }
   closeCart();
-  const modal = document.getElementById('checkout-modal');
-  if (modal) {
-    modal.classList.remove('hidden');
-    document.body.style.overflow = 'hidden';
-  }
+  navigateToPage('checkout');
 }
 
 function closeCheckout() {
@@ -1913,6 +1953,1017 @@ function closeOrders() {
   }
 }
 
+// Unified order placement helper used by dedicated Checkout Page & fallback Checkout Modal
+function completeOrderSubmission({ name, phone, address, city, state, pin, payMethod }) {
+  if (cart.length === 0) {
+    showToast('Cart is empty!', false);
+    return null;
+  }
+
+  const totals = calculateOrderTotals(cart, appliedCoupon);
+  const orderItems = cart.map(item => {
+    const prod = PRODUCTS.find(p => p.id === item.id);
+    const itemPrice = item.unitPrice || (prod ? prod.price : 0);
+    const variantTag = [item.storage, item.color].filter(Boolean).join(' • ');
+    return {
+      id: item.id,
+      name: prod ? (prod.name + (variantTag ? ` (${variantTag})` : '')) : 'Tech Item',
+      qty: item.qty,
+      price: itemPrice,
+      gstRate: getProductGstRate(prod)
+    };
+  });
+
+  const randomOrderId = 'ORD-' + Math.floor(10000 + Math.random() * 90000);
+  const newOrder = {
+    orderId: randomOrderId,
+    transactionId: 'TXN-' + Math.floor(100000 + Math.random() * 900000),
+    date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+    estimatedDelivery: getEstimatedDeliveryWindow(),
+    items: orderItems,
+    subtotal: totals.subtotal,
+    discount: totals.discount,
+    shipping: totals.shipping,
+    gst: totals.gst,
+    gstByRate: totals.gstByRate,
+    savings: totals.totalSavings,
+    total: totals.total,
+    status: 'Processing (Shipment Scheduled)',
+    name: name,
+    city: city,
+    state: state,
+    address: `${address}, ${city}, ${state} - ${pin}`,
+    phone: phone,
+    payMethod: payMethod
+  };
+
+  const currentOrders = getOrders();
+  currentOrders.unshift(newOrder);
+  saveOrders(currentOrders);
+
+  lastPlacedOrderId = newOrder.orderId;
+  cart = [];
+  appliedCoupon = null;
+  saveCart();
+  try { localStorage.removeItem('nexus_coupon'); } catch(e){}
+  renderCart();
+  renderProducts();
+  closeCheckout();
+
+  navigateToPage('payment-success', { id: newOrder.orderId });
+  return newOrder;
+}
+
+// ==========================================
+// 4B. DEDICATED STORE PAGES & HASH ROUTER
+// ==========================================
+const POLICY_PAGE_DATA = {
+  privacy: {
+    title: 'Privacy Policy',
+    subtitle: 'How NexusStore collects, stores, and protects your shopping information',
+    updated: 'Last Updated: May 2026',
+    sections: [
+      {
+        heading: '1. Information We Store',
+        body: 'NexusStore stores shopping preferences locally inside your browser (localStorage) — including your Shopping Cart (`nexus_cart`), Wishlist (`nexus_wishlist`), Promo Coupon (`nexus_coupon`), Order History (`nexus_orders`), Newsletter email, and Account profile (`nexus_user`).'
+      },
+      {
+        heading: '2. How Your Data Is Used',
+        body: 'Data is used solely to persist your bag across refreshes, pre-fill checkout shipping details, display order tracking timelines, and generate GST tax invoices. No personal contact details are sold or shared with third-party advertisers.'
+      },
+      {
+        heading: '3. Security & Privacy Controls',
+        body: 'You can edit or clear your account profile anytime on the My Profile page or clear browser storage to reset local session preferences.'
+      }
+    ]
+  },
+  terms: {
+    title: 'Terms & Conditions',
+    subtitle: 'Terms governing orders, pricing, promotional coupons, and GST billing on NexusStore',
+    updated: 'Effective Date: May 2026',
+    sections: [
+      {
+        heading: '1. Pricing & Currency',
+        body: 'All product prices listed across NexusStore are displayed in Indian Rupees (INR). Storage upgrades and color finishes dynamically adjust unit pricing prior to checkout.'
+      },
+      {
+        heading: '2. GST Tax Rules',
+        body: 'Goods & Services Tax (GST) is applied per HSN category: Laptops, Smartphones, Headphones, Smartwatches, and Peripherals are taxed at 18% GST, while Gaming Consoles (HSN 9504) and Gaming Monitors above 32 inches (HSN 8528) are taxed at 28% GST.'
+      },
+      {
+        heading: '3. Promotional Codes',
+        body: 'Discount codes such as BHUVI10 (10% OFF) apply once per active cart proportionally across line items before GST computation.'
+      }
+    ]
+  },
+  refund: {
+    title: 'Return & Refund Policy',
+    subtitle: '30-day hassle-free return window and instant refund guidelines',
+    updated: 'Effective Date: May 2026',
+    sections: [
+      {
+        heading: '1. 30-Day Return Window',
+        body: 'All smartphones, laptops, audio gear, gaming consoles, and accessories are eligible for a return or replacement within 30 calendar days of delivery.'
+      },
+      {
+        heading: '2. Return Condition Checklist',
+        bullets: [
+          'Item must be unused and returned in original sealed or complete manufacturer packaging.',
+          'All inbox accessories, charging cables, manuals, and warranty cards must be included.',
+          'Serial numbers / IMEI numbers must match the NexusStore tax invoice.'
+        ]
+      },
+      {
+        heading: '3. Refund Processing Timeline',
+        body: 'Once picked up and verified, refunds are initiated back to your original UPI ID, Debit/Credit Card, or bank account within 3–5 business days.'
+      }
+    ]
+  }
+};
+
+function renderPageBreadcrumb(trailLabel) {
+  return `
+    <div class="page-breadcrumb-bar">
+      <div class="page-breadcrumb">
+        <button type="button" data-nav-route="home"><i class="fa-solid fa-house"></i> Home</button>
+        <span>/</span>
+        <span>${trailLabel}</span>
+      </div>
+      <button type="button" class="order-back-btn" data-nav-route="home">
+        <i class="fa-solid fa-arrow-left"></i> Back to Store
+      </button>
+    </div>
+  `;
+}
+
+function renderProductDetailsPage(container, productId) {
+  const prod = PRODUCTS.find(p => p.id === productId) || PRODUCTS[0];
+  const meta = getProductMeta(prod);
+  let activeStorage = prod.storages ? prod.storages[0] : null;
+  let activeColor = cardSelectedColors[prod.id] || (prod.colors ? prod.colors[0] : null);
+  const isWishlisted = wishlist.has(prod.id);
+
+  const related = PRODUCTS.filter(p => p.id !== prod.id && (p.category === prod.category || p.tag === prod.tag)).slice(0, 4);
+
+  const computePdpPrices = () => {
+    const addPrice = (activeStorage && prod.storagePrices && prod.storagePrices[activeStorage]) || 0;
+    const price = prod.price + addPrice;
+    const oldPrice = prod.oldPrice && prod.oldPrice > prod.price ? prod.oldPrice + addPrice : null;
+    const discountPct = oldPrice ? Math.round(((oldPrice - price) / oldPrice) * 100) : 0;
+    const img = (activeColor && prod.colorImages && prod.colorImages[activeColor]) || prod.image;
+    return { price, oldPrice, discountPct, img };
+  };
+
+  const initial = computePdpPrices();
+  const gstRate = getProductGstRate(prod);
+
+  container.innerHTML = `
+    <div class="container">
+      ${renderPageBreadcrumb(`${prod.categoryLabel} / ${prod.name}`)}
+      <div class="pdp-grid">
+        <div class="pdp-gallery">
+          <img src="${initial.img}" alt="${prod.name}" class="pdp-main-img" id="pdp-main-img">
+          <div style="display:flex;align-items:center;gap:0.5rem;font-size:0.84rem;color:var(--text-muted);">
+            <span class="product-tag ${prod.tag}">${prod.tagText}</span>
+            ${activeColor ? `<span id="pdp-color-label" style="font-weight:600;color:var(--text-main);">Finish: ${activeColor}</span>` : ''}
+          </div>
+        </div>
+
+        <div class="pdp-info-card">
+          <div class="product-meta-row" style="margin-bottom:0.5rem;">
+            <span class="product-brand-badge">${meta.brand}</span>
+            <span class="product-category-name">${prod.categoryLabel}</span>
+          </div>
+          <h1 style="font-size:clamp(1.6rem,2.6vw,2.1rem);margin-bottom:0.65rem;">${prod.name}</h1>
+
+          <div class="product-rating-stock-row" style="margin-bottom:1rem;">
+            <div class="product-rating">
+              <span class="stars">★★★★★</span>
+              <span>${prod.rating} (${prod.reviews} verified reviews)</span>
+            </div>
+            <span class="stock-pill ${meta.stockType === 'low-stock' ? 'low' : 'in'}">
+              <span class="stock-dot"></span>${meta.stockLabel}
+            </span>
+          </div>
+
+          <div class="product-price-row" style="margin-bottom:1rem;">
+            <span class="price-current" id="pdp-price">${formatINR(initial.price)}</span>
+            <span class="price-old ${initial.oldPrice ? '' : 'hidden'}" id="pdp-old-price">${initial.oldPrice ? formatINR(initial.oldPrice) : ''}</span>
+            <span class="price-discount-badge ${initial.discountPct > 0 ? '' : 'hidden'}" id="pdp-discount">${initial.discountPct}% OFF</span>
+          </div>
+
+          <p style="font-size:0.95rem;color:var(--text-muted);line-height:1.65;margin-bottom:1.25rem;">${prod.description}</p>
+
+          ${prod.storages ? `
+            <div class="variant-group" style="margin-bottom:1rem;">
+              <label class="variant-label"><i class="fa-solid fa-hard-drive"></i> Storage / Edition:</label>
+              <div class="variant-pills" id="pdp-storage-pills">
+                ${prod.storages.map((s, idx) => `<button type="button" class="v-pill ${idx === 0 ? 'active' : ''}" data-pdp-storage="${s}">${s}</button>`).join('')}
+              </div>
+            </div>
+          ` : ''}
+
+          ${prod.colors ? `
+            <div class="variant-group" style="margin-bottom:1rem;">
+              <label class="variant-label"><i class="fa-solid fa-palette"></i> Color Finish:</label>
+              <div class="variant-pills" id="pdp-color-pills">
+                ${prod.colors.map(c => `<button type="button" class="v-pill ${c === activeColor ? 'active' : ''}" data-pdp-color="${c}"><span class="color-swatch-dot" style="background:${COLOR_HEX_MAP[c] || '#cbd5e1'};"></span>${c}</button>`).join('')}
+              </div>
+            </div>
+          ` : ''}
+
+          <div class="cart-delivery-bar" style="margin:0.75rem 0;">
+            <i class="fa-solid fa-truck-fast"></i>
+            <span>Estimated Delivery: <strong>${getEstimatedDeliveryWindow()}</strong> • Applicable Tax: <strong>${gstRate}% GST</strong></span>
+          </div>
+
+          <div class="pdp-actions-row">
+            <button type="button" class="btn btn-secondary" id="pdp-add-cart-btn"><i class="fa-solid fa-cart-plus"></i> Add to Cart</button>
+            <button type="button" class="btn btn-primary" id="pdp-buy-now-btn"><i class="fa-solid fa-bolt"></i> Buy Now</button>
+            <button type="button" class="btn btn-outline" id="pdp-wishlist-btn">
+              <i class="${isWishlisted ? 'fa-solid' : 'fa-regular'} fa-heart"></i> ${isWishlisted ? 'Wishlisted' : 'Save to Wishlist'}
+            </button>
+          </div>
+
+          <div class="pdp-specs-grid">
+            ${(prod.specs || []).map(sp => `<div class="pdp-spec-item"><i class="fa-solid fa-circle-check"></i><span>${sp}</span></div>`).join('')}
+          </div>
+        </div>
+      </div>
+
+      <section class="pdp-related-section">
+        <h2>Related Gear You May Like</h2>
+        <div class="products-grid">
+          ${related.map(buildProductCardMarkup).join('')}
+        </div>
+      </section>
+    </div>
+  `;
+
+  const syncPdpDynamicUI = () => {
+    const next = computePdpPrices();
+    const imgEl = document.getElementById('pdp-main-img');
+    const colorLbl = document.getElementById('pdp-color-label');
+    const priceEl = document.getElementById('pdp-price');
+    const oldEl = document.getElementById('pdp-old-price');
+    const discEl = document.getElementById('pdp-discount');
+    if (imgEl) imgEl.src = next.img;
+    if (colorLbl && activeColor) colorLbl.textContent = `Finish: ${activeColor}`;
+    if (priceEl) priceEl.textContent = formatINR(next.price);
+    if (oldEl) {
+      oldEl.textContent = next.oldPrice ? formatINR(next.oldPrice) : '';
+      oldEl.classList.toggle('hidden', !next.oldPrice);
+    }
+    if (discEl) {
+      discEl.textContent = `${next.discountPct}% OFF`;
+      discEl.classList.toggle('hidden', next.discountPct <= 0);
+    }
+  };
+
+  container.querySelectorAll('[data-pdp-storage]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      container.querySelectorAll('[data-pdp-storage]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      activeStorage = btn.getAttribute('data-pdp-storage');
+      syncPdpDynamicUI();
+    });
+  });
+
+  container.querySelectorAll('[data-pdp-color]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      container.querySelectorAll('[data-pdp-color]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      activeColor = btn.getAttribute('data-pdp-color');
+      cardSelectedColors[prod.id] = activeColor;
+      syncPdpDynamicUI();
+    });
+  });
+
+  const getOpts = () => ({ storage: activeStorage, color: activeColor, price: computePdpPrices().price });
+  document.getElementById('pdp-add-cart-btn')?.addEventListener('click', () => addToCart(prod.id, 1, getOpts()));
+  document.getElementById('pdp-buy-now-btn')?.addEventListener('click', () => buyProductNow(prod.id, getOpts()));
+  document.getElementById('pdp-wishlist-btn')?.addEventListener('click', () => {
+    toggleWishlist(prod.id);
+    const saved = wishlist.has(prod.id);
+    const wBtn = document.getElementById('pdp-wishlist-btn');
+    if (wBtn) wBtn.innerHTML = `<i class="${saved ? 'fa-solid' : 'fa-regular'} fa-heart"></i> ${saved ? 'Wishlisted' : 'Save to Wishlist'}`;
+  });
+}
+
+function renderAuthPage(container, initialTab = 'login') {
+  const isLogged = Boolean(currentUser && currentUser.loggedIn);
+  container.innerHTML = `
+    <div class="container">
+      ${renderPageBreadcrumb('Account Login & Registration')}
+      <div class="auth-page-wrap">
+        <div class="auth-card">
+          ${isLogged ? `
+            <div style="text-align:center;">
+              <div class="success-icon-wrap" style="width:64px;height:64px;font-size:2rem;margin:0 auto 1rem;"><i class="fa-solid fa-user-check"></i></div>
+              <h2>Signed In as ${currentUser.name}</h2>
+              <p style="color:var(--text-muted);font-size:0.9rem;margin:0.4rem 0 1.25rem;">${currentUser.email}</p>
+              <div style="display:flex;flex-direction:column;gap:0.65rem;">
+                <button type="button" class="btn btn-primary btn-block" data-nav-route="profile"><i class="fa-regular fa-id-badge"></i> Go to My Profile</button>
+                <button type="button" class="btn btn-outline btn-block" id="btn-auth-signout"><i class="fa-solid fa-right-from-bracket"></i> Sign Out</button>
+              </div>
+            </div>
+          ` : `
+            <div class="auth-tabs">
+              <button type="button" class="auth-tab-btn ${initialTab !== 'register' ? 'active' : ''}" data-auth-tab="login">Sign In</button>
+              <button type="button" class="auth-tab-btn ${initialTab === 'register' ? 'active' : ''}" data-auth-tab="register">Create Account</button>
+            </div>
+            <form id="auth-login-form" class="${initialTab === 'register' ? 'hidden' : ''}">
+              <div class="form-group">
+                <label>Email Address *</label>
+                <input type="email" id="login-email" value="${currentUser.email || ''}" required placeholder="you@example.com">
+              </div>
+              <div class="form-group">
+                <label>Password *</label>
+                <input type="password" id="login-password" required minlength="6" placeholder="Minimum 6 characters">
+              </div>
+              <button type="submit" class="btn btn-primary btn-block"><i class="fa-solid fa-right-to-bracket"></i> Sign In to NexusStore</button>
+            </form>
+            <form id="auth-register-form" class="${initialTab === 'register' ? '' : 'hidden'}">
+              <div class="form-group">
+                <label>Full Name *</label>
+                <input type="text" id="reg-name" required placeholder="Your full name">
+              </div>
+              <div class="form-group">
+                <label>Email Address *</label>
+                <input type="email" id="reg-email" required placeholder="you@example.com">
+              </div>
+              <div class="form-group">
+                <label>Phone Number *</label>
+                <input type="tel" id="reg-phone" required placeholder="10-digit mobile number">
+              </div>
+              <div class="form-group">
+                <label>Create Password *</label>
+                <input type="password" id="reg-password" required minlength="6" placeholder="Minimum 6 characters">
+              </div>
+              <button type="submit" class="btn btn-primary btn-block"><i class="fa-solid fa-user-plus"></i> Create NexusStore Account</button>
+            </form>
+          `}
+        </div>
+      </div>
+    </div>
+  `;
+
+  document.getElementById('btn-auth-signout')?.addEventListener('click', () => {
+    currentUser.loggedIn = false;
+    saveUserSession();
+    syncHeaderAccountUI();
+    showToast('Signed out of NexusStore.');
+    renderAuthPage(container, 'login');
+  });
+
+  container.querySelectorAll('[data-auth-tab]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const tab = btn.getAttribute('data-auth-tab');
+      container.querySelectorAll('[data-auth-tab]').forEach(b => b.classList.toggle('active', b.getAttribute('data-auth-tab') === tab));
+      document.getElementById('auth-login-form')?.classList.toggle('hidden', tab !== 'login');
+      document.getElementById('auth-register-form')?.classList.toggle('hidden', tab !== 'register');
+    });
+  });
+
+  document.getElementById('auth-login-form')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const email = document.getElementById('login-email').value.trim();
+    const pwd = document.getElementById('login-password').value;
+    if (!email || pwd.length < 6) {
+      showToast('Enter a valid email and at least 6 characters.', false);
+      return;
+    }
+    currentUser = {
+      ...currentUser,
+      loggedIn: true,
+      email,
+      name: currentUser.name || email.split('@')[0]
+    };
+    saveUserSession();
+    syncHeaderAccountUI();
+    showToast(`Welcome back, ${currentUser.name}!`);
+    navigateToPage('profile');
+  });
+
+  document.getElementById('auth-register-form')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const name = document.getElementById('reg-name').value.trim();
+    const email = document.getElementById('reg-email').value.trim();
+    const phone = document.getElementById('reg-phone').value.trim();
+    const pwd = document.getElementById('reg-password').value;
+    if (!name || !email || !phone || pwd.length < 6) {
+      showToast('Please complete all registration fields cleanly.', false);
+      return;
+    }
+    currentUser = { ...currentUser, loggedIn: true, name, email, phone };
+    saveUserSession();
+    syncHeaderAccountUI();
+    showToast(`Account created for ${name}! Welcome to NexusStore.`);
+    navigateToPage('profile');
+  });
+}
+
+function renderCheckoutPage(container) {
+  if (cart.length === 0) {
+    container.innerHTML = `
+      <div class="container">
+        ${renderPageBreadcrumb('Checkout')}
+        <div class="page-card text-center" style="padding:3rem 1.5rem;">
+          <i class="fa-solid fa-cart-shopping" style="font-size:3rem;color:var(--text-faint);margin-bottom:0.85rem;"></i>
+          <h2>Your Bag Is Empty</h2>
+          <p style="color:var(--text-muted);margin:0.4rem 0 1.25rem;">Add electronics or gadgets to proceed with Express Checkout.</p>
+          <button type="button" class="btn btn-primary" data-nav-route="home">Browse Catalog</button>
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  const totals = calculateOrderTotals(cart, appliedCoupon);
+  const gstLabel = totals.gstRatesUsed.length ? `Estimated GST (${totals.gstRatesUsed.map(r => r + '%').join(' & ')}):` : 'Estimated GST:';
+
+  container.innerHTML = `
+    <div class="container">
+      ${renderPageBreadcrumb('Secure Checkout')}
+      <div class="page-title-block">
+        <h1><i class="fa-solid fa-shield-check" style="color:var(--primary);"></i> Express Checkout</h1>
+        <p>Complete your delivery details and payment preference below.</p>
+      </div>
+
+      <div class="checkout-page-grid">
+        <div class="page-card">
+          <form id="page-checkout-form">
+            <h4 class="form-section-title"><i class="fa-solid fa-truck"></i> 1. Shipping Address</h4>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Full Name *</label>
+                <input type="text" id="p-ship-name" value="${currentUser.name || 'Bhuvi Rathore'}" required>
+              </div>
+              <div class="form-group">
+                <label>Phone Number *</label>
+                <input type="tel" id="p-ship-phone" value="${currentUser.phone || '7999510832'}" required>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Street Address *</label>
+              <input type="text" id="p-ship-address" value="${currentUser.address || 'City Center, Near MPCT Campus'}" required>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>City *</label>
+                <input type="text" id="p-ship-city" value="${currentUser.city || 'Gwalior'}" required>
+              </div>
+              <div class="form-group">
+                <label>State *</label>
+                <input type="text" id="p-ship-state" value="${currentUser.state || 'Madhya Pradesh'}" required>
+              </div>
+              <div class="form-group">
+                <label>PIN Code *</label>
+                <input type="text" id="p-ship-pin" value="${currentUser.pin || '474001'}" required>
+              </div>
+            </div>
+
+            <h4 class="form-section-title" style="margin-top:1.25rem;"><i class="fa-solid fa-credit-card"></i> 2. Payment Method</h4>
+            <div class="payment-options" id="page-payment-options">
+              <label class="pay-option active">
+                <input type="radio" name="page-pay-method" value="UPI / QR" checked>
+                <div class="pay-info">
+                  <strong><i class="fa-solid fa-qrcode"></i> Instant UPI / QR Code</strong>
+                  <span>Google Pay, PhonePe, Paytm, BHIM</span>
+                </div>
+              </label>
+              <label class="pay-option">
+                <input type="radio" name="page-pay-method" value="Cards">
+                <div class="pay-info">
+                  <strong><i class="fa-regular fa-credit-card"></i> Credit / Debit Card</strong>
+                  <span>Visa, Mastercard, RuPay</span>
+                </div>
+              </label>
+              <label class="pay-option">
+                <input type="radio" name="page-pay-method" value="COD">
+                <div class="pay-info">
+                  <strong><i class="fa-solid fa-hand-holding-dollar"></i> Cash on Delivery (COD)</strong>
+                  <span>Pay when package arrives at your door</span>
+                </div>
+              </label>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block" id="btn-page-place-order" style="margin-top:1.25rem;">
+              <i class="fa-solid fa-lock"></i> Place Order (${formatINR(totals.total)})
+            </button>
+          </form>
+        </div>
+
+        <aside class="checkout-summary-card">
+          <h3>Order Summary (${cart.reduce((a, i) => a + i.qty, 0)} Items)</h3>
+          <div class="checkout-items-list">
+            ${cart.map(it => {
+              const prod = PRODUCTS.find(p => p.id === it.id) || PRODUCTS[0];
+              const img = (it.color && prod.colorImages && prod.colorImages[it.color]) || prod.image;
+              return `
+                <div class="checkout-mini-item">
+                  <img src="${img}" alt="${prod.name}" class="checkout-mini-thumb">
+                  <div style="flex:1;min-width:0;">
+                    <strong style="display:block;font-size:0.86rem;">${prod.name}</strong>
+                    <span style="font-size:0.76rem;color:var(--text-muted);">${[it.storage, it.color, `Qty ${it.qty}`].filter(Boolean).join(' • ')}</span>
+                  </div>
+                  <strong style="font-size:0.88rem;">${formatINR((it.unitPrice || prod.price) * it.qty)}</strong>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <div class="cart-delivery-bar" style="margin-bottom:0.75rem;">
+            <i class="fa-regular fa-calendar-check"></i>
+            <span>Estimated Delivery: <strong>${getEstimatedDeliveryWindow()}</strong></span>
+          </div>
+
+          ${totals.totalSavings > 0 ? `
+            <div class="cart-savings-banner" style="margin-bottom:0.85rem;">
+              <i class="fa-solid fa-piggy-bank"></i>
+              <span>Total Savings: ${formatINR(totals.totalSavings)}</span>
+            </div>
+          ` : ''}
+
+          <div class="coupon-box">
+            <input type="text" id="page-coupon-input" placeholder="Promo Code (Try BHUVI10)">
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-page-apply-coupon">Apply</button>
+          </div>
+
+          <div class="cart-summary-breakdown">
+            <div class="summary-line"><span>Subtotal:</span><span>${formatINR(totals.subtotal)}</span></div>
+            ${totals.discount > 0 ? `<div class="summary-line" style="color:#10b981;"><span>Coupon Discount (BHUVI10):</span><span>-${formatINR(totals.discount)}</span></div>` : ''}
+            <div class="summary-line"><span>Shipping:</span><span>${totals.shippingFree ? 'FREE' : formatINR(totals.shipping)}</span></div>
+            <div class="summary-line"><span>${gstLabel}</span><span>${formatINR(totals.gst)}</span></div>
+            <div class="summary-total-line"><span>Total Payable:</span><strong>${formatINR(totals.total)}</strong></div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  `;
+
+  container.querySelectorAll('#page-payment-options .pay-option').forEach(opt => {
+    opt.addEventListener('click', () => {
+      container.querySelectorAll('#page-payment-options .pay-option').forEach(o => o.classList.remove('active'));
+      opt.classList.add('active');
+    });
+  });
+
+  document.getElementById('btn-page-apply-coupon')?.addEventListener('click', () => {
+    const pInput = document.getElementById('page-coupon-input');
+    const drawerInput = document.getElementById('coupon-input');
+    if (pInput && drawerInput) {
+      drawerInput.value = pInput.value;
+      applyCouponCode();
+      renderCheckoutPage(container);
+    }
+  });
+
+  document.getElementById('page-checkout-form')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    completeOrderSubmission({
+      name: document.getElementById('p-ship-name').value,
+      phone: document.getElementById('p-ship-phone').value,
+      address: document.getElementById('p-ship-address').value,
+      city: document.getElementById('p-ship-city').value,
+      state: document.getElementById('p-ship-state').value,
+      pin: document.getElementById('p-ship-pin').value,
+      payMethod: document.querySelector('input[name="page-pay-method"]:checked')?.value || 'UPI / QR'
+    });
+  });
+}
+
+function renderPaymentSuccessPage(container, orderIdParam) {
+  const orders = getOrders();
+  const order = orders.find(o => o.orderId === (orderIdParam || lastPlacedOrderId)) || orders[0];
+  if (!order) {
+    navigateToPage('home');
+    return;
+  }
+
+  container.innerHTML = `
+    <div class="container">
+      ${renderPageBreadcrumb(`Order Confirmation #${order.orderId}`)}
+      <div class="payment-success-card text-center">
+        <div class="success-icon-wrap" style="margin:0 auto 1rem;"><i class="fa-solid fa-circle-check"></i></div>
+        <h1 style="font-size:clamp(1.6rem,3vw,2.1rem);margin-bottom:0.4rem;">Payment &amp; Order Confirmed!</h1>
+        <p style="color:var(--text-muted);margin-bottom:1.5rem;">Thank you for shopping with NexusStore. Your order is confirmed and scheduled for dispatch.</p>
+
+        <div class="order-receipt-box" style="text-align:left;">
+          <div class="receipt-line"><span>Order ID:</span><strong>#${order.orderId}</strong></div>
+          <div class="receipt-line"><span>Transaction Ref:</span><strong>${order.transactionId || 'TXN-VERIFIED'}</strong></div>
+          <div class="receipt-line"><span>Order Date:</span><strong>${order.date}</strong></div>
+          <div class="receipt-line"><span>Payment Method:</span><strong>${order.payMethod}</strong></div>
+          <div class="receipt-line"><span>Deliver To:</span><strong>${order.name} — ${order.address}</strong></div>
+          <div class="receipt-line"><span>Estimated Delivery:</span><strong>${order.estimatedDelivery}</strong></div>
+          <div class="receipt-line"><span>Subtotal:</span><span>${formatINR(order.subtotal)}</span></div>
+          ${order.discount > 0 ? `<div class="receipt-line" style="color:#15803d;"><span>Coupon Discount:</span><strong>-${formatINR(order.discount)}</strong></div>` : ''}
+          <div class="receipt-line"><span>Shipping:</span><strong>${order.shipping === 0 ? 'FREE' : formatINR(order.shipping)}</strong></div>
+          <div class="receipt-line"><span>Estimated GST:</span><span>${formatINR(order.gst)}</span></div>
+          <div class="receipt-line" style="border-top:1px solid var(--border-color);padding-top:0.5rem;margin-top:0.35rem;">
+            <span><strong>Total Paid:</strong></span>
+            <strong class="highlight-price">${formatINR(order.total)}</strong>
+          </div>
+        </div>
+
+        <div class="payment-success-actions">
+          <button type="button" class="btn btn-primary" id="btn-ps-track"><i class="fa-solid fa-route"></i> Track Order</button>
+          <button type="button" class="btn btn-secondary" id="btn-ps-invoice"><i class="fa-solid fa-file-arrow-down"></i> Download Invoice</button>
+          <button type="button" class="btn btn-outline" data-nav-route="home"><i class="fa-solid fa-bag-shopping"></i> Continue Shopping</button>
+        </div>
+      </div>
+    </div>
+  `;
+
+  document.getElementById('btn-ps-track')?.addEventListener('click', () => navigateToPage('track-order', { id: order.orderId }));
+  document.getElementById('btn-ps-invoice')?.addEventListener('click', () => downloadOrderInvoice(order.orderId));
+}
+
+function renderProfilePage(container) {
+  const orders = getOrders();
+  container.innerHTML = `
+    <div class="container">
+      ${renderPageBreadcrumb('My Profile')}
+      <div class="page-title-block">
+        <h1>My Profile &amp; Account</h1>
+        <p>Manage your personal details, default delivery address, and quick store shortcuts.</p>
+      </div>
+
+      <div class="profile-stats-row">
+        <div class="profile-stat-box"><strong>${orders.length}</strong><span>Total Orders Placed</span></div>
+        <div class="profile-stat-box"><strong>${wishlist.size}</strong><span>Wishlist Items Saved</span></div>
+        <div class="profile-stat-box"><strong>BHUVI10</strong><span>VIP Member Promo (10% OFF)</span></div>
+      </div>
+
+      <div class="profile-page-grid">
+        <div class="page-card">
+          <h3 style="margin-bottom:1rem;">Account Information</h3>
+          <form id="profile-save-form">
+            <div class="form-group">
+              <label>Full Name</label>
+              <input type="text" id="prof-name" value="${currentUser.name || ''}" required>
+            </div>
+            <div class="form-group">
+              <label>Email Address</label>
+              <input type="email" id="prof-email" value="${currentUser.email || ''}" required>
+            </div>
+            <div class="form-group">
+              <label>Phone Number</label>
+              <input type="tel" id="prof-phone" value="${currentUser.phone || ''}" required>
+            </div>
+            <div class="form-group">
+              <label>Default Street Address</label>
+              <input type="text" id="prof-address" value="${currentUser.address || ''}" required>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label>City</label><input type="text" id="prof-city" value="${currentUser.city || ''}" required></div>
+              <div class="form-group"><label>PIN</label><input type="text" id="prof-pin" value="${currentUser.pin || ''}" required></div>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block"><i class="fa-solid fa-floppy-disk"></i> Save Profile Changes</button>
+          </form>
+        </div>
+
+        <div class="page-card" style="display:flex;flex-direction:column;gap:0.85rem;">
+          <h3>Quick Account Actions</h3>
+          <button type="button" class="btn btn-outline btn-block" id="btn-prof-orders"><i class="fa-solid fa-box-open"></i> View Order History (${orders.length})</button>
+          <button type="button" class="btn btn-outline btn-block" data-nav-route="track-order"><i class="fa-solid fa-route"></i> Track an Order</button>
+          <button type="button" class="btn btn-outline btn-block" data-nav-route="wishlist"><i class="fa-regular fa-heart"></i> View Saved Wishlist (${wishlist.size})</button>
+          <button type="button" class="btn btn-secondary btn-block" data-nav-route="login"><i class="fa-solid fa-right-to-bracket"></i> ${currentUser.loggedIn ? 'Account Switch / Sign Out' : 'Sign In / Register'}</button>
+        </div>
+      </div>
+    </div>
+  `;
+
+  document.getElementById('btn-prof-orders')?.addEventListener('click', openOrders);
+  document.getElementById('profile-save-form')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    currentUser = {
+      ...currentUser,
+      loggedIn: true,
+      name: document.getElementById('prof-name').value.trim(),
+      email: document.getElementById('prof-email').value.trim(),
+      phone: document.getElementById('prof-phone').value.trim(),
+      address: document.getElementById('prof-address').value.trim(),
+      city: document.getElementById('prof-city').value.trim(),
+      pin: document.getElementById('prof-pin').value.trim()
+    };
+    saveUserSession();
+    syncHeaderAccountUI();
+    showToast('Profile details saved successfully!');
+  });
+}
+
+function renderWishlistPage(container) {
+  const savedItems = Array.from(wishlist).map(id => PRODUCTS.find(p => p.id === id)).filter(Boolean);
+  container.innerHTML = `
+    <div class="container">
+      ${renderPageBreadcrumb('Wishlist')}
+      <div class="section-header-row">
+        <div>
+          <h1 class="catalog-title">Saved Wishlist (${savedItems.length})</h1>
+          <p class="catalog-subtitle">Keep track of favorite tech items before moving them to your bag.</p>
+        </div>
+        ${savedItems.length > 0 ? `<button type="button" class="btn btn-primary btn-sm" id="btn-wishlist-move-all"><i class="fa-solid fa-cart-plus"></i> Move All to Cart</button>` : ''}
+      </div>
+
+      ${savedItems.length === 0 ? `
+        <div class="page-card text-center" style="padding:3.5rem 1.5rem;">
+          <i class="fa-regular fa-heart" style="font-size:3rem;color:var(--text-faint);margin-bottom:0.85rem;"></i>
+          <h3>Your Wishlist Is Empty</h3>
+          <p style="color:var(--text-muted);margin:0.4rem 0 1.25rem;">Tap the heart button on any product card to save items for later.</p>
+          <button type="button" class="btn btn-primary" data-nav-route="home">Explore Tech Catalog</button>
+        </div>
+      ` : `
+        <div class="products-grid">
+          ${savedItems.map(buildProductCardMarkup).join('')}
+        </div>
+      `}
+    </div>
+  `;
+
+  document.getElementById('btn-wishlist-move-all')?.addEventListener('click', () => {
+    savedItems.forEach(p => addToCart(p.id, 1));
+    showToast(`Added ${savedItems.length} wishlist item(s) to cart!`);
+    openCart();
+  });
+}
+
+function renderOrderTrackingPage(container, targetOrderId = null) {
+  const orders = getOrders();
+  const activeOrder = orders.find(o => o.orderId === targetOrderId) || orders[0];
+
+  const renderTrackingResultHtml = (ord) => {
+    if (!ord) {
+      return `<div class="page-card text-center"><p style="color:var(--text-muted);">No matching order found. Try one of your recent order IDs above.</p></div>`;
+    }
+    const activeIdx = Math.min(ORDER_TIMELINE_STEPS.length - 1, Math.max(0, ord.trackingStep));
+    const isDelivered = activeIdx === ORDER_TIMELINE_STEPS.length - 1;
+    const awbCode = `NXS-${ord.orderId.replace(/\D/g, '') || '84920'}IN`;
+
+    const timelineHtml = ORDER_TIMELINE_STEPS.map((step, idx) => {
+      const cls = idx < activeIdx || (isDelivered && idx === activeIdx)
+        ? 'completed'
+        : idx === activeIdx
+          ? 'active'
+          : '';
+      return `
+        <div class="timeline-step ${cls}" data-step="${step.key}">
+          <div class="timeline-dot"><i class="fa-solid ${cls === 'completed' ? 'fa-check' : step.icon}"></i></div>
+          <span class="timeline-label">${step.label}</span>
+        </div>
+      `;
+    }).join('');
+
+    const checkpoints = ORDER_TIMELINE_STEPS.slice(0, activeIdx + 1).map((step, idx) => `
+      <div class="tracking-log-row">
+        <span><i class="fa-solid fa-circle-check" style="color:#10b981;"></i> <strong>${step.label}</strong></span>
+        <span>${idx === 0 ? ord.date : (idx === activeIdx && isDelivered ? ord.estimatedDelivery : 'NexusStore Express Logistics')}</span>
+      </div>
+    `).reverse().join('');
+
+    return `
+      <div class="page-card" style="display:flex;flex-direction:column;gap:1.25rem;">
+        <div class="order-hero-box">
+          <div>
+            <h4>Order #${ord.orderId}</h4>
+            <div class="order-hero-meta">
+              <span>Placed: <strong>${ord.date}</strong></span>
+              <span>Delivery: <strong>${ord.estimatedDelivery}</strong></span>
+              <span>Ship To: <strong>${ord.address}</strong></span>
+            </div>
+          </div>
+          <span class="order-status-pill ${isDelivered ? 'delivered' : 'active'}">${ord.status}</span>
+        </div>
+
+        <div class="order-tracking-box highlighted">
+          <div class="order-tracking-header">
+            <h5><i class="fa-solid fa-route"></i> Live Shipment Timeline</h5>
+            <span class="tracking-awb-tag">AWB: ${awbCode}</span>
+          </div>
+          <div class="order-timeline">${timelineHtml}</div>
+          <div class="tracking-checkpoints">${checkpoints}</div>
+        </div>
+
+        <div style="display:flex;justify-content:flex-end;gap:0.75rem;flex-wrap:wrap;">
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-track-download-inv" data-oid="${ord.orderId}"><i class="fa-solid fa-file-arrow-down"></i> Download Invoice</button>
+          <button type="button" class="btn btn-outline btn-sm" id="btn-track-all-orders"><i class="fa-solid fa-box-archive"></i> View All Orders</button>
+        </div>
+      </div>
+    `;
+  };
+
+  container.innerHTML = `
+    <div class="container">
+      ${renderPageBreadcrumb('Order Tracking')}
+      <div class="page-title-block">
+        <h1><i class="fa-solid fa-route" style="color:var(--primary);"></i> Track Your Order</h1>
+        <p>Enter your NexusStore Order ID or select one of your recent orders below.</p>
+      </div>
+
+      <form class="track-lookup-bar" id="track-lookup-form">
+        <input type="text" id="track-order-input" placeholder="Enter Order ID (e.g. ORD-84920)" value="${activeOrder ? activeOrder.orderId : ''}">
+        <button type="submit" class="btn btn-primary"><i class="fa-solid fa-magnifying-glass"></i> Track Order</button>
+      </form>
+
+      <div class="track-quick-chips">
+        <span style="font-size:0.8rem;font-weight:600;color:var(--text-muted);">Recent Orders:</span>
+        ${orders.map(o => `<button type="button" class="track-chip-btn ${activeOrder && o.orderId === activeOrder.orderId ? 'active' : ''}" data-pick-order="${o.orderId}">#${o.orderId}</button>`).join('')}
+      </div>
+
+      <div id="track-result-slot">${renderTrackingResultHtml(activeOrder)}</div>
+    </div>
+  `;
+
+  const bindTrackActions = () => {
+    document.getElementById('btn-track-download-inv')?.addEventListener('click', (e) => {
+      downloadOrderInvoice(e.currentTarget.getAttribute('data-oid'));
+    });
+    document.getElementById('btn-track-all-orders')?.addEventListener('click', openOrders);
+  };
+  bindTrackActions();
+
+  container.querySelectorAll('[data-pick-order]').forEach(btn => {
+    btn.addEventListener('click', () => renderOrderTrackingPage(container, btn.getAttribute('data-pick-order')));
+  });
+
+  document.getElementById('track-lookup-form')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const raw = (document.getElementById('track-order-input').value || '').trim().replace(/^#/, '').toUpperCase();
+    const found = orders.find(o => o.orderId.toUpperCase() === raw);
+    const slot = document.getElementById('track-result-slot');
+    if (slot) slot.innerHTML = renderTrackingResultHtml(found);
+    bindTrackActions();
+    if (!found) showToast(`Order #${raw} not found in order history.`, false);
+  });
+}
+
+function renderContactPage(container) {
+  container.innerHTML = `
+    <div class="container">
+      ${renderPageBreadcrumb('Contact Us')}
+      <div class="page-title-block">
+        <h1>Contact NexusStore Support</h1>
+        <p>Questions about specifications, shipping timelines, or promo codes? Reach out anytime.</p>
+      </div>
+      <div class="contact-page-grid">
+        <div class="page-card" style="display:flex;flex-direction:column;gap:1rem;">
+          <h3>Customer Care Details</h3>
+          <div class="order-info-panel">
+            <h5><i class="fa-solid fa-envelope"></i> Email Support</h5>
+            <p><a href="mailto:rathorebhuvi52@gmail.com">rathorebhuvi52@gmail.com</a></p>
+          </div>
+          <div class="order-info-panel">
+            <h5><i class="fa-solid fa-phone"></i> Phone Helpline</h5>
+            <p><a href="tel:+917999510832">+91 7999510832</a></p>
+            <p class="order-info-sub">Mon – Sat: 9:00 AM – 8:00 PM IST</p>
+          </div>
+          <div class="order-info-panel">
+            <h5><i class="fa-solid fa-location-dot"></i> Office Location</h5>
+            <p>Gwalior, Madhya Pradesh, India</p>
+          </div>
+        </div>
+        <div class="page-card">
+          <h3 style="margin-bottom:1rem;">Send Us a Message</h3>
+          <form id="contact-support-form">
+            <div class="form-row">
+              <div class="form-group"><label>Your Name *</label><input type="text" id="contact-name" value="${currentUser.name || ''}" required></div>
+              <div class="form-group"><label>Email Address *</label><input type="email" id="contact-email" value="${currentUser.email || ''}" required></div>
+            </div>
+            <div class="form-group"><label>Order ID (Optional)</label><input type="text" id="contact-order" placeholder="e.g. ORD-84920"></div>
+            <div class="form-group">
+              <label>Message *</label>
+              <textarea id="contact-msg" rows="4" required placeholder="How can we help?" style="width:100%;padding:0.65rem 0.9rem;border:1px solid var(--border-color);border-radius:var(--radius-sm);font-family:inherit;"></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block"><i class="fa-solid fa-paper-plane"></i> Submit Inquiry</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  `;
+
+  document.getElementById('contact-support-form')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const ticketId = 'TKT-' + Math.floor(1000 + Math.random() * 9000);
+    showToast(`Message received! Ticket #${ticketId} created.`);
+    e.target.reset();
+  });
+}
+
+function renderAboutPage(container) {
+  container.innerHTML = `
+    <div class="container">
+      ${renderPageBreadcrumb('About Us')}
+      <div class="page-card">
+        <div class="page-title-block">
+          <span class="section-eyebrow"><i class="fa-solid fa-bag-shopping"></i> Our Story</span>
+          <h1>Discover Quality Tech at NexusStore</h1>
+          <p>Engineered by Bhuvi Rathore to deliver a fast, transparent, full-featured electronics storefront with authentic Indian MRP &amp; GST pricing.</p>
+        </div>
+        <div class="about-metrics-grid">
+          <div class="profile-stat-box"><strong>19+</strong><span>Curated Flagship Products</span></div>
+          <div class="profile-stat-box"><strong>100%</strong><span>Sealed Brand Warranty</span></div>
+          <div class="profile-stat-box"><strong>2–3 Days</strong><span>Nationwide Express Shipping</span></div>
+          <div class="profile-stat-box"><strong>30 Days</strong><span>Easy Return Policy</span></div>
+        </div>
+        <div class="legal-section-block">
+          <h3>Why Customers Choose NexusStore</h3>
+          <p>Every item features interactive variant selectors (capacity and finish), transparent pre-tax &amp; GST (18% / 28%) invoice computation, real-time cart discount calculations (such as code <strong>BHUVI10</strong>), and end-to-end 6-stage order tracking.</p>
+        </div>
+        <div style="margin-top:1.25rem;display:flex;gap:0.75rem;flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary" data-nav-route="home">Shop Catalog</button>
+          <button type="button" class="btn btn-outline" data-nav-route="contact">Contact Support</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderPolicyPage(container, policyKey) {
+  const data = POLICY_PAGE_DATA[policyKey];
+  if (!data) {
+    navigateToPage('home');
+    return;
+  }
+  container.innerHTML = `
+    <div class="container">
+      ${renderPageBreadcrumb(data.title)}
+      <div class="legal-page-card">
+        <div class="page-title-block">
+          <span class="section-eyebrow">${data.updated}</span>
+          <h1>${data.title}</h1>
+          <p>${data.subtitle}</p>
+        </div>
+        ${data.sections.map(sec => `
+          <div class="legal-section-block">
+            <h3>${sec.heading}</h3>
+            ${sec.body ? `<p>${sec.body}</p>` : ''}
+            ${sec.bullets ? `<ul>${sec.bullets.map(b => `<li>${b}</li>`).join('')}</ul>` : ''}
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function navigateToPage(route = 'home', params = {}) {
+  const landing = document.getElementById('storefront-home');
+  const pageView = document.getElementById('store-page-view');
+  if (!landing || !pageView) return;
+
+  const cleanRoute = route || 'home';
+  currentPageState = { route: cleanRoute, param: params.id || null };
+
+  const targetHash = cleanRoute === 'home'
+    ? '#home'
+    : (params.id ? `#${cleanRoute}/${params.id}` : `#${cleanRoute}`);
+  if (typeof window !== 'undefined' && window.location && window.location.hash !== targetHash) {
+    try { history.pushState(null, '', targetHash); } catch (e) {}
+  }
+
+  if (cleanRoute === 'home') {
+    pageView.classList.add('hidden');
+    pageView.innerHTML = '';
+    landing.classList.remove('hidden');
+    renderProducts();
+    window.scrollTo?.({ top: 0, behavior: 'smooth' });
+    return;
+  }
+
+  landing.classList.add('hidden');
+  pageView.classList.remove('hidden');
+
+  if (cleanRoute === 'product') renderProductDetailsPage(pageView, params.id);
+  else if (cleanRoute === 'login' || cleanRoute === 'register') renderAuthPage(pageView, cleanRoute);
+  else if (cleanRoute === 'checkout') renderCheckoutPage(pageView);
+  else if (cleanRoute === 'payment-success') renderPaymentSuccessPage(pageView, params.id);
+  else if (cleanRoute === 'profile') renderProfilePage(pageView);
+  else if (cleanRoute === 'wishlist') renderWishlistPage(pageView);
+  else if (cleanRoute === 'track-order') renderOrderTrackingPage(pageView, params.id);
+  else if (cleanRoute === 'contact') renderContactPage(pageView);
+  else if (cleanRoute === 'about') renderAboutPage(pageView);
+  else if (POLICY_PAGE_DATA[cleanRoute]) renderPolicyPage(pageView, cleanRoute);
+  else {
+    pageView.classList.add('hidden');
+    landing.classList.remove('hidden');
+  }
+
+  window.scrollTo?.({ top: 0, behavior: 'smooth' });
+}
+
+function handleHashRoute() {
+  const hash = (typeof window !== 'undefined' && window.location && window.location.hash) || '';
+  if (!hash || hash === '#' || hash === '#home') {
+    if (currentPageState.route !== 'home') navigateToPage('home');
+    return;
+  }
+  const clean = hash.replace(/^#/, '');
+  const [route, ...rest] = clean.split('/');
+  const knownRoutes = ['product', 'login', 'register', 'checkout', 'payment-success', 'profile', 'wishlist', 'track-order', 'contact', 'about', 'privacy', 'terms', 'refund'];
+  if (knownRoutes.includes(route)) {
+    navigateToPage(route, { id: rest.join('/') || null });
+  }
+}
+
 // Order Success Receipt Modal
 function openSuccessReceipt(order) {
   const modal = document.getElementById('order-success-modal');
@@ -2081,9 +3132,54 @@ function removeCouponCode() {
 // ==========================================
 document.addEventListener('DOMContentLoaded', () => {
   loadState();
+  syncHeaderAccountUI();
   renderProducts();
   renderCart();
   updateWishlistBadge();
+  handleHashRoute();
+
+  window.addEventListener('hashchange', handleHashRoute);
+
+  // Delegated router links & product grid card clicks inside dedicated page views
+  const pageViewEl = document.getElementById('store-page-view');
+  if (pageViewEl) {
+    pageViewEl.addEventListener('click', (e) => {
+      const navEl = e.target.closest('[data-nav-route]');
+      if (navEl) {
+        navigateToPage(navEl.getAttribute('data-nav-route'), { id: navEl.getAttribute('data-nav-id') });
+        return;
+      }
+      const actionTarget = e.target.closest('[data-action]');
+      if (actionTarget) {
+        const action = actionTarget.getAttribute('data-action');
+        const id = actionTarget.getAttribute('data-id');
+        if (action === 'card-color') {
+          cardSelectedColors[id] = actionTarget.getAttribute('data-color');
+          if (currentPageState.route === 'wishlist') renderWishlistPage(pageViewEl);
+          else if (currentPageState.route === 'product') renderProductDetailsPage(pageViewEl, currentPageState.param);
+          return;
+        }
+        const selectedColor = cardSelectedColors[id];
+        const variantOverride = selectedColor ? { color: selectedColor } : null;
+        if (action === 'add-cart') addToCart(id, 1, variantOverride);
+        else if (action === 'buy-now') buyProductNow(id, variantOverride);
+        else if (action === 'wishlist') {
+          toggleWishlist(id);
+          if (currentPageState.route === 'wishlist') renderWishlistPage(pageViewEl);
+        }
+        else if (action === 'quickview') openQuickView(id);
+        else if (action === 'product-details') navigateToPage('product', { id });
+      }
+    });
+  }
+
+  // Navbar brand link & Home returns to main storefront
+  document.querySelector('.navbar .brand')?.addEventListener('click', (e) => {
+    if (currentPageState.route !== 'home') {
+      e.preventDefault();
+      navigateToPage('home');
+    }
+  });
 
   // Search input live filtering & suggestion dropdown
   const navSearchBox = document.getElementById('nav-search-box');
@@ -2265,25 +3361,26 @@ document.addEventListener('DOMContentLoaded', () => {
       if (action === 'orders') {
         openOrders();
       } else if (action === 'wishlist') {
-        openWishlistModalView();
+        navigateToPage('wishlist');
       } else if (action === 'profile') {
-        openStoreInfoModal('profile');
+        navigateToPage('profile');
       } else if (action === 'addresses') {
-        openStoreInfoModal('addresses');
+        navigateToPage('profile');
       } else if (action === 'contact') {
-        const contactEl = document.getElementById('footer-contact');
-        if (contactEl) contactEl.scrollIntoView({ behavior: 'smooth' });
-        else openStoreInfoModal('contact');
+        navigateToPage('contact');
       } else if (action === 'help') {
         openStoreInfoModal('faqs');
       } else if (action === 'return-policy') {
-        openStoreInfoModal('refund');
+        navigateToPage('refund');
       }
     });
   }
 
   // Category navigation tabs inside Hamburger Drawer & Shop by Category cards
   function applyCatalogDiscoveryFilter(cat, tagFilter = null, sortBy = null) {
+    if (currentPageState.route !== 'home') {
+      navigateToPage('home');
+    }
     currentCategory = cat || 'all';
     specialTagFilter = tagFilter;
     if (sortBy) {
@@ -2529,6 +3626,8 @@ document.addEventListener('DOMContentLoaded', () => {
         toggleWishlist(id);
       } else if (action === 'quickview') {
         openQuickView(id);
+      } else if (action === 'product-details') {
+        navigateToPage('product', { id });
       }
     });
   });
@@ -2537,9 +3636,12 @@ document.addEventListener('DOMContentLoaded', () => {
   const navAccountWrap = document.getElementById('nav-account-wrap');
   const btnAccountToggle = document.getElementById('btn-account-toggle');
   const accountDropdown = document.getElementById('account-dropdown');
+  const acctProfileBtn = document.getElementById('acct-profile-btn');
   const acctOrdersBtn = document.getElementById('acct-orders-btn');
+  const acctTrackBtn = document.getElementById('acct-track-btn');
   const acctWishlistBtn = document.getElementById('acct-wishlist-btn');
   const acctCouponBtn = document.getElementById('acct-coupon-btn');
+  const acctLoginBtn = document.getElementById('acct-login-btn');
 
   function closeAccountDropdown() {
     if (accountDropdown) accountDropdown.classList.add('hidden');
@@ -2554,30 +3656,40 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  function showWishlistStatus() {
-    if (wishlist.size === 0) {
-      showToast('Your wishlist is empty. Tap the heart on any card to save!', false);
-    } else {
-      showToast(`You have ${wishlist.size} item(s) saved in your wishlist!`);
-    }
+  if (acctProfileBtn) {
+    acctProfileBtn.addEventListener('click', () => {
+      closeAccountDropdown();
+      navigateToPage('profile');
+    });
   }
-
   if (acctOrdersBtn) {
     acctOrdersBtn.addEventListener('click', () => {
       closeAccountDropdown();
       openOrders();
     });
   }
+  if (acctTrackBtn) {
+    acctTrackBtn.addEventListener('click', () => {
+      closeAccountDropdown();
+      navigateToPage('track-order');
+    });
+  }
   if (acctWishlistBtn) {
     acctWishlistBtn.addEventListener('click', () => {
       closeAccountDropdown();
-      showWishlistStatus();
+      navigateToPage('wishlist');
     });
   }
   if (acctCouponBtn) {
     acctCouponBtn.addEventListener('click', () => {
       closeAccountDropdown();
       copyPromoCodeBanner();
+    });
+  }
+  if (acctLoginBtn) {
+    acctLoginBtn.addEventListener('click', () => {
+      closeAccountDropdown();
+      navigateToPage('login');
     });
   }
 
@@ -2591,10 +3703,10 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  // Wishlist Navbar Button
+  // Wishlist Navbar Button -> Wishlist Page
   const btnWishlist = document.getElementById('btn-wishlist');
   if (btnWishlist) {
-    btnWishlist.addEventListener('click', showWishlistStatus);
+    btnWishlist.addEventListener('click', () => navigateToPage('wishlist'));
   }
 
   // Orders Toggle Button
@@ -2618,16 +3730,8 @@ document.addEventListener('DOMContentLoaded', () => {
       } else if (action === 'download-invoice' && orderId) {
         downloadOrderInvoice(orderId);
       } else if (action === 'track-order' && orderId) {
-        const panel = document.getElementById('tracking-checkpoints-panel');
-        const box = document.getElementById('order-tracking-box');
-        if (panel && box) {
-          panel.classList.remove('hidden');
-          box.classList.add('highlighted');
-          box.scrollIntoView?.({ behavior: 'smooth', block: 'nearest' });
-        } else {
-          renderOrderDetailsView(orderId, true);
-        }
-        showToast(`Tracking Order #${orderId} live timeline.`);
+        closeOrders();
+        navigateToPage('track-order', { id: orderId });
       }
     };
 
@@ -2684,6 +3788,17 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  const qvFullDetailsBtn = document.getElementById('qv-full-details-btn');
+  if (qvFullDetailsBtn) {
+    qvFullDetailsBtn.addEventListener('click', () => {
+      if (quickViewProduct) {
+        const prodId = quickViewProduct.id;
+        closeQuickView();
+        navigateToPage('product', { id: prodId });
+      }
+    });
+  }
+
   // Hero Featured Promo Card Shop Now / Image trigger
   const openFeaturedPromo = () => openQuickView('p1');
   const promoShopNowBtn = document.getElementById('promo-shop-now-btn');
@@ -2721,73 +3836,15 @@ document.addEventListener('DOMContentLoaded', () => {
   if (checkoutForm) {
     checkoutForm.addEventListener('submit', (e) => {
       e.preventDefault();
-
-      if (cart.length === 0) {
-        showToast('Cart is empty!', false);
-        return;
-      }
-
-      const name = document.getElementById('ship-name').value;
-      const phone = document.getElementById('ship-phone').value;
-      const address = document.getElementById('ship-address').value;
-      const city = document.getElementById('ship-city').value;
-      const state = document.getElementById('ship-state').value;
-      const pin = document.getElementById('ship-pin').value;
-      const payMethod = document.querySelector('input[name="pay-method"]:checked')?.value || 'Instant UPI';
-
-      // Calculate order totals using the unified GST & shipping engine
-      const totals = calculateOrderTotals(cart, appliedCoupon);
-      const orderItems = cart.map(item => {
-        const prod = PRODUCTS.find(p => p.id === item.id);
-        const itemPrice = item.unitPrice || (prod ? prod.price : 0);
-        const variantTag = [item.storage, item.color].filter(Boolean).join(' • ');
-        return {
-          id: item.id,
-          name: prod ? (prod.name + (variantTag ? ` (${variantTag})` : '')) : 'Tech Item',
-          qty: item.qty,
-          price: itemPrice,
-          gstRate: getProductGstRate(prod)
-        };
+      completeOrderSubmission({
+        name: document.getElementById('ship-name').value,
+        phone: document.getElementById('ship-phone').value,
+        address: document.getElementById('ship-address').value,
+        city: document.getElementById('ship-city').value,
+        state: document.getElementById('ship-state').value,
+        pin: document.getElementById('ship-pin').value,
+        payMethod: document.querySelector('input[name="pay-method"]:checked')?.value || 'Instant UPI'
       });
-
-      const randomOrderId = 'ORD-' + Math.floor(10000 + Math.random() * 90000);
-      const newOrder = {
-        orderId: randomOrderId,
-        date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
-        estimatedDelivery: getEstimatedDeliveryWindow(),
-        items: orderItems,
-        subtotal: totals.subtotal,
-        discount: totals.discount,
-        shipping: totals.shipping,
-        gst: totals.gst,
-        gstByRate: totals.gstByRate,
-        savings: totals.totalSavings,
-        total: totals.total,
-        status: 'Processing (Shipment Scheduled)',
-        name: name,
-        city: city,
-        state: state,
-        address: `${address}, ${city}, ${state} - ${pin}`,
-        phone: phone,
-        payMethod: payMethod
-      };
-
-      // Save to order history
-      const currentOrders = getOrders();
-      currentOrders.unshift(newOrder);
-      saveOrders(currentOrders);
-
-      // Clear cart
-      cart = [];
-      appliedCoupon = null;
-      saveCart();
-      try { localStorage.removeItem('nexus_coupon'); } catch(e){}
-      renderCart();
-      renderProducts();
-
-      // Close checkout, open receipt
-      closeCheckout();
-      openSuccessReceipt(newOrder);
     });
   }
 
@@ -2898,7 +3955,13 @@ document.addEventListener('DOMContentLoaded', () => {
   document.querySelectorAll('.js-footer-info').forEach(link => {
     link.addEventListener('click', (e) => {
       e.preventDefault();
-      openStoreInfoModal(link.getAttribute('data-info'));
+      const key = link.getAttribute('data-info');
+      const routedPages = ['about', 'contact', 'track-order', 'refund', 'privacy', 'terms'];
+      if (routedPages.includes(key)) {
+        navigateToPage(key);
+      } else {
+        openStoreInfoModal(key);
+      }
     });
   });
 
@@ -2923,6 +3986,9 @@ document.addEventListener('DOMContentLoaded', () => {
         specialTagFilter = null;
       }
 
+      if (currentPageState.route !== 'home') {
+        navigateToPage('home');
+      }
       renderProducts();
       if (filterType === 'categories') {
         openMenuDrawer();
@@ -2931,6 +3997,13 @@ document.addEventListener('DOMContentLoaded', () => {
         if (prodSec) prodSec.scrollIntoView({ behavior: 'smooth' });
       }
     });
+  });
+
+  document.querySelector('.footer-brand-link')?.addEventListener('click', (e) => {
+    if (currentPageState.route !== 'home') {
+      e.preventDefault();
+      navigateToPage('home');
+    }
   });
 
   // Close modals & dropdowns on Escape key
