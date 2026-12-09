@@ -1532,24 +1532,79 @@ function closeCheckout() {
   }
 }
 
+// Order Tracking Timeline Steps (6-Stage Lifecycle)
+const ORDER_TIMELINE_STEPS = [
+  { key: 'placed', label: 'Order Placed', icon: 'fa-receipt' },
+  { key: 'confirmed', label: 'Confirmed', icon: 'fa-clipboard-check' },
+  { key: 'processing', label: 'Processing', icon: 'fa-gears' },
+  { key: 'shipped', label: 'Shipped', icon: 'fa-box' },
+  { key: 'out-for-delivery', label: 'Out for Delivery', icon: 'fa-truck-fast' },
+  { key: 'delivered', label: 'Delivered', icon: 'fa-circle-check' }
+];
+
+function resolveOrderTrackingStep(statusText) {
+  const s = String(statusText || '').toLowerCase();
+  if (s.includes('delivered')) return 5;
+  if (s.includes('out for delivery')) return 4;
+  if (s.includes('shipped')) return 3;
+  if (s.includes('processing')) return 2;
+  if (s.includes('confirmed')) return 1;
+  return 0;
+}
+
+function normalizeOrderRecord(raw) {
+  const items = Array.isArray(raw.items) ? raw.items : [];
+  const rawSubtotal = typeof raw.subtotal === 'number'
+    ? raw.subtotal
+    : items.reduce((acc, it) => acc + ((Number(it.price) || 0) * (Number(it.qty) || 1)), 0);
+  const discount = typeof raw.discount === 'number' ? raw.discount : 0;
+  const shipping = typeof raw.shipping === 'number' ? raw.shipping : 0;
+  const gst = typeof raw.gst === 'number'
+    ? raw.gst
+    : Math.max(0, (Number(raw.total) || 0) - Math.max(0, rawSubtotal - discount) - shipping);
+
+  return {
+    ...raw,
+    name: raw.name || 'Bhuvi Rathore',
+    phone: raw.phone || '+91 7999510832',
+    address: raw.address || 'City Center, Gwalior, Madhya Pradesh - 474001',
+    payMethod: raw.payMethod || 'UPI / QR',
+    subtotal: rawSubtotal,
+    discount,
+    shipping,
+    gst,
+    total: typeof raw.total === 'number' ? raw.total : Math.max(0, rawSubtotal - discount) + shipping + gst,
+    estimatedDelivery: raw.estimatedDelivery || (raw.status === 'Delivered' ? 'Delivered on Schedule' : '2–3 Business Days'),
+    trackingStep: typeof raw.trackingStep === 'number' ? raw.trackingStep : resolveOrderTrackingStep(raw.status)
+  };
+}
+
 // My Orders Modal
 function getOrders() {
   try {
     const saved = localStorage.getItem('nexus_orders');
-    if (saved) return JSON.parse(saved);
+    if (saved) return JSON.parse(saved).map(normalizeOrderRecord);
   } catch (e) {}
 
   return [
-    {
+    normalizeOrderRecord({
       orderId: 'ORD-84920',
       date: 'May 12, 2026',
+      estimatedDelivery: 'Delivered on May 15, 2026',
+      name: 'Bhuvi Rathore',
+      phone: '+91 7999510832',
+      payMethod: 'UPI / QR',
       items: [
-        { name: 'iPhone 16 Pro Max (256GB • Desert Titanium)', qty: 1, price: 144900 }
+        { id: 'p2_16promax', name: 'iPhone 16 Pro Max (256GB • Desert Titanium)', qty: 1, price: 144900, gstRate: 18 }
       ],
+      subtotal: 144900,
+      discount: 0,
+      shipping: 0,
+      gst: 26082,
       total: 170982,
       status: 'Delivered',
-      address: 'City Center, Gwalior, MP'
-    }
+      address: 'City Center, Gwalior, Madhya Pradesh - 474001'
+    })
   ];
 }
 
@@ -1559,10 +1614,244 @@ function saveOrders(orders) {
   } catch (e) {}
 }
 
-function openOrders() {
+function findProductImageForOrderItem(it) {
+  let prod = it.id ? PRODUCTS.find(p => p.id === it.id) : null;
+  if (!prod && it.name) {
+    const lowerName = it.name.toLowerCase();
+    prod = PRODUCTS.find(p => lowerName.startsWith(p.name.toLowerCase()));
+  }
+  return prod ? prod.image : 'assets/products/iphone-16-pro-max.jpg';
+}
+
+function buildOrderInvoiceHtml(order) {
+  const rowsHtml = order.items.map(it => {
+    const lineTotal = (Number(it.price) || 0) * (Number(it.qty) || 1);
+    return `<tr>
+      <td style="padding:10px;border-bottom:1px solid #e2e8f0;">${it.name}</td>
+      <td style="padding:10px;border-bottom:1px solid #e2e8f0;text-align:center;">${it.qty}</td>
+      <td style="padding:10px;border-bottom:1px solid #e2e8f0;text-align:right;">${formatINR(it.price)}</td>
+      <td style="padding:10px;border-bottom:1px solid #e2e8f0;text-align:center;">${it.gstRate || 18}%</td>
+      <td style="padding:10px;border-bottom:1px solid #e2e8f0;text-align:right;"><strong>${formatINR(lineTotal)}</strong></td>
+    </tr>`;
+  }).join('');
+
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>NexusStore Tax Invoice - #${order.orderId}</title>
+</head>
+<body style="font-family:Arial,sans-serif;max-width:780px;margin:32px auto;color:#0f172a;line-height:1.5;">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #4f46e5;padding-bottom:16px;margin-bottom:20px;">
+    <div>
+      <h1 style="margin:0;color:#4f46e5;">NexusStore</h1>
+      <p style="margin:4px 0 0;color:#475569;font-size:13px;">Retail Tax Invoice (Simulated Demo Receipt)</p>
+    </div>
+    <div style="text-align:right;font-size:13px;">
+      <div><strong>Invoice / Order ID:</strong> #${order.orderId}</div>
+      <div><strong>Order Date:</strong> ${order.date}</div>
+      <div><strong>Status:</strong> ${order.status}</div>
+    </div>
+  </div>
+  <div style="display:flex;justify-content:space-between;gap:20px;margin-bottom:20px;font-size:14px;">
+    <div>
+      <strong>Billed &amp; Shipped To:</strong><br>
+      ${order.name}<br>
+      ${order.address}<br>
+      Phone: ${order.phone}
+    </div>
+    <div style="text-align:right;">
+      <strong>Payment Method:</strong><br>
+      ${order.payMethod}<br>
+      Delivery: ${order.estimatedDelivery}
+    </div>
+  </div>
+  <table style="width:100%;border-collapse:collapse;font-size:14px;margin-bottom:20px;">
+    <thead>
+      <tr style="background:#f1f5f9;">
+        <th style="padding:10px;text-align:left;">Product</th>
+        <th style="padding:10px;text-align:center;">Qty</th>
+        <th style="padding:10px;text-align:right;">Unit Price</th>
+        <th style="padding:10px;text-align:center;">GST</th>
+        <th style="padding:10px;text-align:right;">Amount</th>
+      </tr>
+    </thead>
+    <tbody>${rowsHtml}</tbody>
+  </table>
+  <div style="max-width:320px;margin-left:auto;font-size:14px;">
+    <div style="display:flex;justify-content:space-between;padding:4px 0;"><span>Subtotal:</span><span>${formatINR(order.subtotal)}</span></div>
+    ${order.discount > 0 ? `<div style="display:flex;justify-content:space-between;padding:4px 0;color:#15803d;"><span>Coupon Discount:</span><span>-${formatINR(order.discount)}</span></div>` : ''}
+    <div style="display:flex;justify-content:space-between;padding:4px 0;"><span>Shipping:</span><span>${order.shipping === 0 ? 'FREE' : formatINR(order.shipping)}</span></div>
+    <div style="display:flex;justify-content:space-between;padding:4px 0;"><span>Estimated GST:</span><span>${formatINR(order.gst)}</span></div>
+    <div style="display:flex;justify-content:space-between;padding:8px 0;border-top:2px solid #0f172a;margin-top:6px;font-size:16px;"><strong>Total Paid:</strong><strong>${formatINR(order.total)}</strong></div>
+  </div>
+</body>
+</html>`;
+}
+
+function downloadOrderInvoice(orderId) {
+  const order = getOrders().find(o => o.orderId === orderId);
+  if (!order) return;
+
+  const htmlContent = buildOrderInvoiceHtml(order);
+  try {
+    const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `NexusStore_Invoice_${order.orderId}.html`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  } catch (e) {}
+
+  showToast(`Invoice #${order.orderId} downloaded!`);
+}
+
+function renderOrderDetailsView(orderId, showTrackingLog = false) {
   const modal = document.getElementById('orders-modal');
+  const titleEl = document.getElementById('orders-modal-title');
   const body = document.getElementById('orders-list-body');
   if (!modal || !body) return;
+
+  const ord = getOrders().find(o => o.orderId === orderId);
+  if (!ord) {
+    openOrders();
+    return;
+  }
+
+  if (titleEl) {
+    titleEl.innerHTML = `<i class="fa-solid fa-file-invoice"></i> Order Details #${ord.orderId}`;
+  }
+
+  const activeIdx = Math.min(ORDER_TIMELINE_STEPS.length - 1, Math.max(0, ord.trackingStep));
+  const awbCode = `NXS-${ord.orderId.replace(/\D/g, '') || '84920'}IN`;
+  const isDelivered = activeIdx === ORDER_TIMELINE_STEPS.length - 1;
+
+  const timelineHtml = ORDER_TIMELINE_STEPS.map((step, idx) => {
+    const cls = idx < activeIdx || (isDelivered && idx === activeIdx)
+      ? 'completed'
+      : idx === activeIdx
+        ? 'active'
+        : '';
+    return `
+      <div class="timeline-step ${cls}" data-step="${step.key}">
+        <div class="timeline-dot">
+          <i class="fa-solid ${cls === 'completed' ? 'fa-check' : step.icon}"></i>
+        </div>
+        <span class="timeline-label">${step.label}</span>
+      </div>
+    `;
+  }).join('');
+
+  const completedCheckpoints = ORDER_TIMELINE_STEPS.slice(0, activeIdx + 1).map((step, idx) => `
+    <div class="tracking-log-row">
+      <span><i class="fa-solid fa-circle-check" style="color: #10b981;"></i> <strong>${step.label}</strong></span>
+      <span>${idx === 0 ? ord.date : (idx === activeIdx && isDelivered ? ord.estimatedDelivery : 'Verified by NexusStore Logistics')}</span>
+    </div>
+  `).reverse().join('');
+
+  body.innerHTML = `
+    <div class="order-details-view" id="order-details-view" data-order-id="${ord.orderId}">
+      <div class="order-details-topbar">
+        <button type="button" class="order-back-btn" data-order-action="back-to-orders">
+          <i class="fa-solid fa-arrow-left"></i> Back to Order History
+        </button>
+        <div class="order-details-actions">
+          <button type="button" class="btn btn-outline btn-sm" id="btn-order-track" data-order-action="track-order" data-order-id="${ord.orderId}">
+            <i class="fa-solid fa-location-crosshairs"></i> Track Order
+          </button>
+          <button type="button" class="btn btn-primary btn-sm" id="btn-order-invoice" data-order-action="download-invoice" data-order-id="${ord.orderId}">
+            <i class="fa-solid fa-file-arrow-down"></i> Download Invoice
+          </button>
+        </div>
+      </div>
+
+      <div class="order-hero-box">
+        <div>
+          <h4>Order #${ord.orderId}</h4>
+          <div class="order-hero-meta">
+            <span><i class="fa-regular fa-calendar"></i> Ordered on <strong>${ord.date}</strong></span>
+            <span><i class="fa-solid fa-truck-fast"></i> ${ord.estimatedDelivery}</span>
+          </div>
+        </div>
+        <span class="order-status-pill ${isDelivered ? 'delivered' : 'active'}">
+          <i class="fa-solid ${isDelivered ? 'fa-check' : 'fa-truck-fast'}"></i> ${ord.status}
+        </span>
+      </div>
+
+      <!-- 6-Step Order Tracking Timeline -->
+      <div class="order-tracking-box ${showTrackingLog ? 'highlighted' : ''}" id="order-tracking-box">
+        <div class="order-tracking-header">
+          <h5><i class="fa-solid fa-route"></i> Order Tracking Timeline</h5>
+          <span class="tracking-awb-tag">AWB: ${awbCode}</span>
+        </div>
+        <div class="order-timeline">
+          ${timelineHtml}
+        </div>
+        <div class="tracking-checkpoints ${showTrackingLog ? '' : 'hidden'}" id="tracking-checkpoints-panel">
+          ${completedCheckpoints}
+        </div>
+      </div>
+
+      <!-- Delivery Address & Payment Method -->
+      <div class="order-info-grid">
+        <div class="order-info-panel">
+          <h5><i class="fa-solid fa-location-dot"></i> Delivery Address</h5>
+          <p><strong>${ord.name}</strong></p>
+          <p>${ord.address}</p>
+          <p class="order-info-sub">Phone: ${ord.phone}</p>
+        </div>
+        <div class="order-info-panel">
+          <h5><i class="fa-solid fa-credit-card"></i> Payment Method</h5>
+          <p><strong>${ord.payMethod}</strong></p>
+          <p class="order-info-sub">${ord.payMethod === 'COD' ? 'Pay upon doorstep delivery' : 'Payment verified & settled'}</p>
+        </div>
+      </div>
+
+      <!-- Ordered Products -->
+      <div class="order-products-panel">
+        <h5><i class="fa-solid fa-bag-shopping"></i> Ordered Products (${ord.items.reduce((a, i) => a + (i.qty || 1), 0)})</h5>
+        ${ord.items.map(it => `
+          <div class="order-detail-item">
+            <div class="order-detail-thumb">
+              <img src="${findProductImageForOrderItem(it)}" alt="${it.name}">
+            </div>
+            <div class="order-detail-meta">
+              <strong>${it.name}</strong>
+              <span>Qty: ${it.qty} • Unit Price: ${formatINR(it.price)}${it.gstRate ? ` • ${it.gstRate}% GST` : ''}</span>
+            </div>
+            <div class="order-detail-price">${formatINR((Number(it.price) || 0) * (Number(it.qty) || 1))}</div>
+          </div>
+        `).join('')}
+      </div>
+
+      <!-- Payment Summary -->
+      <div class="order-payment-summary">
+        <h5>Payment Summary</h5>
+        <div class="order-pay-row"><span>Subtotal:</span><span>${formatINR(ord.subtotal)}</span></div>
+        ${ord.discount > 0 ? `<div class="order-pay-row" style="color: #15803d;"><span>Coupon Discount:</span><span>-${formatINR(ord.discount)}</span></div>` : ''}
+        <div class="order-pay-row"><span>Shipping:</span><span>${ord.shipping === 0 ? 'FREE' : formatINR(ord.shipping)}</span></div>
+        <div class="order-pay-row"><span>Estimated GST:</span><span>${formatINR(ord.gst)}</span></div>
+        <div class="order-pay-total"><span>Total Paid:</span><strong>${formatINR(ord.total)}</strong></div>
+      </div>
+    </div>
+  `;
+
+  modal.classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+}
+
+function openOrders() {
+  const modal = document.getElementById('orders-modal');
+  const titleEl = document.getElementById('orders-modal-title');
+  const body = document.getElementById('orders-list-body');
+  if (!modal || !body) return;
+
+  if (titleEl) {
+    titleEl.innerHTML = '<i class="fa-solid fa-box-archive"></i> My Order History';
+  }
 
   const orders = getOrders();
 
@@ -1576,43 +1865,37 @@ function openOrders() {
     `;
   } else {
     body.innerHTML = `
-      <div style="display: flex; flex-direction: column; gap: 1.25rem;">
-        ${orders.map(ord => `
-          <div style="border: 1px solid #e2e8f0; border-radius: 12px; padding: 1.25rem; background: #ffffff;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; border-bottom: 1px solid #f1f5f9; padding-bottom: 0.5rem;">
-              <div>
-                <strong style="color: #4f46e5; font-size: 1rem;">#${ord.orderId}</strong>
-                <span style="color: #64748b; font-size: 0.82rem; margin-left: 0.5rem;"><i class="fa-regular fa-calendar"></i> ${ord.date}</span>
-              </div>
-              <span style="font-size: 0.75rem; font-weight: 700; padding: 0.2rem 0.65rem; border-radius: 999px; background: ${ord.status === 'Delivered' ? '#dcfce7' : '#e0e7ff'}; color: ${ord.status === 'Delivered' ? '#15803d' : '#4338ca'};">
-                <i class="fa-solid ${ord.status === 'Delivered' ? 'fa-check' : 'fa-truck-fast'}"></i> ${ord.status}
-              </span>
-            </div>
-            
-            <div style="margin-bottom: 0.75rem;">
-              ${ord.items.map(it => `
-                <div style="display: flex; justify-content: space-between; font-size: 0.88rem; padding: 0.25rem 0;">
-                  <span>${it.name} <strong style="color: #64748b;">x${it.qty}</strong></span>
-                  <strong>${formatINR(it.price * it.qty)}</strong>
+      <div class="orders-list-stack">
+        ${orders.map(ord => {
+          const isDelivered = ord.status === 'Delivered';
+          return `
+            <div class="order-summary-card" data-order-action="view-details" data-order-id="${ord.orderId}" role="button" tabindex="0" aria-label="View order #${ord.orderId} details">
+              <div class="order-card-top">
+                <div>
+                  <span class="order-id-badge">#${ord.orderId}</span>
+                  <span class="order-date-text"><i class="fa-regular fa-calendar"></i> ${ord.date}</span>
                 </div>
-              `).join('')}
-            </div>
-
-            ${typeof ord.subtotal === 'number' ? `
-              <div style="font-size: 0.78rem; color: #64748b; background: #f8fafc; border-radius: 8px; padding: 0.5rem 0.7rem; margin-bottom: 0.6rem; display: flex; flex-wrap: wrap; gap: 0.5rem 1rem;">
-                <span>Subtotal: <strong>${formatINR(ord.subtotal)}</strong></span>
-                ${ord.discount > 0 ? `<span>Discount: <strong style="color: #15803d;">-${formatINR(ord.discount)}</strong></span>` : ''}
-                <span>Shipping: <strong>${ord.shipping === 0 ? 'FREE' : formatINR(ord.shipping)}</strong></span>
-                <span>GST: <strong>${formatINR(ord.gst)}</strong></span>
+                <span class="order-status-pill ${isDelivered ? 'delivered' : 'active'}">
+                  <i class="fa-solid ${isDelivered ? 'fa-check' : 'fa-truck-fast'}"></i> ${ord.status}
+                </span>
               </div>
-            ` : ''}
 
-            <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #f1f5f9; padding-top: 0.6rem; font-size: 0.92rem;">
-              <span style="color: #64748b;">Total Paid:</span>
-              <strong style="color: #0f172a; font-size: 1.1rem;">${formatINR(ord.total)}</strong>
+              <div class="order-card-items-preview">
+                ${ord.items.map(it => `
+                  <div class="order-preview-line">
+                    <span>${it.name} <strong style="color: #64748b;">x${it.qty}</strong></span>
+                    <strong>${formatINR(it.price * it.qty)}</strong>
+                  </div>
+                `).join('')}
+              </div>
+
+              <div class="order-card-bottom">
+                <span class="order-card-total-label">Total Paid: <strong>${formatINR(ord.total)}</strong></span>
+                <span class="order-card-cta">View Details &amp; Track <i class="fa-solid fa-chevron-right"></i></span>
+              </div>
             </div>
-          </div>
-        `).join('')}
+          `;
+        }).join('')}
       </div>
     `;
   }
@@ -1638,11 +1921,13 @@ function openSuccessReceipt(order) {
   const nameEl = document.getElementById('order-receipt-name');
   const cityEl = document.getElementById('order-receipt-city');
   const totalEl = document.getElementById('order-receipt-total');
+  const etaEl = document.getElementById('order-receipt-eta');
 
   if (idEl) idEl.textContent = `#${order.orderId}`;
   if (nameEl) nameEl.textContent = order.name;
   if (cityEl) cityEl.textContent = `${order.city}, ${order.state}`;
   if (totalEl) totalEl.textContent = formatINR(order.total);
+  if (etaEl) etaEl.textContent = order.estimatedDelivery || getEstimatedDeliveryWindow();
 
   modal.classList.remove('hidden');
   document.body.style.overflow = 'hidden';
@@ -2285,6 +2570,47 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   const ordersCloseBtn = document.getElementById('orders-close-btn');
   if (ordersCloseBtn) ordersCloseBtn.addEventListener('click', closeOrders);
+
+  const ordersListBody = document.getElementById('orders-list-body');
+  if (ordersListBody) {
+    const handleOrderAction = (target) => {
+      if (!target) return;
+      const action = target.getAttribute('data-order-action');
+      const orderId = target.getAttribute('data-order-id');
+      if (action === 'view-details' && orderId) {
+        renderOrderDetailsView(orderId);
+      } else if (action === 'back-to-orders') {
+        openOrders();
+      } else if (action === 'download-invoice' && orderId) {
+        downloadOrderInvoice(orderId);
+      } else if (action === 'track-order' && orderId) {
+        const panel = document.getElementById('tracking-checkpoints-panel');
+        const box = document.getElementById('order-tracking-box');
+        if (panel && box) {
+          panel.classList.remove('hidden');
+          box.classList.add('highlighted');
+          box.scrollIntoView?.({ behavior: 'smooth', block: 'nearest' });
+        } else {
+          renderOrderDetailsView(orderId, true);
+        }
+        showToast(`Tracking Order #${orderId} live timeline.`);
+      }
+    };
+
+    ordersListBody.addEventListener('click', (e) => {
+      handleOrderAction(e.target.closest('[data-order-action]'));
+    });
+
+    ordersListBody.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        const target = e.target.closest('[data-order-action]');
+        if (target) {
+          e.preventDefault();
+          handleOrderAction(target);
+        }
+      }
+    });
+  }
 
   // Coupon apply & remove buttons
   const btnApplyCoupon = document.getElementById('btn-apply-coupon');
