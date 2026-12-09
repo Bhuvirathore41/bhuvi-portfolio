@@ -1630,6 +1630,21 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  // Hero Featured Promo Card Shop Now / Image trigger
+  const openFeaturedPromo = () => openQuickView('p1');
+  const promoShopNowBtn = document.getElementById('promo-shop-now-btn');
+  const promoImgTrigger = document.getElementById('promo-img-trigger');
+  if (promoShopNowBtn) promoShopNowBtn.addEventListener('click', openFeaturedPromo);
+  if (promoImgTrigger) {
+    promoImgTrigger.addEventListener('click', openFeaturedPromo);
+    promoImgTrigger.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        openFeaturedPromo();
+      }
+    });
+  }
+
   // Proceed to Checkout
   const btnProceedCheckout = document.getElementById('btn-proceed-checkout');
   if (btnProceedCheckout) {
