@@ -159,9 +159,10 @@ button, input, select, textarea {
 .top-bar-flex {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
   flex-wrap: wrap;
   gap: 0.5rem;
+  text-align: center;
 }
 .top-bar-left strong {
   color: #38bdf8;
