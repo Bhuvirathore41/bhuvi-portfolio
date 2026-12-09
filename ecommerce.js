@@ -612,6 +612,7 @@ let minRatingFilter = 0;
 let availabilityFilter = 'all';
 let minDiscountFilter = 0;
 let cardSelectedColors = {};
+let pendingRemoveKey = null;
 let quickViewProduct = null;
 
 // Load persisted state from localStorage
@@ -1000,7 +1001,123 @@ function syncCategoryActiveStates(cat) {
   syncSidebarControls();
 }
 
-// Render Cart Drawer & Calculate Subtotal / Discounts / Tax
+const FREE_SHIPPING_THRESHOLD = 999;
+const STANDARD_SHIPPING_FEE = 99;
+const SHIPPING_GST_RATE = 18;
+
+// Actual Indian GST tax slab rules per product HSN category
+function getProductGstRate(product) {
+  if (!product) return 18;
+  // Gaming consoles (HSN 9504) & monitors > 32" (HSN 8528) attract 28% GST in India;
+  // Smartphones, laptops, headphones, smartwatches, and computer peripherals attract 18% GST.
+  if (product.category === 'gaming') return 28;
+  return 18;
+}
+
+function getEstimatedDeliveryWindow(referenceDate = new Date()) {
+  const minDate = new Date(referenceDate);
+  minDate.setDate(minDate.getDate() + 2);
+  const maxDate = new Date(referenceDate);
+  maxDate.setDate(maxDate.getDate() + 3);
+  const fmt = (d) => d.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' });
+  return `${fmt(minDate)} – ${fmt(maxDate)}`;
+}
+
+// Authoritative shared calculation engine used by both Cart Drawer UI and Order Checkout/Backend
+function calculateOrderTotals(cartItems, couponCode) {
+  if (!Array.isArray(cartItems) || cartItems.length === 0) {
+    return {
+      subtotal: 0,
+      discount: 0,
+      shipping: 0,
+      shippingFree: false,
+      amountToFreeShipping: FREE_SHIPPING_THRESHOLD,
+      freeShippingProgress: 0,
+      gst: 0,
+      gstRatesUsed: [],
+      gstByRate: {},
+      total: 0,
+      markdownSavings: 0,
+      totalSavings: 0
+    };
+  }
+
+  let subtotal = 0;
+  let markdownSavings = 0;
+  const lineEntries = cartItems.map(item => {
+    const prod = PRODUCTS.find(p => p.id === item.id) || PRODUCTS[0];
+    const unitPrice = item.unitPrice || prod.price;
+    const qty = Math.max(1, Number(item.qty) || 1);
+    const lineSubtotal = unitPrice * qty;
+    subtotal += lineSubtotal;
+
+    if (prod.oldPrice && prod.oldPrice > prod.price) {
+      markdownSavings += (prod.oldPrice - prod.price) * qty;
+    }
+
+    return {
+      item,
+      prod,
+      unitPrice,
+      qty,
+      lineSubtotal,
+      gstRate: getProductGstRate(prod)
+    };
+  });
+
+  const discount = couponCode === 'BHUVI10' ? Math.round(subtotal * 0.10) : 0;
+  const afterDiscount = Math.max(0, subtotal - discount);
+
+  const shippingFree = afterDiscount >= FREE_SHIPPING_THRESHOLD;
+  const shipping = shippingFree ? 0 : STANDARD_SHIPPING_FEE;
+  const amountToFreeShipping = Math.max(0, FREE_SHIPPING_THRESHOLD - afterDiscount);
+  const freeShippingProgress = Math.min(100, Math.round((afterDiscount / FREE_SHIPPING_THRESHOLD) * 100));
+
+  // Compute Indian GST per item after proportional trade/coupon discount (CGST/SGST valuation)
+  const gstByRate = {};
+  let rawGst = 0;
+  lineEntries.forEach(entry => {
+    const share = subtotal > 0 ? entry.lineSubtotal / subtotal : 0;
+    const lineDiscount = discount * share;
+    const lineTaxable = Math.max(0, entry.lineSubtotal - lineDiscount);
+    const lineGst = lineTaxable * (entry.gstRate / 100);
+    rawGst += lineGst;
+    gstByRate[entry.gstRate] = (gstByRate[entry.gstRate] || 0) + lineGst;
+  });
+
+  if (shipping > 0) {
+    const shippingGst = shipping * (SHIPPING_GST_RATE / 100);
+    rawGst += shippingGst;
+    gstByRate[SHIPPING_GST_RATE] = (gstByRate[SHIPPING_GST_RATE] || 0) + shippingGst;
+  }
+
+  const roundedGstByRate = {};
+  Object.keys(gstByRate).forEach(rate => {
+    roundedGstByRate[rate] = Math.round(gstByRate[rate]);
+  });
+
+  const gst = Math.round(rawGst);
+  const gstRatesUsed = Object.keys(gstByRate).map(Number).sort((a, b) => a - b);
+  const total = afterDiscount + shipping + gst;
+  const totalSavings = markdownSavings + discount + (shippingFree ? STANDARD_SHIPPING_FEE : 0);
+
+  return {
+    subtotal,
+    discount,
+    shipping,
+    shippingFree,
+    amountToFreeShipping,
+    freeShippingProgress,
+    gst,
+    gstRatesUsed,
+    gstByRate: roundedGstByRate,
+    total,
+    markdownSavings,
+    totalSavings
+  };
+}
+
+// Render Cart Drawer & Calculate Subtotal / Discounts / Shipping / GST
 function renderCart() {
   const drawerBody = document.getElementById('cart-drawer-body');
   const cartCountBadges = [
@@ -1011,20 +1128,48 @@ function renderCart() {
   const summaryDiscount = document.getElementById('summary-discount');
   const discountLine = document.getElementById('discount-line');
   const summaryShipping = document.getElementById('summary-shipping');
+  const summaryTaxLabel = document.getElementById('summary-tax-label');
   const summaryTax = document.getElementById('summary-tax');
   const summaryTotal = document.getElementById('summary-total');
   const couponAppliedTag = document.getElementById('coupon-applied-tag');
   const checkoutDisplay = document.getElementById('checkout-amount-display');
+  const shippingProgressText = document.getElementById('shipping-progress-text');
+  const shippingProgressFill = document.getElementById('shipping-progress-fill');
+  const deliveryBar = document.getElementById('cart-delivery-bar');
+  const deliveryDateEl = document.getElementById('cart-delivery-date');
+  const savingsBanner = document.getElementById('cart-savings-banner');
+  const savingsText = document.getElementById('cart-savings-text');
 
   // Total quantity count
   const totalQty = cart.reduce((acc, item) => acc + item.qty, 0);
   cartCountBadges.forEach(badge => {
-    if (badge) badge.textContent = totalQty;
+    if (badge) badge.textContent = badge.id === 'drawer-item-count' ? `${totalQty} item${totalQty === 1 ? '' : 's'}` : totalQty;
   });
+
+  const totals = calculateOrderTotals(cart, appliedCoupon);
+
+  // Free shipping progress indicator
+  if (shippingProgressText && shippingProgressFill) {
+    shippingProgressFill.style.width = `${totals.freeShippingProgress}%`;
+    if (cart.length === 0) {
+      shippingProgressText.classList.remove('unlocked');
+      shippingProgressFill.classList.remove('unlocked');
+      shippingProgressText.innerHTML = `<i class="fa-solid fa-truck-fast"></i> Add ${formatINR(FREE_SHIPPING_THRESHOLD)} for FREE Express Shipping`;
+    } else if (totals.shippingFree) {
+      shippingProgressText.classList.add('unlocked');
+      shippingProgressFill.classList.add('unlocked');
+      shippingProgressText.innerHTML = `<i class="fa-solid fa-circle-check"></i> Unlocked FREE Express Shipping (Orders ₹${FREE_SHIPPING_THRESHOLD}+)!`;
+    } else {
+      shippingProgressText.classList.remove('unlocked');
+      shippingProgressFill.classList.remove('unlocked');
+      shippingProgressText.innerHTML = `<i class="fa-solid fa-truck-fast"></i> Add <strong>${formatINR(totals.amountToFreeShipping)}</strong> more for FREE Express Shipping`;
+    }
+  }
 
   if (!drawerBody) return;
 
   if (cart.length === 0) {
+    pendingRemoveKey = null;
     drawerBody.innerHTML = `
       <div class="empty-cart-state">
         <i class="fa-solid fa-cart-arrow-down"></i>
@@ -1038,23 +1183,25 @@ function renderCart() {
 
     if (summarySubtotal) summarySubtotal.textContent = '₹0';
     if (discountLine) discountLine.style.display = 'none';
+    if (summaryShipping) summaryShipping.textContent = '₹0';
+    if (summaryTaxLabel) summaryTaxLabel.textContent = 'Estimated GST:';
     if (summaryTax) summaryTax.textContent = '₹0';
     if (summaryTotal) summaryTotal.textContent = '₹0';
     if (checkoutDisplay) checkoutDisplay.textContent = '₹0';
+    if (deliveryBar) deliveryBar.classList.add('hidden');
+    if (savingsBanner) savingsBanner.classList.add('hidden');
     return;
   }
 
-  // Calculate numbers
-  let subtotal = 0;
   drawerBody.innerHTML = cart.map(item => {
     const prod = PRODUCTS.find(p => p.id === item.id) || PRODUCTS[0];
     const itemPrice = item.unitPrice || prod.price;
     const itemTotal = itemPrice * item.qty;
-    subtotal += itemTotal;
     const itemKey = item.cartKey || item.id;
+    const gstRate = getProductGstRate(prod);
     const variantTag = [item.storage, item.color].filter(Boolean).join(' • ');
-
     const itemImg = (item.color && prod.colorImages && prod.colorImages[item.color]) || prod.image;
+    const isConfirming = pendingRemoveKey === itemKey;
 
     return `
       <div class="cart-item" data-key="${itemKey}">
@@ -1065,41 +1212,68 @@ function renderCart() {
         <div class="cart-item-details">
           <h4>${prod.name}</h4>
           ${variantTag ? `<div style="font-size: 0.76rem; color: #64748b; margin-bottom: 0.25rem;"><i class="fa-solid fa-tag" style="font-size: 0.68rem; color: #4f46e5;"></i> ${variantTag}</div>` : ''}
-          <div class="cart-item-price">${formatINR(itemPrice)}</div>
-          <div class="cart-qty-controls">
-            <button class="btn-qty" data-action="qty-decrease" data-key="${itemKey}">-</button>
-            <span class="qty-num">${item.qty}</span>
-            <button class="btn-qty" data-action="qty-increase" data-key="${itemKey}">+</button>
+          <div class="cart-item-price-row">
+            <span class="cart-item-price">${formatINR(itemPrice)}</span>
+            ${item.qty > 1 ? `<span class="cart-item-line-total">(${formatINR(itemTotal)})</span>` : ''}
+            <span class="cart-item-tax-tag">${gstRate}% GST</span>
           </div>
+          <div class="cart-qty-controls">
+            <button type="button" class="btn-qty" data-action="qty-decrease" data-key="${itemKey}" aria-label="Decrease quantity of ${prod.name}">-</button>
+            <span class="qty-num">${item.qty}</span>
+            <button type="button" class="btn-qty" data-action="qty-increase" data-key="${itemKey}" aria-label="Increase quantity of ${prod.name}">+</button>
+          </div>
+          ${isConfirming ? `
+            <div class="cart-item-confirm">
+              <span>Remove item?</span>
+              <div class="cart-confirm-btns">
+                <button type="button" class="btn-confirm-remove" data-action="confirm-remove" data-key="${itemKey}">Yes, Remove</button>
+                <button type="button" class="btn-cancel-remove" data-action="cancel-remove" data-key="${itemKey}">Keep</button>
+              </div>
+            </div>
+          ` : ''}
         </div>
-        <button class="btn-remove-item" data-action="remove-item" data-key="${itemKey}" title="Remove item">
+        <button type="button" class="btn-remove-item" data-action="request-remove" data-key="${itemKey}" title="Remove item" aria-label="Remove ${prod.name}">
           <i class="fa-regular fa-trash-can"></i>
         </button>
       </div>
     `;
   }).join('');
 
-  // Discount calculation
-  let discount = 0;
-  if (appliedCoupon === 'BHUVI10') {
-    discount = Math.round(subtotal * 0.10);
+  // Coupon display
+  if (totals.discount > 0 && appliedCoupon === 'BHUVI10') {
     if (discountLine) discountLine.style.display = 'flex';
-    if (summaryDiscount) summaryDiscount.textContent = `-${formatINR(discount)}`;
+    if (summaryDiscount) summaryDiscount.textContent = `-${formatINR(totals.discount)}`;
     if (couponAppliedTag) couponAppliedTag.classList.remove('hidden');
   } else {
     if (discountLine) discountLine.style.display = 'none';
     if (couponAppliedTag) couponAppliedTag.classList.add('hidden');
   }
 
-  const taxableAmount = Math.max(0, subtotal - discount);
-  const gst = Math.round(taxableAmount * 0.18);
-  const grandTotal = taxableAmount + gst;
+  // Delivery ETA & Total Savings Summary
+  if (deliveryBar && deliveryDateEl) {
+    deliveryDateEl.textContent = getEstimatedDeliveryWindow();
+    deliveryBar.classList.remove('hidden');
+  }
 
-  if (summarySubtotal) summarySubtotal.textContent = formatINR(subtotal);
-  if (summaryShipping) summaryShipping.textContent = 'FREE';
-  if (summaryTax) summaryTax.textContent = formatINR(gst);
-  if (summaryTotal) summaryTotal.textContent = formatINR(grandTotal);
-  if (checkoutDisplay) checkoutDisplay.textContent = formatINR(grandTotal);
+  if (savingsBanner && savingsText) {
+    if (totals.totalSavings > 0) {
+      savingsText.textContent = `You save ${formatINR(totals.totalSavings)} on this order!`;
+      savingsBanner.classList.remove('hidden');
+    } else {
+      savingsBanner.classList.add('hidden');
+    }
+  }
+
+  const gstSlabText = totals.gstRatesUsed.length > 0
+    ? `Estimated GST (${totals.gstRatesUsed.map(r => r + '%').join(' & ')}):`
+    : 'Estimated GST:';
+
+  if (summarySubtotal) summarySubtotal.textContent = formatINR(totals.subtotal);
+  if (summaryShipping) summaryShipping.textContent = totals.shippingFree ? 'FREE' : formatINR(totals.shipping);
+  if (summaryTaxLabel) summaryTaxLabel.textContent = gstSlabText;
+  if (summaryTax) summaryTax.textContent = formatINR(totals.gst);
+  if (summaryTotal) summaryTotal.textContent = formatINR(totals.total);
+  if (checkoutDisplay) checkoutDisplay.textContent = formatINR(totals.total);
 }
 
 // Update Wishlist Badge
@@ -1424,6 +1598,15 @@ function openOrders() {
               `).join('')}
             </div>
 
+            ${typeof ord.subtotal === 'number' ? `
+              <div style="font-size: 0.78rem; color: #64748b; background: #f8fafc; border-radius: 8px; padding: 0.5rem 0.7rem; margin-bottom: 0.6rem; display: flex; flex-wrap: wrap; gap: 0.5rem 1rem;">
+                <span>Subtotal: <strong>${formatINR(ord.subtotal)}</strong></span>
+                ${ord.discount > 0 ? `<span>Discount: <strong style="color: #15803d;">-${formatINR(ord.discount)}</strong></span>` : ''}
+                <span>Shipping: <strong>${ord.shipping === 0 ? 'FREE' : formatINR(ord.shipping)}</strong></span>
+                <span>GST: <strong>${formatINR(ord.gst)}</strong></span>
+              </div>
+            ` : ''}
+
             <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #f1f5f9; padding-top: 0.6rem; font-size: 0.92rem;">
               <span style="color: #64748b;">Total Paid:</span>
               <strong style="color: #0f172a; font-size: 1.1rem;">${formatINR(ord.total)}</strong>
@@ -1529,6 +1712,7 @@ function buyProductNow(productId, variantOpts = null) {
 
 // Remove from cart by cartKey or id
 function removeFromCart(cartKey) {
+  pendingRemoveKey = null;
   cart = cart.filter(item => (item.cartKey || item.id) !== cartKey);
   saveCart();
   renderCart();
@@ -1536,19 +1720,22 @@ function removeFromCart(cartKey) {
   showToast('Item removed from cart.');
 }
 
-// Modify cart quantity by cartKey
+// Modify cart quantity by cartKey (asks inline confirmation before removing on 0 qty)
 function updateCartQty(cartKey, delta) {
   const item = cart.find(i => (i.cartKey || i.id) === cartKey);
   if (!item) return;
 
-  item.qty += delta;
-  if (item.qty <= 0) {
-    removeFromCart(cartKey);
-  } else {
-    saveCart();
+  if (item.qty + delta <= 0) {
+    pendingRemoveKey = cartKey;
     renderCart();
-    renderProducts();
+    return;
   }
+
+  pendingRemoveKey = null;
+  item.qty += delta;
+  saveCart();
+  renderCart();
+  renderProducts();
 }
 
 // Toggle Wishlist
@@ -1954,13 +2141,21 @@ document.addEventListener('DOMContentLoaded', () => {
     btnCartToggle.addEventListener('click', openCart);
   }
 
-  // Cart drawer close
+  // Cart drawer close & Continue Shopping
   const cartCloseBtn = document.getElementById('cart-close-btn');
   const cartOverlay = document.getElementById('cart-drawer-overlay');
+  const btnCartContinue = document.getElementById('btn-cart-continue-shopping');
   if (cartCloseBtn) cartCloseBtn.addEventListener('click', closeCart);
   if (cartOverlay) cartOverlay.addEventListener('click', closeCart);
+  if (btnCartContinue) {
+    btnCartContinue.addEventListener('click', () => {
+      closeCart();
+      const prodSec = document.getElementById('product-section');
+      if (prodSec) prodSec.scrollIntoView({ behavior: 'smooth' });
+    });
+  }
 
-  // Cart actions delegation (qty +/-, remove)
+  // Cart actions delegation (qty +/-, remove with inline confirmation)
   const cartDrawerBody = document.getElementById('cart-drawer-body');
   if (cartDrawerBody) {
     cartDrawerBody.addEventListener('click', (e) => {
@@ -1974,8 +2169,14 @@ document.addEventListener('DOMContentLoaded', () => {
         updateCartQty(key, 1);
       } else if (action === 'qty-decrease') {
         updateCartQty(key, -1);
-      } else if (action === 'remove-item') {
+      } else if (action === 'request-remove' || action === 'remove-item') {
+        pendingRemoveKey = key;
+        renderCart();
+      } else if (action === 'confirm-remove') {
         removeFromCart(key);
+      } else if (action === 'cancel-remove') {
+        pendingRemoveKey = null;
+        renderCart();
       }
     });
   }
@@ -2174,32 +2375,34 @@ document.addEventListener('DOMContentLoaded', () => {
       const pin = document.getElementById('ship-pin').value;
       const payMethod = document.querySelector('input[name="pay-method"]:checked')?.value || 'Instant UPI';
 
-      // Calculate total
-      let subtotal = 0;
+      // Calculate order totals using the unified GST & shipping engine
+      const totals = calculateOrderTotals(cart, appliedCoupon);
       const orderItems = cart.map(item => {
         const prod = PRODUCTS.find(p => p.id === item.id);
         const itemPrice = item.unitPrice || (prod ? prod.price : 0);
-        const itemTotal = itemPrice * item.qty;
-        subtotal += itemTotal;
         const variantTag = [item.storage, item.color].filter(Boolean).join(' • ');
         return {
           id: item.id,
           name: prod ? (prod.name + (variantTag ? ` (${variantTag})` : '')) : 'Tech Item',
           qty: item.qty,
-          price: itemPrice
+          price: itemPrice,
+          gstRate: getProductGstRate(prod)
         };
       });
-
-      let discount = appliedCoupon === 'BHUVI10' ? Math.round(subtotal * 0.10) : 0;
-      let gst = Math.round((subtotal - discount) * 0.18);
-      let grandTotal = (subtotal - discount) + gst;
 
       const randomOrderId = 'ORD-' + Math.floor(10000 + Math.random() * 90000);
       const newOrder = {
         orderId: randomOrderId,
         date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+        estimatedDelivery: getEstimatedDeliveryWindow(),
         items: orderItems,
-        total: grandTotal,
+        subtotal: totals.subtotal,
+        discount: totals.discount,
+        shipping: totals.shipping,
+        gst: totals.gst,
+        gstByRate: totals.gstByRate,
+        savings: totals.totalSavings,
+        total: totals.total,
         status: 'Processing (Shipment Scheduled)',
         name: name,
         city: city,

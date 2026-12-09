@@ -17,8 +17,8 @@
   <!-- Font Awesome Icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
 
-  <!-- Stylesheet (v3.2 cache-bust) -->
-  <link rel="stylesheet" href="ecommerce.css?v=3.2">
+  <!-- Stylesheet (v3.3 cache-bust) -->
+  <link rel="stylesheet" href="ecommerce.css?v=3.3">
 </head>
 <body>
 
@@ -592,6 +592,16 @@
       <button class="cart-close-btn" id="cart-close-btn">&times;</button>
     </div>
 
+    <!-- Free Shipping Progress Indicator -->
+    <div class="cart-shipping-progress" id="cart-shipping-progress">
+      <div class="shipping-progress-text" id="shipping-progress-text">
+        <i class="fa-solid fa-truck-fast"></i> Free Express Shipping on orders ₹999+
+      </div>
+      <div class="shipping-progress-track">
+        <div class="shipping-progress-fill" id="shipping-progress-fill" style="width: 0%;"></div>
+      </div>
+    </div>
+
     <!-- Cart Items List -->
     <div class="cart-drawer-body" id="cart-drawer-body">
       <!-- Rendered dynamically -->
@@ -599,6 +609,18 @@
 
     <!-- Cart Footer & Checkout Summary -->
     <div class="cart-drawer-footer" id="cart-drawer-footer">
+      <!-- Estimated Delivery Date -->
+      <div class="cart-delivery-bar hidden" id="cart-delivery-bar">
+        <i class="fa-regular fa-calendar-check"></i>
+        <span>Estimated Delivery: <strong id="cart-delivery-date">--</strong></span>
+      </div>
+
+      <!-- Savings Summary -->
+      <div class="cart-savings-banner hidden" id="cart-savings-banner">
+        <i class="fa-solid fa-piggy-bank"></i>
+        <span id="cart-savings-text">You save ₹0 on this order</span>
+      </div>
+
       <!-- Promo Coupon Box -->
       <div class="coupon-box">
         <input type="text" id="coupon-input" placeholder="Promo Code (Try BHUVI10)">
@@ -624,7 +646,7 @@
           <span id="summary-shipping">FREE</span>
         </div>
         <div class="summary-line">
-          <span>Estimated GST (18%):</span>
+          <span id="summary-tax-label">Estimated GST:</span>
           <span id="summary-tax">₹0</span>
         </div>
         <div class="summary-total-line">
@@ -633,9 +655,14 @@
         </div>
       </div>
 
-      <button class="btn btn-primary btn-block checkout-btn" id="btn-proceed-checkout">
-        <i class="fa-solid fa-lock"></i> Proceed to Checkout
-      </button>
+      <div class="cart-footer-actions">
+        <button class="btn btn-primary btn-block checkout-btn" id="btn-proceed-checkout">
+          <i class="fa-solid fa-lock"></i> Proceed to Checkout
+        </button>
+        <button type="button" class="btn btn-outline btn-block cart-continue-btn" id="btn-cart-continue-shopping">
+          <i class="fa-solid fa-arrow-left"></i> Continue Shopping
+        </button>
+      </div>
     </div>
   </aside>
 
@@ -922,7 +949,7 @@
     </div>
   </footer>
 
-  <!-- Main JavaScript File (v3.2 cache-bust) -->
-  <script src="ecommerce.js?v=3.2"></script>
+  <!-- Main JavaScript File (v3.3 cache-bust) -->
+  <script src="ecommerce.js?v=3.3"></script>
 </body>
 </html>
