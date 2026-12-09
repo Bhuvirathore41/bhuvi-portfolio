@@ -17,8 +17,8 @@
   <!-- Font Awesome Icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
 
-  <!-- Stylesheet (v3.4 cache-bust) -->
-  <link rel="stylesheet" href="ecommerce.css?v=3.4">
+  <!-- Stylesheet (v3.5 cache-bust) -->
+  <link rel="stylesheet" href="ecommerce.css?v=3.5">
 </head>
 <body>
 
@@ -126,39 +126,89 @@
         <input type="text" id="drawer-search-input" placeholder="Search products...">
       </div>
 
-      <div class="menu-section-label">Browse Categories</div>
-      <nav class="category-container menu-category-list" aria-label="Product Categories">
-        <button type="button" class="cat-pill active" data-cat="all">
-          <span class="cat-pill-left"><i class="fa-solid fa-border-all"></i> All Products</span>
-          <span class="cat-count">19</span>
+      <!-- Collapsible Section 1: Shopping (Expanded by default) -->
+      <div class="menu-accordion-group open" data-section="shopping">
+        <button type="button" class="menu-accordion-trigger" aria-expanded="true">
+          <span><i class="fa-solid fa-bag-shopping"></i> Shopping</span>
+          <i class="fa-solid fa-chevron-down menu-chevron"></i>
         </button>
-        <button type="button" class="cat-pill" data-cat="laptops">
-          <span class="cat-pill-left"><i class="fa-solid fa-laptop"></i> Laptops</span>
-          <span class="cat-count">1</span>
-        </button>
-        <button type="button" class="cat-pill" data-cat="phones">
-          <span class="cat-pill-left"><i class="fa-solid fa-mobile-screen"></i> Smartphones</span>
-          <span class="cat-count">12</span>
-        </button>
-        <button type="button" class="cat-pill" data-cat="audio">
-          <span class="cat-pill-left"><i class="fa-solid fa-headphones"></i> Audio &amp; Sound</span>
-          <span class="cat-count">1</span>
-        </button>
-        <button type="button" class="cat-pill" data-cat="gaming">
-          <span class="cat-pill-left"><i class="fa-solid fa-gamepad"></i> Gaming</span>
-          <span class="cat-count">2</span>
-        </button>
-        <button type="button" class="cat-pill" data-cat="accessories">
-          <span class="cat-pill-left"><i class="fa-solid fa-keyboard"></i> Accessories</span>
-          <span class="cat-count">3</span>
-        </button>
-      </nav>
+        <div class="menu-accordion-panel">
+          <nav class="category-container menu-category-list" aria-label="Shopping Categories">
+            <button type="button" class="cat-pill active" data-cat="all">
+              <span class="cat-pill-left"><i class="fa-solid fa-border-all"></i> All Products</span>
+              <span class="cat-count">19</span>
+            </button>
+            <button type="button" class="cat-pill" data-cat="laptops">
+              <span class="cat-pill-left"><i class="fa-solid fa-laptop"></i> Laptops</span>
+              <span class="cat-count">1</span>
+            </button>
+            <button type="button" class="cat-pill" data-cat="phones">
+              <span class="cat-pill-left"><i class="fa-solid fa-mobile-screen"></i> Smartphones</span>
+              <span class="cat-count">12</span>
+            </button>
+            <button type="button" class="cat-pill" data-cat="tablets">
+              <span class="cat-pill-left"><i class="fa-solid fa-tablet-screen-button"></i> Tablets</span>
+              <span class="cat-count">Soon</span>
+            </button>
+            <button type="button" class="cat-pill" data-cat="audio">
+              <span class="cat-pill-left"><i class="fa-solid fa-headphones"></i> Audio &amp; Sound</span>
+              <span class="cat-count">1</span>
+            </button>
+            <button type="button" class="cat-pill" data-cat="gaming">
+              <span class="cat-pill-left"><i class="fa-solid fa-gamepad"></i> Gaming</span>
+              <span class="cat-count">2</span>
+            </button>
+            <button type="button" class="cat-pill" data-cat="accessories">
+              <span class="cat-pill-left"><i class="fa-solid fa-keyboard"></i> Accessories</span>
+              <span class="cat-count">3</span>
+            </button>
+          </nav>
+        </div>
+      </div>
 
-      <div class="menu-section-label" style="margin-top: 1.5rem;">Quick Actions</div>
-      <div class="menu-quick-links">
-        <button type="button" class="menu-action-link" id="drawer-orders-btn">
-          <i class="fa-solid fa-box-open"></i> My Orders
+      <!-- Collapsible Section 2: My Account -->
+      <div class="menu-accordion-group" data-section="account">
+        <button type="button" class="menu-accordion-trigger" aria-expanded="false">
+          <span><i class="fa-regular fa-user"></i> My Account</span>
+          <i class="fa-solid fa-chevron-down menu-chevron"></i>
         </button>
+        <div class="menu-accordion-panel hidden">
+          <div class="menu-quick-links">
+            <button type="button" class="menu-action-link" data-drawer-action="profile">
+              <i class="fa-regular fa-id-badge"></i> My Profile
+            </button>
+            <button type="button" class="menu-action-link" id="drawer-orders-btn" data-drawer-action="orders">
+              <i class="fa-solid fa-box-open"></i> My Orders
+            </button>
+            <button type="button" class="menu-action-link" data-drawer-action="wishlist">
+              <i class="fa-regular fa-heart"></i> Wishlist
+            </button>
+            <button type="button" class="menu-action-link" data-drawer-action="addresses">
+              <i class="fa-solid fa-location-dot"></i> Saved Addresses
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Collapsible Section 3: Support -->
+      <div class="menu-accordion-group" data-section="support">
+        <button type="button" class="menu-accordion-trigger" aria-expanded="false">
+          <span><i class="fa-solid fa-headset"></i> Support</span>
+          <i class="fa-solid fa-chevron-down menu-chevron"></i>
+        </button>
+        <div class="menu-accordion-panel hidden">
+          <div class="menu-quick-links">
+            <button type="button" class="menu-action-link" data-drawer-action="contact">
+              <i class="fa-solid fa-envelope"></i> Contact Us
+            </button>
+            <button type="button" class="menu-action-link" data-drawer-action="help">
+              <i class="fa-solid fa-circle-question"></i> Help Center
+            </button>
+            <button type="button" class="menu-action-link" data-drawer-action="return-policy">
+              <i class="fa-solid fa-rotate-left"></i> Return Policy
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   </aside>
@@ -949,7 +999,7 @@
     </div>
   </footer>
 
-  <!-- Main JavaScript File (v3.4 cache-bust) -->
-  <script src="ecommerce.js?v=3.4"></script>
+  <!-- Main JavaScript File (v3.5 cache-bust) -->
+  <script src="ecommerce.js?v=3.5"></script>
 </body>
 </html>

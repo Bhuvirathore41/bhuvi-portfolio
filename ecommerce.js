@@ -771,13 +771,14 @@ function renderProducts() {
   renderActiveFilterChips();
 
   if (list.length === 0) {
+    const isTabletsEmpty = currentCategory === 'tablets' && !searchQuery.trim();
     grid.innerHTML = `
       <div style="grid-column: 1 / -1; text-align: center; padding: 4rem 1rem;">
-        <i class="fa-solid fa-box-open" style="font-size: 3.5rem; color: #94a3b8; margin-bottom: 1rem;"></i>
-        <h3>No matching products found</h3>
-        <p style="color: #64748b; margin-top: 0.5rem;">Try adjusting your filters or search terms to see more gear.</p>
+        <i class="fa-solid ${isTabletsEmpty ? 'fa-tablet-screen-button' : 'fa-box-open'}" style="font-size: 3.5rem; color: #94a3b8; margin-bottom: 1rem;"></i>
+        <h3>${isTabletsEmpty ? 'Tablets Collection Launching Soon' : 'No matching products found'}</h3>
+        <p style="color: #64748b; margin-top: 0.5rem;">${isTabletsEmpty ? 'New iPad Pro &amp; flagship tablets are arriving soon. Browse all products meanwhile.' : 'Try adjusting your filters or search terms to see more gear.'}</p>
         <button class="btn btn-primary btn-sm" style="margin-top: 1.25rem;" onclick="resetFilters()">
-          <i class="fa-solid fa-rotate-left"></i> Reset All Filters
+          <i class="fa-solid fa-rotate-left"></i> ${isTabletsEmpty ? 'Show All Products' : 'Reset All Filters'}
         </button>
       </div>
     `;
@@ -2197,7 +2198,6 @@ document.addEventListener('DOMContentLoaded', () => {
   const menuOverlay = document.getElementById('menu-drawer-overlay');
   const menuCloseBtn = document.getElementById('menu-close-btn');
   const drawerSearchInput = document.getElementById('drawer-search-input');
-  const drawerOrdersBtn = document.getElementById('drawer-orders-btn');
 
   function openMenuDrawer() {
     if (menuDrawer && menuOverlay) {
@@ -2241,10 +2241,44 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  if (drawerOrdersBtn) {
-    drawerOrdersBtn.addEventListener('click', () => {
+  // Sidebar collapsible accordion toggles & My Account / Support actions
+  if (menuDrawer) {
+    menuDrawer.addEventListener('click', (e) => {
+      const trigger = e.target.closest('.menu-accordion-trigger');
+      if (trigger) {
+        const group = trigger.closest('.menu-accordion-group');
+        const panel = group?.querySelector('.menu-accordion-panel');
+        if (group && panel) {
+          const isOpen = group.classList.toggle('open');
+          panel.classList.toggle('hidden', !isOpen);
+          trigger.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        }
+        return;
+      }
+
+      const drawerBtn = e.target.closest('[data-drawer-action]');
+      if (!drawerBtn) return;
+
+      const action = drawerBtn.getAttribute('data-drawer-action');
       closeMenuDrawer();
-      openOrders();
+
+      if (action === 'orders') {
+        openOrders();
+      } else if (action === 'wishlist') {
+        openWishlistModalView();
+      } else if (action === 'profile') {
+        openStoreInfoModal('profile');
+      } else if (action === 'addresses') {
+        openStoreInfoModal('addresses');
+      } else if (action === 'contact') {
+        const contactEl = document.getElementById('footer-contact');
+        if (contactEl) contactEl.scrollIntoView({ behavior: 'smooth' });
+        else openStoreInfoModal('contact');
+      } else if (action === 'help') {
+        openStoreInfoModal('faqs');
+      } else if (action === 'return-policy') {
+        openStoreInfoModal('refund');
+      }
     });
   }
 
@@ -2772,13 +2806,25 @@ document.addEventListener('DOMContentLoaded', () => {
   const storeInfoCloseBtn = document.getElementById('store-info-close-btn');
 
   const STORE_INFO_CONTENT = {
+    profile: {
+      title: '<i class="fa-regular fa-id-badge"></i> My Profile',
+      html: '<h4>Bhuvi Rathore</h4><p><strong>Email:</strong> rathorebhuvi52@gmail.com<br><strong>Phone:</strong> +91 7999510832<br><strong>Membership:</strong> NexusStore Insider (Promo Code: <strong>BHUVI10</strong>)</p><h4>Quick Shortcuts</h4><p>Use the top bar or sidebar to view your order history, tracking timelines, and saved wishlist items.</p>'
+    },
+    addresses: {
+      title: '<i class="fa-solid fa-location-dot"></i> Saved Addresses',
+      html: '<h4>Default Delivery Address</h4><p><strong>Bhuvi Rathore</strong><br>City Center, Near MPCT Campus<br>Gwalior, Madhya Pradesh - 474001<br>Phone: +91 7999510832</p><p style="color:#64748b;font-size:0.85rem;">You can review or edit shipping details directly during Checkout.</p>'
+    },
+    contact: {
+      title: '<i class="fa-solid fa-envelope"></i> Contact Support',
+      html: '<h4>NexusStore Help Desk</h4><p><strong>Email:</strong> rathorebhuvi52@gmail.com<br><strong>Phone:</strong> +91 7999510832<br><strong>Hours:</strong> Mon – Sat, 9:00 AM – 8:00 PM IST</p>'
+    },
     about: {
       title: '<i class="fa-solid fa-bag-shopping"></i> About NexusStore',
       html: '<h4>Modern Curated Tech Storefront</h4><p>NexusStore offers verified smartphones, laptops, audio gear, gaming consoles, and productivity accessories with transparent India MRP pricing, variant customization, and instant simulated checkout.</p><h4>Why Shop With Us</h4><p>Built by Bhuvi Rathore as a full-stack e-commerce platform with live search, wishlist persistence, promo code support (<strong>BHUVI10</strong>), and responsive multi-device design.</p>'
     },
     faqs: {
-      title: '<i class="fa-solid fa-circle-question"></i> Frequently Asked Questions',
-      html: '<h4>How do I apply promo code BHUVI10?</h4><p>Open your Shopping Cart drawer and enter <strong>BHUVI10</strong> in the promo code field for an instant 10% discount.</p><h4>Can I change storage capacity or color finish?</h4><p>Yes! Click the eye icon or any product card image to open Quick View and customize capacity and color before adding to cart.</p>'
+      title: '<i class="fa-solid fa-circle-question"></i> Help Center &amp; FAQs',
+      html: '<h4>How do I apply promo code BHUVI10?</h4><p>Open your Shopping Cart drawer and enter <strong>BHUVI10</strong> in the promo code field for an instant 10% discount.</p><h4>Can I change storage capacity or color finish?</h4><p>Yes! Click the eye icon or any product card image to open Quick View and customize capacity and color before adding to cart.</p><h4>How do I track an order?</h4><p>Open My Orders and click any order card to inspect the 6-step tracking timeline, AWB number, and downloadable GST invoice.</p>'
     },
     shipping: {
       title: '<i class="fa-solid fa-truck-fast"></i> Shipping Information',
@@ -2794,7 +2840,7 @@ document.addEventListener('DOMContentLoaded', () => {
     },
     terms: {
       title: '<i class="fa-solid fa-file-contract"></i> Terms &amp; Conditions',
-      html: '<h4>Order &amp; Pricing Terms</h4><p>All listed prices are in Indian Rupees (INR). Promotional coupon discounts apply before applicable 18% GST calculations at simulated checkout.</p>'
+      html: '<h4>Order &amp; Pricing Terms</h4><p>All listed prices are in Indian Rupees (INR). Promotional coupon discounts apply before applicable Indian GST (18% / 28%) calculations at checkout.</p>'
     }
   };
 
@@ -2805,6 +2851,46 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
+  function openStoreInfoModal(key) {
+    const data = STORE_INFO_CONTENT[key];
+    if (!data || !storeInfoModal || !storeInfoTitle || !storeInfoBody) return;
+    storeInfoTitle.innerHTML = data.title;
+    storeInfoBody.innerHTML = data.html;
+    storeInfoModal.classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function openWishlistModalView() {
+    if (!storeInfoModal || !storeInfoTitle || !storeInfoBody) return;
+    storeInfoTitle.innerHTML = `<i class="fa-regular fa-heart"></i> Saved Wishlist (${wishlist.size})`;
+    const items = Array.from(wishlist).map(id => PRODUCTS.find(p => p.id === id)).filter(Boolean);
+    if (items.length === 0) {
+      storeInfoBody.innerHTML = '<h4>Your wishlist is empty</h4><p>Tap the heart icon on any product card to save items for later.</p>';
+    } else {
+      storeInfoBody.innerHTML = items.map(p => `
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:0.75rem;padding:0.65rem 0;border-bottom:1px solid #e2e8f0;">
+          <div style="display:flex;align-items:center;gap:0.7rem;min-width:0;">
+            <img src="${p.image}" alt="${p.name}" style="width:42px;height:42px;object-fit:contain;border:1px solid #e2e8f0;border-radius:8px;padding:3px;">
+            <div style="min-width:0;">
+              <strong style="display:block;font-size:0.9rem;color:#0f172a;">${p.name}</strong>
+              <span style="font-size:0.8rem;color:#4f46e5;font-weight:700;">${formatINR(p.price)}</span>
+            </div>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm js-wishlist-qv" data-id="${p.id}">View</button>
+        </div>
+      `).join('');
+      storeInfoBody.querySelectorAll('.js-wishlist-qv').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-id');
+          closeStoreInfo();
+          openQuickView(id);
+        });
+      });
+    }
+    storeInfoModal.classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+  }
+
   if (storeInfoCloseBtn) {
     storeInfoCloseBtn.addEventListener('click', closeStoreInfo);
   }
@@ -2812,13 +2898,7 @@ document.addEventListener('DOMContentLoaded', () => {
   document.querySelectorAll('.js-footer-info').forEach(link => {
     link.addEventListener('click', (e) => {
       e.preventDefault();
-      const key = link.getAttribute('data-info');
-      const data = STORE_INFO_CONTENT[key];
-      if (!data || !storeInfoModal || !storeInfoTitle || !storeInfoBody) return;
-      storeInfoTitle.innerHTML = data.title;
-      storeInfoBody.innerHTML = data.html;
-      storeInfoModal.classList.remove('hidden');
-      document.body.style.overflow = 'hidden';
+      openStoreInfoModal(link.getAttribute('data-info'));
     });
   });
 
