@@ -662,36 +662,41 @@ function formatINR(amount) {
 // 3. UI RENDERING FUNCTIONS
 // ==========================================
 
+// Shared product search matcher (used by catalog & live search suggestions)
+function matchesSearchProduct(p, rawQuery) {
+  const q = rawQuery.toLowerCase().trim();
+  if (!q) return true;
+
+  const cleanQ = q.replace(/[^a-z0-9]/g, '');
+  const cleanName = p.name.toLowerCase().replace(/[^a-z0-9]/g, '');
+
+  const matchName = p.name.toLowerCase().includes(q) || cleanName.includes(cleanQ);
+  const matchCat = p.categoryLabel.toLowerCase().includes(q);
+  const matchDesc = p.description.toLowerCase().includes(q);
+  const matchSpecs = p.specs && p.specs.some(s => s.toLowerCase().includes(q));
+
+  // Multi-word flexible matching (e.g. "iphone 17" matches if name or specs contain both words)
+  const words = q.split(/\s+/).filter(Boolean);
+  const allWordsMatch = words.length > 1 && words.every(w =>
+    p.name.toLowerCase().includes(w) ||
+    p.description.toLowerCase().includes(w) ||
+    (p.specs && p.specs.some(s => s.toLowerCase().includes(w)))
+  );
+
+  return Boolean(matchName || matchCat || matchDesc || matchSpecs || allWordsMatch);
+}
+
 // Render Product Catalog Cards
 function renderProducts() {
   const grid = document.getElementById('products-grid');
   const countLabel = document.getElementById('catalog-count-label');
   if (!grid) return;
 
-  // Filter by category and footer quick filter
+  // Filter by category, showcase tag filter, and search query
   let list = PRODUCTS.filter(p => {
     if (currentCategory !== 'all' && p.category !== currentCategory) return false;
     if (specialTagFilter && p.tag !== specialTagFilter) return false;
-    if (searchQuery.trim() !== '') {
-      const q = searchQuery.toLowerCase().trim();
-      const cleanQ = q.replace(/[^a-z0-9]/g, '');
-      const cleanName = p.name.toLowerCase().replace(/[^a-z0-9]/g, '');
-
-      const matchName = p.name.toLowerCase().includes(q) || cleanName.includes(cleanQ);
-      const matchCat = p.categoryLabel.toLowerCase().includes(q);
-      const matchDesc = p.description.toLowerCase().includes(q);
-      const matchSpecs = p.specs && p.specs.some(s => s.toLowerCase().includes(q));
-
-      // Multi-word flexible matching (e.g. "iphone 17" matches if name or specs contain both words)
-      const words = q.split(/\s+/).filter(Boolean);
-      const allWordsMatch = words.length > 1 && words.every(w =>
-        p.name.toLowerCase().includes(w) ||
-        p.description.toLowerCase().includes(w) ||
-        (p.specs && p.specs.some(s => s.toLowerCase().includes(w)))
-      );
-
-      if (!matchName && !matchCat && !matchDesc && !matchSpecs && !allWordsMatch) return false;
-    }
+    if (!matchesSearchProduct(p, searchQuery)) return false;
     return true;
   });
 
@@ -1441,11 +1446,59 @@ document.addEventListener('DOMContentLoaded', () => {
   renderCart();
   updateWishlistBadge();
 
-  // Search input live filtering
+  // Search input live filtering & suggestion dropdown
+  const navSearchBox = document.getElementById('nav-search-box');
   const searchInput = document.getElementById('search-input');
   const searchClear = document.getElementById('search-clear-btn');
+  const searchSuggestions = document.getElementById('search-suggestions');
+
+  function hideSearchSuggestions() {
+    if (searchSuggestions) searchSuggestions.classList.add('hidden');
+  }
+
+  function renderSearchSuggestions(rawQuery) {
+    if (!searchSuggestions) return;
+    const trimmed = rawQuery.trim();
+    const matches = trimmed
+      ? PRODUCTS.filter(p => matchesSearchProduct(p, trimmed)).slice(0, 6)
+      : PRODUCTS.filter(p => p.tag === 'tag-popular' || p.tag === 'tag-new').slice(0, 5);
+
+    if (matches.length === 0) {
+      searchSuggestions.innerHTML = `
+        <div class="search-sug-header">No matches for "${trimmed.replace(/"/g, '&quot;')}"</div>
+        <button type="button" class="search-sug-footer" data-sug-action="reset">
+          <i class="fa-solid fa-rotate-left"></i> Reset Search Filters
+        </button>
+      `;
+    } else {
+      const heading = trimmed ? `Matching Products (${matches.length})` : 'Popular Searches';
+      searchSuggestions.innerHTML = `
+        <div class="search-sug-header">${heading}</div>
+        ${matches.map(p => `
+          <button type="button" class="search-sug-item" data-sug-id="${p.id}" role="option">
+            <img src="${p.image}" alt="${p.name}" class="search-sug-thumb">
+            <div class="search-sug-meta">
+              <strong>${p.name}</strong>
+              <span>${p.categoryLabel}</span>
+            </div>
+            <span class="search-sug-price">${formatINR(p.price)}</span>
+          </button>
+        `).join('')}
+        ${trimmed ? `
+          <button type="button" class="search-sug-footer" data-sug-action="catalog">
+            <i class="fa-solid fa-arrow-down"></i> View matching results in catalog
+          </button>
+        ` : ''}
+      `;
+    }
+
+    searchSuggestions.classList.remove('hidden');
+  }
 
   if (searchInput) {
+    searchInput.addEventListener('focus', () => {
+      renderSearchSuggestions(searchInput.value);
+    });
     searchInput.addEventListener('input', (e) => {
       specialTagFilter = null;
       searchQuery = e.target.value;
@@ -1453,6 +1506,30 @@ document.addEventListener('DOMContentLoaded', () => {
         searchClear.classList.toggle('hidden', searchQuery.length === 0);
       }
       renderProducts();
+      renderSearchSuggestions(searchQuery);
+    });
+  }
+
+  if (searchSuggestions) {
+    searchSuggestions.addEventListener('click', (e) => {
+      const itemBtn = e.target.closest('[data-sug-id]');
+      if (itemBtn) {
+        const id = itemBtn.getAttribute('data-sug-id');
+        hideSearchSuggestions();
+        openQuickView(id);
+        return;
+      }
+      const actionBtn = e.target.closest('[data-sug-action]');
+      if (actionBtn) {
+        const act = actionBtn.getAttribute('data-sug-action');
+        hideSearchSuggestions();
+        if (act === 'reset') {
+          resetFilters();
+        } else if (act === 'catalog') {
+          const prodSec = document.getElementById('product-section');
+          if (prodSec) prodSec.scrollIntoView({ behavior: 'smooth' });
+        }
+      }
     });
   }
 
@@ -1462,7 +1539,18 @@ document.addEventListener('DOMContentLoaded', () => {
       if (searchInput) searchInput.value = '';
       searchClear.classList.add('hidden');
       renderProducts();
+      hideSearchSuggestions();
     });
+  }
+
+  // Sticky navbar elevation shadow while scrolling
+  const navbarEl = document.querySelector('.navbar');
+  if (navbarEl) {
+    const syncStickyState = () => {
+      navbarEl.classList.toggle('scrolled', window.scrollY > 12);
+    };
+    syncStickyState();
+    window.addEventListener('scroll', syncStickyState, { passive: true });
   }
 
   // Hamburger Category Menu Drawer
@@ -1674,16 +1762,68 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
+  // User Account / Profile dropdown toggle & actions
+  const navAccountWrap = document.getElementById('nav-account-wrap');
+  const btnAccountToggle = document.getElementById('btn-account-toggle');
+  const accountDropdown = document.getElementById('account-dropdown');
+  const acctOrdersBtn = document.getElementById('acct-orders-btn');
+  const acctWishlistBtn = document.getElementById('acct-wishlist-btn');
+  const acctCouponBtn = document.getElementById('acct-coupon-btn');
+
+  function closeAccountDropdown() {
+    if (accountDropdown) accountDropdown.classList.add('hidden');
+    if (btnAccountToggle) btnAccountToggle.setAttribute('aria-expanded', 'false');
+  }
+
+  if (btnAccountToggle && accountDropdown) {
+    btnAccountToggle.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const isHidden = accountDropdown.classList.toggle('hidden');
+      btnAccountToggle.setAttribute('aria-expanded', isHidden ? 'false' : 'true');
+    });
+  }
+
+  function showWishlistStatus() {
+    if (wishlist.size === 0) {
+      showToast('Your wishlist is empty. Tap the heart on any card to save!', false);
+    } else {
+      showToast(`You have ${wishlist.size} item(s) saved in your wishlist!`);
+    }
+  }
+
+  if (acctOrdersBtn) {
+    acctOrdersBtn.addEventListener('click', () => {
+      closeAccountDropdown();
+      openOrders();
+    });
+  }
+  if (acctWishlistBtn) {
+    acctWishlistBtn.addEventListener('click', () => {
+      closeAccountDropdown();
+      showWishlistStatus();
+    });
+  }
+  if (acctCouponBtn) {
+    acctCouponBtn.addEventListener('click', () => {
+      closeAccountDropdown();
+      copyPromoCodeBanner();
+    });
+  }
+
+  // Close header dropdowns on outside click
+  document.addEventListener('click', (e) => {
+    if (navSearchBox && !navSearchBox.contains(e.target)) {
+      hideSearchSuggestions();
+    }
+    if (navAccountWrap && !navAccountWrap.contains(e.target)) {
+      closeAccountDropdown();
+    }
+  });
+
   // Wishlist Navbar Button
   const btnWishlist = document.getElementById('btn-wishlist');
   if (btnWishlist) {
-    btnWishlist.addEventListener('click', () => {
-      if (wishlist.size === 0) {
-        showToast('Your wishlist is empty. Tap the heart on any card to save!', false);
-      } else {
-        showToast(`You have ${wishlist.size} item(s) saved in your wishlist!`);
-      }
-    });
+    btnWishlist.addEventListener('click', showWishlistStatus);
   }
 
   // Orders Toggle Button
@@ -1933,9 +2073,11 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  // Close modals on Escape key
+  // Close modals & dropdowns on Escape key
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
+      hideSearchSuggestions();
+      closeAccountDropdown();
       closeMenuDrawer();
       closeCart();
       closeQuickView();
