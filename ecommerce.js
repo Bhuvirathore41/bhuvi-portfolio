@@ -775,11 +775,14 @@ function renderProducts() {
           ` : ''}
 
           <div class="product-actions">
-            <button class="btn btn-primary btn-add-cart" data-action="add-cart" data-id="${product.id}">
+            <button class="btn btn-secondary btn-add-cart" data-action="add-cart" data-id="${product.id}">
               <i class="fa-solid fa-cart-plus"></i> ${inCartItem ? `Added (${inCartItem.qty})` : 'Add to Cart'}
             </button>
             <button class="btn-quick-view" data-action="quickview" data-id="${product.id}" title="Quick View & Customize Variants">
               <i class="fa-solid fa-eye"></i>
+            </button>
+            <button class="btn btn-primary btn-buy-now" data-action="buy-now" data-id="${product.id}">
+              <i class="fa-solid fa-bolt"></i> Buy Now
             </button>
           </div>
         </div>
@@ -1296,6 +1299,22 @@ function addToCart(productId, qty = 1, variantOpts = null) {
   showToast(`Added ${prod.name}${variantLabel ? ` (${variantLabel})` : ''} to cart!`);
 }
 
+// Buy product directly (adds default/chosen variant if absent, then opens checkout)
+function buyProductNow(productId, variantOpts = null) {
+  const prod = PRODUCTS.find(p => p.id === productId);
+  if (!prod) return;
+
+  const storage = variantOpts?.storage || (prod.storages ? prod.storages[0] : null);
+  const color = variantOpts?.color || (prod.colors ? prod.colors[0] : null);
+  const cartKey = `${productId}_${storage || ''}_${color || ''}`;
+  const existing = cart.find(item => (item.cartKey || item.id) === cartKey);
+
+  if (!existing) {
+    addToCart(productId, 1, variantOpts);
+  }
+  openCheckout();
+}
+
 // Remove from cart by cartKey or id
 function removeFromCart(cartKey) {
   cart = cart.filter(item => (item.cartKey || item.id) !== cartKey);
@@ -1543,6 +1562,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
       if (action === 'add-cart') {
         addToCart(id, 1);
+      } else if (action === 'buy-now') {
+        buyProductNow(id);
       } else if (action === 'wishlist') {
         toggleWishlist(id);
       } else if (action === 'quickview') {
@@ -1581,16 +1602,30 @@ document.addEventListener('DOMContentLoaded', () => {
   const qvCloseBtn = document.getElementById('qv-close-btn');
   if (qvCloseBtn) qvCloseBtn.addEventListener('click', closeQuickView);
 
+  const getQuickViewVariantOpts = () => ({
+    storage: quickViewProduct._selectedStorage,
+    color: quickViewProduct._selectedColor,
+    price: quickViewProduct._currentVariantPrice
+  });
+
   const qvAddCartBtn = document.getElementById('qv-add-cart-btn');
   if (qvAddCartBtn) {
     qvAddCartBtn.addEventListener('click', () => {
       if (quickViewProduct) {
-        addToCart(quickViewProduct.id, 1, {
-          storage: quickViewProduct._selectedStorage,
-          color: quickViewProduct._selectedColor,
-          price: quickViewProduct._currentVariantPrice
-        });
+        addToCart(quickViewProduct.id, 1, getQuickViewVariantOpts());
         closeQuickView();
+      }
+    });
+  }
+
+  const qvBuyNowBtn = document.getElementById('qv-buy-now-btn');
+  if (qvBuyNowBtn) {
+    qvBuyNowBtn.addEventListener('click', () => {
+      if (quickViewProduct) {
+        const prodId = quickViewProduct.id;
+        const variantOpts = getQuickViewVariantOpts();
+        closeQuickView();
+        buyProductNow(prodId, variantOpts);
       }
     });
   }
