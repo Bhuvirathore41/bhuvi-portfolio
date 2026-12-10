@@ -24,8 +24,12 @@
     integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA=="
     crossorigin="anonymous" referrerpolicy="no-referrer" />
 
-  <!-- Stylesheet (v4.9 cache-bust) -->
-  <link rel="stylesheet" href="ecommerce.css?v=4.9">
+  <!-- Stylesheet (v5.0 cache-bust) -->
+  <link rel="stylesheet" href="ecommerce.css?v=5.0">
+
+  <!-- SweetAlert2 & Razorpay Checkout -->
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
 </head>
 
 <body>
@@ -839,17 +843,10 @@
 
           <div class="payment-options">
             <label class="pay-option active">
-              <input type="radio" name="pay-method" value="UPI / QR" checked>
+              <input type="radio" name="pay-method" value="Razorpay" checked>
               <div class="pay-info">
-                <strong><i class="fa-solid fa-qrcode"></i> Instant UPI / QR Code</strong>
-                <span>Google Pay, PhonePe, Paytm, BHIM</span>
-              </div>
-            </label>
-            <label class="pay-option">
-              <input type="radio" name="pay-method" value="Cards">
-              <div class="pay-info">
-                <strong><i class="fa-regular fa-credit-card"></i> Credit / Debit Card</strong>
-                <span>Visa, Mastercard, RuPay</span>
+                <strong><i class="fa-solid fa-bolt"></i> Razorpay (UPI, Cards, NetBanking, Wallets)</strong>
+                <span>Google Pay, PhonePe, Paytm, Visa, Mastercard, RuPay</span>
               </div>
             </label>
             <label class="pay-option">
@@ -1092,8 +1089,187 @@
     </div>
   </footer>
 
-  <!-- Main JavaScript File (v4.9 cache-bust) -->
-  <script src="ecommerce.js?v=4.9"></script>
+  <!-- FIRST-TIME NEW USER ONBOARDING MODAL -->
+  <div class="modal-overlay hidden" id="onboarding-modal" role="dialog" aria-modal="true" aria-labelledby="ob-modal-title">
+    <div class="modal-card modal-card-lg">
+      <div class="modal-header">
+        <h3 id="ob-modal-title"><i class="fa-solid fa-user-check"></i> Complete Your NexusStore Profile</h3>
+        <button type="button" class="modal-close" id="ob-close-btn" aria-label="Close Setup Form">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="ob-intro-text">Welcome! Complete all store sections once so your delivery address, category preferences, and Razorpay checkout details stay ready.</p>
+        <form id="onboarding-form" class="ob-form-grid">
+          <div class="ob-section-box">
+            <h4><i class="fa-regular fa-id-card"></i> 1. Account &amp; Contact Details</h4>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="ob-name">Full Name *</label>
+                <input type="text" id="ob-name" required>
+              </div>
+              <div class="form-group">
+                <label for="ob-email">Registered Email</label>
+                <input type="email" id="ob-email" readonly>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="ob-phone">Mobile Number *</label>
+              <input type="tel" id="ob-phone" placeholder="10-digit mobile number" required>
+            </div>
+          </div>
+
+          <div class="ob-section-box">
+            <h4><i class="fa-solid fa-location-dot"></i> 2. Delivery &amp; Shipping Address</h4>
+            <div class="form-group">
+              <label for="ob-address">Street Address / House No. *</label>
+              <input type="text" id="ob-address" placeholder="e.g. City Center, Flat 204" required>
+            </div>
+            <div class="form-row ob-row-3">
+              <div class="form-group">
+                <label for="ob-city">City *</label>
+                <input type="text" id="ob-city" placeholder="e.g. Gwalior" required>
+              </div>
+              <div class="form-group">
+                <label for="ob-state">State *</label>
+                <input type="text" id="ob-state" placeholder="e.g. Madhya Pradesh" required>
+              </div>
+              <div class="form-group">
+                <label for="ob-pin">PIN Code *</label>
+                <input type="text" id="ob-pin" placeholder="6-digit PIN" required maxlength="6">
+              </div>
+            </div>
+          </div>
+
+          <div class="ob-section-box">
+            <h4><i class="fa-solid fa-sliders"></i> 3. Shopping &amp; Payment Preferences</h4>
+            <div class="form-group">
+              <label>Interested Store Categories</label>
+              <div class="ob-cat-chips" id="ob-cat-chips">
+                <label class="ob-chip"><input type="checkbox" name="ob-cat" value="phones" checked> <span>Smartphones</span></label>
+                <label class="ob-chip"><input type="checkbox" name="ob-cat" value="laptops"> <span>Laptops</span></label>
+                <label class="ob-chip"><input type="checkbox" name="ob-cat" value="audio"> <span>Audio &amp; Sound</span></label>
+                <label class="ob-chip"><input type="checkbox" name="ob-cat" value="gaming"> <span>Gaming</span></label>
+                <label class="ob-chip"><input type="checkbox" name="ob-cat" value="accessories"> <span>Accessories</span></label>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="ob-pay-pref">Default Payment Method</label>
+              <select id="ob-pay-pref" class="ob-select">
+                <option value="Razorpay" selected>Razorpay (UPI, Cards, NetBanking, Wallets)</option>
+                <option value="COD">Cash on Delivery (COD)</option>
+              </select>
+            </div>
+            <label class="ob-newsletter-opt">
+              <input type="checkbox" id="ob-newsletter" checked>
+              <span>Subscribe to NexusStore New Arrivals &amp; Promo alerts (BHUVI10)</span>
+            </label>
+          </div>
+
+          <div class="ob-actions-row">
+            <button type="submit" class="btn btn-primary btn-block" id="ob-submit-btn">
+              <i class="fa-solid fa-circle-check"></i> Save Details &amp; Enter Store
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- RAZORPAY SECURE PAYMENT GATEWAY MODAL -->
+  <div class="modal-overlay hidden" id="razorpay-modal" role="dialog" aria-modal="true" aria-labelledby="rzp-merchant-title">
+    <div class="rzp-modal-card">
+      <div class="rzp-header">
+        <div class="rzp-merchant-row">
+          <div class="rzp-logo-badge"><i class="fa-solid fa-bolt"></i></div>
+          <div>
+            <h3 id="rzp-merchant-title">NexusStore</h3>
+            <span class="rzp-trusted-tag"><i class="fa-solid fa-shield-halved"></i> Razorpay Trusted Business</span>
+          </div>
+        </div>
+        <button type="button" class="rzp-close-btn" id="rzp-close-btn" aria-label="Cancel Payment">&times;</button>
+      </div>
+
+      <div class="rzp-amount-banner">
+        <div>
+          <span class="rzp-amt-label">Total Payable</span>
+          <strong class="rzp-amt-value" id="rzp-amount-display">₹0</strong>
+        </div>
+        <div class="rzp-customer-mini" id="rzp-customer-meta"></div>
+      </div>
+
+      <div class="rzp-body">
+        <div class="rzp-tabs" role="tablist">
+          <button type="button" class="rzp-tab active" data-rzp-tab="upi"><i class="fa-solid fa-qrcode"></i> UPI / QR</button>
+          <button type="button" class="rzp-tab" data-rzp-tab="card"><i class="fa-regular fa-credit-card"></i> Card</button>
+          <button type="button" class="rzp-tab" data-rzp-tab="netbanking"><i class="fa-solid fa-building-columns"></i> Netbanking</button>
+          <button type="button" class="rzp-tab" data-rzp-tab="wallet"><i class="fa-solid fa-wallet"></i> Wallets</button>
+        </div>
+
+        <form id="razorpay-pay-form" class="rzp-form">
+          <div class="rzp-tab-pane active" data-rzp-pane="upi">
+            <div class="form-group">
+              <label for="rzp-upi-id">UPI ID / VPA</label>
+              <input type="text" id="rzp-upi-id" value="customer@okaxis" placeholder="yourname@okaxis">
+            </div>
+            <div class="rzp-upi-apps">
+              <button type="button" class="rzp-upi-chip" data-upi-app="GPay">GPay</button>
+              <button type="button" class="rzp-upi-chip" data-upi-app="PhonePe">PhonePe</button>
+              <button type="button" class="rzp-upi-chip" data-upi-app="Paytm">Paytm</button>
+              <button type="button" class="rzp-upi-chip" data-upi-app="BHIM">BHIM</button>
+            </div>
+          </div>
+
+          <div class="rzp-tab-pane hidden" data-rzp-pane="card">
+            <div class="form-group">
+              <label for="rzp-card-num">Card Number</label>
+              <input type="text" id="rzp-card-num" value="4111 1111 1111 1111" maxlength="19">
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="rzp-card-exp">Expiry (MM/YY)</label>
+                <input type="text" id="rzp-card-exp" value="12/28" maxlength="5">
+              </div>
+              <div class="form-group">
+                <label for="rzp-card-cvv">CVV</label>
+                <input type="password" id="rzp-card-cvv" value="123" maxlength="4">
+              </div>
+            </div>
+          </div>
+
+          <div class="rzp-tab-pane hidden" data-rzp-pane="netbanking">
+            <div class="form-group">
+              <label for="rzp-bank-select">Select Bank</label>
+              <select id="rzp-bank-select" class="ob-select">
+                <option value="HDFC Bank">HDFC Bank</option>
+                <option value="SBI">State Bank of India (SBI)</option>
+                <option value="ICICI Bank">ICICI Bank</option>
+                <option value="Axis Bank">Axis Bank</option>
+                <option value="Kotak Mahindra Bank">Kotak Mahindra Bank</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="rzp-tab-pane hidden" data-rzp-pane="wallet">
+            <div class="form-group">
+              <label for="rzp-wallet-select">Select Digital Wallet</label>
+              <select id="rzp-wallet-select" class="ob-select">
+                <option value="PhonePe Wallet">PhonePe Wallet</option>
+                <option value="Paytm Wallet">Paytm Wallet</option>
+                <option value="Amazon Pay">Amazon Pay</option>
+              </select>
+            </div>
+          </div>
+
+          <button type="submit" class="rzp-pay-btn" id="rzp-submit-pay-btn">
+            <i class="fa-solid fa-lock"></i> Pay Securely <span id="rzp-pay-btn-amt">₹0</span>
+          </button>
+          <p class="rzp-secure-foot"><i class="fa-solid fa-shield-check"></i> Secured by <strong>Razorpay</strong> • 256-bit SSL Encryption</p>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main JavaScript File (v5.0 cache-bust) -->
+  <script src="ecommerce.js?v=5.0"></script>
 </body>
 
 </html>

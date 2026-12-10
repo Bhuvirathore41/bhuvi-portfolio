@@ -1211,7 +1211,10 @@ function getRegisteredAccounts() {
       address: 'City Center, Near MPCT Campus',
       city: 'Gwalior',
       state: 'Madhya Pradesh',
-      pin: '474001'
+      pin: '474001',
+      onboardingCompleted: true,
+      preferredCategories: ['phones', 'laptops'],
+      preferredPayment: 'Razorpay'
     });
   }
   return list;
@@ -1267,6 +1270,9 @@ function registerNexusAccount({ name, email, phone, password }) {
     city: '',
     state: '',
     pin: '',
+    onboardingCompleted: false,
+    preferredCategories: ['phones'],
+    preferredPayment: 'Razorpay',
     createdAt: new Date().toISOString()
   };
   list.push(newAccount);
@@ -2054,6 +2060,139 @@ function showToast(message, isSuccess = true) {
   }, 2600);
 }
 
+// SweetAlert2 wrapper with graceful offline/headless fallback
+function fireSwal(options, fallbackMsg = '') {
+  if (typeof window !== 'undefined' && window.Swal && typeof window.Swal.fire === 'function') {
+    return window.Swal.fire({
+      confirmButtonColor: '#4f46e5',
+      ...options
+    });
+  }
+  showToast(fallbackMsg || options?.title || options?.text || 'Done!', options?.icon !== 'error' && options?.icon !== 'warning');
+  return Promise.resolve({ isConfirmed: true });
+}
+
+function openFirstTimeOnboardingModal() {
+  const modal = document.getElementById('onboarding-modal');
+  if (!modal) return;
+
+  const setVal = (id, v) => {
+    const el = document.getElementById(id);
+    if (el) el.value = v || '';
+  };
+  setVal('ob-name', currentUser.name);
+  setVal('ob-email', currentUser.email);
+  setVal('ob-phone', currentUser.phone);
+  setVal('ob-address', currentUser.address);
+  setVal('ob-city', currentUser.city);
+  setVal('ob-state', currentUser.state);
+  setVal('ob-pin', currentUser.pin);
+  setVal('ob-pay-pref', currentUser.preferredPayment || 'Razorpay');
+
+  const prefs = Array.isArray(currentUser.preferredCategories) ? currentUser.preferredCategories : ['phones'];
+  document.querySelectorAll('input[name="ob-cat"]').forEach(cb => {
+    cb.checked = prefs.includes(cb.value);
+  });
+
+  modal.classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeFirstTimeOnboardingModal() {
+  const modal = document.getElementById('onboarding-modal');
+  if (modal) {
+    modal.classList.add('hidden');
+    document.body.style.overflow = '';
+  }
+}
+
+let pendingRazorpayCheckout = null;
+let activeRzpTab = 'upi';
+
+function openRazorpaySimulatorModal(orderPayload, totals) {
+  const modal = document.getElementById('razorpay-modal');
+  if (!modal) return false;
+
+  pendingRazorpayCheckout = { orderPayload, totals };
+  const amtText = formatINR(totals.total);
+  const amtEl = document.getElementById('rzp-amount-display');
+  const btnAmtEl = document.getElementById('rzp-pay-btn-amt');
+  const metaEl = document.getElementById('rzp-customer-meta');
+  if (amtEl) amtEl.textContent = amtText;
+  if (btnAmtEl) btnAmtEl.textContent = amtText;
+  if (metaEl) {
+    metaEl.innerHTML = `<div>${orderPayload.name}</div><div>${orderPayload.phone}</div>`;
+  }
+
+  modal.classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+  return true;
+}
+
+function closeRazorpaySimulatorModal() {
+  const modal = document.getElementById('razorpay-modal');
+  if (modal) {
+    modal.classList.add('hidden');
+    document.body.style.overflow = '';
+  }
+  pendingRazorpayCheckout = null;
+}
+
+function initiateRazorpayCheckout(orderPayload) {
+  const totals = calculateOrderTotals(cart, appliedCoupon);
+  const rzpKey = (typeof window !== 'undefined' && (window.NEXUS_RAZORPAY_KEY_ID || localStorage.getItem('nexus_razorpay_key'))) || '';
+
+  const finishRazorpaySuccess = (paymentId, methodLabel) => {
+    const order = completeOrderSubmission({
+      ...orderPayload,
+      transactionId: paymentId,
+      payMethod: `Razorpay (${methodLabel})`
+    });
+    if (order) {
+      fireSwal({
+        icon: 'success',
+        title: 'Payment Successful!',
+        html: `Razorpay Payment ID: <strong>${paymentId}</strong><br>Order <strong>#${order.orderId}</strong> confirmed for <strong>${formatINR(order.total)}</strong>.`,
+        confirmButtonText: 'View Receipt'
+      }, `Payment Successful! Order #${order.orderId} (${paymentId})`);
+    }
+    return order;
+  };
+
+  if (rzpKey && rzpKey.startsWith('rzp_') && typeof window !== 'undefined' && typeof window.Razorpay === 'function') {
+    const rzp = new window.Razorpay({
+      key: rzpKey,
+      amount: totals.total * 100,
+      currency: 'INR',
+      name: 'NexusStore',
+      description: 'Tech Catalog Order Payment',
+      prefill: {
+        name: orderPayload.name,
+        email: currentUser.email || 'customer@nexusstore.in',
+        contact: orderPayload.phone
+      },
+      theme: { color: '#4f46e5' },
+      handler: (response) => {
+        finishRazorpaySuccess(response.razorpay_payment_id || ('pay_Rzp' + Math.floor(100000 + Math.random() * 900000)), 'Online');
+      },
+      modal: {
+        ondismiss: () => {
+          fireSwal({
+            icon: 'warning',
+            title: 'Payment Cancelled',
+            text: 'Your Razorpay payment was cancelled. Your cart items are still saved.'
+          }, 'Razorpay payment cancelled.');
+        }
+      }
+    });
+    rzp.open();
+    return;
+  }
+
+  // Interactive Razorpay Gateway Modal (when live key is not configured)
+  openRazorpaySimulatorModal(orderPayload, totals);
+}
+
 // Storage -> Color Availability Matrix Helpers (Storage decides whether chosen color is in stock)
 function getAvailableColorsForStorage(prod, storage) {
   if (!prod || !Array.isArray(prod.colors) || prod.colors.length === 0) return [];
@@ -2734,7 +2873,7 @@ function closeOrders() {
 }
 
 // Unified order placement helper used by dedicated Checkout Page & fallback Checkout Modal
-function completeOrderSubmission({ name, phone, address, city, state, pin, payMethod }) {
+function completeOrderSubmission({ name, phone, address, city, state, pin, payMethod, transactionId }) {
   if (cart.length === 0) {
     showToast('Cart is empty!', false);
     return null;
@@ -2759,7 +2898,7 @@ function completeOrderSubmission({ name, phone, address, city, state, pin, payMe
   const randomOrderId = 'ORD-' + Math.floor(10000 + Math.random() * 90000);
   const newOrder = {
     orderId: randomOrderId,
-    transactionId: 'TXN-' + Math.floor(100000 + Math.random() * 900000),
+    transactionId: transactionId || ('TXN-' + Math.floor(100000 + Math.random() * 900000)),
     date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
     estimatedDelivery: getEstimatedDeliveryWindow(),
     items: orderItems,
@@ -3144,12 +3283,31 @@ function renderAuthPage(container, initialTab = 'login') {
       city: acct.city || '',
       state: acct.state || '',
       pin: acct.pin || '',
-      role: acct.role
+      role: acct.role,
+      onboardingCompleted: Boolean(acct.onboardingCompleted),
+      preferredCategories: acct.preferredCategories || ['phones'],
+      preferredPayment: acct.preferredPayment || 'Razorpay'
     };
     saveUserSession();
     syncHeaderAccountUI();
-    showToast(`Welcome back, ${currentUser.name}!`);
-    navigateToPage('profile');
+
+    if (!acct.onboardingCompleted) {
+      navigateToPage('home');
+      openFirstTimeOnboardingModal();
+      fireSwal({
+        icon: 'info',
+        title: `Welcome, ${currentUser.name}!`,
+        text: 'Please complete your profile, delivery address, and shopping preferences to finish first-time setup.'
+      }, `Welcome ${currentUser.name}! Complete your first-time setup form.`);
+    } else {
+      fireSwal({
+        icon: 'success',
+        title: `Welcome back, ${currentUser.name}!`,
+        timer: 1800,
+        showConfirmButton: false
+      }, `Welcome back, ${currentUser.name}!`);
+      navigateToPage('profile');
+    }
   });
 
   document.getElementById('auth-register-form')?.addEventListener('submit', (e) => {
@@ -3161,7 +3319,7 @@ function renderAuthPage(container, initialTab = 'login') {
     const result = registerNexusAccount({ name, email, phone, password: pwd });
     if (!result.ok) {
       setAuthError(result.message);
-      showToast(result.message, false);
+      fireSwal({ icon: 'error', title: 'Registration Failed', text: result.message }, result.message);
       return;
     }
 
@@ -3176,12 +3334,20 @@ function renderAuthPage(container, initialTab = 'login') {
       city: acct.city || '',
       state: acct.state || '',
       pin: acct.pin || '',
-      role: acct.role
+      role: acct.role,
+      onboardingCompleted: false,
+      preferredCategories: acct.preferredCategories || ['phones'],
+      preferredPayment: acct.preferredPayment || 'Razorpay'
     };
     saveUserSession();
     syncHeaderAccountUI();
-    showToast(`Account created for ${acct.name}! Welcome to NexusStore.`);
-    navigateToPage('profile');
+    navigateToPage('home');
+    openFirstTimeOnboardingModal();
+    fireSwal({
+      icon: 'success',
+      title: 'Account Created!',
+      text: 'Complete your shipping address and store preferences below to finish setup.'
+    }, `Account created for ${acct.name}! Please complete your store setup.`);
   });
 }
 
@@ -3247,22 +3413,15 @@ function renderCheckoutPage(container) {
 
             <h4 class="form-section-title" style="margin-top:1.25rem;"><i class="fa-solid fa-credit-card"></i> 2. Payment Method</h4>
             <div class="payment-options" id="page-payment-options">
-              <label class="pay-option active">
-                <input type="radio" name="page-pay-method" value="UPI / QR" checked>
+              <label class="pay-option ${(currentUser.preferredPayment || 'Razorpay') !== 'COD' ? 'active' : ''}">
+                <input type="radio" name="page-pay-method" value="Razorpay" ${(currentUser.preferredPayment || 'Razorpay') !== 'COD' ? 'checked' : ''}>
                 <div class="pay-info">
-                  <strong><i class="fa-solid fa-qrcode"></i> Instant UPI / QR Code</strong>
-                  <span>Google Pay, PhonePe, Paytm, BHIM</span>
+                  <strong><i class="fa-solid fa-bolt"></i> Razorpay (UPI, Cards, NetBanking, Wallets)</strong>
+                  <span>Google Pay, PhonePe, Paytm, Visa, Mastercard, RuPay</span>
                 </div>
               </label>
-              <label class="pay-option">
-                <input type="radio" name="page-pay-method" value="Cards">
-                <div class="pay-info">
-                  <strong><i class="fa-regular fa-credit-card"></i> Credit / Debit Card</strong>
-                  <span>Visa, Mastercard, RuPay</span>
-                </div>
-              </label>
-              <label class="pay-option">
-                <input type="radio" name="page-pay-method" value="COD">
+              <label class="pay-option ${currentUser.preferredPayment === 'COD' ? 'active' : ''}">
+                <input type="radio" name="page-pay-method" value="COD" ${currentUser.preferredPayment === 'COD' ? 'checked' : ''}>
                 <div class="pay-info">
                   <strong><i class="fa-solid fa-hand-holding-dollar"></i> Cash on Delivery (COD)</strong>
                   <span>Pay when package arrives at your door</span>
@@ -3271,7 +3430,7 @@ function renderCheckoutPage(container) {
             </div>
 
             <button type="submit" class="btn btn-primary btn-block" id="btn-page-place-order" style="margin-top:1.25rem;">
-              <i class="fa-solid fa-lock"></i> Place Order (${formatINR(totals.total)})
+              <i class="fa-solid fa-lock"></i> Pay &amp; Place Order (${formatINR(totals.total)})
             </button>
           </form>
         </div>
@@ -3343,15 +3502,28 @@ function renderCheckoutPage(container) {
 
   document.getElementById('page-checkout-form')?.addEventListener('submit', (e) => {
     e.preventDefault();
-    completeOrderSubmission({
+    const payload = {
       name: document.getElementById('p-ship-name').value,
       phone: document.getElementById('p-ship-phone').value,
       address: document.getElementById('p-ship-address').value,
       city: document.getElementById('p-ship-city').value,
       state: document.getElementById('p-ship-state').value,
       pin: document.getElementById('p-ship-pin').value,
-      payMethod: document.querySelector('input[name="page-pay-method"]:checked')?.value || 'UPI / QR'
-    });
+      payMethod: document.querySelector('input[name="page-pay-method"]:checked')?.value || 'Razorpay'
+    };
+
+    if (payload.payMethod === 'Razorpay') {
+      initiateRazorpayCheckout(payload);
+    } else {
+      const ord = completeOrderSubmission(payload);
+      if (ord) {
+        fireSwal({
+          icon: 'success',
+          title: 'Order Confirmed (COD)!',
+          html: `Order <strong>#${ord.orderId}</strong> has been placed cleanly. Payable on delivery: <strong>${formatINR(ord.total)}</strong>.`
+        }, `Order #${ord.orderId} placed successfully!`);
+      }
+    }
   });
 }
 
@@ -4704,22 +4876,156 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  // Checkout Form Submission (Simulate Order Placement)
+  // Checkout Form Submission (Fallback Modal)
   const checkoutForm = document.getElementById('checkout-form');
   if (checkoutForm) {
     checkoutForm.addEventListener('submit', (e) => {
       e.preventDefault();
-      completeOrderSubmission({
+      const payload = {
         name: document.getElementById('ship-name').value,
         phone: document.getElementById('ship-phone').value,
         address: document.getElementById('ship-address').value,
         city: document.getElementById('ship-city').value,
         state: document.getElementById('ship-state').value,
         pin: document.getElementById('ship-pin').value,
-        payMethod: document.querySelector('input[name="pay-method"]:checked')?.value || 'Instant UPI'
-      });
+        payMethod: document.querySelector('input[name="pay-method"]:checked')?.value || 'Razorpay'
+      };
+      closeCheckout();
+      if (payload.payMethod === 'Razorpay') {
+        initiateRazorpayCheckout(payload);
+      } else {
+        const ord = completeOrderSubmission(payload);
+        if (ord) {
+          fireSwal({
+            icon: 'success',
+            title: 'Order Confirmed (COD)!',
+            text: `Order #${ord.orderId} placed successfully!`
+          }, `Order #${ord.orderId} placed successfully!`);
+        }
+      }
     });
   }
+
+  // First-Time New User Onboarding Form Listeners
+  document.getElementById('ob-close-btn')?.addEventListener('click', closeFirstTimeOnboardingModal);
+  document.getElementById('onboarding-form')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const obName = document.getElementById('ob-name').value.trim();
+    const obPhone = document.getElementById('ob-phone').value.trim();
+    const obAddress = document.getElementById('ob-address').value.trim();
+    const obCity = document.getElementById('ob-city').value.trim();
+    const obState = document.getElementById('ob-state').value.trim();
+    const obPin = document.getElementById('ob-pin').value.trim();
+    const obPayPref = document.getElementById('ob-pay-pref').value || 'Razorpay';
+    const obNewsletter = Boolean(document.getElementById('ob-newsletter')?.checked);
+    const preferredCategories = Array.from(document.querySelectorAll('input[name="ob-cat"]:checked')).map(cb => cb.value);
+
+    currentUser = {
+      ...currentUser,
+      loggedIn: true,
+      name: obName,
+      phone: obPhone,
+      address: obAddress,
+      city: obCity,
+      state: obState,
+      pin: obPin,
+      preferredCategories: preferredCategories.length ? preferredCategories : ['phones'],
+      preferredPayment: obPayPref,
+      onboardingCompleted: true
+    };
+
+    const accounts = getRegisteredAccounts().map(a =>
+      String(a.email || '').trim().toLowerCase() === String(currentUser.email || '').trim().toLowerCase()
+        ? {
+            ...a,
+            name: obName,
+            phone: obPhone,
+            address: obAddress,
+            city: obCity,
+            state: obState,
+            pin: obPin,
+            preferredCategories: currentUser.preferredCategories,
+            preferredPayment: obPayPref,
+            onboardingCompleted: true
+          }
+        : a
+    );
+    saveRegisteredAccounts(accounts);
+    if (obNewsletter && currentUser.email) {
+      try { localStorage.setItem('nexus_newsletter', currentUser.email); } catch (err) { }
+    }
+    saveUserSession();
+    syncHeaderAccountUI();
+    closeFirstTimeOnboardingModal();
+
+    if (preferredCategories.length === 1) {
+      currentCategory = preferredCategories[0];
+      syncCategoryActiveStates(currentCategory);
+      renderProducts();
+    }
+
+    fireSwal({
+      icon: 'success',
+      title: 'Setup Complete!',
+      html: `Welcome <strong>${obName}</strong>! Your shipping address &amp; Razorpay preferences are ready across NexusStore.`
+    }, `Welcome ${obName}! Your details are saved.`);
+  });
+
+  // Razorpay Simulator Gateway Modal Listeners
+  document.querySelectorAll('.rzp-tab').forEach(tabBtn => {
+    tabBtn.addEventListener('click', () => {
+      activeRzpTab = tabBtn.getAttribute('data-rzp-tab') || 'upi';
+      document.querySelectorAll('.rzp-tab').forEach(t => t.classList.toggle('active', t === tabBtn));
+      document.querySelectorAll('.rzp-tab-pane').forEach(pane => {
+        pane.classList.toggle('hidden', pane.getAttribute('data-rzp-pane') !== activeRzpTab);
+      });
+    });
+  });
+
+  document.querySelectorAll('.rzp-upi-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      const app = chip.getAttribute('data-upi-app') || 'UPI';
+      const upiInput = document.getElementById('rzp-upi-id');
+      if (upiInput) {
+        const handle = app === 'GPay' ? 'okicici' : (app === 'PhonePe' ? 'ybl' : (app === 'Paytm' ? 'paytm' : 'upi'));
+        const prefix = (currentUser.name || 'customer').toLowerCase().replace(/[^a-z0-9]/g, '') || 'customer';
+        upiInput.value = `${prefix}@${handle}`;
+      }
+    });
+  });
+
+  document.getElementById('rzp-close-btn')?.addEventListener('click', () => {
+    closeRazorpaySimulatorModal();
+    fireSwal({
+      icon: 'warning',
+      title: 'Payment Cancelled',
+      text: 'Your Razorpay transaction was cancelled. No amount was charged.'
+    }, 'Razorpay payment cancelled.');
+  });
+
+  document.getElementById('razorpay-pay-form')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (!pendingRazorpayCheckout) return;
+    const { orderPayload } = pendingRazorpayCheckout;
+    const methodLabels = { upi: 'UPI', card: 'Card', netbanking: 'NetBanking', wallet: 'Wallet' };
+    const methodLabel = methodLabels[activeRzpTab] || 'UPI';
+    const paymentId = 'pay_Rzp' + Math.floor(1000000 + Math.random() * 9000000);
+
+    closeRazorpaySimulatorModal();
+    const order = completeOrderSubmission({
+      ...orderPayload,
+      transactionId: paymentId,
+      payMethod: `Razorpay (${methodLabel})`
+    });
+    if (order) {
+      fireSwal({
+        icon: 'success',
+        title: 'Payment Successful!',
+        html: `Paid <strong>${formatINR(order.total)}</strong> via <strong>Razorpay (${methodLabel})</strong>.<br>Payment ID: <code>${paymentId}</code><br>Order: <strong>#${order.orderId}</strong>`,
+        confirmButtonText: 'View Order Confirmation'
+      }, `Payment Successful! Order #${order.orderId} (${paymentId})`);
+    }
+  });
 
   // Continue shopping receipt button
   const btnContinueShopping = document.getElementById('btn-continue-shopping');
