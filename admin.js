@@ -4,10 +4,15 @@
  * Product Catalog CRUD, and Promo Coupons synced via localStorage.
  */
 
+const ADMIN_EMAIL = 'rathorebhuvi52@gmail.com';
 const ADMIN_SESSION_KEY = 'nexus_admin_session';
 const ADMIN_PRODUCTS_KEY = 'nexus_admin_products';
 const ADMIN_COUPONS_KEY = 'nexus_coupons';
 const VALID_ADMIN_PINS = ['admin123', '2026', 'bhuvi2026'];
+
+function isAuthorizedAdminEmail(email) {
+  return String(email || '').trim().toLowerCase() === ADMIN_EMAIL;
+}
 
 let activeAdminTab = 'analytics';
 let toastTimer = null;
@@ -62,21 +67,49 @@ function writeCoupons(list) {
 
 function isAdminAuthenticated() {
   try {
+    const rawUser = localStorage.getItem('nexus_user');
+    if (rawUser) {
+      const storeUser = JSON.parse(rawUser);
+      if (storeUser && (!storeUser.loggedIn || !isAuthorizedAdminEmail(storeUser.email))) {
+        localStorage.removeItem(ADMIN_SESSION_KEY);
+        return false;
+      }
+    }
     const raw = localStorage.getItem(ADMIN_SESSION_KEY);
     if (!raw) return false;
     const data = JSON.parse(raw);
-    return Boolean(data && data.authenticated);
+    if (!data || !data.authenticated || !isAuthorizedAdminEmail(data.email)) {
+      localStorage.removeItem(ADMIN_SESSION_KEY);
+      return false;
+    }
+    return true;
   } catch (e) {
     return false;
   }
 }
 
 function setAdminAuthenticated(email) {
+  const cleanEmail = String(email || '').trim().toLowerCase();
+  if (!isAuthorizedAdminEmail(cleanEmail)) {
+    clearAdminSession();
+    return false;
+  }
   localStorage.setItem(ADMIN_SESSION_KEY, JSON.stringify({
     authenticated: true,
-    email: email || 'rathorebhuvi52@gmail.com',
+    email: ADMIN_EMAIL,
     loginAt: new Date().toISOString()
   }));
+  try {
+    const rawUser = localStorage.getItem('nexus_user');
+    const prev = rawUser ? JSON.parse(rawUser) : {};
+    localStorage.setItem('nexus_user', JSON.stringify({
+      ...prev,
+      loggedIn: true,
+      name: prev.name && isAuthorizedAdminEmail(prev.email) ? prev.name : 'Bhuvi Rathore',
+      email: ADMIN_EMAIL
+    }));
+  } catch (e) { }
+  return true;
 }
 
 function clearAdminSession() {
@@ -474,9 +507,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
   document.getElementById('admin-login-form')?.addEventListener('submit', (e) => {
     e.preventDefault();
-    const email = document.getElementById('admin-login-email').value.trim();
+    const email = document.getElementById('admin-login-email').value.trim().toLowerCase();
     const pin = document.getElementById('admin-login-pin').value.trim();
     const errEl = document.getElementById('admin-login-error');
+
+    if (!isAuthorizedAdminEmail(email)) {
+      clearAdminSession();
+      if (errEl) {
+        errEl.textContent = `Access Denied: Admin Dashboard is restricted to ${ADMIN_EMAIL} only.`;
+        errEl.classList.remove('hidden');
+      }
+      return;
+    }
 
     if (VALID_ADMIN_PINS.includes(pin)) {
       errEl?.classList.add('hidden');

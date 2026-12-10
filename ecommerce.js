@@ -1149,9 +1149,22 @@ function loadState() {
   }
 }
 
+const STORE_ADMIN_EMAIL = 'rathorebhuvi52@gmail.com';
+
+function isStoreAdminUser() {
+  return Boolean(
+    currentUser &&
+    currentUser.loggedIn &&
+    String(currentUser.email || '').trim().toLowerCase() === STORE_ADMIN_EMAIL
+  );
+}
+
 function saveUserSession() {
   try {
     localStorage.setItem('nexus_user', JSON.stringify(currentUser));
+    if (!isStoreAdminUser()) {
+      localStorage.removeItem('nexus_admin_session');
+    }
   } catch (e) { }
 }
 
@@ -1160,6 +1173,18 @@ function syncHeaderAccountUI() {
   const nameEl = document.getElementById('header-account-name');
   const emailEl = document.getElementById('header-account-email');
   const authLabelEl = document.getElementById('acct-auth-label');
+  const isAdmin = isStoreAdminUser();
+
+  document.getElementById('acct-admin-btn')?.classList.toggle('hidden', !isAdmin);
+  document.getElementById('drawer-admin-link')?.classList.toggle('hidden', !isAdmin);
+  const footerAdminLink = document.getElementById('footer-admin-link');
+  if (footerAdminLink) {
+    footerAdminLink.classList.toggle('hidden', !isAdmin);
+    if (footerAdminLink.parentElement && footerAdminLink.parentElement.tagName === 'LI') {
+      footerAdminLink.parentElement.classList.toggle('hidden', !isAdmin);
+    }
+  }
+
   if (!nameEl || !emailEl) return;
 
   if (currentUser && currentUser.loggedIn) {
