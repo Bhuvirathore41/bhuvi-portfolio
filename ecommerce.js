@@ -2229,18 +2229,11 @@ function closeRazorpaySimulatorModal() {
 }
 
 function initiateRazorpayCheckout(orderPayload) {
-  if (!currentUser.loggedIn && !hasCompletedShopperDetails(currentUser)) {
-    pendingPostOnboardingCheckout = true;
-    pendingBuyNowProductName = cart[0]?.name || '';
-    openFirstTimeOnboardingModal({ reason: 'checkout', productName: pendingBuyNowProductName });
-    if (!requireLoggedInAccountForOrder(cart[0]?.name || '')) {
-      fireSwal({
-        icon: 'warning',
-        title: 'Complete Your Details First',
-        text: 'Guest shoppers cannot place an order or start Razorpay payment without filling full customer & delivery details.'
-      }, 'Please fill in your full details before ordering.');
+  if (!requireLoggedInAccountForOrder(cart[0]?.name || '')) {
+    fireSwal({
+      icon: 'warning',
       title: 'Create Account or Sign In Required',
-        text: 'Without creating and logging into an account, you cannot buy any item on NexusStore.'
+      text: 'Without creating and logging into an account, you cannot buy any item on NexusStore.'
     }, 'Create an account or sign in before ordering.');
     return;
   }
@@ -2584,7 +2577,6 @@ function closeQuickView() {
   quickViewProduct = null;
 }
 
-// Checkout -> Dedicated Checkout Page
 // Checkout -> Requires signed-in account, then Dedicated Checkout Page
 function openCheckout() {
   if (cart.length === 0) {
@@ -2592,21 +2584,19 @@ function openCheckout() {
     return;
   }
   closeCart();
-  if (!currentUser.loggedIn && !hasCompletedShopperDetails(currentUser)) {
-    if (!requireLoggedInAccountForOrder(cart[0]?.name || '')) {
-      showToast('Please create an account or sign in before buying any item.', false);
-      return;
-    }
-    if (!currentUser.onboardingCompleted) {
-      pendingPostOnboardingCheckout = true;
-      pendingBuyNowProductName = cart[0]?.name || '';
-      openFirstTimeOnboardingModal({ reason: 'checkout', productName: pendingBuyNowProductName });
-      showToast('Please fill your full contact & delivery details before ordering.', false);
-      showToast('Please complete all your shipping & store preference details before ordering.', false);
-      return;
-    }
-    navigateToPage('checkout');
+  if (!requireLoggedInAccountForOrder(cart[0]?.name || '')) {
+    showToast('Please create an account or sign in before buying any item.', false);
+    return;
   }
+  if (!currentUser.onboardingCompleted) {
+    pendingPostOnboardingCheckout = true;
+    pendingBuyNowProductName = cart[0]?.name || '';
+    openFirstTimeOnboardingModal({ reason: 'checkout', productName: pendingBuyNowProductName });
+    showToast('Please complete all your shipping & store preference details before ordering.', false);
+    return;
+  }
+  navigateToPage('checkout');
+}
 
   function closeCheckout() {
     const modal = document.getElementById('checkout-modal');
@@ -3009,18 +2999,11 @@ function openCheckout() {
       return null;
     }
 
-    if (!currentUser.loggedIn && !hasCompletedShopperDetails(currentUser)) {
-      pendingPostOnboardingCheckout = true;
-      pendingBuyNowProductName = cart[0]?.name || '';
-      openFirstTimeOnboardingModal({ reason: 'checkout', productName: pendingBuyNowProductName });
-      if (!requireLoggedInAccountForOrder(cart[0]?.name || '')) {
-        fireSwal({
-          icon: 'warning',
-          title: 'Complete Your Details First',
-          text: 'Guest shoppers cannot order a phone or product without filling full contact, shipping, and store preference details.'
-        }, 'Guest shoppers must complete their details before ordering.');
+    if (!requireLoggedInAccountForOrder(cart[0]?.name || '')) {
+      fireSwal({
+        icon: 'warning',
         title: 'Account Required to Order',
-          text: 'Without creating and logging into an account, you cannot buy any item on NexusStore.'
+        text: 'Without creating and logging into an account, you cannot buy any item on NexusStore.'
       }, 'Please create an account or sign in before placing an order.');
       return null;
     }
@@ -3461,7 +3444,6 @@ function openCheckout() {
 
       if (!acct.onboardingCompleted) {
         navigateToPage('home');
-        openFirstTimeOnboardingModal();
         openFirstTimeOnboardingModal({
           reason: pendingPostOnboardingCheckout ? 'buy-now' : 'onboarding',
           productName: pendingBuyNowProductName
@@ -3525,7 +3507,6 @@ function openCheckout() {
       saveUserSession();
       syncHeaderAccountUI();
       navigateToPage('home');
-      openFirstTimeOnboardingModal();
       openFirstTimeOnboardingModal({
         reason: pendingPostOnboardingCheckout ? 'buy-now' : 'onboarding',
         productName: pendingBuyNowProductName
@@ -3580,7 +3561,6 @@ function openCheckout() {
 
     const totals = calculateOrderTotals(cart, appliedCoupon);
     const gstLabel = totals.gstRatesUsed.length ? `Estimated GST (${totals.gstRatesUsed.map(r => r + '%').join(' & ')}):` : 'Estimated GST:';
-    const guestNeedsOnboarding = !currentUser.loggedIn && !hasCompletedShopperDetails(currentUser);
     const accountNeedsOnboarding = !currentUser.onboardingCompleted;
 
     container.innerHTML = `
@@ -3591,17 +3571,13 @@ function openCheckout() {
         <p>Complete your delivery details and payment preference below.</p>
       </div>
 
-      ${guestNeedsOnboarding ? `
       ${accountNeedsOnboarding ? `
         <div class="guest-checkout-lock-banner" id="guest-checkout-lock-banner">
           <div>
-            <strong><i class="fa-solid fa-lock"></i> Guest Shopper Form Required Before Ordering</strong>
-            <p>You cannot order a phone or product as a Guest Shopper without filling your full contact, delivery address, store category, and payment details first.</p>
             <strong><i class="fa-solid fa-clipboard-check"></i> Complete Store &amp; Profile Setup</strong>
             <p>Please finish filling your full store preferences, delivery address &amp; Razorpay setup form before placing your order.</p>
           </div>
           <button type="button" class="btn btn-primary btn-sm" id="btn-open-guest-onboarding">
-            <i class="fa-solid fa-pen-to-square"></i> Fill Full Details Now
             <i class="fa-solid fa-pen-to-square"></i> Complete Setup Form
           </button>
         </div>
@@ -3737,21 +3713,14 @@ function openCheckout() {
 
     document.getElementById('page-checkout-form')?.addEventListener('submit', (e) => {
       e.preventDefault();
-      if (!currentUser.loggedIn && !hasCompletedShopperDetails(currentUser)) {
-        pendingPostOnboardingCheckout = true;
-        pendingBuyNowProductName = cart[0]?.name || '';
-        openFirstTimeOnboardingModal({ reason: 'checkout', productName: pendingBuyNowProductName });
-        if (!requireLoggedInAccountForOrder(cart[0]?.name || '')) {
-          fireSwal({
-            icon: 'warning',
-            title: 'Fill Full Details Required',
-            text: 'Guest shoppers cannot order a phone or product without completing the full store & delivery form first.'
-          }, 'Please fill in your full details before ordering.');
+      if (!requireLoggedInAccountForOrder(cart[0]?.name || '')) {
+        fireSwal({
+          icon: 'warning',
           title: 'Create Account or Sign In Required',
-            text: 'Without creating and logging into an account, you cannot buy any item on NexusStore.'
+          text: 'Without creating and logging into an account, you cannot buy any item on NexusStore.'
         }, 'Please create an account or sign in before ordering.');
-    return;
-  }
+        return;
+      }
   const payload = {
     name: document.getElementById('p-ship-name').value,
     phone: document.getElementById('p-ship-phone').value,
@@ -4303,7 +4272,6 @@ function addToCart(productId, qty = 1, variantOpts = null) {
   showToast(`Added ${prod.name}${variantLabel ? ` (${variantLabel})` : ''} to cart!`);
 }
 
-// Buy product directly (adds default/chosen variant if absent; prompts guest shoppers for full info before ordering)
 // Buy product directly (adds default/chosen variant; guest shoppers are taken to Create Account before ordering)
 function buyProductNow(productId, variantOpts = null) {
   const prod = PRODUCTS.find(p => p.id === productId);
@@ -4318,24 +4286,22 @@ function buyProductNow(productId, variantOpts = null) {
     addToCart(productId, 1, variantOpts);
   }
 
-  if (!currentUser.loggedIn && !hasCompletedShopperDetails(currentUser)) {
-    if (!requireLoggedInAccountForOrder(prod.name)) {
-      showToast(`Create an account or sign in to buy ${prod.name}.`, false);
-      return;
-    }
-
-    if (!currentUser.onboardingCompleted) {
-      pendingPostOnboardingCheckout = true;
-      pendingBuyNowProductName = prod.name;
-      closeCart();
-      openFirstTimeOnboardingModal({ reason: 'buy-now', productName: prod.name });
-      showToast(`Please fill in all NexusStore details before ordering ${prod.name}.`, false);
-      showToast(`Complete your setup form details before ordering ${prod.name}.`, false);
-      return;
-    }
-
-    openCheckout();
+  if (!requireLoggedInAccountForOrder(prod.name)) {
+    showToast(`Create an account or sign in to buy ${prod.name}.`, false);
+    return;
   }
+
+  if (!currentUser.onboardingCompleted) {
+    pendingPostOnboardingCheckout = true;
+    pendingBuyNowProductName = prod.name;
+    closeCart();
+    openFirstTimeOnboardingModal({ reason: 'buy-now', productName: prod.name });
+    showToast(`Complete your setup form details before ordering ${prod.name}.`, false);
+    return;
+  }
+
+  openCheckout();
+}
 
   // Remove from cart by cartKey or id
   function removeFromCart(cartKey) {
@@ -5149,22 +5115,14 @@ function buyProductNow(productId, variantOpts = null) {
     if (checkoutForm) {
       checkoutForm.addEventListener('submit', (e) => {
         e.preventDefault();
-        if (!currentUser.loggedIn && !hasCompletedShopperDetails(currentUser)) {
-          closeCheckout();
-          pendingPostOnboardingCheckout = true;
-          pendingBuyNowProductName = cart[0]?.name || '';
-          openFirstTimeOnboardingModal({ reason: 'checkout', productName: pendingBuyNowProductName });
-          if (!requireLoggedInAccountForOrder(cart[0]?.name || '')) {
-            fireSwal({
-              icon: 'warning',
-              title: 'Fill Full Details Required',
-              text: 'Guest shoppers cannot order a phone or product without completing the full details form first.'
-            }, 'Please fill in your full details before ordering.');
+        if (!requireLoggedInAccountForOrder(cart[0]?.name || '')) {
+          fireSwal({
+            icon: 'warning',
             title: 'Create Account or Sign In Required',
-              text: 'Without creating and logging into an account, you cannot buy any item on NexusStore.'
+            text: 'Without creating and logging into an account, you cannot buy any item on NexusStore.'
           }, 'Please create an account or sign in before ordering.');
-      return;
-    }
+          return;
+        }
     const payload = {
       name: document.getElementById('ship-name').value,
       phone: document.getElementById('ship-phone').value,
