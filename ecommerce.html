@@ -24,8 +24,8 @@
     integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA=="
     crossorigin="anonymous" referrerpolicy="no-referrer" />
 
-  <!-- Stylesheet (v5.1 cache-bust) -->
-  <link rel="stylesheet" href="ecommerce.css?v=5.1">
+  <!-- Stylesheet (v5.2 cache-bust) -->
+  <link rel="stylesheet" href="ecommerce.css?v=5.2">
 
   <!-- SweetAlert2 & Razorpay Checkout -->
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
@@ -1047,7 +1047,8 @@
             <li><a href="#refund" class="js-footer-info" data-info="refund">Return &amp; Refund Policy</a></li>
             <li><a href="#privacy" class="js-footer-info" data-info="privacy">Privacy Policy</a></li>
             <li><a href="#terms" class="js-footer-info" data-info="terms">Terms &amp; Conditions</a></li>
-            <li class="hidden"><a href="admin.html" id="footer-admin-link" class="hidden"><i class="fa-solid fa-shield-halved"></i> Admin Dashboard</a></li>
+            <li class="hidden"><a href="admin.html" id="footer-admin-link" class="hidden"><i
+                  class="fa-solid fa-shield-halved"></i> Admin Dashboard</a></li>
           </ul>
         </div>
 
@@ -1090,14 +1091,16 @@
   </footer>
 
   <!-- FIRST-TIME NEW USER / GUEST BUY-NOW FULL SETUP MODAL -->
-  <div class="modal-overlay hidden" id="onboarding-modal" role="dialog" aria-modal="true" aria-labelledby="ob-modal-title">
+  <div class="modal-overlay hidden" id="onboarding-modal" role="dialog" aria-modal="true"
+    aria-labelledby="ob-modal-title">
     <div class="modal-card modal-card-lg">
       <div class="modal-header">
         <h3 id="ob-modal-title"><i class="fa-solid fa-user-check"></i> Complete Your NexusStore Profile</h3>
         <button type="button" class="modal-close" id="ob-close-btn" aria-label="Close Setup Form">&times;</button>
       </div>
       <div class="modal-body">
-        <p class="ob-intro-text" id="ob-intro-text">Welcome! Complete all store sections once so your account contact, delivery address, store category preferences, promo code, and Razorpay checkout details stay ready.</p>
+        <p class="ob-intro-text" id="ob-intro-text">Welcome! Complete all store sections once so your account contact,
+          delivery address, store category preferences, promo code, and Razorpay checkout details stay ready.</p>
         <form id="onboarding-form" class="ob-form-grid">
           <div class="ob-section-box">
             <h4><i class="fa-regular fa-id-card"></i> 1. Account &amp; Contact Details</h4>
@@ -1144,11 +1147,15 @@
             <div class="form-group">
               <label>Interested Store Categories</label>
               <div class="ob-cat-chips" id="ob-cat-chips">
-                <label class="ob-chip"><input type="checkbox" name="ob-cat" value="phones" checked> <span>Smartphones</span></label>
-                <label class="ob-chip"><input type="checkbox" name="ob-cat" value="laptops"> <span>Laptops</span></label>
-                <label class="ob-chip"><input type="checkbox" name="ob-cat" value="audio"> <span>Audio &amp; Sound</span></label>
+                <label class="ob-chip"><input type="checkbox" name="ob-cat" value="phones" checked>
+                  <span>Smartphones</span></label>
+                <label class="ob-chip"><input type="checkbox" name="ob-cat" value="laptops">
+                  <span>Laptops</span></label>
+                <label class="ob-chip"><input type="checkbox" name="ob-cat" value="audio"> <span>Audio &amp;
+                    Sound</span></label>
                 <label class="ob-chip"><input type="checkbox" name="ob-cat" value="gaming"> <span>Gaming</span></label>
-                <label class="ob-chip"><input type="checkbox" name="ob-cat" value="accessories"> <span>Accessories</span></label>
+                <label class="ob-chip"><input type="checkbox" name="ob-cat" value="accessories">
+                  <span>Accessories</span></label>
               </div>
             </div>
             <div class="form-row">
@@ -1188,7 +1195,8 @@
   </div>
 
   <!-- RAZORPAY SECURE PAYMENT GATEWAY MODAL -->
-  <div class="modal-overlay hidden" id="razorpay-modal" role="dialog" aria-modal="true" aria-labelledby="rzp-merchant-title">
+  <div class="modal-overlay hidden" id="razorpay-modal" role="dialog" aria-modal="true"
+    aria-labelledby="rzp-merchant-title">
     <div class="rzp-modal-card">
       <div class="rzp-header">
         <div class="rzp-merchant-row">
@@ -1211,10 +1219,14 @@
 
       <div class="rzp-body">
         <div class="rzp-tabs" role="tablist">
-          <button type="button" class="rzp-tab active" data-rzp-tab="upi"><i class="fa-solid fa-qrcode"></i> UPI / QR</button>
-          <button type="button" class="rzp-tab" data-rzp-tab="card"><i class="fa-regular fa-credit-card"></i> Card</button>
-          <button type="button" class="rzp-tab" data-rzp-tab="netbanking"><i class="fa-solid fa-building-columns"></i> Netbanking</button>
-          <button type="button" class="rzp-tab" data-rzp-tab="wallet"><i class="fa-solid fa-wallet"></i> Wallets</button>
+          <button type="button" class="rzp-tab active" data-rzp-tab="upi"><i class="fa-solid fa-qrcode"></i> UPI /
+            QR</button>
+          <button type="button" class="rzp-tab" data-rzp-tab="card"><i class="fa-regular fa-credit-card"></i>
+            Card</button>
+          <button type="button" class="rzp-tab" data-rzp-tab="netbanking"><i class="fa-solid fa-building-columns"></i>
+            Netbanking</button>
+          <button type="button" class="rzp-tab" data-rzp-tab="wallet"><i class="fa-solid fa-wallet"></i>
+            Wallets</button>
         </div>
 
         <form id="razorpay-pay-form" class="rzp-form">
@@ -1275,14 +1287,15 @@
           <button type="submit" class="rzp-pay-btn" id="rzp-submit-pay-btn">
             <i class="fa-solid fa-lock"></i> Pay Securely <span id="rzp-pay-btn-amt">₹0</span>
           </button>
-          <p class="rzp-secure-foot"><i class="fa-solid fa-shield-check"></i> Secured by <strong>Razorpay</strong> • 256-bit SSL Encryption</p>
+          <p class="rzp-secure-foot"><i class="fa-solid fa-shield-check"></i> Secured by <strong>Razorpay</strong> •
+            256-bit SSL Encryption</p>
         </form>
       </div>
     </div>
   </div>
 
-  <!-- Main JavaScript File (v5.1 cache-bust) -->
-  <script src="ecommerce.js?v=5.1"></script>
+  <!-- Main JavaScript File (v5.2 cache-bust) -->
+  <script src="ecommerce.js?v=5.2"></script>
 </body>
 
 </html>
