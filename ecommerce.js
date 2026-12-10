@@ -46,7 +46,25 @@ const COLOR_HEX_MAP = {
   'Jet Black': '#111827',
   'Rose Gold': '#e0b09e',
   'Graphite Black': '#27272a',
-  'Pale Grey': '#e2e8f0'
+  'Pale Grey': '#e2e8f0',
+  'Titanium Silverblue': '#8ea4c2',
+  'Titanium Black': '#1c1e22',
+  'Titanium Gray': '#8b8d91',
+  'Titanium Violet': '#6b5b7b',
+  'Icyblue': '#c7dcf0',
+  'Navy': '#1e293b',
+  'Mint': '#9be0c8',
+  'Silver Shadow': '#a8b0bc',
+  'Awesome Iceblue': '#cbe4f9',
+  'Awesome Navy': '#232f46',
+  'Awesome Lilac': '#d4c1ec',
+  'Apricot Crush': '#f4a27e',
+  'Raisin Black': '#242126',
+  'Jazzy Green': '#76c893',
+  'Groovy Violet': '#7c62b8',
+  'Ash Black': '#1f2328',
+  'Denim Black': '#1e2430',
+  'Light Green': '#a8e6cf'
 };
 
 const PRODUCTS = [
@@ -441,6 +459,305 @@ const PRODUCTS = [
     ]
   },
 
+  // --- SAMSUNG GALAXY SERIES (S, ULTRA, Z FOLD/FLIP, A, F, M) ---
+  {
+    id: 's25_ultra',
+    name: 'Samsung Galaxy S25 Ultra',
+    category: 'phones',
+    categoryLabel: 'Galaxy S Ultra Series',
+    image: 'assets/products/galaxy-s25-ultra.jpg',
+    price: 129999,
+    oldPrice: null,
+    tag: 'tag-new',
+    tagText: 'Galaxy AI Ultra',
+    icon: 'fa-mobile-screen',
+    rating: 4.9,
+    reviews: 165,
+    storages: ['256GB', '512GB', '1TB'],
+    storagePrices: { '256GB': 0, '512GB': 12000, '1TB': 36000 },
+    colors: ['Titanium Silverblue', 'Titanium Black', 'Titanium Gray'],
+    colorImages: {
+      'Titanium Silverblue': 'assets/products/galaxy-s25-ultra.jpg'
+    },
+    description: 'Samsung flagship Ultra smartphone with Snapdragon 8 Elite for Galaxy, integrated S Pen, 200MP Quad Telephoto camera, and 6.9-inch QHD+ Dynamic AMOLED 2X display.',
+    specs: [
+      'Snapdragon 8 Elite + Galaxy AI Suite',
+      '200MP Main + 50MP Ultrawide + 5x Periscope',
+      'Built-in S Pen Stylus & Titanium Frame',
+      '5,000mAh Battery with 45W Super Fast Charge'
+    ]
+  },
+  {
+    id: 's25',
+    name: 'Samsung Galaxy S25 5G',
+    category: 'phones',
+    categoryLabel: 'Galaxy S Series',
+    image: 'assets/products/galaxy-s25.jpg',
+    price: 80999,
+    oldPrice: null,
+    tag: 'tag-new',
+    tagText: 'New S Series',
+    icon: 'fa-mobile-screen',
+    rating: 4.8,
+    reviews: 118,
+    storages: ['256GB', '512GB'],
+    storagePrices: { '256GB': 0, '512GB': 12000 },
+    colors: ['Icyblue', 'Navy', 'Mint', 'Silver Shadow'],
+    colorImages: {
+      'Icyblue': 'assets/products/galaxy-s25.jpg'
+    },
+    description: 'Compact Galaxy S flagship featuring a 6.2-inch 120Hz LTPO AMOLED display, Snapdragon 8 Elite chip, 12GB RAM, and ProVisual triple camera engine.',
+    specs: [
+      '6.2" FHD+ 120Hz Dynamic AMOLED 2X',
+      'Snapdragon 8 Elite + 12GB RAM',
+      '50MP Triple OIS ProVisual Camera',
+      'Armor Aluminum Frame & IP68 Rating'
+    ]
+  },
+  {
+    id: 's24_ultra',
+    name: 'Samsung Galaxy S24 Ultra',
+    category: 'phones',
+    categoryLabel: 'Galaxy S Ultra Series',
+    image: 'assets/products/galaxy-s24-ultra.jpg',
+    price: 109999,
+    oldPrice: 129999,
+    tag: 'tag-deal',
+    tagText: '15% OFF',
+    icon: 'fa-mobile-screen',
+    rating: 4.9,
+    reviews: 410,
+    storages: ['256GB', '512GB'],
+    storagePrices: { '256GB': 0, '512GB': 10000 },
+    colors: ['Titanium Gray', 'Titanium Black', 'Titanium Violet'],
+    colorImages: {
+      'Titanium Gray': 'assets/products/galaxy-s24-ultra.jpg'
+    },
+    description: 'Titanium S24 Ultra powerhouse with Gorilla Armor anti-reflective display, built-in S Pen, Circle to Search Galaxy AI, and 200MP Nightography zoom.',
+    specs: [
+      '6.8" QHD+ Gorilla Armor Anti-Reflective Display',
+      '200MP Quad Camera with 5x Optical Telephoto',
+      'Integrated S Pen & Titanium Chassis',
+      '7 Years of OS & Security Updates'
+    ]
+  },
+  {
+    id: 's24_fe',
+    name: 'Samsung Galaxy S24 FE',
+    category: 'phones',
+    categoryLabel: 'Galaxy S FE Series',
+    image: 'assets/products/galaxy-s24-fe.jpg',
+    price: 44999,
+    oldPrice: 59999,
+    tag: 'tag-deal',
+    tagText: '25% OFF',
+    icon: 'fa-mobile-screen',
+    rating: 4.7,
+    reviews: 235,
+    storages: ['128GB', '256GB'],
+    storagePrices: { '128GB': 0, '256GB': 6000 },
+    colors: ['Blue', 'Graphite Black', 'Mint'],
+    colorImages: {
+      'Blue': 'assets/products/galaxy-s24-fe.jpg'
+    },
+    description: 'Accessible S-Series flagship experience with a 6.7-inch 120Hz Dynamic AMOLED 2X screen, Galaxy AI tools, and 3x Optical Telephoto camera.',
+    specs: [
+      '6.7" 120Hz Dynamic AMOLED 2X Display',
+      'Exynos 2400e Deca-Core + Vapor Cooling',
+      '50MP OIS + 3x Telephoto Camera System',
+      'IP68 Water Resistance & Wireless Charging'
+    ]
+  },
+  {
+    id: 'z_fold6',
+    name: 'Samsung Galaxy Z Fold6 5G',
+    category: 'phones',
+    categoryLabel: 'Galaxy Z Fold Series',
+    image: 'assets/products/galaxy-z-fold6.jpg',
+    price: 164999,
+    oldPrice: 176999,
+    tag: 'tag-popular',
+    tagText: 'Foldable Flagship',
+    icon: 'fa-mobile-screen',
+    rating: 4.8,
+    reviews: 145,
+    storages: ['256GB', '512GB', '1TB'],
+    storagePrices: { '256GB': 0, '512GB': 12000, '1TB': 36000 },
+    colors: ['Silver Shadow', 'Navy', 'Pink'],
+    colorImages: {
+      'Silver Shadow': 'assets/products/galaxy-z-fold6.jpg'
+    },
+    description: 'Ultra-thin Dual Rail Flex Hinge foldable unfolding into a 7.6-inch PC-like multitasking canvas powered by Snapdragon 8 Gen 3 and Galaxy AI.',
+    specs: [
+      '7.6" Inner QXGA+ + 6.3" Cover AMOLED 2X',
+      'Snapdragon 8 Gen 3 + S Pen Fold Support',
+      '50MP Pro-Grade Triple Camera System',
+      'Dual-Rail Flex Hinge & IP48 Protection'
+    ]
+  },
+  {
+    id: 'z_flip6',
+    name: 'Samsung Galaxy Z Flip6 5G',
+    category: 'phones',
+    categoryLabel: 'Galaxy Z Flip Series',
+    image: 'assets/products/galaxy-z-flip6.jpg',
+    price: 109999,
+    oldPrice: 121999,
+    tag: 'tag-deal',
+    tagText: '10% OFF',
+    icon: 'fa-mobile-screen',
+    rating: 4.8,
+    reviews: 192,
+    storages: ['256GB', '512GB'],
+    storagePrices: { '256GB': 0, '512GB': 12000 },
+    colors: ['Mint', 'Yellow', 'Blue', 'Silver Shadow'],
+    colorImages: {
+      'Mint': 'assets/products/galaxy-z-flip6.jpg'
+    },
+    description: 'Pocket-sized FlexCam foldable featuring a 3.4-inch Super AMOLED FlexWindow, upgraded 50MP sensor, Vapor Chamber cooling, and 4,000mAh battery.',
+    specs: [
+      '6.7" 120Hz Main + 3.4" FlexWindow Screen',
+      '50MP Wide Camera with AI Auto Zoom',
+      'Snapdragon 8 Gen 3 for Galaxy + 12GB RAM',
+      'IP48 Water Resistance & FlexCam Mode'
+    ]
+  },
+  {
+    id: 'a55',
+    name: 'Samsung Galaxy A55 5G',
+    category: 'phones',
+    categoryLabel: 'Galaxy A Series',
+    image: 'assets/products/galaxy-a55.jpg',
+    price: 38999,
+    oldPrice: 42999,
+    tag: 'tag-popular',
+    tagText: 'Best A-Series',
+    icon: 'fa-mobile-screen',
+    rating: 4.7,
+    reviews: 328,
+    storages: ['128GB', '256GB'],
+    storagePrices: { '128GB': 0, '256GB': 4000 },
+    colors: ['Awesome Iceblue', 'Awesome Navy', 'Awesome Lilac'],
+    colorImages: {
+      'Awesome Iceblue': 'assets/products/galaxy-a55.jpg'
+    },
+    description: 'Premium brushed-metal frame A-series 5G phone with Gorilla Glass Victus+, Knox Vault hardware security, and 50MP OIS Nightography camera.',
+    specs: [
+      '6.6" FHD+ 120Hz Super AMOLED Display',
+      'Metal Frame + Gorilla Glass Victus+',
+      '50MP OIS + 12MP Ultrawide + 32MP Selfie',
+      'IP67 Water & Dust Resistance + 5,000mAh'
+    ]
+  },
+  {
+    id: 'a35',
+    name: 'Samsung Galaxy A35 5G',
+    category: 'phones',
+    categoryLabel: 'Galaxy A Series',
+    image: 'assets/products/galaxy-a35.jpg',
+    price: 27999,
+    oldPrice: 33999,
+    tag: 'tag-deal',
+    tagText: '18% OFF',
+    icon: 'fa-mobile-screen',
+    rating: 4.6,
+    reviews: 274,
+    storages: ['128GB', '256GB'],
+    storagePrices: { '128GB': 0, '256GB': 3000 },
+    colors: ['Awesome Lilac', 'Awesome Iceblue', 'Awesome Navy'],
+    colorImages: {
+      'Awesome Lilac': 'assets/products/galaxy-a35.jpg'
+    },
+    description: 'Sleek glass-back Galaxy A35 with Infinity-O 120Hz Super AMOLED display, 50MP OIS steady video, and 4 generations of Android OS upgrades.',
+    specs: [
+      '6.6" 120Hz Vision Booster AMOLED',
+      'Exynos 1380 5G Octa-Core Processor',
+      '50MP OIS Main Camera with VDIS Video',
+      'IP67 Protection & Samsung Knox Security'
+    ]
+  },
+  {
+    id: 'f55',
+    name: 'Samsung Galaxy F55 5G',
+    category: 'phones',
+    categoryLabel: 'Galaxy F Series',
+    image: 'assets/products/galaxy-f55.jpg',
+    price: 23999,
+    oldPrice: 28999,
+    tag: 'tag-new',
+    tagText: 'Vegan Leather',
+    icon: 'fa-mobile-screen',
+    rating: 4.6,
+    reviews: 185,
+    storages: ['128GB', '256GB'],
+    storagePrices: { '128GB': 0, '256GB': 3000 },
+    colors: ['Apricot Crush', 'Raisin Black'],
+    colorImages: {
+      'Apricot Crush': 'assets/products/galaxy-f55.jpg'
+    },
+    description: 'Classy saddle-stitched vegan leather Galaxy F-Series smartphone featuring a 50MP selfie camera, Snapdragon 7 Gen 1 processor, and 45W super-fast charging.',
+    specs: [
+      'Vegan Leather Back with Saddle Stitching',
+      '6.7" sAMOLED+ 120Hz Display (1000 nits)',
+      '50MP OIS Rear + 50MP High-Res Selfie',
+      '45W Super Fast Charging + Snapdragon 7 Gen 1'
+    ]
+  },
+  {
+    id: 'f15',
+    name: 'Samsung Galaxy F15 5G',
+    category: 'phones',
+    categoryLabel: 'Galaxy F Series',
+    image: 'assets/products/galaxy-f15.jpg',
+    price: 12999,
+    oldPrice: 16999,
+    tag: 'tag-deal',
+    tagText: '24% OFF',
+    icon: 'fa-mobile-screen',
+    rating: 4.5,
+    reviews: 520,
+    storages: ['128GB'],
+    storagePrices: { '128GB': 0 },
+    colors: ['Groovy Violet', 'Jazzy Green', 'Ash Black'],
+    colorImages: {
+      'Groovy Violet': 'assets/products/galaxy-f15.jpg'
+    },
+    description: 'Value 5G champion featuring a massive 6,000mAh two-day battery, vibrant 90Hz sAMOLED screen, and 4 generations of OS updates.',
+    specs: [
+      '6.5" 90Hz Super AMOLED Display',
+      'Massive 6,000mAh Battery (2-Day Backup)',
+      'MediaTek Dimensity 6100+ 5G Chipset',
+      '50MP Triple Camera & 4 OS Upgrades'
+    ]
+  },
+  {
+    id: 'm55',
+    name: 'Samsung Galaxy M55 5G',
+    category: 'phones',
+    categoryLabel: 'Galaxy M Series',
+    image: 'assets/products/galaxy-m55.jpg',
+    price: 24999,
+    oldPrice: 29999,
+    tag: 'tag-popular',
+    tagText: 'Monster M55',
+    icon: 'fa-mobile-screen',
+    rating: 4.6,
+    reviews: 295,
+    storages: ['128GB', '256GB'],
+    storagePrices: { '128GB': 0, '256GB': 3000 },
+    colors: ['Denim Black', 'Light Green'],
+    colorImages: {
+      'Denim Black': 'assets/products/galaxy-m55.jpg'
+    },
+    description: 'Slim 7.8mm Monster M-series smartphone powered by Snapdragon 7 Gen 1, 50MP Nightography OIS camera, Dual Recording, and 45W fast charging.',
+    specs: [
+      '6.7" Super AMOLED Plus 120Hz Display',
+      'Snapdragon 7 Gen 1 + 45W Charging',
+      '50MP OIS Main + 50MP Front Selfie Camera',
+      'Ultra-Slim 7.8mm Body & Knox Vault'
+    ]
+  },
+
   // --- AUDIO, GAMING, ACCESSORIES ---
   {
     id: 'p3',
@@ -795,7 +1112,7 @@ function renderProducts() {
     list.sort((a, b) => b.price - a.price);
   } else if (currentSort === 'newest') {
     list.sort((a, b) => {
-      const score = (p) => (p.tag === 'tag-new' ? 2 : 0) + (/17|series 10|q1 pro/i.test(p.name) ? 1 : 0);
+      const score = (p) => (p.tag === 'tag-new' ? 2 : 0) + (/s25|z fold6|z flip6|f55|17|series 10|q1 pro/i.test(p.name) ? 1 : 0);
       return score(b) - score(a) || b.rating - a.rating;
     });
   } else if (currentSort === 'rating') {
@@ -809,7 +1126,7 @@ function renderProducts() {
 
   // Update counter
   if (countLabel) {
-    countLabel.textContent = `Showing ${list.length} of ${PRODUCTS.length} premium products & iPhone variants`;
+    countLabel.textContent = `Showing ${list.length} of ${PRODUCTS.length} premium products & flagship variants`;
   }
 
   renderActiveFilterChips();
