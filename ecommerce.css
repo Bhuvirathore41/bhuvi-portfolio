@@ -2182,6 +2182,83 @@ button, input, select, textarea {
   background: var(--primary);
   color: #ffffff;
 }
+.v-pill.is-unavailable {
+  border-style: dashed;
+  border-color: #cbd5e1;
+  background: #f8fafc;
+  color: #94a3b8;
+  opacity: 0.78;
+}
+.v-pill.is-unavailable:hover {
+  border-color: #ef4444;
+  color: #dc2626;
+}
+.v-pill.is-unavailable.active {
+  border-color: #ef4444;
+  background: #fef2f2;
+  color: #dc2626;
+}
+.v-pill-unavail-tag {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #dc2626;
+  margin-left: 0.15rem;
+}
+.variant-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+.variant-status-pill {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.16rem 0.55rem;
+  border-radius: var(--radius-pill);
+}
+.variant-status-pill.prompt {
+  background: rgba(245, 158, 11, 0.14);
+  color: #b45309;
+}
+.variant-status-pill.ok {
+  background: rgba(16, 185, 129, 0.14);
+  color: #047857;
+}
+.variant-group.needs-selection {
+  padding: 0.45rem;
+  margin: -0.45rem;
+  border-radius: var(--radius-sm);
+  outline: 2px solid #f59e0b;
+  background: rgba(245, 158, 11, 0.06);
+}
+.qv-variant-availability {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+.qv-variant-availability.prompt {
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  color: #1d4ed8;
+}
+.qv-variant-availability.in-stock {
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  color: #047857;
+}
+.qv-variant-availability.out-of-stock {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #b91c1c;
+}
+.qv-actions .btn.is-disabled-action {
+  opacity: 0.62;
+}
 .card-variant-snippet {
   display: flex;
   align-items: center;

@@ -1828,6 +1828,51 @@ function showToast(message, isSuccess = true) {
   }, 2600);
 }
 
+// Storage -> Color Availability Matrix Helpers (Storage decides whether chosen color is in stock)
+function getAvailableColorsForStorage(prod, storage) {
+  if (!prod || !Array.isArray(prod.colors) || prod.colors.length === 0) return [];
+  if (!storage || !Array.isArray(prod.storages) || prod.storages.length <= 1) return [...prod.colors];
+  if (prod.storageColors && Array.isArray(prod.storageColors[storage])) {
+    return [...prod.storageColors[storage]];
+  }
+  const idx = prod.storages.indexOf(storage);
+  if (idx <= 0 || idx < prod.storages.length - 1) return [...prod.colors];
+  if (prod.colors.length === 2) return [prod.colors[0]];
+  if (prod.colors.length >= 3) return prod.colors.slice(0, prod.colors.length - 1);
+  return [...prod.colors];
+}
+
+function getStoragesForColor(prod, color) {
+  if (!prod || !Array.isArray(prod.storages)) return [];
+  return prod.storages.filter(s => getAvailableColorsForStorage(prod, s).includes(color));
+}
+
+function checkQuickViewVariantSelection(prod, storage, color) {
+  if (!prod) return { ok: false, reason: 'missing-product', message: 'Product unavailable.' };
+  const hasStorages = Array.isArray(prod.storages) && prod.storages.length > 0;
+  if (hasStorages && !storage) {
+    return { ok: false, reason: 'missing-storage', validStorages: [], message: 'Please select a storage capacity first.' };
+  }
+  if (hasStorages && color) {
+    const allowed = getAvailableColorsForStorage(prod, storage);
+    if (!allowed.includes(color)) {
+      const validStorages = getStoragesForColor(prod, color);
+      return {
+        ok: false,
+        reason: 'color-unavailable',
+        validStorages,
+        message: `${color} is not available in ${storage}. Available in: ${validStorages.join(', ')}.`
+      };
+    }
+  }
+  return {
+    ok: true,
+    reason: 'available',
+    validStorages: hasStorages ? getStoragesForColor(prod, color) : [],
+    message: `${color || 'Selected edition'}${storage ? ` in ${storage}` : ''} is Available & In Stock.`
+  };
+}
+
 // Quick View Modal with Interactive Storage & Color Selectors
 function openQuickView(productId) {
   const prod = PRODUCTS.find(p => p.id === productId);
@@ -1852,8 +1897,8 @@ function openQuickView(productId) {
   if (ratingCount) ratingCount.textContent = `(${prod.reviews} customer reviews)`;
   if (desc) desc.textContent = prod.description;
 
-  // --- Dynamic Variant Options ---
-  let selectedStorage = prod.storages ? prod.storages[0] : null;
+  // --- Dynamic Variant Options (Storage is never auto-selected; storage decides color availability) ---
+  let selectedStorage = null;
   let selectedColor = (cardSelectedColors[prod.id] && prod.colors && prod.colors.includes(cardSelectedColors[prod.id]))
     ? cardSelectedColors[prod.id]
     : (prod.colors ? prod.colors[0] : null);
@@ -1896,6 +1941,74 @@ function openQuickView(productId) {
     }
   }
 
+  function syncQuickViewAvailability() {
+    const storageStatusEl = document.getElementById('qv-storage-status');
+    const availBanner = document.getElementById('qv-variant-availability');
+    const addBtn = document.getElementById('qv-add-cart-btn');
+    const buyBtn = document.getElementById('qv-buy-now-btn');
+    const vgStorageEl = document.getElementById('vg-storage');
+    const colorWrap = document.getElementById('qv-color-pills');
+    const status = checkQuickViewVariantSelection(prod, selectedStorage, selectedColor);
+
+    if (vgStorageEl && selectedStorage) {
+      vgStorageEl.classList.remove('needs-selection');
+    } else if (vgStorageEl) {
+      vgStorageEl.classList.remove('needs-selection');
+    }
+
+    if (storageStatusEl) {
+      if (prod.storages && prod.storages.length > 0) {
+        storageStatusEl.style.display = 'inline-block';
+        storageStatusEl.textContent = selectedStorage ? `Selected: ${selectedStorage}` : 'Select storage';
+        storageStatusEl.className = `variant-status-pill ${selectedStorage ? 'ok' : 'prompt'}`;
+      } else {
+        storageStatusEl.style.display = 'none';
+      }
+    }
+
+    if (colorWrap && prod.colors) {
+      const allowedColors = selectedStorage ? getAvailableColorsForStorage(prod, selectedStorage) : prod.colors;
+      colorWrap.querySelectorAll('.v-pill').forEach(pill => {
+        const c = pill.getAttribute('data-color');
+        const isAvail = allowedColors.includes(c);
+        pill.classList.toggle('is-unavailable', Boolean(selectedStorage && !isAvail));
+        const existingTag = pill.querySelector('.v-pill-unavail-tag');
+        if (selectedStorage && !isAvail) {
+          if (!existingTag && typeof document.createElement === 'function') {
+            const tag = document.createElement('span');
+            tag.className = 'v-pill-unavail-tag';
+            tag.textContent = '(N/A)';
+            pill.appendChild(tag);
+          }
+        } else if (existingTag && existingTag.remove) {
+          existingTag.remove();
+        }
+      });
+    }
+
+    if (availBanner) {
+      const hasVariants = (prod.storages && prod.storages.length > 0) || (prod.colors && prod.colors.length > 0);
+      if (!hasVariants) {
+        availBanner.style.display = 'none';
+      } else {
+        availBanner.style.display = 'flex';
+        if (status.reason === 'missing-storage') {
+          availBanner.className = 'qv-variant-availability prompt';
+          availBanner.innerHTML = `<i class="fa-solid fa-circle-info"></i> <span>Select a storage option above to check whether <strong>${selectedColor || 'this model'}</strong> is available.</span>`;
+        } else if (status.ok) {
+          availBanner.className = 'qv-variant-availability in-stock';
+          availBanner.innerHTML = `<i class="fa-solid fa-circle-check"></i> <span>${status.message}</span>`;
+        } else {
+          availBanner.className = 'qv-variant-availability out-of-stock';
+          availBanner.innerHTML = `<i class="fa-solid fa-circle-xmark"></i> <span>${status.message}</span>`;
+        }
+      }
+    }
+
+    if (addBtn) addBtn.classList.toggle('is-disabled-action', !status.ok);
+    if (buyBtn) buyBtn.classList.toggle('is-disabled-action', !status.ok);
+  }
+
   function updateQuickViewPrice() {
     const addPrice = (selectedStorage && prod.storagePrices && prod.storagePrices[selectedStorage]) || 0;
     const currentPrice = prod.price + addPrice;
@@ -1916,16 +2029,17 @@ function openQuickView(productId) {
     quickViewProduct._selectedStorage = selectedStorage;
     quickViewProduct._selectedColor = selectedColor;
     updateQuickViewVisuals();
+    syncQuickViewAvailability();
   }
 
-  // Handle storage pills
+  // Handle storage pills (start unselected so user explicitly chooses storage)
   const storagePillsWrap = document.getElementById('qv-storage-pills');
   const vgStorage = document.getElementById('vg-storage');
   if (storagePillsWrap && vgStorage) {
     if (prod.storages && prod.storages.length > 0) {
       vgStorage.style.display = 'flex';
-      storagePillsWrap.innerHTML = prod.storages.map((s, idx) => `
-        <button class="v-pill ${idx === 0 ? 'active' : ''}" data-storage="${s}">${s}</button>
+      storagePillsWrap.innerHTML = prod.storages.map(s => `
+        <button type="button" class="v-pill" data-storage="${s}">${s}</button>
       `).join('');
 
       storagePillsWrap.querySelectorAll('.v-pill').forEach(pill => {
@@ -4212,6 +4326,14 @@ document.addEventListener('DOMContentLoaded', () => {
   if (qvAddCartBtn) {
     qvAddCartBtn.addEventListener('click', () => {
       if (quickViewProduct) {
+        const status = checkQuickViewVariantSelection(quickViewProduct, quickViewProduct._selectedStorage, quickViewProduct._selectedColor);
+        if (!status.ok) {
+          if (status.reason === 'missing-storage') {
+            document.getElementById('vg-storage')?.classList.add('needs-selection');
+          }
+          showToast(status.message, false);
+          return;
+        }
         addToCart(quickViewProduct.id, 1, getQuickViewVariantOpts());
         closeQuickView();
       }
@@ -4222,6 +4344,14 @@ document.addEventListener('DOMContentLoaded', () => {
   if (qvBuyNowBtn) {
     qvBuyNowBtn.addEventListener('click', () => {
       if (quickViewProduct) {
+        const status = checkQuickViewVariantSelection(quickViewProduct, quickViewProduct._selectedStorage, quickViewProduct._selectedColor);
+        if (!status.ok) {
+          if (status.reason === 'missing-storage') {
+            document.getElementById('vg-storage')?.classList.add('needs-selection');
+          }
+          showToast(status.message, false);
+          return;
+        }
         const prodId = quickViewProduct.id;
         const variantOpts = getQuickViewVariantOpts();
         closeQuickView();
