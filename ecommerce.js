@@ -1027,6 +1027,55 @@ const PRODUCTS = [
   }
 ];
 
+const DEFAULT_PRODUCTS = PRODUCTS.map(p => ({ ...p }));
+
+const DEFAULT_COUPONS = [
+  { code: 'BHUVI10', discountPct: 10, minOrder: 0, active: true, label: '10% Storewide Discount' }
+];
+
+function getManagedCoupons() {
+  try {
+    const raw = localStorage.getItem('nexus_coupons');
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) return parsed;
+    }
+  } catch (e) { }
+  return DEFAULT_COUPONS.map(c => ({ ...c }));
+}
+
+function resolveActiveCoupon(code) {
+  if (!code) return null;
+  const upper = String(code).trim().toUpperCase();
+  return getManagedCoupons().find(c => String(c.code).toUpperCase() === upper && c.active !== false) || null;
+}
+
+function applyAdminProductState() {
+  let adminData = { overrides: {}, custom: [], deletedIds: [] };
+  try {
+    const raw = localStorage.getItem('nexus_admin_products');
+    if (raw) adminData = { ...adminData, ...JSON.parse(raw) };
+  } catch (e) { }
+
+  const deletedSet = new Set(Array.isArray(adminData.deletedIds) ? adminData.deletedIds : []);
+  const overrides = adminData.overrides && typeof adminData.overrides === 'object' ? adminData.overrides : {};
+  const custom = Array.isArray(adminData.custom) ? adminData.custom : [];
+
+  const merged = [];
+  DEFAULT_PRODUCTS.forEach(p => {
+    if (deletedSet.has(p.id)) return;
+    const ov = overrides[p.id];
+    merged.push(ov ? { ...p, ...ov } : { ...p });
+  });
+  custom.forEach(cp => {
+    if (cp && cp.id && !deletedSet.has(cp.id)) {
+      merged.push({ ...cp });
+    }
+  });
+
+  PRODUCTS.splice(0, PRODUCTS.length, ...merged);
+}
+
 // ==========================================
 // 2. STATE INITIALIZATION
 // ==========================================
@@ -1083,9 +1132,13 @@ function loadState() {
     }
 
     const savedCoupon = localStorage.getItem('nexus_coupon');
-    if (savedCoupon === 'BHUVI10') {
-      appliedCoupon = 'BHUVI10';
+    if (savedCoupon && resolveActiveCoupon(savedCoupon)) {
+      appliedCoupon = savedCoupon.trim().toUpperCase();
+    } else if (savedCoupon) {
+      appliedCoupon = null;
     }
+
+    applyAdminProductState();
 
     const savedUser = localStorage.getItem('nexus_user');
     if (savedUser) {
@@ -1187,13 +1240,17 @@ function getProductMeta(product) {
   const discountPercent = product.oldPrice && product.oldPrice > product.price
     ? Math.round(((product.oldPrice - product.price) / product.oldPrice) * 100)
     : 0;
-  const isLowStock = ['p2_15promax', 'p4', 'p2_se'].includes(product.id);
+  const defaultStock = ['p2_15promax', 'p4', 'p2_se'].includes(product.id) ? 'low-stock' : 'in-stock';
+  const stockType = product.stockType || defaultStock;
+  const stockLabel = stockType === 'out-of-stock'
+    ? 'Out of Stock'
+    : (stockType === 'low-stock' ? 'Limited Stock' : 'In Stock');
 
   return {
     brand,
     discountPercent,
-    stockType: isLowStock ? 'low-stock' : 'in-stock',
-    stockLabel: isLowStock ? 'Limited Stock' : 'In Stock'
+    stockType,
+    stockLabel
   };
 }
 
@@ -1541,7 +1598,9 @@ function calculateOrderTotals(cartItems, couponCode) {
     };
   });
 
-  const discount = couponCode === 'BHUVI10' ? Math.round(subtotal * 0.10) : 0;
+  const activeCouponObj = resolveActiveCoupon(couponCode);
+  const meetsMin = activeCouponObj && subtotal >= (Number(activeCouponObj.minOrder) || 0);
+  const discount = meetsMin ? Math.round(subtotal * ((Number(activeCouponObj.discountPct) || 0) / 100)) : 0;
   const afterDiscount = Math.max(0, subtotal - discount);
 
   const shippingFree = afterDiscount >= FREE_SHIPPING_THRESHOLD;
@@ -1716,10 +1775,17 @@ function renderCart() {
   }).join('');
 
   // Coupon display
-  if (totals.discount > 0 && appliedCoupon === 'BHUVI10') {
+  const activeCouponObj = resolveActiveCoupon(appliedCoupon);
+  if (totals.discount > 0 && activeCouponObj) {
     if (discountLine) discountLine.style.display = 'flex';
     if (summaryDiscount) summaryDiscount.textContent = `-${formatINR(totals.discount)}`;
-    if (couponAppliedTag) couponAppliedTag.classList.remove('hidden');
+    if (couponAppliedTag) {
+      const tagSpan = couponAppliedTag.querySelector('span');
+      if (tagSpan) {
+        tagSpan.innerHTML = `<i class="fa-solid fa-check"></i> Code <strong>${activeCouponObj.code}</strong> (-${activeCouponObj.discountPct}% Applied)`;
+      }
+      couponAppliedTag.classList.remove('hidden');
+    }
   } else {
     if (discountLine) discountLine.style.display = 'none';
     if (couponAppliedTag) couponAppliedTag.classList.add('hidden');
@@ -3663,16 +3729,23 @@ function applyCouponCode() {
     return;
   }
 
-  if (code === 'BHUVI10') {
-    appliedCoupon = 'BHUVI10';
-    try { localStorage.setItem('nexus_coupon', 'BHUVI10'); } catch (e) { }
+  const matchedCoupon = resolveActiveCoupon(code);
+  if (matchedCoupon) {
+    const subtotalNow = calculateOrderTotals(cart, null).subtotal;
+    const minReq = Number(matchedCoupon.minOrder) || 0;
+    if (subtotalNow < minReq) {
+      showToast(`Code ${matchedCoupon.code} requires minimum order of ${formatINR(minReq)}.`, false);
+      return;
+    }
+    appliedCoupon = matchedCoupon.code;
+    try { localStorage.setItem('nexus_coupon', matchedCoupon.code); } catch (e) { }
     renderCart();
-    showToast('Promo code BHUVI10 applied! 10% discount added.');
+    showToast(`Promo code ${matchedCoupon.code} applied! ${matchedCoupon.discountPct}% discount added.`);
     input.value = '';
   } else if (code === '') {
     showToast('Please enter a promo code (Try BHUVI10).', false);
   } else {
-    showToast(`Code "${code}" is invalid or expired. Try "BHUVI10".`, false);
+    showToast(`Code "${code}" is invalid or inactive. Try "BHUVI10".`, false);
   }
 }
 
@@ -4603,3 +4676,23 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 });
+
+// Shared store API for NexusStore Admin Dashboard (admin.html)
+if (typeof window !== 'undefined') {
+  window.NexusShared = {
+    DEFAULT_PRODUCTS,
+    DEFAULT_COUPONS,
+    COLOR_HEX_MAP,
+    ORDER_TIMELINE_STEPS,
+    getProducts: () => PRODUCTS,
+    reloadAdminProducts: applyAdminProductState,
+    getManagedCoupons,
+    resolveActiveCoupon,
+    getOrders,
+    saveOrders,
+    formatINR,
+    getProductMeta,
+    getProductGstRate,
+    buildOrderInvoiceHtml
+  };
+}

@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NexusStore Admin Dashboard | Bhuvi Rathore</title>
+  <meta name="description" content="NexusStore Admin Console for Orders, Inventory Products, Store Analytics, and Promo Coupons.">
+  <link rel="icon"
+    href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🛡️</text></svg>">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA=="
+    crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <link rel="stylesheet" href="admin.css?v=1.0">
+</head>
+
+<body>
+  <!-- Admin Toast Notification -->
+  <div id="admin-toast" class="admin-toast hidden" role="status" aria-live="polite">
+    <i class="fa-solid fa-circle-check" id="admin-toast-icon"></i>
+    <span id="admin-toast-msg">Updated successfully</span>
+  </div>
+
+  <!-- 1. ADMIN LOGIN GATE -->
+  <main id="admin-login-screen" class="admin-login-screen">
+    <div class="admin-login-card">
+      <div class="admin-login-brand">
+        <div class="admin-logo-mark"><i class="fa-solid fa-shield-halved"></i></div>
+        <div>
+          <h1>Nexus<span>Admin</span></h1>
+          <p>Store Operations &amp; Analytics Console</p>
+        </div>
+      </div>
+
+      <form id="admin-login-form" class="admin-form">
+        <div class="admin-field">
+          <label for="admin-login-email">Admin Email</label>
+          <input type="email" id="admin-login-email" value="rathorebhuvi52@gmail.com" required>
+        </div>
+        <div class="admin-field">
+          <label for="admin-login-pin">Admin PIN / Password</label>
+          <input type="password" id="admin-login-pin" placeholder="Enter Admin PIN or Password" required>
+        </div>
+        <p class="admin-login-error hidden" id="admin-login-error"></p>
+        <button type="submit" class="btn-admin btn-admin-primary btn-admin-block" id="btn-admin-signin">
+          <i class="fa-solid fa-lock-open"></i> Sign In to Admin Panel
+        </button>
+      </form>
+
+      <div class="admin-demo-box">
+        <div><strong>Owner:</strong> Bhuvi Rathore (<code>rathorebhuvi52@gmail.com</code>)</div>
+        <div><strong>Default PIN / Password:</strong> <code>admin123</code> or <code>2026</code></div>
+        <button type="button" class="btn-admin btn-admin-outline btn-admin-xs" id="btn-fill-demo">
+          <i class="fa-solid fa-wand-magic-sparkles"></i> Fill Demo Credentials
+        </button>
+      </div>
+
+      <div class="admin-login-footer">
+        <a href="ecommerce.html"><i class="fa-solid fa-arrow-left"></i> Back to NexusStore</a>
+        <a href="index.html"><i class="fa-solid fa-briefcase"></i> Portfolio Home</a>
+      </div>
+    </div>
+  </main>
+
+  <!-- 2. AUTHENTICATED ADMIN DASHBOARD SHELL -->
+  <div id="admin-shell" class="admin-shell hidden">
+    <div class="admin-sidebar-overlay hidden" id="admin-sidebar-overlay"></div>
+
+    <!-- Left Navigation Sidebar -->
+    <aside class="admin-sidebar" id="admin-sidebar">
+      <div class="sidebar-header">
+        <a href="ecommerce.html" class="sidebar-brand">
+          <div class="admin-logo-mark sm"><i class="fa-solid fa-bag-shopping"></i></div>
+          <div>
+            <strong>Nexus<span>Admin</span></strong>
+            <small>Bhuvi Rathore</small>
+          </div>
+        </a>
+        <button type="button" class="sidebar-close-btn" id="btn-admin-sidebar-close" aria-label="Close Menu">&times;</button>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Admin Navigation">
+        <button type="button" class="sidebar-nav-btn active" data-admin-tab="analytics">
+          <i class="fa-solid fa-chart-line"></i> Store Analytics
+        </button>
+        <button type="button" class="sidebar-nav-btn" data-admin-tab="orders">
+          <i class="fa-solid fa-truck-fast"></i> Orders &amp; Tracking
+          <span class="nav-pill-count" id="nav-orders-count">0</span>
+        </button>
+        <button type="button" class="sidebar-nav-btn" data-admin-tab="products">
+          <i class="fa-solid fa-boxes-stacked"></i> Products Inventory
+          <span class="nav-pill-count" id="nav-products-count">0</span>
+        </button>
+        <button type="button" class="sidebar-nav-btn" data-admin-tab="coupons">
+          <i class="fa-solid fa-ticket"></i> Promo Coupons
+          <span class="nav-pill-count" id="nav-coupons-count">0</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <a href="ecommerce.html" class="sidebar-store-link">
+          <i class="fa-solid fa-store"></i> Open Live Storefront
+        </a>
+        <button type="button" class="sidebar-logout-btn" id="btn-admin-logout">
+          <i class="fa-solid fa-right-from-bracket"></i> Sign Out
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="admin-main">
+      <header class="admin-topbar">
+        <div class="topbar-left">
+          <button type="button" class="admin-menu-btn" id="btn-admin-menu" aria-label="Open Navigation">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+          <div>
+            <h2 id="admin-page-title">Store Analytics</h2>
+            <p class="topbar-sub">Real-time sync with NexusStore checkout, catalog &amp; coupons</p>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <span class="sync-badge"><span class="sync-dot"></span> Live Sync</span>
+          <button type="button" class="btn-admin btn-admin-outline btn-admin-sm" id="btn-admin-refresh" title="Reload Latest Store Data">
+            <i class="fa-solid fa-rotate"></i> Refresh
+          </button>
+          <a href="ecommerce.html" class="btn-admin btn-admin-primary btn-admin-sm">
+            <i class="fa-solid fa-arrow-up-right-from-square"></i> View Store
+          </a>
+        </div>
+      </header>
+
+      <div class="admin-content">
+        <!-- TAB 1: ANALYTICS -->
+        <section id="panel-analytics" class="admin-panel active">
+          <div class="kpi-grid" id="analytics-kpi-grid"></div>
+
+          <div class="analytics-two-col">
+            <div class="admin-card">
+              <div class="card-head">
+                <h3><i class="fa-solid fa-layer-group"></i> Catalog Revenue Potential by Category</h3>
+              </div>
+              <div id="analytics-category-bars" class="bars-stack"></div>
+            </div>
+
+            <div class="admin-card">
+              <div class="card-head">
+                <h3><i class="fa-solid fa-route"></i> Order Lifecycle Breakdown</h3>
+              </div>
+              <div id="analytics-status-bars" class="bars-stack"></div>
+            </div>
+          </div>
+
+          <div class="admin-card">
+            <div class="card-head">
+              <h3><i class="fa-solid fa-clock-rotate-left"></i> Recent Orders Snapshot</h3>
+              <button type="button" class="btn-admin btn-admin-outline btn-admin-xs" data-jump-tab="orders">Manage All Orders</button>
+            </div>
+            <div id="analytics-recent-orders" class="table-wrap"></div>
+          </div>
+        </section>
+
+        <!-- TAB 2: ORDERS & TRACKING -->
+        <section id="panel-orders" class="admin-panel">
+          <div class="panel-toolbar">
+            <div class="toolbar-search">
+              <i class="fa-solid fa-magnifying-glass"></i>
+              <input type="text" id="orders-search-input" placeholder="Search Order ID, customer name, or product...">
+            </div>
+            <select id="orders-status-filter" class="admin-select" aria-label="Filter orders by status">
+              <option value="all">All Order Statuses</option>
+              <option value="0">Order Placed</option>
+              <option value="1">Confirmed</option>
+              <option value="2">Processing</option>
+              <option value="3">Shipped</option>
+              <option value="4">Out for Delivery</option>
+              <option value="5">Delivered</option>
+            </select>
+          </div>
+          <div id="admin-orders-list" class="orders-admin-stack"></div>
+        </section>
+
+        <!-- TAB 3: PRODUCTS INVENTORY -->
+        <section id="panel-products" class="admin-panel">
+          <div class="panel-toolbar">
+            <div class="toolbar-search">
+              <i class="fa-solid fa-magnifying-glass"></i>
+              <input type="text" id="products-search-input" placeholder="Search products by name, brand, or ID...">
+            </div>
+            <select id="products-cat-filter" class="admin-select" aria-label="Filter products by category">
+              <option value="all">All Categories</option>
+              <option value="phones">Smartphones</option>
+              <option value="laptops">Laptops</option>
+              <option value="audio">Audio &amp; Sound</option>
+              <option value="gaming">Gaming</option>
+              <option value="accessories">Accessories</option>
+            </select>
+            <button type="button" class="btn-admin btn-admin-primary btn-admin-sm" id="btn-open-add-product">
+              <i class="fa-solid fa-plus"></i> Add Product
+            </button>
+            <button type="button" class="btn-admin btn-admin-outline btn-admin-sm" id="btn-reset-catalog" title="Restore default products & prices">
+              <i class="fa-solid fa-rotate-left"></i> Reset Default
+            </button>
+          </div>
+          <div class="admin-card">
+            <div id="admin-products-table" class="table-wrap"></div>
+          </div>
+        </section>
+
+        <!-- TAB 4: PROMO COUPONS -->
+        <section id="panel-coupons" class="admin-panel">
+          <div class="coupons-layout">
+            <div class="admin-card">
+              <div class="card-head">
+                <h3><i class="fa-solid fa-plus-circle"></i> Create Promo Coupon</h3>
+              </div>
+              <form id="coupon-create-form" class="admin-form">
+                <div class="admin-field">
+                  <label for="coupon-code-input">Coupon Code *</label>
+                  <input type="text" id="coupon-code-input" placeholder="e.g. SAVE15" maxlength="20" required>
+                </div>
+                <div class="admin-form-row">
+                  <div class="admin-field">
+                    <label for="coupon-pct-input">Discount (%) *</label>
+                    <input type="number" id="coupon-pct-input" min="1" max="80" value="15" required>
+                  </div>
+                  <div class="admin-field">
+                    <label for="coupon-min-input">Min Order (₹)</label>
+                    <input type="number" id="coupon-min-input" min="0" value="0">
+                  </div>
+                </div>
+                <div class="admin-field">
+                  <label for="coupon-label-input">Description</label>
+                  <input type="text" id="coupon-label-input" placeholder="e.g. Festive Tech Sale 15% OFF">
+                </div>
+                <button type="submit" class="btn-admin btn-admin-primary btn-admin-block">
+                  <i class="fa-solid fa-ticket"></i> Save Coupon Code
+                </button>
+              </form>
+            </div>
+
+            <div class="admin-card">
+              <div class="card-head">
+                <h3><i class="fa-solid fa-tags"></i> Active &amp; Saved Coupons</h3>
+              </div>
+              <div id="admin-coupons-list" class="coupons-list"></div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- PRODUCT ADD / EDIT MODAL -->
+  <div id="product-editor-modal" class="admin-modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="prod-modal-title">
+    <div class="admin-modal-card">
+      <div class="admin-modal-header">
+        <h3 id="prod-modal-title">Add New Product</h3>
+        <button type="button" class="admin-modal-close" id="btn-close-prod-modal" aria-label="Close">&times;</button>
+      </div>
+      <form id="product-editor-form" class="admin-form admin-modal-body">
+        <input type="hidden" id="edit-prod-id">
+        <div class="admin-field">
+          <label for="edit-prod-name">Product Name *</label>
+          <input type="text" id="edit-prod-name" placeholder="e.g. Samsung Galaxy Buds3 Pro" required>
+        </div>
+        <div class="admin-form-row">
+          <div class="admin-field">
+            <label for="edit-prod-category">Category *</label>
+            <select id="edit-prod-category" class="admin-select" required>
+              <option value="phones">Smartphones</option>
+              <option value="laptops">Laptops</option>
+              <option value="audio">Audio &amp; Sound</option>
+              <option value="gaming">Gaming</option>
+              <option value="accessories">Accessories</option>
+            </select>
+          </div>
+          <div class="admin-field">
+            <label for="edit-prod-stock">Stock Status *</label>
+            <select id="edit-prod-stock" class="admin-select" required>
+              <option value="in-stock">In Stock</option>
+              <option value="low-stock">Limited Stock</option>
+              <option value="out-of-stock">Out of Stock</option>
+            </select>
+          </div>
+        </div>
+        <div class="admin-form-row">
+          <div class="admin-field">
+            <label for="edit-prod-price">Selling Price (₹) *</label>
+            <input type="number" id="edit-prod-price" min="1" required>
+          </div>
+          <div class="admin-field">
+            <label for="edit-prod-old-price">Original MRP (₹, optional)</label>
+            <input type="number" id="edit-prod-old-price" min="0" placeholder="Leave blank if no discount">
+          </div>
+        </div>
+        <div class="admin-form-row">
+          <div class="admin-field">
+            <label for="edit-prod-tag">Badge Label</label>
+            <input type="text" id="edit-prod-tag" placeholder="e.g. New Arrival / Hot Deal">
+          </div>
+          <div class="admin-field">
+            <label for="edit-prod-image">Image Path / URL</label>
+            <input type="text" id="edit-prod-image" value="assets/products/galaxy-s26-ultra.jpg">
+          </div>
+        </div>
+        <div class="admin-field">
+          <label for="edit-prod-desc">Short Description *</label>
+          <textarea id="edit-prod-desc" rows="3" placeholder="Highlight key specifications..." required></textarea>
+        </div>
+        <div class="admin-modal-actions">
+          <button type="button" class="btn-admin btn-admin-outline" id="btn-cancel-prod-modal">Cancel</button>
+          <button type="submit" class="btn-admin btn-admin-primary"><i class="fa-solid fa-floppy-disk"></i> Save Product</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Shared Storefront Engine + Admin Controller -->
+  <script src="ecommerce.js?v=4.4"></script>
+  <script src="admin.js?v=1.0"></script>
+</body>
+
+</html>
