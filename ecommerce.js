@@ -1097,15 +1097,30 @@ let quickViewProduct = null;
 let currentPageState = { route: 'home', param: null };
 let lastPlacedOrderId = null;
 let currentUser = {
-  loggedIn: true,
-  name: 'Bhuvi Rathore',
-  email: 'rathorebhuvi52@gmail.com',
-  phone: '7999510832',
-  address: 'City Center, Near MPCT Campus',
-  city: 'Gwalior',
-  state: 'Madhya Pradesh',
-  pin: '474001'
+  loggedIn: false,
+  name: '',
+  email: '',
+  phone: '',
+  address: '',
+  city: '',
+  state: '',
+  pin: '',
+  role: 'customer'
 };
+
+function resetCurrentUserToGuest() {
+  currentUser = {
+    loggedIn: false,
+    name: '',
+    email: '',
+    phone: '',
+    address: '',
+    city: '',
+    state: '',
+    pin: '',
+    role: STORE_ROLES.CUSTOMER
+  };
+}
 
 // Load persisted state from localStorage
 function loadState() {
@@ -1142,7 +1157,30 @@ function loadState() {
 
     const savedUser = localStorage.getItem('nexus_user');
     if (savedUser) {
-      currentUser = { ...currentUser, ...JSON.parse(savedUser) };
+      const parsedUser = JSON.parse(savedUser);
+      const regEmail = String(parsedUser?.email || '').trim().toLowerCase();
+      const matchedAcct = parsedUser?.loggedIn
+        ? getRegisteredAccounts().find(a => String(a.email || '').trim().toLowerCase() === regEmail)
+        : null;
+      if (matchedAcct) {
+        currentUser = {
+          loggedIn: true,
+          name: parsedUser.name || matchedAcct.name,
+          email: matchedAcct.email,
+          phone: parsedUser.phone || matchedAcct.phone || '',
+          address: parsedUser.address ?? matchedAcct.address ?? '',
+          city: parsedUser.city ?? matchedAcct.city ?? '',
+          state: parsedUser.state ?? matchedAcct.state ?? '',
+          pin: parsedUser.pin ?? matchedAcct.pin ?? '',
+          role: getCurrentUserRoleForEmail(matchedAcct.email, matchedAcct.role)
+        };
+      } else {
+        resetCurrentUserToGuest();
+        localStorage.removeItem('nexus_user');
+        localStorage.removeItem('nexus_admin_session');
+      }
+    } else {
+      resetCurrentUserToGuest();
     }
   } catch (err) {
     console.warn('Error loading localStorage state', err);
@@ -1236,12 +1274,17 @@ function registerNexusAccount({ name, email, phone, password }) {
   return { ok: true, account: newAccount };
 }
 
+function getCurrentUserRoleForEmail(email, storedRole) {
+  const clean = String(email || '').trim().toLowerCase();
+  if (!clean) return STORE_ROLES.CUSTOMER;
+  if (clean === STORE_ADMIN_EMAIL) return STORE_ROLES.SUPER_ADMIN;
+  if (storedRole === STORE_ROLES.ADMIN) return STORE_ROLES.ADMIN;
+  return STORE_ROLES.CUSTOMER;
+}
+
 function getCurrentUserRole() {
   if (!currentUser || !currentUser.loggedIn) return STORE_ROLES.CUSTOMER;
-  const email = String(currentUser.email || '').trim().toLowerCase();
-  if (email === STORE_ADMIN_EMAIL) return STORE_ROLES.SUPER_ADMIN;
-  if (currentUser.role === STORE_ROLES.ADMIN) return STORE_ROLES.ADMIN;
-  return STORE_ROLES.CUSTOMER;
+  return getCurrentUserRoleForEmail(currentUser.email, currentUser.role);
 }
 
 function isStoreAdminUser() {
@@ -3359,6 +3402,7 @@ function renderPaymentSuccessPage(container, orderIdParam) {
 
 function renderProfilePage(container) {
   const orders = getOrders();
+  const isLogged = Boolean(currentUser && currentUser.loggedIn);
   container.innerHTML = `
     <div class="container">
       ${renderPageBreadcrumb('My Profile')}
@@ -3367,64 +3411,91 @@ function renderProfilePage(container) {
         <p>Manage your personal details, default delivery address, and quick store shortcuts.</p>
       </div>
 
-      <div class="profile-stats-row">
-        <div class="profile-stat-box"><strong>${orders.length}</strong><span>Total Orders Placed</span></div>
-        <div class="profile-stat-box"><strong>${wishlist.size}</strong><span>Wishlist Items Saved</span></div>
-        <div class="profile-stat-box"><strong>BHUVI10</strong><span>VIP Member Promo (10% OFF)</span></div>
-      </div>
-
-      <div class="profile-page-grid">
-        <div class="page-card">
-          <h3 style="margin-bottom:1rem;">Account Information</h3>
-          <form id="profile-save-form">
-            <div class="form-group">
-              <label>Full Name</label>
-              <input type="text" id="prof-name" value="${currentUser.name || ''}" required>
-            </div>
-            <div class="form-group">
-              <label>Email Address</label>
-              <input type="email" id="prof-email" value="${currentUser.email || ''}" required>
-            </div>
-            <div class="form-group">
-              <label>Phone Number</label>
-              <input type="tel" id="prof-phone" value="${currentUser.phone || ''}" required>
-            </div>
-            <div class="form-group">
-              <label>Default Street Address</label>
-              <input type="text" id="prof-address" value="${currentUser.address || ''}" required>
-            </div>
-            <div class="form-row">
-              <div class="form-group"><label>City</label><input type="text" id="prof-city" value="${currentUser.city || ''}" required></div>
-              <div class="form-group"><label>PIN</label><input type="text" id="prof-pin" value="${currentUser.pin || ''}" required></div>
-            </div>
-            <button type="submit" class="btn btn-primary btn-block"><i class="fa-solid fa-floppy-disk"></i> Save Profile Changes</button>
-          </form>
+      ${!isLogged ? `
+        <div class="page-card text-center" style="padding:3rem 1.5rem;max-width:560px;margin:0 auto;">
+          <i class="fa-solid fa-user-lock" style="font-size:2.75rem;color:var(--primary);margin-bottom:0.85rem;"></i>
+          <h2>Account Sign In Required</h2>
+          <p style="color:var(--text-muted);margin:0.45rem 0 1.4rem;">Please create an account first or sign in with your registered email to access profile settings.</p>
+          <div style="display:flex;justify-content:center;gap:0.75rem;flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary" data-nav-route="login"><i class="fa-solid fa-right-to-bracket"></i> Sign In</button>
+            <button type="button" class="btn btn-outline" data-nav-route="register"><i class="fa-solid fa-user-plus"></i> Create Account</button>
+          </div>
+        </div>
+      ` : `
+        <div class="profile-stats-row">
+          <div class="profile-stat-box"><strong>${orders.length}</strong><span>Total Orders Placed</span></div>
+          <div class="profile-stat-box"><strong>${wishlist.size}</strong><span>Wishlist Items Saved</span></div>
+          <div class="profile-stat-box"><strong>BHUVI10</strong><span>VIP Member Promo (10% OFF)</span></div>
         </div>
 
-        <div class="page-card" style="display:flex;flex-direction:column;gap:0.85rem;">
-          <h3>Quick Account Actions</h3>
-          <button type="button" class="btn btn-outline btn-block" id="btn-prof-orders"><i class="fa-solid fa-box-open"></i> View Order History (${orders.length})</button>
-          <button type="button" class="btn btn-outline btn-block" data-nav-route="track-order"><i class="fa-solid fa-route"></i> Track an Order</button>
-          <button type="button" class="btn btn-outline btn-block" data-nav-route="wishlist"><i class="fa-regular fa-heart"></i> View Saved Wishlist (${wishlist.size})</button>
-          <button type="button" class="btn btn-secondary btn-block" data-nav-route="login"><i class="fa-solid fa-right-to-bracket"></i> ${currentUser.loggedIn ? 'Account Switch / Sign Out' : 'Sign In / Register'}</button>
+        <div class="profile-page-grid">
+          <div class="page-card">
+            <h3 style="margin-bottom:1rem;">Account Information</h3>
+            <form id="profile-save-form">
+              <div class="form-group">
+                <label>Full Name</label>
+                <input type="text" id="prof-name" value="${currentUser.name || ''}" required>
+              </div>
+              <div class="form-group">
+                <label>Email Address (Registered)</label>
+                <input type="email" id="prof-email" value="${currentUser.email || ''}" readonly>
+              </div>
+              <div class="form-group">
+                <label>Phone Number</label>
+                <input type="tel" id="prof-phone" value="${currentUser.phone || ''}" required>
+              </div>
+              <div class="form-group">
+                <label>Default Street Address</label>
+                <input type="text" id="prof-address" value="${currentUser.address || ''}" required>
+              </div>
+              <div class="form-row">
+                <div class="form-group"><label>City</label><input type="text" id="prof-city" value="${currentUser.city || ''}" required></div>
+                <div class="form-group"><label>PIN</label><input type="text" id="prof-pin" value="${currentUser.pin || ''}" required></div>
+              </div>
+              <button type="submit" class="btn btn-primary btn-block"><i class="fa-solid fa-floppy-disk"></i> Save Profile Changes</button>
+            </form>
+          </div>
+
+          <div class="page-card" style="display:flex;flex-direction:column;gap:0.85rem;">
+            <h3>Quick Account Actions</h3>
+            <button type="button" class="btn btn-outline btn-block" id="btn-prof-orders"><i class="fa-solid fa-box-open"></i> View Order History (${orders.length})</button>
+            <button type="button" class="btn btn-outline btn-block" data-nav-route="track-order"><i class="fa-solid fa-route"></i> Track an Order</button>
+            <button type="button" class="btn btn-outline btn-block" data-nav-route="wishlist"><i class="fa-regular fa-heart"></i> View Saved Wishlist (${wishlist.size})</button>
+            <button type="button" class="btn btn-secondary btn-block" data-nav-route="login"><i class="fa-solid fa-right-to-bracket"></i> Account Switch / Sign Out</button>
+          </div>
         </div>
-      </div>
+      `}
     </div>
   `;
 
   document.getElementById('btn-prof-orders')?.addEventListener('click', openOrders);
   document.getElementById('profile-save-form')?.addEventListener('submit', (e) => {
     e.preventDefault();
+    if (!currentUser || !currentUser.loggedIn) {
+      showToast('Please sign in first.', false);
+      navigateToPage('login');
+      return;
+    }
+    const updatedName = document.getElementById('prof-name').value.trim();
+    const updatedPhone = document.getElementById('prof-phone').value.trim();
+    const updatedAddress = document.getElementById('prof-address').value.trim();
+    const updatedCity = document.getElementById('prof-city').value.trim();
+    const updatedPin = document.getElementById('prof-pin').value.trim();
+
     currentUser = {
       ...currentUser,
-      loggedIn: true,
-      name: document.getElementById('prof-name').value.trim(),
-      email: document.getElementById('prof-email').value.trim(),
-      phone: document.getElementById('prof-phone').value.trim(),
-      address: document.getElementById('prof-address').value.trim(),
-      city: document.getElementById('prof-city').value.trim(),
-      pin: document.getElementById('prof-pin').value.trim()
+      name: updatedName,
+      phone: updatedPhone,
+      address: updatedAddress,
+      city: updatedCity,
+      pin: updatedPin
     };
+    const accounts = getRegisteredAccounts().map(a =>
+      String(a.email || '').trim().toLowerCase() === String(currentUser.email || '').trim().toLowerCase()
+        ? { ...a, name: updatedName, phone: updatedPhone, address: updatedAddress, city: updatedCity, pin: updatedPin }
+        : a
+    );
+    saveRegisteredAccounts(accounts);
     saveUserSession();
     syncHeaderAccountUI();
     showToast('Profile details saved successfully!');
