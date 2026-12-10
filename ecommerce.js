@@ -2772,6 +2772,7 @@ function completeOrderSubmission({ name, phone, address, city, state, pin, payMe
     total: totals.total,
     status: 'Processing (Shipment Scheduled)',
     name: name,
+    customerEmail: (currentUser && currentUser.loggedIn && currentUser.email) ? currentUser.email : 'guest@nexusstore.in',
     city: city,
     state: state,
     address: `${address}, ${city}, ${state} - ${pin}`,
@@ -4902,6 +4903,17 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
   });
+
+  // Sync Admin catalog/order/coupon updates made in another tab
+  if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+    window.addEventListener('storage', (e) => {
+      if (!e || !e.key || ['nexus_admin_products', 'nexus_coupons', 'nexus_orders'].includes(e.key)) {
+        applyAdminProductState();
+        renderProducts();
+        renderCart();
+      }
+    });
+  }
 });
 
 // Shared store API for NexusStore Admin Dashboard (admin.html)

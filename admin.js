@@ -273,6 +273,7 @@ function renderOrdersTab() {
     const itemText = ord.items.map(i => i.name).join(' ').toLowerCase();
     return String(ord.orderId).toLowerCase().includes(query) ||
       String(ord.name).toLowerCase().includes(query) ||
+      String(ord.customerEmail || '').toLowerCase().includes(query) ||
       itemText.includes(query);
   });
 
@@ -289,7 +290,7 @@ function renderOrdersTab() {
           <strong style="font-size:1.05rem;">#${ord.orderId}</strong>
           <span class="status-badge ${ord.trackingStep === 5 ? 'delivered' : 'active'}" style="margin-left:0.5rem;">${ord.status}</span>
           <div class="order-admin-meta">
-            <span><i class="fa-regular fa-user"></i> ${ord.name}</span>
+            <span><i class="fa-regular fa-user"></i> ${ord.name}${ord.customerEmail ? ` (${ord.customerEmail})` : ''}</span>
             <span><i class="fa-regular fa-calendar"></i> ${ord.date}</span>
             <span><i class="fa-solid fa-credit-card"></i> ${ord.payMethod}</span>
             <span><strong>Total: ${shared.formatINR(ord.total)}</strong></span>
@@ -771,4 +772,20 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   bootAdminWorkspace();
+
+  // Real-time multi-tab sync: automatically show new orders placed in NexusStore tabs
+  if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+    window.addEventListener('storage', (e) => {
+      if (!isAdminAuthenticated()) return;
+      if (!e || !e.key || ['nexus_orders', ADMIN_PRODUCTS_KEY, ADMIN_COUPONS_KEY].includes(e.key)) {
+        getShared().reloadAdminProducts();
+        renderAllAdminTabs();
+      }
+    });
+    window.addEventListener('focus', () => {
+      if (!isAdminAuthenticated()) return;
+      getShared().reloadAdminProducts();
+      renderAllAdminTabs();
+    });
+  }
 });
