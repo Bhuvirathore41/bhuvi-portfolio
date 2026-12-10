@@ -303,55 +303,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  // Resume Preview & Print Modal Controls
-  const resumeModal = document.getElementById('resume-modal');
-  const btnCloseResumeModal = document.getElementById('btn-close-resume-modal');
-  const btnPrintResume = document.getElementById('btn-print-resume');
-
-  function openResumeModal() {
-    closeMobileNav();
-    if (!resumeModal) return;
-    resumeModal.style.display = 'flex';
-    document.body.style.overflow = 'hidden';
-  }
-
-  function closeResumeModal() {
-    if (!resumeModal) return;
-    resumeModal.style.display = 'none';
-    document.body.style.overflow = '';
-  }
-
-  document.querySelectorAll('.js-open-resume').forEach(trigger => {
-    trigger.addEventListener('click', (e) => {
-      e.preventDefault();
-      openResumeModal();
-    });
-  });
-
-  if (btnCloseResumeModal) {
-    btnCloseResumeModal.addEventListener('click', closeResumeModal);
-  }
-
-  if (btnPrintResume) {
-    btnPrintResume.addEventListener('click', () => {
-      window.print();
-    });
-  }
-
-  if (resumeModal) {
-    resumeModal.addEventListener('click', (e) => {
-      if (e.target === resumeModal) {
-        closeResumeModal();
-      }
-    });
-  }
-
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && resumeModal && resumeModal.style.display === 'flex') {
-      closeResumeModal();
-    }
-  });
-
   attachMessageFormHandler({
     form: document.getElementById('lets-talk-form'),
     submitBtn: document.getElementById('talk-submit-btn'),
@@ -451,7 +402,7 @@ function fallbackCopy(text, successMessage) {
 // ----------------------------------------------------------------------------
 // 9. Certificate Lightbox / Modal Handlers
 // ----------------------------------------------------------------------------
-window.openCertModal = function(type) {
+window.openCertModal = function (type) {
   const modal = document.getElementById('cert-modal');
   if (modal) {
     modal.style.display = 'flex';
@@ -459,7 +410,7 @@ window.openCertModal = function(type) {
   }
 };
 
-window.closeCertModal = function() {
+window.closeCertModal = function () {
   const modal = document.getElementById('cert-modal');
   if (modal) {
     modal.style.display = 'none';
