@@ -1852,14 +1852,19 @@ function openQuickView(productId) {
   if (ratingCount) ratingCount.textContent = `(${prod.reviews} customer reviews)`;
   if (desc) desc.textContent = prod.description;
 
+  // --- Dynamic Variant Options ---
+  let selectedStorage = prod.storages ? prod.storages[0] : null;
+  let selectedColor = (cardSelectedColors[prod.id] && prod.colors && prod.colors.includes(cardSelectedColors[prod.id]))
+    ? cardSelectedColors[prod.id]
+    : (prod.colors ? prod.colors[0] : null);
+
   if (imgBox) {
-    const initialColor = prod.colors ? prod.colors[0] : null;
-    const initialImg = (initialColor && prod.colorImages && prod.colorImages[initialColor]) || prod.image;
-    const initialSwatch = (initialColor && COLOR_HEX_MAP[initialColor]) || '#cbd5e1';
+    const initialImg = (selectedColor && prod.colorImages && prod.colorImages[selectedColor]) || prod.image;
+    const initialSwatch = (selectedColor && COLOR_HEX_MAP[selectedColor]) || '#cbd5e1';
     imgBox.innerHTML = `
-      <img src="${initialImg}" alt="${prod.name}" class="qv-img" id="qv-active-img" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+      <img src="${initialImg}" alt="${prod.name}${selectedColor ? ` - ${selectedColor}` : ''}" class="qv-img" id="qv-active-img" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
       <i class="fa-solid ${prod.icon} qv-icon" style="display: none;"></i>
-      ${initialColor ? `<span class="qv-color-badge" id="qv-color-badge"><span class="color-swatch-dot" style="background: ${initialSwatch};"></span>${initialColor}</span>` : ''}
+      ${selectedColor ? `<span class="qv-color-badge" id="qv-color-badge"><span class="color-swatch-dot" style="background: ${initialSwatch};"></span>${selectedColor}</span>` : ''}
     `;
   }
 
@@ -1871,10 +1876,6 @@ function openQuickView(productId) {
       </div>
     `).join('');
   }
-
-  // --- Dynamic Variant Options ---
-  let selectedStorage = prod.storages ? prod.storages[0] : null;
-  let selectedColor = prod.colors ? prod.colors[0] : null;
 
   function updateQuickViewVisuals() {
     const activeImg = document.getElementById('qv-active-img');
@@ -1946,9 +1947,9 @@ function openQuickView(productId) {
   if (colorPillsWrap && vgColor) {
     if (prod.colors && prod.colors.length > 0) {
       vgColor.style.display = 'flex';
-      colorPillsWrap.innerHTML = prod.colors.map((c, idx) => {
+      colorPillsWrap.innerHTML = prod.colors.map(c => {
         const hex = COLOR_HEX_MAP[c] || '#cbd5e1';
-        return `<button class="v-pill ${idx === 0 ? 'active' : ''}" data-color="${c}"><span class="color-swatch-dot" style="background: ${hex};"></span>${c}</button>`;
+        return `<button type="button" class="v-pill ${c === selectedColor ? 'active' : ''}" data-color="${c}"><span class="color-swatch-dot" style="background: ${hex};"></span>${c}</button>`;
       }).join('');
 
       colorPillsWrap.querySelectorAll('.v-pill').forEach(pill => {
@@ -1956,7 +1957,9 @@ function openQuickView(productId) {
           colorPillsWrap.querySelectorAll('.v-pill').forEach(p => p.classList.remove('active'));
           pill.classList.add('active');
           selectedColor = pill.getAttribute('data-color');
+          cardSelectedColors[prod.id] = selectedColor;
           updateQuickViewPrice();
+          renderProducts();
         });
       });
     } else {
@@ -2092,7 +2095,13 @@ function findProductImageForOrderItem(it) {
     const lowerName = it.name.toLowerCase();
     prod = PRODUCTS.find(p => lowerName.startsWith(p.name.toLowerCase()));
   }
-  return prod ? prod.image : 'assets/products/iphone-16-pro-max.jpg';
+  if (!prod) return 'assets/products/iphone-16-pro-max.jpg';
+
+  let resolvedColor = it.color || null;
+  if (!resolvedColor && it.name && prod.colors) {
+    resolvedColor = prod.colors.find(c => it.name.includes(c)) || null;
+  }
+  return (resolvedColor && prod.colorImages && prod.colorImages[resolvedColor]) || prod.image;
 }
 
 function buildOrderInvoiceHtml(order) {
@@ -2399,6 +2408,8 @@ function completeOrderSubmission({ name, phone, address, city, state, pin, payMe
     return {
       id: item.id,
       name: prod ? (prod.name + (variantTag ? ` (${variantTag})` : '')) : 'Tech Item',
+      storage: item.storage || null,
+      color: item.color || null,
       qty: item.qty,
       price: itemPrice,
       gstRate: getProductGstRate(prod)
