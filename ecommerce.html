@@ -1,25 +1,33 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>NexusStore - Modern E-Commerce Platform | MERN Stack</title>
-  <meta name="description" content="Full-featured modern e-commerce web platform developed by Bhuvi Rathore using MERN stack architecture. Featuring dynamic catalog, cart drawer, coupon codes, and simulated checkout.">
+  <meta name="description"
+    content="Full-featured modern e-commerce web platform developed by Bhuvi Rathore using MERN stack architecture. Featuring dynamic catalog, cart drawer, coupon codes, and simulated checkout.">
 
   <!-- Favicon -->
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🛍️</text></svg>">
+  <link rel="icon"
+    href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🛍️</text></svg>">
 
   <!-- Google Fonts: Plus Jakarta Sans & Outfit -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet">
 
   <!-- Font Awesome Icons -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA=="
+    crossorigin="anonymous" referrerpolicy="no-referrer" />
 
-  <!-- Stylesheet (v4.0 cache-bust) -->
-  <link rel="stylesheet" href="ecommerce.css?v=4.0">
+  <!-- Stylesheet (v4.1 cache-bust) -->
+  <link rel="stylesheet" href="ecommerce.css?v=4.1">
 </head>
+
 <body>
 
   <!-- Toast Notification -->
@@ -50,15 +58,18 @@
       <!-- Search Input + Live Suggestion Dropdown -->
       <div class="nav-search-box" id="nav-search-box">
         <i class="fa-solid fa-magnifying-glass search-icon"></i>
-        <input type="text" id="search-input" placeholder="Search laptops, smartphones, audio, gaming..." autocomplete="off" aria-autocomplete="list" aria-controls="search-suggestions">
+        <input type="text" id="search-input" placeholder="Search laptops, smartphones, audio, gaming..."
+          autocomplete="off" aria-autocomplete="list" aria-controls="search-suggestions">
         <button class="search-clear-btn hidden" id="search-clear-btn" aria-label="Clear search">&times;</button>
-        <div class="search-suggestions hidden" id="search-suggestions" role="listbox" aria-label="Product search suggestions"></div>
+        <div class="search-suggestions hidden" id="search-suggestions" role="listbox"
+          aria-label="Product search suggestions"></div>
       </div>
 
       <!-- Nav Actions (Account, Wishlist, Cart, My Orders, Hamburger Menu) -->
       <div class="nav-actions">
         <div class="nav-account-wrap" id="nav-account-wrap">
-          <button type="button" class="nav-icon-btn nav-account-btn" id="btn-account-toggle" title="Account &amp; Profile" aria-label="Account Profile" aria-haspopup="true" aria-expanded="false">
+          <button type="button" class="nav-icon-btn nav-account-btn" id="btn-account-toggle"
+            title="Account &amp; Profile" aria-label="Account Profile" aria-haspopup="true" aria-expanded="false">
             <i class="fa-regular fa-user"></i>
           </button>
           <div class="account-dropdown hidden" id="account-dropdown" role="menu">
@@ -219,422 +230,460 @@
 
   <!-- Storefront Landing Wrapper (shown on Home route) -->
   <div id="storefront-home">
-  <!-- Hero Banner -->
-  <section class="hero-banner">
-    <div class="container hero-banner-layout">
-      <div class="hero-banner-content">
-        <span class="banner-pill">Next-Gen Premium Gear • 2026 Edition</span>
-        <h1 class="hero-banner-title">
-          Elevate Your Setup With <br><span class="gradient-text">Top Tier Tech</span>
-        </h1>
-        <p class="hero-banner-desc">
-          Experience ultra-responsive shopping with real-time cart calculations, instant coupon application, and simulated multi-gateway checkout. Built with MERN stack architecture.
-        </p>
-        <div class="hero-banner-cta">
-          <a href="#product-section" class="btn btn-primary"><i class="fa-solid fa-bolt"></i> Shop Trending Items</a>
-          <button class="btn btn-outline" id="btn-view-coupons"><i class="fa-solid fa-ticket"></i> View Coupons</button>
+    <!-- Hero Banner -->
+    <section class="hero-banner">
+      <div class="container hero-banner-layout">
+        <div class="hero-banner-content">
+          <span class="banner-pill">Next-Gen Premium Gear • 2026 Edition</span>
+          <h1 class="hero-banner-title">
+            Elevate Your Setup With <br><span class="gradient-text">Top Tier Tech</span>
+          </h1>
+          <p class="hero-banner-desc">
+            Experience ultra-responsive shopping with real-time cart calculations, instant coupon application, and
+            simulated multi-gateway checkout. Built with MERN stack architecture.
+          </p>
+          <div class="hero-banner-cta">
+            <a href="#product-section" class="btn btn-primary"><i class="fa-solid fa-bolt"></i> Shop Trending Items</a>
+            <button class="btn btn-outline" id="btn-view-coupons"><i class="fa-solid fa-ticket"></i> View
+              Coupons</button>
+          </div>
+        </div>
+
+        <div class="hero-promo-card">
+          <span class="promo-floating-discount"><i class="fa-solid fa-tag"></i> Save ₹20K</span>
+          <div class="promo-badge-tag">Featured Tech</div>
+          <div class="promo-img-wrapper" id="promo-img-trigger" role="button" tabindex="0"
+            aria-label="View MacBook Pro 16 M3 Max">
+            <img src="assets/products/macbook-pro-16-m3-max.webp" alt="MacBook Pro 16 M3 Max" class="promo-card-img"
+              onerror="this.style.display='none'">
+          </div>
+          <div class="promo-info">
+            <h3>MacBook Pro 16" M3 Max</h3>
+            <p>36GB Unified RAM • 1TB Fast NVMe SSD</p>
+            <div class="promo-rating">
+              <span class="stars">★★★★★</span>
+              <span>4.9 (142)</span>
+            </div>
+            <div class="promo-price-row">
+              <span class="promo-price">₹3,29,900</span>
+              <span class="promo-old-price">₹3,49,900</span>
+            </div>
+            <button type="button" class="btn btn-primary btn-block promo-shop-btn" id="promo-shop-now-btn">
+              <i class="fa-solid fa-bag-shopping"></i> Shop Now
+            </button>
+          </div>
         </div>
       </div>
+    </section>
 
-      <div class="hero-promo-card">
-        <span class="promo-floating-discount"><i class="fa-solid fa-tag"></i> Save ₹20K</span>
-        <div class="promo-badge-tag">Featured Tech</div>
-        <div class="promo-img-wrapper" id="promo-img-trigger" role="button" tabindex="0" aria-label="View MacBook Pro 16 M3 Max">
-          <img src="assets/products/macbook-pro-16-m3-max.webp" alt="MacBook Pro 16 M3 Max" class="promo-card-img" onerror="this.style.display='none'">
+    <!-- Store Features Row -->
+    <div class="features-bar">
+      <div class="container features-grid">
+        <div class="feature-item">
+          <i class="fa-solid fa-truck-fast feature-icon"></i>
+          <div>
+            <strong>Free Express Shipping</strong>
+            <span>Orders over ₹999</span>
+          </div>
         </div>
-        <div class="promo-info">
-          <h3>MacBook Pro 16" M3 Max</h3>
-          <p>36GB Unified RAM • 1TB Fast NVMe SSD</p>
-          <div class="promo-rating">
-            <span class="stars">★★★★★</span>
-            <span>4.9 (142)</span>
+        <div class="feature-item">
+          <i class="fa-solid fa-shield-halved feature-icon"></i>
+          <div>
+            <strong>2-Year Warranty</strong>
+            <span>100% Genuine Brand Guarantee</span>
           </div>
-          <div class="promo-price-row">
-            <span class="promo-price">₹3,29,900</span>
-            <span class="promo-old-price">₹3,49,900</span>
+        </div>
+        <div class="feature-item">
+          <i class="fa-solid fa-rotate-left feature-icon"></i>
+          <div>
+            <strong>30 Days Return</strong>
+            <span>Hassle-free instant refunds</span>
           </div>
-          <button type="button" class="btn btn-primary btn-block promo-shop-btn" id="promo-shop-now-btn">
-            <i class="fa-solid fa-bag-shopping"></i> Shop Now
+        </div>
+        <div class="feature-item">
+          <i class="fa-solid fa-credit-card feature-icon"></i>
+          <div>
+            <strong>Flexible Payments</strong>
+            <span>UPI, Cards, EMI & COD</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 1. Shop by Category -->
+    <section class="section showcase-section" id="shop-by-category">
+      <div class="container">
+        <div class="section-header-row">
+          <div>
+            <span class="section-eyebrow"><i class="fa-solid fa-compass"></i> Easy Product Discovery</span>
+            <h2 class="catalog-title">Shop by Category</h2>
+            <p class="catalog-subtitle">Jump straight to laptops, iPhones, audio gear, gaming consoles, or accessories
+            </p>
+          </div>
+        </div>
+
+        <div class="category-showcase-grid" id="category-showcase-grid">
+          <button type="button" class="category-card active" data-cat="all">
+            <div class="category-card-icon"><i class="fa-solid fa-border-all"></i></div>
+            <h3>All Products</h3>
+            <span>33 Items</span>
+          </button>
+          <button type="button" class="category-card" data-cat="laptops">
+            <div class="category-card-icon"><i class="fa-solid fa-laptop"></i></div>
+            <h3>Laptops</h3>
+            <span>1 Item</span>
+          </button>
+          <button type="button" class="category-card" data-cat="phones">
+            <div class="category-card-icon"><i class="fa-solid fa-mobile-screen"></i></div>
+            <h3>Smartphones</h3>
+            <span>26 Items</span>
+          </button>
+          <button type="button" class="category-card" data-cat="audio">
+            <div class="category-card-icon"><i class="fa-solid fa-headphones"></i></div>
+            <h3>Audio &amp; Sound</h3>
+            <span>1 Item</span>
+          </button>
+          <button type="button" class="category-card" data-cat="gaming">
+            <div class="category-card-icon"><i class="fa-solid fa-gamepad"></i></div>
+            <h3>Gaming</h3>
+            <span>2 Items</span>
+          </button>
+          <button type="button" class="category-card" data-cat="accessories">
+            <div class="category-card-icon"><i class="fa-solid fa-keyboard"></i></div>
+            <h3>Accessories</h3>
+            <span>3 Items</span>
           </button>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- Store Features Row -->
-  <div class="features-bar">
-    <div class="container features-grid">
-      <div class="feature-item">
-        <i class="fa-solid fa-truck-fast feature-icon"></i>
-        <div>
-          <strong>Free Express Shipping</strong>
-          <span>Orders over ₹999</span>
-        </div>
-      </div>
-      <div class="feature-item">
-        <i class="fa-solid fa-shield-halved feature-icon"></i>
-        <div>
-          <strong>2-Year Warranty</strong>
-          <span>100% Genuine Brand Guarantee</span>
-        </div>
-      </div>
-      <div class="feature-item">
-        <i class="fa-solid fa-rotate-left feature-icon"></i>
-        <div>
-          <strong>30 Days Return</strong>
-          <span>Hassle-free instant refunds</span>
-        </div>
-      </div>
-      <div class="feature-item">
-        <i class="fa-solid fa-credit-card feature-icon"></i>
-        <div>
-          <strong>Flexible Payments</strong>
-          <span>UPI, Cards, EMI & COD</span>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- 1. Shop by Category -->
-  <section class="section showcase-section" id="shop-by-category">
-    <div class="container">
-      <div class="section-header-row">
-        <div>
-          <span class="section-eyebrow"><i class="fa-solid fa-compass"></i> Easy Product Discovery</span>
-          <h2 class="catalog-title">Shop by Category</h2>
-          <p class="catalog-subtitle">Jump straight to laptops, iPhones, audio gear, gaming consoles, or accessories</p>
-        </div>
-      </div>
-
-      <div class="category-showcase-grid" id="category-showcase-grid">
-        <button type="button" class="category-card active" data-cat="all">
-          <div class="category-card-icon"><i class="fa-solid fa-border-all"></i></div>
-          <h3>All Products</h3>
-          <span>33 Items</span>
-        </button>
-        <button type="button" class="category-card" data-cat="laptops">
-          <div class="category-card-icon"><i class="fa-solid fa-laptop"></i></div>
-          <h3>Laptops</h3>
-          <span>1 Item</span>
-        </button>
-        <button type="button" class="category-card" data-cat="phones">
-          <div class="category-card-icon"><i class="fa-solid fa-mobile-screen"></i></div>
-          <h3>Smartphones</h3>
-          <span>26 Items</span>
-        </button>
-        <button type="button" class="category-card" data-cat="audio">
-          <div class="category-card-icon"><i class="fa-solid fa-headphones"></i></div>
-          <h3>Audio &amp; Sound</h3>
-          <span>1 Item</span>
-        </button>
-        <button type="button" class="category-card" data-cat="gaming">
-          <div class="category-card-icon"><i class="fa-solid fa-gamepad"></i></div>
-          <h3>Gaming</h3>
-          <span>2 Items</span>
-        </button>
-        <button type="button" class="category-card" data-cat="accessories">
-          <div class="category-card-icon"><i class="fa-solid fa-keyboard"></i></div>
-          <h3>Accessories</h3>
-          <span>3 Items</span>
-        </button>
-      </div>
-    </div>
-  </section>
-
-  <!-- 2. Best Sellers -->
-  <section class="section showcase-section section-white" id="best-sellers">
-    <div class="container">
-      <div class="section-header-row">
-        <div>
-          <span class="section-eyebrow"><i class="fa-solid fa-award"></i> Top Rated Favorites</span>
-          <h2 class="catalog-title">Best Sellers</h2>
-          <p class="catalog-subtitle">Customer-favorite tech loved for everyday performance and reliability</p>
-        </div>
-        <button type="button" class="btn btn-outline btn-sm js-section-filter" data-tag="tag-popular">
-          View All Best Sellers <i class="fa-solid fa-arrow-right"></i>
-        </button>
-      </div>
-      <div class="products-grid showcase-grid" id="best-sellers-grid"></div>
-    </div>
-  </section>
-
-  <!-- 3. Trending Products -->
-  <section class="section showcase-section" id="trending-products">
-    <div class="container">
-      <div class="section-header-row">
-        <div>
-          <span class="section-eyebrow"><i class="fa-solid fa-fire"></i> Most Viewed This Week</span>
-          <h2 class="catalog-title">Trending Products</h2>
-          <p class="catalog-subtitle">High-demand flagships and creator setups topping charts right now</p>
-        </div>
-        <button type="button" class="btn btn-outline btn-sm js-section-sort" data-sort="rating">
-          Explore Top Rated <i class="fa-solid fa-arrow-right"></i>
-        </button>
-      </div>
-      <div class="products-grid showcase-grid" id="trending-products-grid"></div>
-    </div>
-  </section>
-
-  <!-- 4. New Arrivals -->
-  <section class="section showcase-section section-white" id="new-arrivals">
-    <div class="container">
-      <div class="section-header-row">
-        <div>
-          <span class="section-eyebrow"><i class="fa-solid fa-sparkles"></i> Fresh Drops • 2026</span>
-          <h2 class="catalog-title">New Arrivals</h2>
-          <p class="catalog-subtitle">Recently added flagship devices and next-gen accessories</p>
-        </div>
-        <button type="button" class="btn btn-outline btn-sm js-section-filter" data-tag="tag-new">
-          View All New Arrivals <i class="fa-solid fa-arrow-right"></i>
-        </button>
-      </div>
-      <div class="products-grid showcase-grid" id="new-arrivals-grid"></div>
-    </div>
-  </section>
-
-  <!-- 5. Exclusive Deals -->
-  <section class="section showcase-section" id="exclusive-deals">
-    <div class="container">
-      <div class="section-header-row">
-        <div>
-          <span class="section-eyebrow eyebrow-deal"><i class="fa-solid fa-bolt"></i> Limited-Time Savings</span>
-          <h2 class="catalog-title">Exclusive Deals</h2>
-          <p class="catalog-subtitle">Special price drops across flagship phones, consoles, and ANC headphones</p>
-        </div>
-        <button type="button" class="btn btn-outline btn-sm js-section-filter" data-tag="tag-deal">
-          View All Deals <i class="fa-solid fa-arrow-right"></i>
-        </button>
-      </div>
-
-      <div class="deals-promo-strip">
-        <div class="deals-promo-text">
-          <span class="deals-pill"><i class="fa-solid fa-ticket"></i> Extra 10% OFF</span>
-          <strong>Stack code <code>BHUVI10</code> at checkout on top of instant markdowns!</strong>
-        </div>
-        <button type="button" class="btn btn-primary btn-sm" id="btn-deals-copy-code">
-          <i class="fa-regular fa-copy"></i> Copy Code BHUVI10
-        </button>
-      </div>
-
-      <div class="products-grid showcase-grid" id="exclusive-deals-grid"></div>
-    </div>
-  </section>
-
-  <!-- Product Catalog Section -->
-  <section class="section product-section section-white" id="product-section">
-    <div class="container">
-      
-      <!-- Controls Bar: Result Count & Sorters -->
-      <div class="catalog-header">
-        <div>
-          <h2 class="catalog-title">Explore Tech Catalog</h2>
-          <p class="catalog-subtitle" id="catalog-count-label">Showing 33 of 33 premium products &amp; flagship variants</p>
-        </div>
-
-        <div class="catalog-controls-right">
-          <button type="button" class="btn btn-outline btn-sm mobile-filter-btn" id="btn-toggle-filters-mobile" aria-expanded="false">
-            <i class="fa-solid fa-sliders"></i> Filters
+    <!-- 2. Best Sellers -->
+    <section class="section showcase-section section-white" id="best-sellers">
+      <div class="container">
+        <div class="section-header-row">
+          <div>
+            <span class="section-eyebrow"><i class="fa-solid fa-award"></i> Top Rated Favorites</span>
+            <h2 class="catalog-title">Best Sellers</h2>
+            <p class="catalog-subtitle">Customer-favorite tech loved for everyday performance and reliability</p>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm js-section-filter" data-tag="tag-popular">
+            View All Best Sellers <i class="fa-solid fa-arrow-right"></i>
           </button>
-          <div class="catalog-sort-wrap">
-            <label for="sort-select">Sort By:</label>
-            <select id="sort-select" class="sort-select">
-              <option value="featured">Featured</option>
-              <option value="price-low">Price: Low to High</option>
-              <option value="price-high">Price: High to Low</option>
-              <option value="newest">Newest Arrivals</option>
-              <option value="rating">Best Rated</option>
-              <option value="best-selling">Best Selling</option>
-            </select>
-          </div>
         </div>
+        <div class="products-grid showcase-grid" id="best-sellers-grid"></div>
       </div>
+    </section>
 
-      <!-- Two-Column Catalog Layout: Left Filter Sidebar + Right Product Grid -->
-      <div class="catalog-layout">
-        <aside class="catalog-sidebar" id="catalog-filters-sidebar" aria-label="Product Filters">
-          <div class="sidebar-top-bar">
-            <h3><i class="fa-solid fa-filter"></i> Filters</h3>
-            <button type="button" class="filter-clear-btn" id="btn-clear-sidebar-filters">Clear All</button>
+    <!-- 3. Trending Products -->
+    <section class="section showcase-section" id="trending-products">
+      <div class="container">
+        <div class="section-header-row">
+          <div>
+            <span class="section-eyebrow"><i class="fa-solid fa-fire"></i> Most Viewed This Week</span>
+            <h2 class="catalog-title">Trending Products</h2>
+            <p class="catalog-subtitle">High-demand flagships and creator setups topping charts right now</p>
           </div>
-
-          <!-- 1. Category -->
-          <div class="filter-group">
-            <h4>Category</h4>
-            <div class="filter-options-list" id="filter-category-list">
-              <label class="filter-option"><input type="radio" name="filter-category" value="all" checked> <span>All Products</span></label>
-              <label class="filter-option"><input type="radio" name="filter-category" value="laptops"> <span>Laptops</span></label>
-              <label class="filter-option"><input type="radio" name="filter-category" value="phones"> <span>Smartphones</span></label>
-              <label class="filter-option"><input type="radio" name="filter-category" value="audio"> <span>Audio &amp; Sound</span></label>
-              <label class="filter-option"><input type="radio" name="filter-category" value="gaming"> <span>Gaming</span></label>
-              <label class="filter-option"><input type="radio" name="filter-category" value="accessories"> <span>Accessories</span></label>
-            </div>
-          </div>
-
-          <!-- 2. Brand -->
-          <div class="filter-group">
-            <h4>Brand</h4>
-            <div class="filter-options-list" id="filter-brand-list">
-              <label class="filter-option"><input type="checkbox" name="filter-brand" value="Apple"> <span>Apple</span></label>
-              <label class="filter-option"><input type="checkbox" name="filter-brand" value="Sony"> <span>Sony</span></label>
-              <label class="filter-option"><input type="checkbox" name="filter-brand" value="Samsung"> <span>Samsung</span></label>
-              <label class="filter-option"><input type="checkbox" name="filter-brand" value="Keychron"> <span>Keychron</span></label>
-              <label class="filter-option"><input type="checkbox" name="filter-brand" value="Logitech"> <span>Logitech</span></label>
-            </div>
-          </div>
-
-          <!-- 3. Price Range -->
-          <div class="filter-group">
-            <h4>Price Range</h4>
-            <div class="filter-options-list" id="filter-price-list">
-              <label class="filter-option"><input type="radio" name="filter-price" value="all" checked> <span>All Prices</span></label>
-              <label class="filter-option"><input type="radio" name="filter-price" value="under-50k"> <span>Under ₹50,000</span></label>
-              <label class="filter-option"><input type="radio" name="filter-price" value="50k-100k"> <span>₹50,000 – ₹1,00,000</span></label>
-              <label class="filter-option"><input type="radio" name="filter-price" value="above-100k"> <span>Above ₹1,00,000</span></label>
-            </div>
-          </div>
-
-          <!-- 4. Rating -->
-          <div class="filter-group">
-            <h4>Customer Rating</h4>
-            <div class="filter-options-list" id="filter-rating-list">
-              <label class="filter-option"><input type="radio" name="filter-rating" value="0" checked> <span>Any Rating</span></label>
-              <label class="filter-option"><input type="radio" name="filter-rating" value="4.9"> <span>4.9★ &amp; Above</span></label>
-              <label class="filter-option"><input type="radio" name="filter-rating" value="4.8"> <span>4.8★ &amp; Above</span></label>
-              <label class="filter-option"><input type="radio" name="filter-rating" value="4.6"> <span>4.6★ &amp; Above</span></label>
-            </div>
-          </div>
-
-          <!-- 5. Availability -->
-          <div class="filter-group">
-            <h4>Availability</h4>
-            <div class="filter-options-list" id="filter-availability-list">
-              <label class="filter-option"><input type="radio" name="filter-availability" value="all" checked> <span>All Availability</span></label>
-              <label class="filter-option"><input type="radio" name="filter-availability" value="in-stock"> <span>In Stock</span></label>
-              <label class="filter-option"><input type="radio" name="filter-availability" value="low-stock"> <span>Limited Stock</span></label>
-            </div>
-          </div>
-
-          <!-- 6. Discount -->
-          <div class="filter-group">
-            <h4>Discount</h4>
-            <div class="filter-options-list" id="filter-discount-list">
-              <label class="filter-option"><input type="radio" name="filter-discount" value="0" checked> <span>All Items</span></label>
-              <label class="filter-option"><input type="radio" name="filter-discount" value="1"> <span>On Sale (Any Off)</span></label>
-              <label class="filter-option"><input type="radio" name="filter-discount" value="10"> <span>10% OFF or more</span></label>
-              <label class="filter-option"><input type="radio" name="filter-discount" value="20"> <span>20% OFF or more</span></label>
-            </div>
-          </div>
-        </aside>
-
-        <div class="catalog-main">
-          <div class="active-filters-bar hidden" id="active-filters-bar"></div>
-          <!-- Product Cards Grid -->
-          <div class="products-grid" id="products-grid">
-            <!-- Rendered dynamically by ecommerce.js -->
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 6. Customer Reviews -->
-  <section class="section showcase-section" id="customer-reviews">
-    <div class="container">
-      <div class="section-header-row">
-        <div>
-          <span class="section-eyebrow"><i class="fa-solid fa-shield-check"></i> Verified Buyers</span>
-          <h2 class="catalog-title">Customer Reviews</h2>
-          <p class="catalog-subtitle">Trusted by thousands of tech enthusiasts across India</p>
-        </div>
-        <div class="reviews-trust-summary">
-          <div class="trust-stat">
-            <strong>4.9 / 5</strong>
-            <span>Average Rating</span>
-          </div>
-          <div class="trust-stat">
-            <strong>2,400+</strong>
-            <span>Verified Orders</span>
-          </div>
-          <div class="trust-stat">
-            <strong>100%</strong>
-            <span>Genuine Sealed Gear</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="reviews-grid">
-        <article class="review-card">
-          <div class="review-stars">★★★★★ <span>5.0</span></div>
-          <p class="review-quote">"Ordered the iPhone 17 Pro in Cosmic Orange and received sealed-box delivery in 2 days. Variant switching in Quick View made picking 512GB effortless."</p>
-          <div class="review-author">
-            <div class="review-avatar">AR</div>
-            <div>
-              <strong>Aarav Sharma</strong>
-              <span>Verified Buyer • Bengaluru</span>
-            </div>
-          </div>
-        </article>
-
-        <article class="review-card">
-          <div class="review-stars">★★★★★ <span>5.0</span></div>
-          <p class="review-quote">"Applied BHUVI10 in the cart drawer and saved over ₹32,000 on my MacBook Pro M3 Max setup. Super clean UPI checkout experience."</p>
-          <div class="review-author">
-            <div class="review-avatar">PK</div>
-            <div>
-              <strong>Priya Kulkarni</strong>
-              <span>Verified Buyer • Pune</span>
-            </div>
-          </div>
-        </article>
-
-        <article class="review-card">
-          <div class="review-stars">★★★★★ <span>4.9</span></div>
-          <p class="review-quote">"Sony WH-1000XM5 deal price beat every major marketplace, and order tracking showed up right away in My Orders."</p>
-          <div class="review-author">
-            <div class="review-avatar">RV</div>
-            <div>
-              <strong>Rohan Verma</strong>
-              <span>Verified Buyer • Delhi NCR</span>
-            </div>
-          </div>
-        </article>
-
-        <article class="review-card">
-          <div class="review-stars">★★★★★ <span>4.9</span></div>
-          <p class="review-quote">"Picked up both the Keychron Q1 Pro keyboard and MX Master 3S mouse here. Fast packaging, genuine warranty, and zero hassle."</p>
-          <div class="review-author">
-            <div class="review-avatar">NS</div>
-            <div>
-              <strong>Neha Singh</strong>
-              <span>Verified Buyer • Hyderabad</span>
-            </div>
-          </div>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <!-- 7. Newsletter -->
-  <section class="newsletter-section" id="newsletter-section">
-    <div class="container">
-      <div class="newsletter-card">
-        <div class="newsletter-content">
-          <span class="newsletter-pill"><i class="fa-solid fa-envelope-open-text"></i> Weekly Tech Drops</span>
-          <h2>Subscribe to the NexusStore Newsletter</h2>
-          <p>Be first to know about new flagship launches, flash price drops, and subscriber-only promo codes.</p>
-        </div>
-        <form class="newsletter-form" id="newsletter-form" novalidate>
-          <div class="newsletter-input-wrap">
-            <i class="fa-regular fa-envelope"></i>
-            <input type="email" id="newsletter-email" placeholder="Enter your email address..." required aria-label="Email address for newsletter">
-          </div>
-          <button type="submit" class="btn btn-primary" id="newsletter-submit-btn">
-            <i class="fa-solid fa-paper-plane"></i> Subscribe
+          <button type="button" class="btn btn-outline btn-sm js-section-sort" data-sort="rating">
+            Explore Top Rated <i class="fa-solid fa-arrow-right"></i>
           </button>
-        </form>
+        </div>
+        <div class="products-grid showcase-grid" id="trending-products-grid"></div>
       </div>
-    </div>
-  </section>
+    </section>
+
+    <!-- 4. New Arrivals -->
+    <section class="section showcase-section section-white" id="new-arrivals">
+      <div class="container">
+        <div class="section-header-row">
+          <div>
+            <span class="section-eyebrow"><i class="fa-solid fa-sparkles"></i> Fresh Drops • 2026</span>
+            <h2 class="catalog-title">New Arrivals</h2>
+            <p class="catalog-subtitle">Recently added flagship devices and next-gen accessories</p>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm js-section-filter" data-tag="tag-new">
+            View All New Arrivals <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </div>
+        <div class="products-grid showcase-grid" id="new-arrivals-grid"></div>
+      </div>
+    </section>
+
+    <!-- 5. Exclusive Deals -->
+    <section class="section showcase-section" id="exclusive-deals">
+      <div class="container">
+        <div class="section-header-row">
+          <div>
+            <span class="section-eyebrow eyebrow-deal"><i class="fa-solid fa-bolt"></i> Limited-Time Savings</span>
+            <h2 class="catalog-title">Exclusive Deals</h2>
+            <p class="catalog-subtitle">Special price drops across flagship phones, consoles, and ANC headphones</p>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm js-section-filter" data-tag="tag-deal">
+            View All Deals <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </div>
+
+        <div class="deals-promo-strip">
+          <div class="deals-promo-text">
+            <span class="deals-pill"><i class="fa-solid fa-ticket"></i> Extra 10% OFF</span>
+            <strong>Stack code <code>BHUVI10</code> at checkout on top of instant markdowns!</strong>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" id="btn-deals-copy-code">
+            <i class="fa-regular fa-copy"></i> Copy Code BHUVI10
+          </button>
+        </div>
+
+        <div class="products-grid showcase-grid" id="exclusive-deals-grid"></div>
+      </div>
+    </section>
+
+    <!-- Product Catalog Section -->
+    <section class="section product-section section-white" id="product-section">
+      <div class="container">
+
+        <!-- Controls Bar: Result Count & Sorters -->
+        <div class="catalog-header">
+          <div>
+            <h2 class="catalog-title">Explore Tech Catalog</h2>
+            <p class="catalog-subtitle" id="catalog-count-label">Showing 33 of 33 premium products &amp; flagship
+              variants</p>
+          </div>
+
+          <div class="catalog-controls-right">
+            <button type="button" class="btn btn-outline btn-sm mobile-filter-btn" id="btn-toggle-filters-mobile"
+              aria-expanded="false">
+              <i class="fa-solid fa-sliders"></i> Filters
+            </button>
+            <div class="catalog-sort-wrap">
+              <label for="sort-select">Sort By:</label>
+              <select id="sort-select" class="sort-select">
+                <option value="featured">Featured</option>
+                <option value="price-low">Price: Low to High</option>
+                <option value="price-high">Price: High to Low</option>
+                <option value="newest">Newest Arrivals</option>
+                <option value="rating">Best Rated</option>
+                <option value="best-selling">Best Selling</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Two-Column Catalog Layout: Left Filter Sidebar + Right Product Grid -->
+        <div class="catalog-layout">
+          <aside class="catalog-sidebar" id="catalog-filters-sidebar" aria-label="Product Filters">
+            <div class="sidebar-top-bar">
+              <h3><i class="fa-solid fa-filter"></i> Filters</h3>
+              <button type="button" class="filter-clear-btn" id="btn-clear-sidebar-filters">Clear All</button>
+            </div>
+
+            <!-- 1. Category -->
+            <div class="filter-group">
+              <h4>Category</h4>
+              <div class="filter-options-list" id="filter-category-list">
+                <label class="filter-option"><input type="radio" name="filter-category" value="all" checked> <span>All
+                    Products</span></label>
+                <label class="filter-option"><input type="radio" name="filter-category" value="laptops">
+                  <span>Laptops</span></label>
+                <label class="filter-option"><input type="radio" name="filter-category" value="phones">
+                  <span>Smartphones</span></label>
+                <label class="filter-option"><input type="radio" name="filter-category" value="audio"> <span>Audio &amp;
+                    Sound</span></label>
+                <label class="filter-option"><input type="radio" name="filter-category" value="gaming">
+                  <span>Gaming</span></label>
+                <label class="filter-option"><input type="radio" name="filter-category" value="accessories">
+                  <span>Accessories</span></label>
+              </div>
+            </div>
+
+            <!-- 2. Brand -->
+            <div class="filter-group">
+              <h4>Brand</h4>
+              <div class="filter-options-list" id="filter-brand-list">
+                <label class="filter-option"><input type="checkbox" name="filter-brand" value="Apple">
+                  <span>Apple</span></label>
+                <label class="filter-option"><input type="checkbox" name="filter-brand" value="Sony">
+                  <span>Sony</span></label>
+                <label class="filter-option"><input type="checkbox" name="filter-brand" value="Samsung">
+                  <span>Samsung</span></label>
+                <label class="filter-option"><input type="checkbox" name="filter-brand" value="Keychron">
+                  <span>Keychron</span></label>
+                <label class="filter-option"><input type="checkbox" name="filter-brand" value="Logitech">
+                  <span>Logitech</span></label>
+              </div>
+            </div>
+
+            <!-- 3. Price Range -->
+            <div class="filter-group">
+              <h4>Price Range</h4>
+              <div class="filter-options-list" id="filter-price-list">
+                <label class="filter-option"><input type="radio" name="filter-price" value="all" checked> <span>All
+                    Prices</span></label>
+                <label class="filter-option"><input type="radio" name="filter-price" value="under-50k"> <span>Under
+                    ₹50,000</span></label>
+                <label class="filter-option"><input type="radio" name="filter-price" value="50k-100k"> <span>₹50,000 –
+                    ₹1,00,000</span></label>
+                <label class="filter-option"><input type="radio" name="filter-price" value="above-100k"> <span>Above
+                    ₹1,00,000</span></label>
+              </div>
+            </div>
+
+            <!-- 4. Rating -->
+            <div class="filter-group">
+              <h4>Customer Rating</h4>
+              <div class="filter-options-list" id="filter-rating-list">
+                <label class="filter-option"><input type="radio" name="filter-rating" value="0" checked> <span>Any
+                    Rating</span></label>
+                <label class="filter-option"><input type="radio" name="filter-rating" value="4.9"> <span>4.9★ &amp;
+                    Above</span></label>
+                <label class="filter-option"><input type="radio" name="filter-rating" value="4.8"> <span>4.8★ &amp;
+                    Above</span></label>
+                <label class="filter-option"><input type="radio" name="filter-rating" value="4.6"> <span>4.6★ &amp;
+                    Above</span></label>
+              </div>
+            </div>
+
+            <!-- 5. Availability -->
+            <div class="filter-group">
+              <h4>Availability</h4>
+              <div class="filter-options-list" id="filter-availability-list">
+                <label class="filter-option"><input type="radio" name="filter-availability" value="all" checked>
+                  <span>All Availability</span></label>
+                <label class="filter-option"><input type="radio" name="filter-availability" value="in-stock"> <span>In
+                    Stock</span></label>
+                <label class="filter-option"><input type="radio" name="filter-availability" value="low-stock">
+                  <span>Limited Stock</span></label>
+              </div>
+            </div>
+
+            <!-- 6. Discount -->
+            <div class="filter-group">
+              <h4>Discount</h4>
+              <div class="filter-options-list" id="filter-discount-list">
+                <label class="filter-option"><input type="radio" name="filter-discount" value="0" checked> <span>All
+                    Items</span></label>
+                <label class="filter-option"><input type="radio" name="filter-discount" value="1"> <span>On Sale (Any
+                    Off)</span></label>
+                <label class="filter-option"><input type="radio" name="filter-discount" value="10"> <span>10% OFF or
+                    more</span></label>
+                <label class="filter-option"><input type="radio" name="filter-discount" value="20"> <span>20% OFF or
+                    more</span></label>
+              </div>
+            </div>
+          </aside>
+
+          <div class="catalog-main">
+            <div class="active-filters-bar hidden" id="active-filters-bar"></div>
+            <!-- Product Cards Grid -->
+            <div class="products-grid" id="products-grid">
+              <!-- Rendered dynamically by ecommerce.js -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Customer Reviews -->
+    <section class="section showcase-section" id="customer-reviews">
+      <div class="container">
+        <div class="section-header-row">
+          <div>
+            <span class="section-eyebrow"><i class="fa-solid fa-shield-check"></i> Verified Buyers</span>
+            <h2 class="catalog-title">Customer Reviews</h2>
+            <p class="catalog-subtitle">Trusted by thousands of tech enthusiasts across India</p>
+          </div>
+          <div class="reviews-trust-summary">
+            <div class="trust-stat">
+              <strong>4.9 / 5</strong>
+              <span>Average Rating</span>
+            </div>
+            <div class="trust-stat">
+              <strong>2,400+</strong>
+              <span>Verified Orders</span>
+            </div>
+            <div class="trust-stat">
+              <strong>100%</strong>
+              <span>Genuine Sealed Gear</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="reviews-grid">
+          <article class="review-card">
+            <div class="review-stars">★★★★★ <span>5.0</span></div>
+            <p class="review-quote">"Ordered the iPhone 17 Pro in Cosmic Orange and received sealed-box delivery in 2
+              days. Variant switching in Quick View made picking 512GB effortless."</p>
+            <div class="review-author">
+              <div class="review-avatar">AR</div>
+              <div>
+                <strong>Aarav Sharma</strong>
+                <span>Verified Buyer • Bengaluru</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="review-card">
+            <div class="review-stars">★★★★★ <span>5.0</span></div>
+            <p class="review-quote">"Applied BHUVI10 in the cart drawer and saved over ₹32,000 on my MacBook Pro M3 Max
+              setup. Super clean UPI checkout experience."</p>
+            <div class="review-author">
+              <div class="review-avatar">PK</div>
+              <div>
+                <strong>Priya Kulkarni</strong>
+                <span>Verified Buyer • Pune</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="review-card">
+            <div class="review-stars">★★★★★ <span>4.9</span></div>
+            <p class="review-quote">"Sony WH-1000XM5 deal price beat every major marketplace, and order tracking showed
+              up right away in My Orders."</p>
+            <div class="review-author">
+              <div class="review-avatar">RV</div>
+              <div>
+                <strong>Rohan Verma</strong>
+                <span>Verified Buyer • Delhi NCR</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="review-card">
+            <div class="review-stars">★★★★★ <span>4.9</span></div>
+            <p class="review-quote">"Picked up both the Keychron Q1 Pro keyboard and MX Master 3S mouse here. Fast
+              packaging, genuine warranty, and zero hassle."</p>
+            <div class="review-author">
+              <div class="review-avatar">NS</div>
+              <div>
+                <strong>Neha Singh</strong>
+                <span>Verified Buyer • Hyderabad</span>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. Newsletter -->
+    <section class="newsletter-section" id="newsletter-section">
+      <div class="container">
+        <div class="newsletter-card">
+          <div class="newsletter-content">
+            <span class="newsletter-pill"><i class="fa-solid fa-envelope-open-text"></i> Weekly Tech Drops</span>
+            <h2>Subscribe to the NexusStore Newsletter</h2>
+            <p>Be first to know about new flagship launches, flash price drops, and subscriber-only promo codes.</p>
+          </div>
+          <form class="newsletter-form" id="newsletter-form" novalidate>
+            <div class="newsletter-input-wrap">
+              <i class="fa-regular fa-envelope"></i>
+              <input type="email" id="newsletter-email" placeholder="Enter your email address..." required
+                aria-label="Email address for newsletter">
+            </div>
+            <button type="submit" class="btn btn-primary" id="newsletter-submit-btn">
+              <i class="fa-solid fa-paper-plane"></i> Subscribe
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
   </div> <!-- End #storefront-home -->
 
   <!-- Dynamic Dedicated Pages View (Product Details, Auth, Checkout, Success, Profile, Wishlist, Tracking, Contact, Legal) -->
@@ -736,7 +785,7 @@
       <div class="modal-body">
         <form id="checkout-form">
           <h4 class="form-section-title"><i class="fa-solid fa-truck"></i> 1. Shipping Address</h4>
-          
+
           <div class="form-row">
             <div class="form-group">
               <label>Full Name *</label>
@@ -769,7 +818,7 @@
           </div>
 
           <h4 class="form-section-title"><i class="fa-solid fa-credit-card"></i> 2. Payment Method</h4>
-          
+
           <div class="payment-options">
             <label class="pay-option active">
               <input type="radio" name="pay-method" value="UPI / QR" checked>
@@ -882,7 +931,7 @@
             <span class="qv-discount-pill" id="qv-discount">20% OFF</span>
           </div>
           <p class="qv-description" id="qv-desc">Description text...</p>
-          
+
           <!-- Interactive Variant Selectors (Storage & Color) -->
           <div class="qv-variants-wrap" id="qv-variants-wrap">
             <div class="variant-group" id="vg-storage">
@@ -899,9 +948,11 @@
             <!-- Bullet specs -->
           </div>
           <div class="qv-actions">
-            <button class="btn btn-secondary" id="qv-add-cart-btn"><i class="fa-solid fa-cart-plus"></i> Add to Cart</button>
+            <button class="btn btn-secondary" id="qv-add-cart-btn"><i class="fa-solid fa-cart-plus"></i> Add to
+              Cart</button>
             <button class="btn btn-primary" id="qv-buy-now-btn"><i class="fa-solid fa-bolt"></i> Buy Now</button>
-            <button class="btn btn-outline btn-sm qv-full-page-btn" id="qv-full-details-btn">View Full Product Page <i class="fa-solid fa-arrow-up-right-from-square"></i></button>
+            <button class="btn btn-outline btn-sm qv-full-page-btn" id="qv-full-details-btn">View Full Product Page <i
+                class="fa-solid fa-arrow-up-right-from-square"></i></button>
           </div>
         </div>
       </div>
@@ -929,18 +980,23 @@
             <div class="brand-logo"><i class="fa-solid fa-bag-shopping"></i></div>
             <div class="brand-name">Nexus<span>Store</span></div>
           </a>
-          <p>Discover quality products at NexusStore. Enjoy a seamless shopping experience with a modern collection, easy checkout, and reliable service.</p>
+          <p>Discover quality products at NexusStore. Enjoy a seamless shopping experience with a modern collection,
+            easy checkout, and reliable service.</p>
           <div class="footer-socials" aria-label="NexusStore Social Media">
-            <a href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer" class="footer-social-link" title="Instagram" aria-label="Instagram">
+            <a href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer" class="footer-social-link"
+              title="Instagram" aria-label="Instagram">
               <i class="fa-brands fa-instagram"></i>
             </a>
-            <a href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer" class="footer-social-link" title="Facebook" aria-label="Facebook">
+            <a href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer" class="footer-social-link"
+              title="Facebook" aria-label="Facebook">
               <i class="fa-brands fa-facebook-f"></i>
             </a>
-            <a href="https://www.linkedin.com/in/bhupendr-rathore-15872524b" target="_blank" rel="noopener noreferrer" class="footer-social-link" title="LinkedIn" aria-label="LinkedIn">
+            <a href="https://www.linkedin.com/in/bhupendr-rathore-15872524b" target="_blank" rel="noopener noreferrer"
+              class="footer-social-link" title="LinkedIn" aria-label="LinkedIn">
               <i class="fa-brands fa-linkedin-in"></i>
             </a>
-            <a href="https://github.com/Bhuvirathore41" target="_blank" rel="noopener noreferrer" class="footer-social-link" title="GitHub" aria-label="GitHub">
+            <a href="https://github.com/Bhuvirathore41" target="_blank" rel="noopener noreferrer"
+              class="footer-social-link" title="GitHub" aria-label="GitHub">
               <i class="fa-brands fa-github"></i>
             </a>
           </div>
@@ -1011,7 +1067,8 @@
     </div>
   </footer>
 
-  <!-- Main JavaScript File (v4.0 cache-bust) -->
-  <script src="ecommerce.js?v=4.0"></script>
+  <!-- Main JavaScript File (v4.1 cache-bust) -->
+  <script src="ecommerce.js?v=4.1"></script>
 </body>
+
 </html>

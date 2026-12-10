@@ -479,7 +479,8 @@ const PRODUCTS = [
     colors: ['Cobalt Violet', 'Titanium Black', 'Silver Shadow'],
     colorImages: {
       'Cobalt Violet': 'assets/products/galaxy-s26-ultra.jpg',
-      'Titanium Black': 'assets/products/galaxy-s25-ultra.jpg'
+      'Titanium Black': 'assets/products/colors/galaxy-s26-ultra-titanium-black.jpg',
+      'Silver Shadow': 'assets/products/colors/galaxy-s26-ultra-silver-shadow.jpg'
     },
     description: '2026 Ultimate Galaxy AI flagship powered by Snapdragon 8 Elite Gen 5, built-in S Pen, 6.9-inch 120Hz Dynamic AMOLED 2X display, 200MP Quad Camera, and 60W super-fast charging.',
     specs: [
@@ -507,7 +508,9 @@ const PRODUCTS = [
     colors: ['Cobalt Violet', 'Black', 'Blue', 'Silver Shadow'],
     colorImages: {
       'Cobalt Violet': 'assets/products/galaxy-s26-plus.jpg',
-      'Blue': 'assets/products/galaxy-s26.jpg'
+      'Black': 'assets/products/colors/galaxy-s26-plus-black.jpg',
+      'Blue': 'assets/products/colors/galaxy-s26-plus-blue.jpg',
+      'Silver Shadow': 'assets/products/colors/galaxy-s26-plus-silver-shadow.jpg'
     },
     description: 'Large-screen Galaxy S26+ featuring a 6.7-inch QHD+ 120Hz Dynamic AMOLED 2X display, 12GB RAM, 50MP ProVisual triple camera system, and 4,900mAh battery.',
     specs: [
@@ -535,7 +538,9 @@ const PRODUCTS = [
     colors: ['Blue', 'Purple', 'Black', 'White'],
     colorImages: {
       'Blue': 'assets/products/galaxy-s26.jpg',
-      'Purple': 'assets/products/galaxy-s26-plus.jpg'
+      'Purple': 'assets/products/colors/galaxy-s26-purple.jpg',
+      'Black': 'assets/products/colors/galaxy-s26-black.jpg',
+      'White': 'assets/products/colors/galaxy-s26-white.jpg'
     },
     description: 'Sleek 6.3-inch flagship powered by the 2nm Exynos 2600 processor, 1–120Hz LTPO Dynamic AMOLED 2X display (2,600 nits), and 50MP OIS triple cameras.',
     specs: [
@@ -564,7 +569,9 @@ const PRODUCTS = [
     storagePrices: { '256GB': 0, '512GB': 12000, '1TB': 36000 },
     colors: ['Titanium Silverblue', 'Titanium Black', 'Titanium Gray'],
     colorImages: {
-      'Titanium Silverblue': 'assets/products/galaxy-s25-ultra.jpg'
+      'Titanium Silverblue': 'assets/products/galaxy-s25-ultra.jpg',
+      'Titanium Black': 'assets/products/colors/galaxy-s25-ultra-titanium-black.jpg',
+      'Titanium Gray': 'assets/products/colors/galaxy-s25-ultra-titanium-gray.jpg'
     },
     description: 'Samsung flagship Ultra smartphone with Snapdragon 8 Elite for Galaxy, integrated S Pen, 200MP Quad Telephoto camera, and 6.9-inch QHD+ Dynamic AMOLED 2X display.',
     specs: [
@@ -591,7 +598,10 @@ const PRODUCTS = [
     storagePrices: { '256GB': 0, '512GB': 12000 },
     colors: ['Icyblue', 'Navy', 'Mint', 'Silver Shadow'],
     colorImages: {
-      'Icyblue': 'assets/products/galaxy-s25.jpg'
+      'Icyblue': 'assets/products/galaxy-s25.jpg',
+      'Navy': 'assets/products/colors/galaxy-s25-navy.jpg',
+      'Mint': 'assets/products/colors/galaxy-s25-mint.jpg',
+      'Silver Shadow': 'assets/products/colors/galaxy-s25-silver-shadow.jpg'
     },
     description: 'Compact Galaxy S flagship featuring a 6.2-inch 120Hz LTPO AMOLED display, Snapdragon 8 Elite chip, 12GB RAM, and ProVisual triple camera engine.',
     specs: [
@@ -618,7 +628,9 @@ const PRODUCTS = [
     storagePrices: { '256GB': 0, '512GB': 10000 },
     colors: ['Titanium Gray', 'Titanium Black', 'Titanium Violet'],
     colorImages: {
-      'Titanium Gray': 'assets/products/galaxy-s24-ultra.jpg'
+      'Titanium Gray': 'assets/products/galaxy-s24-ultra.jpg',
+      'Titanium Black': 'assets/products/colors/galaxy-s24-ultra-titanium-black.jpg',
+      'Titanium Violet': 'assets/products/colors/galaxy-s24-ultra-titanium-violet.jpg'
     },
     description: 'Titanium S24 Ultra powerhouse with Gorilla Armor anti-reflective display, built-in S Pen, Circle to Search Galaxy AI, and 200MP Nightography zoom.',
     specs: [
@@ -645,7 +657,9 @@ const PRODUCTS = [
     storagePrices: { '128GB': 0, '256GB': 6000 },
     colors: ['Blue', 'Graphite Black', 'Mint'],
     colorImages: {
-      'Blue': 'assets/products/galaxy-s24-fe.jpg'
+      'Blue': 'assets/products/galaxy-s24-fe.jpg',
+      'Graphite Black': 'assets/products/colors/galaxy-s24-fe-graphite-black.jpg',
+      'Mint': 'assets/products/colors/galaxy-s24-fe-mint.jpg'
     },
     description: 'Accessible S-Series flagship experience with a 6.7-inch 120Hz Dynamic AMOLED 2X screen, Galaxy AI tools, and 3x Optical Telephoto camera.',
     specs: [
@@ -672,7 +686,9 @@ const PRODUCTS = [
     storagePrices: { '256GB': 0, '512GB': 12000, '1TB': 36000 },
     colors: ['Silver Shadow', 'Navy', 'Pink'],
     colorImages: {
-      'Silver Shadow': 'assets/products/galaxy-z-fold6.jpg'
+      'Silver Shadow': 'assets/products/galaxy-z-fold6.jpg',
+      'Navy': 'assets/products/colors/galaxy-z-fold6-navy.jpg',
+      'Pink': 'assets/products/colors/galaxy-z-fold6-pink.jpg'
     },
     description: 'Ultra-thin Dual Rail Flex Hinge foldable unfolding into a 7.6-inch PC-like multitasking canvas powered by Snapdragon 8 Gen 3 and Galaxy AI.',
     specs: [
@@ -699,7 +715,10 @@ const PRODUCTS = [
     storagePrices: { '256GB': 0, '512GB': 12000 },
     colors: ['Mint', 'Yellow', 'Blue', 'Silver Shadow'],
     colorImages: {
-      'Mint': 'assets/products/galaxy-z-flip6.jpg'
+      'Mint': 'assets/products/galaxy-z-flip6.jpg',
+      'Yellow': 'assets/products/colors/galaxy-z-flip6-yellow.jpg',
+      'Blue': 'assets/products/colors/galaxy-z-flip6-blue.jpg',
+      'Silver Shadow': 'assets/products/colors/galaxy-z-flip6-silver-shadow.jpg'
     },
     description: 'Pocket-sized FlexCam foldable featuring a 3.4-inch Super AMOLED FlexWindow, upgraded 50MP sensor, Vapor Chamber cooling, and 4,000mAh battery.',
     specs: [
@@ -726,7 +745,9 @@ const PRODUCTS = [
     storagePrices: { '128GB': 0, '256GB': 4000 },
     colors: ['Awesome Iceblue', 'Awesome Navy', 'Awesome Lilac'],
     colorImages: {
-      'Awesome Iceblue': 'assets/products/galaxy-a55.jpg'
+      'Awesome Iceblue': 'assets/products/galaxy-a55.jpg',
+      'Awesome Navy': 'assets/products/colors/galaxy-a55-navy.jpg',
+      'Awesome Lilac': 'assets/products/colors/galaxy-a55-lilac.jpg'
     },
     description: 'Premium brushed-metal frame A-series 5G phone with Gorilla Glass Victus+, Knox Vault hardware security, and 50MP OIS Nightography camera.',
     specs: [
@@ -753,7 +774,9 @@ const PRODUCTS = [
     storagePrices: { '128GB': 0, '256GB': 3000 },
     colors: ['Awesome Lilac', 'Awesome Iceblue', 'Awesome Navy'],
     colorImages: {
-      'Awesome Lilac': 'assets/products/galaxy-a35.jpg'
+      'Awesome Lilac': 'assets/products/galaxy-a35.jpg',
+      'Awesome Iceblue': 'assets/products/colors/galaxy-a35-iceblue.jpg',
+      'Awesome Navy': 'assets/products/colors/galaxy-a35-navy.jpg'
     },
     description: 'Sleek glass-back Galaxy A35 with Infinity-O 120Hz Super AMOLED display, 50MP OIS steady video, and 4 generations of Android OS upgrades.',
     specs: [
@@ -780,7 +803,8 @@ const PRODUCTS = [
     storagePrices: { '128GB': 0, '256GB': 3000 },
     colors: ['Apricot Crush', 'Raisin Black'],
     colorImages: {
-      'Apricot Crush': 'assets/products/galaxy-f55.jpg'
+      'Apricot Crush': 'assets/products/galaxy-f55.jpg',
+      'Raisin Black': 'assets/products/colors/galaxy-f55-raisin-black.jpg'
     },
     description: 'Classy saddle-stitched vegan leather Galaxy F-Series smartphone featuring a 50MP selfie camera, Snapdragon 7 Gen 1 processor, and 45W super-fast charging.',
     specs: [
@@ -807,7 +831,9 @@ const PRODUCTS = [
     storagePrices: { '128GB': 0 },
     colors: ['Groovy Violet', 'Jazzy Green', 'Ash Black'],
     colorImages: {
-      'Groovy Violet': 'assets/products/galaxy-f15.jpg'
+      'Groovy Violet': 'assets/products/galaxy-f15.jpg',
+      'Jazzy Green': 'assets/products/colors/galaxy-f15-jazzy-green.jpg',
+      'Ash Black': 'assets/products/colors/galaxy-f15-ash-black.jpg'
     },
     description: 'Value 5G champion featuring a massive 6,000mAh two-day battery, vibrant 90Hz sAMOLED screen, and 4 generations of OS updates.',
     specs: [
@@ -834,7 +860,8 @@ const PRODUCTS = [
     storagePrices: { '128GB': 0, '256GB': 3000 },
     colors: ['Denim Black', 'Light Green'],
     colorImages: {
-      'Denim Black': 'assets/products/galaxy-m55.jpg'
+      'Denim Black': 'assets/products/galaxy-m55.jpg',
+      'Light Green': 'assets/products/colors/galaxy-m55-light-green.jpg'
     },
     description: 'Slim 7.8mm Monster M-series smartphone powered by Snapdragon 7 Gen 1, 50MP Nightography OIS camera, Dual Recording, and 45W fast charging.',
     specs: [
@@ -1072,7 +1099,7 @@ function loadState() {
 function saveUserSession() {
   try {
     localStorage.setItem('nexus_user', JSON.stringify(currentUser));
-  } catch (e) {}
+  } catch (e) { }
 }
 
 function syncHeaderAccountUI() {
@@ -1099,13 +1126,13 @@ function syncHeaderAccountUI() {
 function saveCart() {
   try {
     localStorage.setItem('nexus_cart', JSON.stringify(cart));
-  } catch (e) {}
+  } catch (e) { }
 }
 
 function saveWishlist() {
   try {
     localStorage.setItem('nexus_wishlist', JSON.stringify(Array.from(wishlist)));
-  } catch (e) {}
+  } catch (e) { }
 }
 
 // Format currency in Indian Rupees (₹)
@@ -1732,7 +1759,7 @@ function updateWishlistBadge() {
 }
 
 // Reset filters
-window.resetFilters = function() {
+window.resetFilters = function () {
   currentCategory = 'all';
   specialTagFilter = null;
   searchQuery = '';
@@ -2029,7 +2056,7 @@ function getOrders() {
   try {
     const saved = localStorage.getItem('nexus_orders');
     if (saved) return JSON.parse(saved).map(normalizeOrderRecord);
-  } catch (e) {}
+  } catch (e) { }
 
   return [
     normalizeOrderRecord({
@@ -2056,7 +2083,7 @@ function getOrders() {
 function saveOrders(orders) {
   try {
     localStorage.setItem('nexus_orders', JSON.stringify(orders));
-  } catch (e) {}
+  } catch (e) { }
 }
 
 function findProductImageForOrderItem(it) {
@@ -2149,7 +2176,7 @@ function downloadOrderInvoice(orderId) {
     link.click();
     document.body.removeChild(link);
     setTimeout(() => URL.revokeObjectURL(url), 1000);
-  } catch (e) {}
+  } catch (e) { }
 
   showToast(`Invoice #${order.orderId} downloaded!`);
 }
@@ -2312,8 +2339,8 @@ function openOrders() {
     body.innerHTML = `
       <div class="orders-list-stack">
         ${orders.map(ord => {
-          const isDelivered = ord.status === 'Delivered';
-          return `
+      const isDelivered = ord.status === 'Delivered';
+      return `
             <div class="order-summary-card" data-order-action="view-details" data-order-id="${ord.orderId}" role="button" tabindex="0" aria-label="View order #${ord.orderId} details">
               <div class="order-card-top">
                 <div>
@@ -2340,7 +2367,7 @@ function openOrders() {
               </div>
             </div>
           `;
-        }).join('')}
+    }).join('')}
       </div>
     `;
   }
@@ -2409,7 +2436,7 @@ function completeOrderSubmission({ name, phone, address, city, state, pin, payMe
   cart = [];
   appliedCoupon = null;
   saveCart();
-  try { localStorage.removeItem('nexus_coupon'); } catch(e){}
+  try { localStorage.removeItem('nexus_coupon'); } catch (e) { }
   renderCart();
   renderProducts();
   closeCheckout();
@@ -2862,9 +2889,9 @@ function renderCheckoutPage(container) {
           <h3>Order Summary (${cart.reduce((a, i) => a + i.qty, 0)} Items)</h3>
           <div class="checkout-items-list">
             ${cart.map(it => {
-              const prod = PRODUCTS.find(p => p.id === it.id) || PRODUCTS[0];
-              const img = (it.color && prod.colorImages && prod.colorImages[it.color]) || prod.image;
-              return `
+    const prod = PRODUCTS.find(p => p.id === it.id) || PRODUCTS[0];
+    const img = (it.color && prod.colorImages && prod.colorImages[it.color]) || prod.image;
+    return `
                 <div class="checkout-mini-item">
                   <img src="${img}" alt="${prod.name}" class="checkout-mini-thumb">
                   <div style="flex:1;min-width:0;">
@@ -2874,7 +2901,7 @@ function renderCheckoutPage(container) {
                   <strong style="font-size:0.88rem;">${formatINR((it.unitPrice || prod.price) * it.qty)}</strong>
                 </div>
               `;
-            }).join('')}
+  }).join('')}
           </div>
 
           <div class="cart-delivery-bar" style="margin-bottom:0.75rem;">
@@ -3321,7 +3348,7 @@ function navigateToPage(route = 'home', params = {}) {
     ? '#home'
     : (params.id ? `#${cleanRoute}/${params.id}` : `#${cleanRoute}`);
   if (typeof window !== 'undefined' && window.location && window.location.hash !== targetHash) {
-    try { history.pushState(null, '', targetHash); } catch (e) {}
+    try { history.pushState(null, '', targetHash); } catch (e) { }
   }
 
   if (cleanRoute === 'home') {
@@ -3513,7 +3540,7 @@ function applyCouponCode() {
 
   if (code === 'BHUVI10') {
     appliedCoupon = 'BHUVI10';
-    try { localStorage.setItem('nexus_coupon', 'BHUVI10'); } catch(e){}
+    try { localStorage.setItem('nexus_coupon', 'BHUVI10'); } catch (e) { }
     renderCart();
     showToast('Promo code BHUVI10 applied! 10% discount added.');
     input.value = '';
@@ -3526,7 +3553,7 @@ function applyCouponCode() {
 
 function removeCouponCode() {
   appliedCoupon = null;
-  try { localStorage.removeItem('nexus_coupon'); } catch(e){}
+  try { localStorage.removeItem('nexus_coupon'); } catch (e) { }
   renderCart();
   showToast('Coupon code removed.');
 }
@@ -3942,14 +3969,14 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       let existingSub = null;
-      try { existingSub = localStorage.getItem('nexus_newsletter_email'); } catch(err){}
+      try { existingSub = localStorage.getItem('nexus_newsletter_email'); } catch (err) { }
       if (existingSub === email) {
         showToast(`"${email}" is already subscribed to NexusStore updates.`, false);
         newsletterEmailInput.value = '';
         return;
       }
 
-      try { localStorage.setItem('nexus_newsletter_email', email); } catch(err){}
+      try { localStorage.setItem('nexus_newsletter_email', email); } catch (err) { }
       newsletterEmailInput.value = '';
       showToast('Subscribed! Use promo code BHUVI10 for 10% OFF your order.');
     });
