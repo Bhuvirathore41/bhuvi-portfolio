@@ -1108,6 +1108,36 @@ let currentUser = {
   role: 'customer'
 };
 
+const GUEST_PROFILE_STORAGE_KEY = 'nexus_guest_profile';
+let pendingPostOnboardingCheckout = false;
+let pendingBuyNowProductName = '';
+
+function hasCompletedShopperDetails(user = currentUser) {
+  if (!user) return false;
+  const nameOk = String(user.name || '').trim().length >= 2;
+  const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(user.email || '').trim());
+  const phoneOk = String(user.phone || '').replace(/\D/g, '').length >= 10;
+  const addrOk = String(user.address || '').trim().length >= 3;
+  const cityOk = String(user.city || '').trim().length >= 2;
+  const stateOk = String(user.state || '').trim().length >= 2;
+  const pinOk = String(user.pin || '').replace(/\D/g, '').length >= 6;
+  return Boolean(
+    (user.onboardingCompleted || user.guestProfileCompleted) &&
+    nameOk && emailOk && phoneOk && addrOk && cityOk && stateOk && pinOk
+  );
+}
+
+function validateOrderShippingPayload(payload) {
+  if (!payload) return { ok: false, message: 'Please fill in all shipping & contact details before ordering.' };
+  if (String(payload.name || '').trim().length < 2) return { ok: false, message: 'Please enter your full name.' };
+  if (String(payload.phone || '').replace(/\D/g, '').length < 10) return { ok: false, message: 'Please enter a valid 10-digit mobile number.' };
+  if (String(payload.address || '').trim().length < 3) return { ok: false, message: 'Please enter your delivery street address.' };
+  if (String(payload.city || '').trim().length < 2) return { ok: false, message: 'Please enter your city.' };
+  if (String(payload.state || '').trim().length < 2) return { ok: false, message: 'Please enter your state.' };
+  if (String(payload.pin || '').replace(/\D/g, '').length < 6) return { ok: false, message: 'Please enter a valid 6-digit PIN code.' };
+  return { ok: true };
+}
+
 function resetCurrentUserToGuest() {
   currentUser = {
     loggedIn: false,
@@ -1118,6 +1148,11 @@ function resetCurrentUserToGuest() {
     city: '',
     state: '',
     pin: '',
+    preferredCategories: ['phones'],
+    preferredPayment: 'Razorpay',
+    deliveryPreference: 'Standard Free Delivery',
+    onboardingCompleted: false,
+    guestProfileCompleted: false,
     role: STORE_ROLES.CUSTOMER
   };
 }
@@ -1172,15 +1207,55 @@ function loadState() {
           city: parsedUser.city ?? matchedAcct.city ?? '',
           state: parsedUser.state ?? matchedAcct.state ?? '',
           pin: parsedUser.pin ?? matchedAcct.pin ?? '',
+          preferredCategories: Array.isArray(parsedUser.preferredCategories)
+            ? parsedUser.preferredCategories
+            : (Array.isArray(matchedAcct.preferredCategories) ? matchedAcct.preferredCategories : ['phones']),
+          preferredPayment: parsedUser.preferredPayment || matchedAcct.preferredPayment || 'Razorpay',
+          deliveryPreference: parsedUser.deliveryPreference || matchedAcct.deliveryPreference || 'Standard Free Delivery',
+          onboardingCompleted: Boolean(matchedAcct.onboardingCompleted || parsedUser.onboardingCompleted),
+          guestProfileCompleted: false,
           role: getCurrentUserRoleForEmail(matchedAcct.email, matchedAcct.role)
         };
       } else {
-        resetCurrentUserToGuest();
         localStorage.removeItem('nexus_user');
         localStorage.removeItem('nexus_admin_session');
+        restoreGuestOrReset();
       }
     } else {
-      resetCurrentUserToGuest();
+      restoreGuestOrReset();
+    }
+
+    function restoreGuestOrReset() {
+      let restoredGuest = null;
+      try {
+        const rawGuest = localStorage.getItem(GUEST_PROFILE_STORAGE_KEY);
+        if (rawGuest) {
+          const parsedGuest = JSON.parse(rawGuest);
+          if (hasCompletedShopperDetails({ ...parsedGuest, loggedIn: false })) {
+            restoredGuest = parsedGuest;
+          }
+        }
+      } catch (e) { }
+      if (restoredGuest) {
+        currentUser = {
+          loggedIn: false,
+          name: restoredGuest.name || '',
+          email: restoredGuest.email || '',
+          phone: restoredGuest.phone || '',
+          address: restoredGuest.address || '',
+          city: restoredGuest.city || '',
+          state: restoredGuest.state || '',
+          pin: restoredGuest.pin || '',
+          preferredCategories: Array.isArray(restoredGuest.preferredCategories) ? restoredGuest.preferredCategories : ['phones'],
+          preferredPayment: restoredGuest.preferredPayment || 'Razorpay',
+          deliveryPreference: restoredGuest.deliveryPreference || 'Standard Free Delivery',
+          onboardingCompleted: true,
+          guestProfileCompleted: true,
+          role: STORE_ROLES.CUSTOMER
+        };
+      } else {
+        resetCurrentUserToGuest();
+      }
     }
   } catch (err) {
     console.warn('Error loading localStorage state', err);
@@ -1334,10 +1409,16 @@ function syncHeaderAccountUI() {
     nameEl.textContent = currentUser.name;
     emailEl.textContent = currentUser.email;
     if (authLabelEl) authLabelEl.textContent = 'Switch Account / Sign Out';
+  } else if (hasCompletedShopperDetails(currentUser)) {
+    const initials = (currentUser.name || 'G').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('') || 'G';
+    if (avatarEl) avatarEl.textContent = initials;
+    nameEl.textContent = currentUser.name;
+    emailEl.textContent = `${currentUser.email} (Guest)`;
+    if (authLabelEl) authLabelEl.textContent = 'Sign In / Register';
   } else {
     if (avatarEl) avatarEl.textContent = 'G';
     nameEl.textContent = 'Guest Shopper';
-    emailEl.textContent = 'Sign in for personalized checkout';
+    emailEl.textContent = 'Fill profile details before ordering';
     if (authLabelEl) authLabelEl.textContent = 'Sign In / Register';
   }
 }
@@ -2072,9 +2153,39 @@ function fireSwal(options, fallbackMsg = '') {
   return Promise.resolve({ isConfirmed: true });
 }
 
-function openFirstTimeOnboardingModal() {
+function openFirstTimeOnboardingModal(options = {}) {
   const modal = document.getElementById('onboarding-modal');
   if (!modal) return;
+
+  const isGuestOrderPrompt = !currentUser.loggedIn || options.reason === 'buy-now' || options.reason === 'checkout';
+  const titleEl = document.getElementById('ob-modal-title');
+  const introEl = document.getElementById('ob-intro-text');
+  const submitLabelEl = document.getElementById('ob-submit-label');
+  const emailLabelEl = document.getElementById('ob-email-label');
+  const emailInput = document.getElementById('ob-email');
+
+  if (emailInput) {
+    emailInput.readOnly = Boolean(currentUser && currentUser.loggedIn);
+    emailInput.required = true;
+  }
+  if (emailLabelEl) {
+    emailLabelEl.textContent = (currentUser && currentUser.loggedIn) ? 'Registered Email' : 'Email Address *';
+  }
+  if (titleEl) {
+    titleEl.innerHTML = isGuestOrderPrompt && pendingPostOnboardingCheckout
+      ? '<i class="fa-solid fa-clipboard-check"></i> Complete Details to Order'
+      : '<i class="fa-solid fa-user-check"></i> Complete Your NexusStore Profile';
+  }
+  if (introEl) {
+    introEl.innerHTML = isGuestOrderPrompt && pendingPostOnboardingCheckout
+      ? `Guest Shoppers must fill in all store &amp; delivery details${options.productName ? ` before ordering <strong>${options.productName}</strong>` : ' before placing any order'}.`
+      : 'Welcome! Complete all store sections once so your account contact, delivery address, store category preferences, promo code, and Razorpay checkout details stay ready.';
+  }
+  if (submitLabelEl) {
+    submitLabelEl.textContent = pendingPostOnboardingCheckout
+      ? 'Save Details & Continue to Order'
+      : 'Save Details & Enter Store';
+  }
 
   const setVal = (id, v) => {
     const el = document.getElementById(id);
@@ -2088,6 +2199,8 @@ function openFirstTimeOnboardingModal() {
   setVal('ob-state', currentUser.state);
   setVal('ob-pin', currentUser.pin);
   setVal('ob-pay-pref', currentUser.preferredPayment || 'Razorpay');
+  setVal('ob-delivery-pref', currentUser.deliveryPreference || 'Standard Free Delivery');
+  setVal('ob-promo-code', appliedCoupon || '');
 
   const prefs = Array.isArray(currentUser.preferredCategories) ? currentUser.preferredCategories : ['phones'];
   document.querySelectorAll('input[name="ob-cat"]').forEach(cb => {
@@ -2139,6 +2252,28 @@ function closeRazorpaySimulatorModal() {
 }
 
 function initiateRazorpayCheckout(orderPayload) {
+  if (!currentUser.loggedIn && !hasCompletedShopperDetails(currentUser)) {
+    pendingPostOnboardingCheckout = true;
+    pendingBuyNowProductName = cart[0]?.name || '';
+    openFirstTimeOnboardingModal({ reason: 'checkout', productName: pendingBuyNowProductName });
+    fireSwal({
+      icon: 'warning',
+      title: 'Complete Your Details First',
+      text: 'Guest shoppers cannot place an order or start Razorpay payment without filling full customer & delivery details.'
+    }, 'Please fill in your full details before ordering.');
+    return;
+  }
+
+  const fieldCheck = validateOrderShippingPayload(orderPayload);
+  if (!fieldCheck.ok) {
+    fireSwal({
+      icon: 'warning',
+      title: 'Incomplete Order Details',
+      text: fieldCheck.message
+    }, fieldCheck.message);
+    return;
+  }
+
   const totals = calculateOrderTotals(cart, appliedCoupon);
   const rzpKey = (typeof window !== 'undefined' && (window.NEXUS_RAZORPAY_KEY_ID || localStorage.getItem('nexus_razorpay_key'))) || '';
 
@@ -2475,6 +2610,13 @@ function openCheckout() {
     return;
   }
   closeCart();
+  if (!currentUser.loggedIn && !hasCompletedShopperDetails(currentUser)) {
+    pendingPostOnboardingCheckout = true;
+    pendingBuyNowProductName = cart[0]?.name || '';
+    openFirstTimeOnboardingModal({ reason: 'checkout', productName: pendingBuyNowProductName });
+    showToast('Please fill your full contact & delivery details before ordering.', false);
+    return;
+  }
   navigateToPage('checkout');
 }
 
@@ -2879,6 +3021,28 @@ function completeOrderSubmission({ name, phone, address, city, state, pin, payMe
     return null;
   }
 
+  if (!currentUser.loggedIn && !hasCompletedShopperDetails(currentUser)) {
+    pendingPostOnboardingCheckout = true;
+    pendingBuyNowProductName = cart[0]?.name || '';
+    openFirstTimeOnboardingModal({ reason: 'checkout', productName: pendingBuyNowProductName });
+    fireSwal({
+      icon: 'warning',
+      title: 'Complete Your Details First',
+      text: 'Guest shoppers cannot order a phone or product without filling full contact, shipping, and store preference details.'
+    }, 'Guest shoppers must complete their details before ordering.');
+    return null;
+  }
+
+  const fieldCheck = validateOrderShippingPayload({ name, phone, address, city, state, pin });
+  if (!fieldCheck.ok) {
+    fireSwal({
+      icon: 'warning',
+      title: 'Incomplete Order Details',
+      text: fieldCheck.message
+    }, fieldCheck.message);
+    return null;
+  }
+
   const totals = calculateOrderTotals(cart, appliedCoupon);
   const orderItems = cart.map(item => {
     const prod = PRODUCTS.find(p => p.id === item.id);
@@ -2911,7 +3075,7 @@ function completeOrderSubmission({ name, phone, address, city, state, pin, payMe
     total: totals.total,
     status: 'Processing (Shipment Scheduled)',
     name: name,
-    customerEmail: (currentUser && currentUser.loggedIn && currentUser.email) ? currentUser.email : 'guest@nexusstore.in',
+    customerEmail: (currentUser && currentUser.email) ? currentUser.email : 'guest@nexusstore.in',
     city: city,
     state: state,
     address: `${address}, ${city}, ${state} - ${pin}`,
@@ -3232,8 +3396,12 @@ function renderAuthPage(container, initialTab = 'login') {
   `;
 
   document.getElementById('btn-auth-signout')?.addEventListener('click', () => {
-    currentUser.loggedIn = false;
-    saveUserSession();
+    resetCurrentUserToGuest();
+    try {
+      localStorage.removeItem('nexus_user');
+      localStorage.removeItem(GUEST_PROFILE_STORAGE_KEY);
+      localStorage.removeItem('nexus_admin_session');
+    } catch (err) { }
     syncHeaderAccountUI();
     showToast('Signed out of NexusStore.');
     renderAuthPage(container, 'login');
@@ -3369,6 +3537,7 @@ function renderCheckoutPage(container) {
 
   const totals = calculateOrderTotals(cart, appliedCoupon);
   const gstLabel = totals.gstRatesUsed.length ? `Estimated GST (${totals.gstRatesUsed.map(r => r + '%').join(' & ')}):` : 'Estimated GST:';
+  const guestNeedsOnboarding = !currentUser.loggedIn && !hasCompletedShopperDetails(currentUser);
 
   container.innerHTML = `
     <div class="container">
@@ -3378,6 +3547,18 @@ function renderCheckoutPage(container) {
         <p>Complete your delivery details and payment preference below.</p>
       </div>
 
+      ${guestNeedsOnboarding ? `
+        <div class="guest-checkout-lock-banner" id="guest-checkout-lock-banner">
+          <div>
+            <strong><i class="fa-solid fa-lock"></i> Guest Shopper Form Required Before Ordering</strong>
+            <p>You cannot order a phone or product as a Guest Shopper without filling your full contact, delivery address, store category, and payment details first.</p>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" id="btn-open-guest-onboarding">
+            <i class="fa-solid fa-pen-to-square"></i> Fill Full Details Now
+          </button>
+        </div>
+      ` : ''}
+
       <div class="checkout-page-grid">
         <div class="page-card">
           <form id="page-checkout-form">
@@ -3385,29 +3566,29 @@ function renderCheckoutPage(container) {
             <div class="form-row">
               <div class="form-group">
                 <label>Full Name *</label>
-                <input type="text" id="p-ship-name" value="${currentUser.name || 'Bhuvi Rathore'}" required>
+                <input type="text" id="p-ship-name" value="${currentUser.name || ''}" placeholder="Enter your full name" required>
               </div>
               <div class="form-group">
                 <label>Phone Number *</label>
-                <input type="tel" id="p-ship-phone" value="${currentUser.phone || '7999510832'}" required>
+                <input type="tel" id="p-ship-phone" value="${currentUser.phone || ''}" placeholder="10-digit mobile number" required>
               </div>
             </div>
             <div class="form-group">
               <label>Street Address *</label>
-              <input type="text" id="p-ship-address" value="${currentUser.address || 'City Center, Near MPCT Campus'}" required>
+              <input type="text" id="p-ship-address" value="${currentUser.address || ''}" placeholder="House No., Street, Landmark" required>
             </div>
             <div class="form-row">
               <div class="form-group">
                 <label>City *</label>
-                <input type="text" id="p-ship-city" value="${currentUser.city || 'Gwalior'}" required>
+                <input type="text" id="p-ship-city" value="${currentUser.city || ''}" placeholder="City" required>
               </div>
               <div class="form-group">
                 <label>State *</label>
-                <input type="text" id="p-ship-state" value="${currentUser.state || 'Madhya Pradesh'}" required>
+                <input type="text" id="p-ship-state" value="${currentUser.state || ''}" placeholder="State" required>
               </div>
               <div class="form-group">
                 <label>PIN Code *</label>
-                <input type="text" id="p-ship-pin" value="${currentUser.pin || '474001'}" required>
+                <input type="text" id="p-ship-pin" value="${currentUser.pin || ''}" placeholder="6-digit PIN" required maxlength="6">
               </div>
             </div>
 
@@ -3500,8 +3681,25 @@ function renderCheckoutPage(container) {
     }
   });
 
+  document.getElementById('btn-open-guest-onboarding')?.addEventListener('click', () => {
+    pendingPostOnboardingCheckout = true;
+    pendingBuyNowProductName = cart[0]?.name || '';
+    openFirstTimeOnboardingModal({ reason: 'checkout', productName: pendingBuyNowProductName });
+  });
+
   document.getElementById('page-checkout-form')?.addEventListener('submit', (e) => {
     e.preventDefault();
+    if (!currentUser.loggedIn && !hasCompletedShopperDetails(currentUser)) {
+      pendingPostOnboardingCheckout = true;
+      pendingBuyNowProductName = cart[0]?.name || '';
+      openFirstTimeOnboardingModal({ reason: 'checkout', productName: pendingBuyNowProductName });
+      fireSwal({
+        icon: 'warning',
+        title: 'Fill Full Details Required',
+        text: 'Guest shoppers cannot order a phone or product without completing the full store & delivery form first.'
+      }, 'Please fill in your full details before ordering.');
+      return;
+    }
     const payload = {
       name: document.getElementById('p-ship-name').value,
       phone: document.getElementById('p-ship-phone').value,
@@ -4053,7 +4251,7 @@ function addToCart(productId, qty = 1, variantOpts = null) {
   showToast(`Added ${prod.name}${variantLabel ? ` (${variantLabel})` : ''} to cart!`);
 }
 
-// Buy product directly (adds default/chosen variant if absent, then opens checkout)
+// Buy product directly (adds default/chosen variant if absent; prompts guest shoppers for full info before ordering)
 function buyProductNow(productId, variantOpts = null) {
   const prod = PRODUCTS.find(p => p.id === productId);
   if (!prod) return;
@@ -4066,6 +4264,16 @@ function buyProductNow(productId, variantOpts = null) {
   if (!existing) {
     addToCart(productId, 1, variantOpts);
   }
+
+  if (!currentUser.loggedIn && !hasCompletedShopperDetails(currentUser)) {
+    pendingPostOnboardingCheckout = true;
+    pendingBuyNowProductName = prod.name;
+    closeCart();
+    openFirstTimeOnboardingModal({ reason: 'buy-now', productName: prod.name });
+    showToast(`Please fill in all NexusStore details before ordering ${prod.name}.`, false);
+    return;
+  }
+
   openCheckout();
 }
 
@@ -4881,6 +5089,18 @@ document.addEventListener('DOMContentLoaded', () => {
   if (checkoutForm) {
     checkoutForm.addEventListener('submit', (e) => {
       e.preventDefault();
+      if (!currentUser.loggedIn && !hasCompletedShopperDetails(currentUser)) {
+        closeCheckout();
+        pendingPostOnboardingCheckout = true;
+        pendingBuyNowProductName = cart[0]?.name || '';
+        openFirstTimeOnboardingModal({ reason: 'checkout', productName: pendingBuyNowProductName });
+        fireSwal({
+          icon: 'warning',
+          title: 'Fill Full Details Required',
+          text: 'Guest shoppers cannot order a phone or product without completing the full details form first.'
+        }, 'Please fill in your full details before ordering.');
+        return;
+      }
       const payload = {
         name: document.getElementById('ship-name').value,
         phone: document.getElementById('ship-phone').value,
@@ -4906,24 +5126,46 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // First-Time New User Onboarding Form Listeners
+  // First-Time New User / Guest Shopper Onboarding Form Listeners
   document.getElementById('ob-close-btn')?.addEventListener('click', closeFirstTimeOnboardingModal);
   document.getElementById('onboarding-form')?.addEventListener('submit', (e) => {
     e.preventDefault();
     const obName = document.getElementById('ob-name').value.trim();
+    const obEmail = (document.getElementById('ob-email')?.value || currentUser.email || '').trim().toLowerCase();
     const obPhone = document.getElementById('ob-phone').value.trim();
     const obAddress = document.getElementById('ob-address').value.trim();
     const obCity = document.getElementById('ob-city').value.trim();
     const obState = document.getElementById('ob-state').value.trim();
     const obPin = document.getElementById('ob-pin').value.trim();
     const obPayPref = document.getElementById('ob-pay-pref').value || 'Razorpay';
+    const obDeliveryPref = document.getElementById('ob-delivery-pref')?.value || 'Standard Free Delivery';
+    const obPromoCode = (document.getElementById('ob-promo-code')?.value || '').trim().toUpperCase();
     const obNewsletter = Boolean(document.getElementById('ob-newsletter')?.checked);
     const preferredCategories = Array.from(document.querySelectorAll('input[name="ob-cat"]:checked')).map(cb => cb.value);
 
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(obEmail)) {
+      fireSwal({ icon: 'warning', title: 'Valid Email Required', text: 'Please enter a valid email address.' }, 'Please enter a valid email address.');
+      return;
+    }
+    const validation = validateOrderShippingPayload({
+      name: obName,
+      phone: obPhone,
+      address: obAddress,
+      city: obCity,
+      state: obState,
+      pin: obPin
+    });
+    if (!validation.ok) {
+      fireSwal({ icon: 'warning', title: 'Complete All Required Fields', text: validation.message }, validation.message);
+      return;
+    }
+
+    const wasLoggedIn = Boolean(currentUser && currentUser.loggedIn);
     currentUser = {
       ...currentUser,
-      loggedIn: true,
+      loggedIn: wasLoggedIn,
       name: obName,
+      email: obEmail,
       phone: obPhone,
       address: obAddress,
       city: obCity,
@@ -4931,44 +5173,73 @@ document.addEventListener('DOMContentLoaded', () => {
       pin: obPin,
       preferredCategories: preferredCategories.length ? preferredCategories : ['phones'],
       preferredPayment: obPayPref,
-      onboardingCompleted: true
+      deliveryPreference: obDeliveryPref,
+      onboardingCompleted: true,
+      guestProfileCompleted: !wasLoggedIn
     };
 
-    const accounts = getRegisteredAccounts().map(a =>
-      String(a.email || '').trim().toLowerCase() === String(currentUser.email || '').trim().toLowerCase()
-        ? {
-            ...a,
-            name: obName,
-            phone: obPhone,
-            address: obAddress,
-            city: obCity,
-            state: obState,
-            pin: obPin,
-            preferredCategories: currentUser.preferredCategories,
-            preferredPayment: obPayPref,
-            onboardingCompleted: true
-          }
-        : a
-    );
-    saveRegisteredAccounts(accounts);
-    if (obNewsletter && currentUser.email) {
-      try { localStorage.setItem('nexus_newsletter', currentUser.email); } catch (err) { }
+    if (wasLoggedIn) {
+      const accounts = getRegisteredAccounts().map(a =>
+        String(a.email || '').trim().toLowerCase() === obEmail
+          ? {
+              ...a,
+              name: obName,
+              phone: obPhone,
+              address: obAddress,
+              city: obCity,
+              state: obState,
+              pin: obPin,
+              preferredCategories: currentUser.preferredCategories,
+              preferredPayment: obPayPref,
+              deliveryPreference: obDeliveryPref,
+              onboardingCompleted: true
+            }
+          : a
+      );
+      saveRegisteredAccounts(accounts);
+      saveUserSession();
+    } else {
+      try {
+        localStorage.setItem(GUEST_PROFILE_STORAGE_KEY, JSON.stringify(currentUser));
+      } catch (err) { }
     }
-    saveUserSession();
+
+    if (obPromoCode && resolveActiveCoupon(obPromoCode)) {
+      appliedCoupon = obPromoCode;
+      try { localStorage.setItem('nexus_coupon', appliedCoupon); } catch (err) { }
+      renderCart();
+    }
+    if (obNewsletter && obEmail) {
+      try { localStorage.setItem('nexus_newsletter', obEmail); } catch (err) { }
+    }
+
+    const shouldContinueToCheckout = pendingPostOnboardingCheckout;
+    pendingPostOnboardingCheckout = false;
+    pendingBuyNowProductName = '';
+
     syncHeaderAccountUI();
     closeFirstTimeOnboardingModal();
 
-    if (preferredCategories.length === 1) {
+    if (!shouldContinueToCheckout && preferredCategories.length === 1) {
       currentCategory = preferredCategories[0];
       syncCategoryActiveStates(currentCategory);
       renderProducts();
     }
 
-    fireSwal({
-      icon: 'success',
-      title: 'Setup Complete!',
-      html: `Welcome <strong>${obName}</strong>! Your shipping address &amp; Razorpay preferences are ready across NexusStore.`
-    }, `Welcome ${obName}! Your details are saved.`);
+    if (shouldContinueToCheckout && cart.length > 0) {
+      navigateToPage('checkout');
+      fireSwal({
+        icon: 'success',
+        title: 'Details Saved!',
+        html: `Thank you <strong>${obName}</strong>! Your full details are saved — proceed with <strong>${obPayPref}</strong> below to confirm your order.`
+      }, `Details saved for ${obName}! Proceed to place your order.`);
+    } else {
+      fireSwal({
+        icon: 'success',
+        title: 'Setup Complete!',
+        html: `Welcome <strong>${obName}</strong>! Your shipping address &amp; Razorpay preferences are ready across NexusStore.`
+      }, `Welcome ${obName}! Your details are saved.`);
+    }
   });
 
   // Razorpay Simulator Gateway Modal Listeners

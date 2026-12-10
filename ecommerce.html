@@ -24,8 +24,8 @@
     integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA=="
     crossorigin="anonymous" referrerpolicy="no-referrer" />
 
-  <!-- Stylesheet (v5.0 cache-bust) -->
-  <link rel="stylesheet" href="ecommerce.css?v=5.0">
+  <!-- Stylesheet (v5.1 cache-bust) -->
+  <link rel="stylesheet" href="ecommerce.css?v=5.1">
 
   <!-- SweetAlert2 & Razorpay Checkout -->
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
@@ -811,31 +811,31 @@
           <div class="form-row">
             <div class="form-group">
               <label>Full Name *</label>
-              <input type="text" id="ship-name" value="Bhuvi Rathore" required>
+              <input type="text" id="ship-name" placeholder="Enter your full name" required>
             </div>
             <div class="form-group">
               <label>Phone Number *</label>
-              <input type="tel" id="ship-phone" value="7999510832" required>
+              <input type="tel" id="ship-phone" placeholder="10-digit mobile number" required>
             </div>
           </div>
 
           <div class="form-group">
             <label>Street Address *</label>
-            <input type="text" id="ship-address" value="City Center, Near MPCT Campus" required>
+            <input type="text" id="ship-address" placeholder="House No., Street, Landmark" required>
           </div>
 
           <div class="form-row">
             <div class="form-group">
               <label>City *</label>
-              <input type="text" id="ship-city" value="Gwalior" required>
+              <input type="text" id="ship-city" placeholder="City" required>
             </div>
             <div class="form-group">
               <label>State *</label>
-              <input type="text" id="ship-state" value="Madhya Pradesh" required>
+              <input type="text" id="ship-state" placeholder="State" required>
             </div>
             <div class="form-group">
               <label>PIN Code *</label>
-              <input type="text" id="ship-pin" value="474001" required>
+              <input type="text" id="ship-pin" placeholder="6-digit PIN" required>
             </div>
           </div>
 
@@ -1089,7 +1089,7 @@
     </div>
   </footer>
 
-  <!-- FIRST-TIME NEW USER ONBOARDING MODAL -->
+  <!-- FIRST-TIME NEW USER / GUEST BUY-NOW FULL SETUP MODAL -->
   <div class="modal-overlay hidden" id="onboarding-modal" role="dialog" aria-modal="true" aria-labelledby="ob-modal-title">
     <div class="modal-card modal-card-lg">
       <div class="modal-header">
@@ -1097,18 +1097,18 @@
         <button type="button" class="modal-close" id="ob-close-btn" aria-label="Close Setup Form">&times;</button>
       </div>
       <div class="modal-body">
-        <p class="ob-intro-text">Welcome! Complete all store sections once so your delivery address, category preferences, and Razorpay checkout details stay ready.</p>
+        <p class="ob-intro-text" id="ob-intro-text">Welcome! Complete all store sections once so your account contact, delivery address, store category preferences, promo code, and Razorpay checkout details stay ready.</p>
         <form id="onboarding-form" class="ob-form-grid">
           <div class="ob-section-box">
             <h4><i class="fa-regular fa-id-card"></i> 1. Account &amp; Contact Details</h4>
             <div class="form-row">
               <div class="form-group">
                 <label for="ob-name">Full Name *</label>
-                <input type="text" id="ob-name" required>
+                <input type="text" id="ob-name" placeholder="Enter your full name" required>
               </div>
               <div class="form-group">
-                <label for="ob-email">Registered Email</label>
-                <input type="email" id="ob-email" readonly>
+                <label for="ob-email" id="ob-email-label">Email Address *</label>
+                <input type="email" id="ob-email" placeholder="you@example.com" required>
               </div>
             </div>
             <div class="form-group">
@@ -1140,7 +1140,7 @@
           </div>
 
           <div class="ob-section-box">
-            <h4><i class="fa-solid fa-sliders"></i> 3. Shopping &amp; Payment Preferences</h4>
+            <h4><i class="fa-solid fa-sliders"></i> 3. Store Sections, Deals &amp; Payment Preferences</h4>
             <div class="form-group">
               <label>Interested Store Categories</label>
               <div class="ob-cat-chips" id="ob-cat-chips">
@@ -1151,22 +1151,35 @@
                 <label class="ob-chip"><input type="checkbox" name="ob-cat" value="accessories"> <span>Accessories</span></label>
               </div>
             </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="ob-pay-pref">Preferred Payment Method</label>
+                <select id="ob-pay-pref" class="ob-select">
+                  <option value="Razorpay" selected>Razorpay (UPI, Cards, NetBanking, Wallets)</option>
+                  <option value="COD">Cash on Delivery (COD)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="ob-delivery-pref">Delivery Preference</label>
+                <select id="ob-delivery-pref" class="ob-select">
+                  <option value="Standard Free Delivery" selected>Standard Free Delivery (3-5 Days)</option>
+                  <option value="Express Priority Dispatch">Express Priority Dispatch</option>
+                </select>
+              </div>
+            </div>
             <div class="form-group">
-              <label for="ob-pay-pref">Default Payment Method</label>
-              <select id="ob-pay-pref" class="ob-select">
-                <option value="Razorpay" selected>Razorpay (UPI, Cards, NetBanking, Wallets)</option>
-                <option value="COD">Cash on Delivery (COD)</option>
-              </select>
+              <label for="ob-promo-code">Promo / Deal Code (Optional)</label>
+              <input type="text" id="ob-promo-code" placeholder="Enter BHUVI10 for 10% Exclusive Deal discount">
             </div>
             <label class="ob-newsletter-opt">
               <input type="checkbox" id="ob-newsletter" checked>
-              <span>Subscribe to NexusStore New Arrivals &amp; Promo alerts (BHUVI10)</span>
+              <span>Subscribe to NexusStore New Arrivals, Best Sellers &amp; Promo alerts (BHUVI10)</span>
             </label>
           </div>
 
           <div class="ob-actions-row">
             <button type="submit" class="btn btn-primary btn-block" id="ob-submit-btn">
-              <i class="fa-solid fa-circle-check"></i> Save Details &amp; Enter Store
+              <i class="fa-solid fa-circle-check"></i> <span id="ob-submit-label">Save Details &amp; Enter Store</span>
             </button>
           </div>
         </form>
@@ -1268,8 +1281,8 @@
     </div>
   </div>
 
-  <!-- Main JavaScript File (v5.0 cache-bust) -->
-  <script src="ecommerce.js?v=5.0"></script>
+  <!-- Main JavaScript File (v5.1 cache-bust) -->
+  <script src="ecommerce.js?v=5.1"></script>
 </body>
 
 </html>
