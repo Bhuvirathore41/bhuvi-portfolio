@@ -1151,6 +1151,90 @@ function loadState() {
 
 const STORE_ADMIN_EMAIL = 'rathorebhuvi52@gmail.com';
 const STORE_ROLES = { CUSTOMER: 'customer', ADMIN: 'admin', SUPER_ADMIN: 'super_admin' };
+const ACCOUNTS_STORAGE_KEY = 'nexus_accounts';
+
+function getRegisteredAccounts() {
+  let list = [];
+  try {
+    const raw = localStorage.getItem(ACCOUNTS_STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) list = parsed;
+    }
+  } catch (e) { }
+
+  if (!list.some(a => String(a.email || '').trim().toLowerCase() === STORE_ADMIN_EMAIL)) {
+    list.unshift({
+      name: 'Bhuvi Rathore',
+      email: STORE_ADMIN_EMAIL,
+      phone: '7999510832',
+      password: 'admin123',
+      role: STORE_ROLES.SUPER_ADMIN,
+      address: 'City Center, Near MPCT Campus',
+      city: 'Gwalior',
+      state: 'Madhya Pradesh',
+      pin: '474001'
+    });
+  }
+  return list;
+}
+
+function saveRegisteredAccounts(list) {
+  try {
+    localStorage.setItem(ACCOUNTS_STORAGE_KEY, JSON.stringify(list));
+  } catch (e) { }
+}
+
+function authenticateNexusAccount(rawEmail, password) {
+  const email = String(rawEmail || '').trim().toLowerCase();
+  if (!email || !password) {
+    return { ok: false, message: 'Please enter both your email address and password.' };
+  }
+  const acct = getRegisteredAccounts().find(a => String(a.email || '').trim().toLowerCase() === email);
+  if (!acct) {
+    return { ok: false, reason: 'not-found', message: `No account found for "${email}". Please Create Account first.` };
+  }
+  if (acct.password !== password) {
+    return { ok: false, reason: 'wrong-password', message: 'Incorrect password. Please try again.' };
+  }
+  return { ok: true, account: acct };
+}
+
+function registerNexusAccount({ name, email, phone, password }) {
+  const cleanName = String(name || '').trim();
+  const cleanEmail = String(email || '').trim().toLowerCase();
+  const cleanPhone = String(phone || '').trim();
+  if (!cleanName || !cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+    return { ok: false, message: 'Please enter a valid full name and email address.' };
+  }
+  if (cleanPhone.replace(/\D/g, '').length < 10) {
+    return { ok: false, message: 'Please enter a valid 10-digit mobile number.' };
+  }
+  if (!password || password.length < 6) {
+    return { ok: false, message: 'Password must be at least 6 characters long.' };
+  }
+
+  const list = getRegisteredAccounts();
+  if (list.some(a => String(a.email || '').trim().toLowerCase() === cleanEmail)) {
+    return { ok: false, message: `An account for "${cleanEmail}" already exists. Please Sign In.` };
+  }
+
+  const newAccount = {
+    name: cleanName,
+    email: cleanEmail,
+    phone: cleanPhone,
+    password,
+    role: cleanEmail === STORE_ADMIN_EMAIL ? STORE_ROLES.SUPER_ADMIN : STORE_ROLES.CUSTOMER,
+    address: '',
+    city: '',
+    state: '',
+    pin: '',
+    createdAt: new Date().toISOString()
+  };
+  list.push(newAccount);
+  saveRegisteredAccounts(list);
+  return { ok: true, account: newAccount };
+}
 
 function getCurrentUserRole() {
   if (!currentUser || !currentUser.loggedIn) return STORE_ROLES.CUSTOMER;
@@ -2927,10 +3011,11 @@ function renderAuthPage(container, initialTab = 'login') {
               <button type="button" class="auth-tab-btn ${initialTab !== 'register' ? 'active' : ''}" data-auth-tab="login">Sign In</button>
               <button type="button" class="auth-tab-btn ${initialTab === 'register' ? 'active' : ''}" data-auth-tab="register">Create Account</button>
             </div>
+            <p id="auth-error-banner" class="hidden" style="background:#fef2f2;color:#b91c1c;border:1px solid #fecaca;border-radius:8px;padding:0.55rem 0.75rem;font-size:0.84rem;font-weight:600;margin-bottom:0.85rem;"></p>
             <form id="auth-login-form" class="${initialTab === 'register' ? 'hidden' : ''}">
               <div class="form-group">
                 <label>Email Address *</label>
-                <input type="email" id="login-email" value="${currentUser.email || ''}" required placeholder="you@example.com">
+                <input type="email" id="login-email" required placeholder="you@example.com">
               </div>
               <div class="form-group">
                 <label>Password *</label>
@@ -2971,9 +3056,22 @@ function renderAuthPage(container, initialTab = 'login') {
     renderAuthPage(container, 'login');
   });
 
+  const authErrBanner = document.getElementById('auth-error-banner');
+  const setAuthError = (msg) => {
+    if (!authErrBanner) return;
+    if (msg) {
+      authErrBanner.textContent = msg;
+      authErrBanner.classList.remove('hidden');
+    } else {
+      authErrBanner.textContent = '';
+      authErrBanner.classList.add('hidden');
+    }
+  };
+
   container.querySelectorAll('[data-auth-tab]').forEach(btn => {
     btn.addEventListener('click', () => {
       const tab = btn.getAttribute('data-auth-tab');
+      setAuthError('');
       container.querySelectorAll('[data-auth-tab]').forEach(b => b.classList.toggle('active', b.getAttribute('data-auth-tab') === tab));
       document.getElementById('auth-login-form')?.classList.toggle('hidden', tab !== 'login');
       document.getElementById('auth-register-form')?.classList.toggle('hidden', tab !== 'register');
@@ -2984,15 +3082,25 @@ function renderAuthPage(container, initialTab = 'login') {
     e.preventDefault();
     const email = document.getElementById('login-email').value.trim();
     const pwd = document.getElementById('login-password').value;
-    if (!email || pwd.length < 6) {
-      showToast('Enter a valid email and at least 6 characters.', false);
+    const result = authenticateNexusAccount(email, pwd);
+    if (!result.ok) {
+      setAuthError(result.message);
+      showToast(result.message, false);
       return;
     }
+
+    setAuthError('');
+    const acct = result.account;
     currentUser = {
-      ...currentUser,
       loggedIn: true,
-      email,
-      name: currentUser.name || email.split('@')[0]
+      name: acct.name,
+      email: acct.email,
+      phone: acct.phone || '',
+      address: acct.address || '',
+      city: acct.city || '',
+      state: acct.state || '',
+      pin: acct.pin || '',
+      role: acct.role
     };
     saveUserSession();
     syncHeaderAccountUI();
@@ -3006,14 +3114,29 @@ function renderAuthPage(container, initialTab = 'login') {
     const email = document.getElementById('reg-email').value.trim();
     const phone = document.getElementById('reg-phone').value.trim();
     const pwd = document.getElementById('reg-password').value;
-    if (!name || !email || !phone || pwd.length < 6) {
-      showToast('Please complete all registration fields cleanly.', false);
+    const result = registerNexusAccount({ name, email, phone, password: pwd });
+    if (!result.ok) {
+      setAuthError(result.message);
+      showToast(result.message, false);
       return;
     }
-    currentUser = { ...currentUser, loggedIn: true, name, email, phone };
+
+    setAuthError('');
+    const acct = result.account;
+    currentUser = {
+      loggedIn: true,
+      name: acct.name,
+      email: acct.email,
+      phone: acct.phone,
+      address: acct.address || '',
+      city: acct.city || '',
+      state: acct.state || '',
+      pin: acct.pin || '',
+      role: acct.role
+    };
     saveUserSession();
     syncHeaderAccountUI();
-    showToast(`Account created for ${name}! Welcome to NexusStore.`);
+    showToast(`Account created for ${acct.name}! Welcome to NexusStore.`);
     navigateToPage('profile');
   });
 }
