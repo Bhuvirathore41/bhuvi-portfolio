@@ -64,7 +64,8 @@ const COLOR_HEX_MAP = {
   'Groovy Violet': '#7c62b8',
   'Ash Black': '#1f2328',
   'Denim Black': '#1e2430',
-  'Light Green': '#a8e6cf'
+  'Light Green': '#a8e6cf',
+  'Cobalt Violet': '#5b4b8a'
 };
 
 const PRODUCTS = [
@@ -456,6 +457,92 @@ const PRODUCTS = [
       'A15 Bionic Chip (Same as iPhone 13/14)',
       'Touch ID Home Button for secure authentication',
       'IP67 Water Resistance & 5G Cellular'
+    ]
+  },
+
+  // --- SAMSUNG GALAXY S26 SERIES (2026 FLAGSHIPS) ---
+  {
+    id: 's26_ultra',
+    name: 'Samsung Galaxy S26 Ultra',
+    category: 'phones',
+    categoryLabel: 'Galaxy S26 Series',
+    image: 'assets/products/galaxy-s26-ultra.jpg',
+    price: 139999,
+    oldPrice: null,
+    tag: 'tag-new',
+    tagText: '2026 Flagship',
+    icon: 'fa-mobile-screen',
+    rating: 5.0,
+    reviews: 148,
+    storages: ['256GB', '512GB', '1TB'],
+    storagePrices: { '256GB': 0, '512GB': 20000, '1TB': 50000 },
+    colors: ['Cobalt Violet', 'Titanium Black', 'Silver Shadow'],
+    colorImages: {
+      'Cobalt Violet': 'assets/products/galaxy-s26-ultra.jpg',
+      'Titanium Black': 'assets/products/galaxy-s25-ultra.jpg'
+    },
+    description: '2026 Ultimate Galaxy AI flagship powered by Snapdragon 8 Elite Gen 5, built-in S Pen, 6.9-inch 120Hz Dynamic AMOLED 2X display, 200MP Quad Camera, and 60W super-fast charging.',
+    specs: [
+      'Snapdragon 8 Elite Gen 5 + One UI 8.5',
+      '200MP Main + 50MP Ultrawide + 50MP Periscope',
+      '6.9" QHD+ 120Hz AMOLED 2X + S Pen',
+      '5,000mAh Battery with 60W Fast Charging'
+    ]
+  },
+  {
+    id: 's26_plus',
+    name: 'Samsung Galaxy S26+',
+    category: 'phones',
+    categoryLabel: 'Galaxy S26 Series',
+    image: 'assets/products/galaxy-s26-plus.jpg',
+    price: 119999,
+    oldPrice: null,
+    tag: 'tag-new',
+    tagText: 'New S26+',
+    icon: 'fa-mobile-screen',
+    rating: 4.9,
+    reviews: 94,
+    storages: ['256GB', '512GB'],
+    storagePrices: { '256GB': 0, '512GB': 20000 },
+    colors: ['Cobalt Violet', 'Black', 'Blue', 'Silver Shadow'],
+    colorImages: {
+      'Cobalt Violet': 'assets/products/galaxy-s26-plus.jpg',
+      'Blue': 'assets/products/galaxy-s26.jpg'
+    },
+    description: 'Large-screen Galaxy S26+ featuring a 6.7-inch QHD+ 120Hz Dynamic AMOLED 2X display, 12GB RAM, 50MP ProVisual triple camera system, and 4,900mAh battery.',
+    specs: [
+      '6.7" QHD+ 120Hz Dynamic AMOLED 2X Display',
+      '12GB RAM + One UI 8.5 Galaxy AI',
+      '50MP Main + 12MP Ultrawide + 3x Telephoto',
+      '4,900mAh Battery with 45W Fast Charging'
+    ]
+  },
+  {
+    id: 's26',
+    name: 'Samsung Galaxy S26 5G',
+    category: 'phones',
+    categoryLabel: 'Galaxy S26 Series',
+    image: 'assets/products/galaxy-s26.jpg',
+    price: 87999,
+    oldPrice: null,
+    tag: 'tag-new',
+    tagText: '2nm Flagship',
+    icon: 'fa-mobile-screen',
+    rating: 4.8,
+    reviews: 112,
+    storages: ['256GB', '512GB'],
+    storagePrices: { '256GB': 0, '512GB': 20000 },
+    colors: ['Blue', 'Purple', 'Black', 'White'],
+    colorImages: {
+      'Blue': 'assets/products/galaxy-s26.jpg',
+      'Purple': 'assets/products/galaxy-s26-plus.jpg'
+    },
+    description: 'Sleek 6.3-inch flagship powered by the 2nm Exynos 2600 processor, 1–120Hz LTPO Dynamic AMOLED 2X display (2,600 nits), and 50MP OIS triple cameras.',
+    specs: [
+      '2nm Exynos 2600 Chipset + 12GB RAM',
+      '6.3" 1–120Hz LTPO Dynamic AMOLED 2X',
+      '50MP OIS + 12MP Ultrawide + 10MP 3x Zoom',
+      'IP68 Water Resistance & One UI 8.5'
     ]
   },
 
@@ -1112,7 +1199,7 @@ function renderProducts() {
     list.sort((a, b) => b.price - a.price);
   } else if (currentSort === 'newest') {
     list.sort((a, b) => {
-      const score = (p) => (p.tag === 'tag-new' ? 2 : 0) + (/s25|z fold6|z flip6|f55|17|series 10|q1 pro/i.test(p.name) ? 1 : 0);
+      const score = (p) => (p.tag === 'tag-new' ? 2 : 0) + (/s26|s25|z fold6|z flip6|f55|17|series 10|q1 pro/i.test(p.name) ? 1 : 0);
       return score(b) - score(a) || b.rating - a.rating;
     });
   } else if (currentSort === 'rating') {
