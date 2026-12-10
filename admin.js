@@ -5,6 +5,7 @@
  */
 
 const ADMIN_EMAIL = 'rathorebhuvi52@gmail.com';
+const ADMIN_ROLES = { CUSTOMER: 'customer', ADMIN: 'admin', SUPER_ADMIN: 'super_admin' };
 const ADMIN_SESSION_KEY = 'nexus_admin_session';
 const ADMIN_PRODUCTS_KEY = 'nexus_admin_products';
 const ADMIN_COUPONS_KEY = 'nexus_coupons';
@@ -12,6 +13,10 @@ const VALID_ADMIN_PINS = ['admin123', '2026', 'bhuvi2026'];
 
 function isAuthorizedAdminEmail(email) {
   return String(email || '').trim().toLowerCase() === ADMIN_EMAIL;
+}
+
+function resolveUserRole(email) {
+  return isAuthorizedAdminEmail(email) ? ADMIN_ROLES.SUPER_ADMIN : ADMIN_ROLES.CUSTOMER;
 }
 
 let activeAdminTab = 'analytics';
@@ -486,12 +491,30 @@ function closeProductModal() {
 function bootAdminWorkspace() {
   const loginScreen = document.getElementById('admin-login-screen');
   const shell = document.getElementById('admin-shell');
+  const errEl = document.getElementById('admin-login-error');
+  const roleBadge = document.getElementById('admin-role-badge');
   const authed = isAdminAuthenticated();
+
+  if (!authed) {
+    try {
+      const rawUser = localStorage.getItem('nexus_user');
+      if (rawUser) {
+        const u = JSON.parse(rawUser);
+        if (u && u.loggedIn && resolveUserRole(u.email) === ADMIN_ROLES.CUSTOMER && errEl) {
+          errEl.textContent = `403 Restricted Route: Customer accounts (${u.email}) cannot access Admin Dashboard.`;
+          errEl.classList.remove('hidden');
+        }
+      }
+    } catch (e) { }
+  }
 
   if (loginScreen) loginScreen.classList.toggle('hidden', authed);
   if (shell) shell.classList.toggle('hidden', !authed);
 
   if (authed) {
+    if (roleBadge) {
+      roleBadge.innerHTML = '<i class="fa-solid fa-crown"></i> Super Admin';
+    }
     getShared().reloadAdminProducts();
     renderAllAdminTabs();
   }

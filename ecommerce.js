@@ -1150,17 +1150,24 @@ function loadState() {
 }
 
 const STORE_ADMIN_EMAIL = 'rathorebhuvi52@gmail.com';
+const STORE_ROLES = { CUSTOMER: 'customer', ADMIN: 'admin', SUPER_ADMIN: 'super_admin' };
+
+function getCurrentUserRole() {
+  if (!currentUser || !currentUser.loggedIn) return STORE_ROLES.CUSTOMER;
+  const email = String(currentUser.email || '').trim().toLowerCase();
+  if (email === STORE_ADMIN_EMAIL) return STORE_ROLES.SUPER_ADMIN;
+  if (currentUser.role === STORE_ROLES.ADMIN) return STORE_ROLES.ADMIN;
+  return STORE_ROLES.CUSTOMER;
+}
 
 function isStoreAdminUser() {
-  return Boolean(
-    currentUser &&
-    currentUser.loggedIn &&
-    String(currentUser.email || '').trim().toLowerCase() === STORE_ADMIN_EMAIL
-  );
+  const role = getCurrentUserRole();
+  return role === STORE_ROLES.ADMIN || role === STORE_ROLES.SUPER_ADMIN;
 }
 
 function saveUserSession() {
   try {
+    currentUser.role = getCurrentUserRole();
     localStorage.setItem('nexus_user', JSON.stringify(currentUser));
     if (!isStoreAdminUser()) {
       localStorage.removeItem('nexus_admin_session');
@@ -1176,6 +1183,7 @@ function syncHeaderAccountUI() {
   const isAdmin = isStoreAdminUser();
 
   document.getElementById('acct-admin-btn')?.classList.toggle('hidden', !isAdmin);
+  document.getElementById('drawer-admin-section')?.classList.toggle('hidden', !isAdmin);
   document.getElementById('drawer-admin-link')?.classList.toggle('hidden', !isAdmin);
   const footerAdminLink = document.getElementById('footer-admin-link');
   if (footerAdminLink) {
