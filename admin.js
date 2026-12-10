@@ -499,12 +499,6 @@ function bootAdminWorkspace() {
 
 document.addEventListener('DOMContentLoaded', () => {
   // Login Handlers
-  document.getElementById('btn-fill-demo')?.addEventListener('click', () => {
-    document.getElementById('admin-login-email').value = 'rathorebhuvi52@gmail.com';
-    document.getElementById('admin-login-pin').value = 'admin123';
-    document.getElementById('admin-login-error')?.classList.add('hidden');
-  });
-
   document.getElementById('admin-login-form')?.addEventListener('submit', (e) => {
     e.preventDefault();
     const email = document.getElementById('admin-login-email').value.trim().toLowerCase();
@@ -526,7 +520,7 @@ document.addEventListener('DOMContentLoaded', () => {
       bootAdminWorkspace();
       showAdminToast('Signed in to NexusStore Admin Dashboard.');
     } else if (errEl) {
-      errEl.textContent = 'Incorrect Admin PIN. Try "admin123" or "2026".';
+      errEl.textContent = 'Incorrect Admin PIN or password.';
       errEl.classList.remove('hidden');
     }
   });
