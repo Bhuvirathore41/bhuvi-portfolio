@@ -4804,10 +4804,47 @@ button, input, textarea {
 
 /* Resume Modal & Printable Sheet */
 .resume-modal-box {
-  max-width: 820px;
+  max-width: 900px;
 }
 .resume-modal-body {
-  padding: 1.5rem;
+  padding: 1rem 1.25rem 1.15rem;
+}
+.resume-pdf-frame {
+  width: 100%;
+  height: min(72vh, 720px);
+  border: 1px solid rgba(168, 85, 247, 0.28);
+  border-radius: 12px;
+  background: #ffffff;
+  display: block;
+}
+.resume-pdf-fallback {
+  margin-top: 0.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  font-size: 0.84rem;
+  color: #cbd5e1;
+}
+.resume-pdf-fallback a {
+  color: #c084fc;
+  font-weight: 600;
+  text-decoration: underline;
+}
+[data-theme="light"] .resume-pdf-frame {
+  border-color: rgba(15, 23, 42, 0.14);
+}
+[data-theme="light"] .resume-pdf-fallback {
+  color: #475569;
+}
+[data-theme="light"] .resume-pdf-fallback a {
+  color: #7c3aed;
+}
+@media (max-width: 640px) {
+  .resume-pdf-frame {
+    height: 60vh;
+  }
 }
 .resume-sheet {
   background: rgba(15, 10, 34, 0.72);
