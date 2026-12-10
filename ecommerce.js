@@ -2666,6 +2666,7 @@ function openCheckout() {
         date: 'May 12, 2026',
         estimatedDelivery: 'Delivered on May 15, 2026',
         name: 'Bhuvi Rathore',
+        customerEmail: STORE_ADMIN_EMAIL,
         phone: '+91 7999510832',
         payMethod: 'UPI / QR',
         items: [
@@ -2686,6 +2687,15 @@ function openCheckout() {
     try {
       localStorage.setItem('nexus_orders', JSON.stringify(orders));
     } catch (e) { }
+  }
+
+  // Strictly return ONLY orders booked by the currently signed-in account (never expose other users' orders)
+  function getCurrentUserOrders() {
+    if (!currentUser || !currentUser.loggedIn || !currentUser.email) {
+      return [];
+    }
+    const activeEmail = String(currentUser.email).trim().toLowerCase();
+    return getOrders().filter(o => String(o.customerEmail || '').trim().toLowerCase() === activeEmail);
   }
 
   function findProductImageForOrderItem(it) {
@@ -2770,7 +2780,7 @@ function openCheckout() {
   }
 
   function downloadOrderInvoice(orderId) {
-    const order = getOrders().find(o => o.orderId === orderId);
+    const order = getCurrentUserOrders().find(o => o.orderId === orderId);
     if (!order) return;
 
     const htmlContent = buildOrderInvoiceHtml(order);
@@ -2795,7 +2805,7 @@ function openCheckout() {
     const body = document.getElementById('orders-list-body');
     if (!modal || !body) return;
 
-    const ord = getOrders().find(o => o.orderId === orderId);
+    const ord = getCurrentUserOrders().find(o => o.orderId === orderId);
     if (!ord) {
       openOrders();
       return;
@@ -2933,14 +2943,30 @@ function openCheckout() {
       titleEl.innerHTML = '<i class="fa-solid fa-box-archive"></i> My Order History';
     }
 
-    const orders = getOrders();
+    const orders = getCurrentUserOrders();
+    const isLoggedInUser = Boolean(currentUser && currentUser.loggedIn && currentUser.email);
 
-    if (orders.length === 0) {
+    if (!isLoggedInUser) {
+      body.innerHTML = `
+      <div style="text-align: center; padding: 3rem 1rem;">
+        <i class="fa-solid fa-user-lock" style="font-size: 3rem; color: #4f46e5; margin-bottom: 0.85rem;"></i>
+        <h4>Sign In to View Your Orders</h4>
+        <p style="color: #64748b; margin-bottom: 1.15rem;">Order history is private to each account. Sign in or create an account to see the orders booked by your email ID.</p>
+        <button type="button" class="btn btn-primary btn-sm" id="btn-orders-signin">
+          <i class="fa-solid fa-right-to-bracket"></i> Sign In / Create Account
+        </button>
+      </div>
+    `;
+      document.getElementById('btn-orders-signin')?.addEventListener('click', () => {
+        closeOrders();
+        navigateToPage('login');
+      });
+    } else if (orders.length === 0) {
       body.innerHTML = `
       <div style="text-align: center; padding: 3rem 1rem;">
         <i class="fa-solid fa-box-open" style="font-size: 3rem; color: #94a3b8; margin-bottom: 0.85rem;"></i>
-        <h4>No past orders found</h4>
-        <p style="color: #64748b;">Once you complete a purchase, your simulated order status and receipts will show up here.</p>
+        <h4>No past orders found for ${currentUser.email}</h4>
+        <p style="color: #64748b;">Once you book an item in this account, your order status and receipts will appear here.</p>
       </div>
     `;
     } else {
@@ -3747,7 +3773,7 @@ function openCheckout() {
 }
 
 function renderPaymentSuccessPage(container, orderIdParam) {
-  const orders = getOrders();
+  const orders = getCurrentUserOrders();
   const order = orders.find(o => o.orderId === (orderIdParam || lastPlacedOrderId)) || orders[0];
   if (!order) {
     navigateToPage('home');
@@ -3793,7 +3819,7 @@ function renderPaymentSuccessPage(container, orderIdParam) {
 }
 
 function renderProfilePage(container) {
-  const orders = getOrders();
+  const orders = getCurrentUserOrders();
   const isLogged = Boolean(currentUser && currentUser.loggedIn);
   container.innerHTML = `
     <div class="container">
@@ -3930,12 +3956,15 @@ function renderWishlistPage(container) {
 }
 
 function renderOrderTrackingPage(container, targetOrderId = null) {
-  const orders = getOrders();
+  const orders = getCurrentUserOrders();
   const activeOrder = orders.find(o => o.orderId === targetOrderId) || orders[0];
 
   const renderTrackingResultHtml = (ord) => {
     if (!ord) {
-      return `<div class="page-card text-center"><p style="color:var(--text-muted);">No matching order found. Try one of your recent order IDs above.</p></div>`;
+      if (!currentUser || !currentUser.loggedIn) {
+        return `<div class="page-card text-center" style="padding:2rem;"><p style="color:var(--text-muted);margin-bottom:1rem;">Sign in to track orders booked in your NexusStore account.</p><button type="button" class="btn btn-primary btn-sm" data-nav-route="login">Sign In</button></div>`;
+      }
+      return `<div class="page-card text-center"><p style="color:var(--text-muted);">No matching order found in your account history.</p></div>`;
     }
     const activeIdx = Math.min(ORDER_TIMELINE_STEPS.length - 1, Math.max(0, ord.trackingStep));
     const isDelivered = activeIdx === ORDER_TIMELINE_STEPS.length - 1;
