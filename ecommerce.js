@@ -1210,7 +1210,7 @@ function loadState() {
       if (matchedAcct) {
         currentUser = {
           loggedIn: true,
-          name: parsedUser.name || matchedAcct.name,
+          name: matchedAcct.name || parsedUser.name,
           email: matchedAcct.email,
           phone: parsedUser.phone || matchedAcct.phone || '',
           address: parsedUser.address ?? matchedAcct.address ?? '',
@@ -2140,7 +2140,13 @@ function openFirstTimeOnboardingModal(options = {}) {
   const submitLabelEl = document.getElementById('ob-submit-label');
   const emailLabelEl = document.getElementById('ob-email-label');
   const emailInput = document.getElementById('ob-email');
+  const nameInput = document.getElementById('ob-name');
 
+  if (nameInput) {
+    // Lock registered account name during setup so browser address autofill never overwrites the logged-in user's own name
+    nameInput.readOnly = Boolean(currentUser && currentUser.loggedIn && currentUser.name);
+    nameInput.required = true;
+  }
   if (emailInput) {
     emailInput.readOnly = Boolean(currentUser && currentUser.loggedIn);
     emailInput.required = true;
@@ -2626,6 +2632,23 @@ function openCheckout() {
     return 0;
   }
 
+  function deriveOrderTime(raw) {
+    if (raw && raw.orderTime) return String(raw.orderTime).trim();
+    if (raw && raw.createdAt) {
+      const dt = new Date(raw.createdAt);
+      if (!Number.isNaN(dt.getTime())) {
+        return dt.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
+      }
+    }
+    return '';
+  }
+
+  function formatOrderTimestamp(ord) {
+    if (!ord) return '';
+    const t = deriveOrderTime(ord);
+    return t ? `${ord.date} • ${t}` : (ord.date || '');
+  }
+
   function normalizeOrderRecord(raw) {
     const items = Array.isArray(raw.items) ? raw.items : [];
     const rawSubtotal = typeof raw.subtotal === 'number'
@@ -2639,6 +2662,7 @@ function openCheckout() {
 
     return {
       ...raw,
+      orderTime: deriveOrderTime(raw),
       name: raw.name || 'Bhuvi Rathore',
       phone: raw.phone || '+91 7999510832',
       address: raw.address || 'City Center, Gwalior, Madhya Pradesh - 474001',
@@ -2664,6 +2688,7 @@ function openCheckout() {
       normalizeOrderRecord({
         orderId: 'ORD-84920',
         date: 'May 12, 2026',
+        orderTime: '10:30:00 AM',
         estimatedDelivery: 'Delivered on May 15, 2026',
         name: 'Bhuvi Rathore',
         customerEmail: STORE_ADMIN_EMAIL,
@@ -2847,7 +2872,7 @@ function openCheckout() {
     </div>
     <div style="text-align:right;font-size:13px;">
       <div><strong>Invoice / Order ID:</strong> #${order.orderId}</div>
-      <div><strong>Order Date:</strong> ${order.date}</div>
+      <div><strong>Order Date &amp; Time:</strong> ${formatOrderTimestamp(order)}</div>
       <div><strong>Status:</strong> ${order.status}</div>
     </div>
   </div>
@@ -2946,7 +2971,7 @@ function openCheckout() {
     const completedCheckpoints = ORDER_TIMELINE_STEPS.slice(0, activeIdx + 1).map((step, idx) => `
     <div class="tracking-log-row">
       <span><i class="fa-solid fa-circle-check" style="color: #10b981;"></i> <strong>${step.label}</strong></span>
-      <span>${idx === 0 ? ord.date : (idx === activeIdx && isDelivered ? ord.estimatedDelivery : 'Verified by NexusStore Logistics')}</span>
+      <span>${idx === 0 ? formatOrderTimestamp(ord) : (idx === activeIdx && isDelivered ? ord.estimatedDelivery : 'Verified by NexusStore Logistics')}</span>
     </div>
   `).reverse().join('');
 
@@ -2970,7 +2995,7 @@ function openCheckout() {
         <div>
           <h4>Order #${ord.orderId}</h4>
           <div class="order-hero-meta">
-            <span><i class="fa-regular fa-calendar"></i> Ordered on <strong>${ord.date}</strong></span>
+            <span><i class="fa-regular fa-clock"></i> Ordered on <strong>${formatOrderTimestamp(ord)}</strong></span>
             <span><i class="fa-solid fa-truck-fast"></i> ${ord.estimatedDelivery}</span>
           </div>
         </div>
@@ -3087,7 +3112,7 @@ function openCheckout() {
               <div class="order-card-top">
                 <div>
                   <span class="order-id-badge">#${ord.orderId}</span>
-                  <span class="order-date-text"><i class="fa-regular fa-calendar"></i> ${ord.date}</span>
+                  <span class="order-date-text"><i class="fa-regular fa-clock"></i> ${formatOrderTimestamp(ord)}</span>
                 </div>
                 <span class="order-status-pill ${isDelivered ? 'delivered' : 'active'}">
                   <i class="fa-solid ${isDelivered ? 'fa-check' : 'fa-truck-fast'}"></i> ${ord.status}
@@ -3168,12 +3193,14 @@ function openCheckout() {
       };
     });
 
+    const now = new Date();
     const randomOrderId = 'ORD-' + Math.floor(10000 + Math.random() * 90000);
     const newOrder = {
       orderId: randomOrderId,
       transactionId: transactionId || ('TXN-' + Math.floor(100000 + Math.random() * 900000)),
-      date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
-      createdAt: new Date().toISOString(),
+      date: now.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+      orderTime: now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true }),
+      createdAt: now.toISOString(),
       estimatedDelivery: getEstimatedDeliveryWindow(),
       items: orderItems,
       subtotal: totals.subtotal,
@@ -3478,33 +3505,33 @@ function openCheckout() {
               <button type="button" class="auth-tab-btn ${initialTab === 'register' ? 'active' : ''}" data-auth-tab="register">Create Account</button>
             </div>
             <p id="auth-error-banner" class="hidden" style="background:#fef2f2;color:#b91c1c;border:1px solid #fecaca;border-radius:8px;padding:0.55rem 0.75rem;font-size:0.84rem;font-weight:600;margin-bottom:0.85rem;"></p>
-            <form id="auth-login-form" class="${initialTab === 'register' ? 'hidden' : ''}">
+            <form id="auth-login-form" class="${initialTab === 'register' ? 'hidden' : ''}" autocomplete="off">
               <div class="form-group">
                 <label>Email Address *</label>
-                <input type="email" id="login-email" required placeholder="you@example.com">
+                <input type="email" id="login-email" required placeholder="you@example.com" autocomplete="username">
               </div>
               <div class="form-group">
                 <label>Password *</label>
-                <input type="password" id="login-password" required minlength="6" placeholder="Minimum 6 characters">
+                <input type="password" id="login-password" required minlength="6" placeholder="Minimum 6 characters" autocomplete="current-password">
               </div>
               <button type="submit" class="btn btn-primary btn-block"><i class="fa-solid fa-right-to-bracket"></i> Sign In to NexusStore</button>
             </form>
-            <form id="auth-register-form" class="${initialTab === 'register' ? '' : 'hidden'}">
+            <form id="auth-register-form" class="${initialTab === 'register' ? '' : 'hidden'}" autocomplete="off">
               <div class="form-group">
                 <label>Full Name *</label>
-                <input type="text" id="reg-name" required placeholder="Your full name">
+                <input type="text" id="reg-name" required placeholder="Your full name" autocomplete="off">
               </div>
               <div class="form-group">
                 <label>Email Address *</label>
-                <input type="email" id="reg-email" required placeholder="you@example.com">
+                <input type="email" id="reg-email" required placeholder="you@example.com" autocomplete="off">
               </div>
               <div class="form-group">
                 <label>Phone Number *</label>
-                <input type="tel" id="reg-phone" required placeholder="10-digit mobile number">
+                <input type="tel" id="reg-phone" required placeholder="10-digit mobile number" autocomplete="off">
               </div>
               <div class="form-group">
                 <label>Create Password *</label>
-                <input type="password" id="reg-password" required minlength="6" placeholder="Minimum 6 characters">
+                <input type="password" id="reg-password" required minlength="6" placeholder="Minimum 6 characters" autocomplete="new-password">
               </div>
               <button type="submit" class="btn btn-primary btn-block"><i class="fa-solid fa-user-plus"></i> Create NexusStore Account</button>
             </form>
@@ -3769,34 +3796,34 @@ function openCheckout() {
 
       <div class="checkout-page-grid">
         <div class="page-card">
-          <form id="page-checkout-form">
+          <form id="page-checkout-form" autocomplete="off">
             <h4 class="form-section-title"><i class="fa-solid fa-truck"></i> 1. Shipping Address</h4>
             <div class="form-row">
               <div class="form-group">
                 <label>Full Name *</label>
-                <input type="text" id="p-ship-name" value="${currentUser.name || ''}" placeholder="Enter your full name" required>
+                <input type="text" id="p-ship-name" value="${currentUser.name || ''}" placeholder="Enter your full name" autocomplete="off" required>
               </div>
               <div class="form-group">
                 <label>Phone Number *</label>
-                <input type="tel" id="p-ship-phone" value="${currentUser.phone || ''}" placeholder="10-digit mobile number" required>
+                <input type="tel" id="p-ship-phone" value="${currentUser.phone || ''}" placeholder="10-digit mobile number" autocomplete="off" required>
               </div>
             </div>
             <div class="form-group">
               <label>Street Address *</label>
-              <input type="text" id="p-ship-address" value="${currentUser.address || ''}" placeholder="House No., Street, Landmark" required>
+              <input type="text" id="p-ship-address" value="${currentUser.address || ''}" placeholder="House No., Street, Landmark" autocomplete="off" required>
             </div>
             <div class="form-row">
               <div class="form-group">
                 <label>City *</label>
-                <input type="text" id="p-ship-city" value="${currentUser.city || ''}" placeholder="City" required>
+                <input type="text" id="p-ship-city" value="${currentUser.city || ''}" placeholder="City" autocomplete="off" required>
               </div>
               <div class="form-group">
                 <label>State *</label>
-                <input type="text" id="p-ship-state" value="${currentUser.state || ''}" placeholder="State" required>
+                <input type="text" id="p-ship-state" value="${currentUser.state || ''}" placeholder="State" autocomplete="off" required>
               </div>
               <div class="form-group">
                 <label>PIN Code *</label>
-                <input type="text" id="p-ship-pin" value="${currentUser.pin || ''}" placeholder="6-digit PIN" required maxlength="6">
+                <input type="text" id="p-ship-pin" value="${currentUser.pin || ''}" placeholder="6-digit PIN" autocomplete="off" required maxlength="6">
               </div>
             </div>
 
@@ -3949,7 +3976,7 @@ function renderPaymentSuccessPage(container, orderIdParam) {
         <div class="order-receipt-box" style="text-align:left;">
           <div class="receipt-line"><span>Order ID:</span><strong>#${order.orderId}</strong></div>
           <div class="receipt-line"><span>Transaction Ref:</span><strong>${order.transactionId || 'TXN-VERIFIED'}</strong></div>
-          <div class="receipt-line"><span>Order Date:</span><strong>${order.date}</strong></div>
+          <div class="receipt-line"><span>Order Date &amp; Time:</span><strong>${formatOrderTimestamp(order)}</strong></div>
           <div class="receipt-line"><span>Payment Method:</span><strong>${order.payMethod}</strong></div>
           <div class="receipt-line"><span>Deliver To:</span><strong>${order.name} — ${order.address}</strong></div>
           <div class="receipt-line"><span>Estimated Delivery:</span><strong>${order.estimatedDelivery}</strong></div>
@@ -4007,26 +4034,26 @@ function renderProfilePage(container) {
         <div class="profile-page-grid">
           <div class="page-card">
             <h3 style="margin-bottom:1rem;">Account Information</h3>
-            <form id="profile-save-form">
+            <form id="profile-save-form" autocomplete="off">
               <div class="form-group">
                 <label>Full Name</label>
-                <input type="text" id="prof-name" value="${currentUser.name || ''}" required>
+                <input type="text" id="prof-name" value="${currentUser.name || ''}" autocomplete="off" required>
               </div>
               <div class="form-group">
                 <label>Email Address (Registered)</label>
-                <input type="email" id="prof-email" value="${currentUser.email || ''}" readonly>
+                <input type="email" id="prof-email" value="${currentUser.email || ''}" autocomplete="off" readonly>
               </div>
               <div class="form-group">
                 <label>Phone Number</label>
-                <input type="tel" id="prof-phone" value="${currentUser.phone || ''}" required>
+                <input type="tel" id="prof-phone" value="${currentUser.phone || ''}" autocomplete="off" required>
               </div>
               <div class="form-group">
                 <label>Default Street Address</label>
-                <input type="text" id="prof-address" value="${currentUser.address || ''}" required>
+                <input type="text" id="prof-address" value="${currentUser.address || ''}" autocomplete="off" required>
               </div>
               <div class="form-row">
-                <div class="form-group"><label>City</label><input type="text" id="prof-city" value="${currentUser.city || ''}" required></div>
-                <div class="form-group"><label>PIN</label><input type="text" id="prof-pin" value="${currentUser.pin || ''}" required></div>
+                <div class="form-group"><label>City</label><input type="text" id="prof-city" value="${currentUser.city || ''}" autocomplete="off" required></div>
+                <div class="form-group"><label>PIN</label><input type="text" id="prof-pin" value="${currentUser.pin || ''}" autocomplete="off" required></div>
               </div>
               <button type="submit" class="btn btn-primary btn-block"><i class="fa-solid fa-floppy-disk"></i> Save Profile Changes</button>
             </form>
@@ -4146,7 +4173,7 @@ function renderOrderTrackingPage(container, targetOrderId = null) {
     const checkpoints = ORDER_TIMELINE_STEPS.slice(0, activeIdx + 1).map((step, idx) => `
       <div class="tracking-log-row">
         <span><i class="fa-solid fa-circle-check" style="color:#10b981;"></i> <strong>${step.label}</strong></span>
-        <span>${idx === 0 ? ord.date : (idx === activeIdx && isDelivered ? ord.estimatedDelivery : 'NexusStore Express Logistics')}</span>
+        <span>${idx === 0 ? formatOrderTimestamp(ord) : (idx === activeIdx && isDelivered ? ord.estimatedDelivery : 'NexusStore Express Logistics')}</span>
       </div>
     `).reverse().join('');
 
@@ -4156,7 +4183,7 @@ function renderOrderTrackingPage(container, targetOrderId = null) {
           <div>
             <h4>Order #${ord.orderId}</h4>
             <div class="order-hero-meta">
-              <span>Placed: <strong>${ord.date}</strong></span>
+              <span>Ordered: <strong>${formatOrderTimestamp(ord)}</strong></span>
               <span>Delivery: <strong>${ord.estimatedDelivery}</strong></span>
               <span>Ship To: <strong>${ord.address}</strong></span>
             </div>
@@ -5373,10 +5400,11 @@ document.getElementById('onboarding-form')?.addEventListener('submit', (e) => {
   }
 
   const wasLoggedIn = Boolean(currentUser && currentUser.loggedIn);
+  const resolvedAccountName = (wasLoggedIn && currentUser.name) ? currentUser.name : obName;
   currentUser = {
     ...currentUser,
     loggedIn: wasLoggedIn,
-    name: obName,
+    name: resolvedAccountName,
     email: obEmail,
     phone: obPhone,
     address: obAddress,
@@ -5395,7 +5423,7 @@ document.getElementById('onboarding-form')?.addEventListener('submit', (e) => {
       String(a.email || '').trim().toLowerCase() === obEmail
         ? {
           ...a,
-          name: obName,
+          name: resolvedAccountName,
           phone: obPhone,
           address: obAddress,
           city: obCity,
@@ -5444,14 +5472,14 @@ document.getElementById('onboarding-form')?.addEventListener('submit', (e) => {
     fireSwal({
       icon: 'success',
       title: 'Details Saved!',
-      html: `Thank you <strong>${obName}</strong>! Your full details are saved — proceed with <strong>${obPayPref}</strong> below to confirm your order.`
-    }, `Details saved for ${obName}! Proceed to place your order.`);
+      html: `Thank you <strong>${resolvedAccountName}</strong>! Your full details are saved — proceed with <strong>${obPayPref}</strong> below to confirm your order.`
+    }, `Details saved for ${resolvedAccountName}! Proceed to place your order.`);
   } else {
     fireSwal({
       icon: 'success',
       title: 'Setup Complete!',
-      html: `Welcome <strong>${obName}</strong>! Your shipping address &amp; Razorpay preferences are ready across NexusStore.`
-    }, `Welcome ${obName}! Your details are saved.`);
+      html: `Welcome <strong>${resolvedAccountName}</strong>! Your shipping address &amp; Razorpay preferences are ready across NexusStore.`
+    }, `Welcome ${resolvedAccountName}! Your details are saved.`);
   }
 });
 
@@ -5722,6 +5750,7 @@ if (typeof window !== 'undefined') {
     formatINR,
     getProductMeta,
     getProductGstRate,
-    buildOrderInvoiceHtml
+    buildOrderInvoiceHtml,
+    formatOrderTimestamp
   };
 }

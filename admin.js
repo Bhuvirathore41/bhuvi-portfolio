@@ -344,7 +344,7 @@ function renderAnalyticsTab() {
             <tr>
               <th>Order ID</th>
               <th>Customer</th>
-              <th>Date</th>
+              <th>Date &amp; Time</th>
               <th>Payment</th>
               <th>Status</th>
               <th>Total</th>
@@ -355,7 +355,7 @@ function renderAnalyticsTab() {
               <tr>
                 <td><strong>#${ord.orderId}</strong></td>
                 <td>${ord.name}</td>
-                <td>${ord.date}</td>
+                <td>${shared.formatOrderTimestamp ? shared.formatOrderTimestamp(ord) : ord.date}</td>
                 <td>${ord.payMethod}</td>
                 <td><span class="status-badge ${ord.trackingStep === 5 ? 'delivered' : 'active'}">${ord.status}</span></td>
                 <td><strong>${shared.formatINR(ord.total)}</strong></td>
@@ -399,7 +399,7 @@ function renderOrdersTab() {
           <span class="status-badge ${ord.trackingStep === 5 ? 'delivered' : 'active'}" style="margin-left:0.5rem;">${ord.status}</span>
           <div class="order-admin-meta">
             <span><i class="fa-regular fa-user"></i> ${ord.name}${ord.customerEmail ? ` (${ord.customerEmail})` : ''}</span>
-            <span><i class="fa-regular fa-calendar"></i> ${ord.date}</span>
+            <span><i class="fa-regular fa-clock"></i> Ordered: <strong>${shared.formatOrderTimestamp ? shared.formatOrderTimestamp(ord) : ord.date}</strong></span>
             <span><i class="fa-solid fa-credit-card"></i> ${ord.payMethod}</span>
             <span><strong>Total: ${shared.formatINR(ord.total)}</strong></span>
           </div>
