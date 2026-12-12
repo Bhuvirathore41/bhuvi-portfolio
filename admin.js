@@ -9,7 +9,108 @@ const ADMIN_ROLES = { CUSTOMER: 'customer', ADMIN: 'admin', SUPER_ADMIN: 'super_
 const ADMIN_SESSION_KEY = 'nexus_admin_session';
 const ADMIN_PRODUCTS_KEY = 'nexus_admin_products';
 const ADMIN_COUPONS_KEY = 'nexus_coupons';
+const ADMIN_PIN_STORAGE_KEY = 'nexus_admin_pin';
 const VALID_ADMIN_PINS = ['admin123', '2026', 'bhuvi2026'];
+let adminCloudTimer = null;
+
+function getStoredAdminPin() {
+  try {
+    const raw = localStorage.getItem(ADMIN_SESSION_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.pin) return parsed.pin;
+    }
+    const ssPin = typeof sessionStorage !== 'undefined' ? sessionStorage.getItem(ADMIN_PIN_STORAGE_KEY) : '';
+    if (ssPin) return ssPin;
+  } catch (e) { }
+  return 'admin123';
+}
+
+function isCloudSyncEnvironment() {
+  return (
+    typeof fetch === 'function' &&
+    typeof window !== 'undefined' &&
+    window.location &&
+    /^https?:$/i.test(window.location.protocol)
+  );
+}
+
+function setAdminCloudBadge(connected, labelText) {
+  const badge = document.getElementById('admin-cloud-badge');
+  if (!badge) return;
+  badge.classList.toggle('local-mode', !connected);
+  badge.innerHTML = `<span class="sync-dot"></span> ${labelText}`;
+}
+
+async function adminCloudFetch(path, options = {}) {
+  if (!isCloudSyncEnvironment()) return null;
+  try {
+    const res = await fetch(path, {
+      ...options,
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Admin-Email': ADMIN_EMAIL,
+        'X-Admin-Pin': getStoredAdminPin(),
+        ...(options.headers || {})
+      }
+    });
+    const data = await res.json().catch(() => null);
+    return { status: res.status, ok: res.ok, data };
+  } catch (err) {
+    return null;
+  }
+}
+
+async function syncAdminFromCloud(showNotice = false) {
+  if (!isCloudSyncEnvironment() || !isAdminAuthenticated()) {
+    setAdminCloudBadge(false, 'Local Mode');
+    return false;
+  }
+
+  const health = await adminCloudFetch('/api/health', { method: 'GET' });
+  if (!health || !health.data) {
+    setAdminCloudBadge(false, 'Local Mode');
+    return false;
+  }
+  if (!health.data.configured) {
+    setAdminCloudBadge(false, 'Local Mode (Set MONGODB_URI)');
+    return false;
+  }
+  if (!health.data.connected) {
+    setAdminCloudBadge(false, 'MongoDB Disconnected');
+    return false;
+  }
+
+  setAdminCloudBadge(true, 'MongoDB Live Sync');
+  const shared = getShared();
+  const [ordersRes, configRes] = await Promise.all([
+    adminCloudFetch('/api/orders?admin=true', { method: 'GET' }),
+    adminCloudFetch('/api/store-config', { method: 'GET' })
+  ]);
+
+  if (ordersRes && ordersRes.ok && ordersRes.data && ordersRes.data.ok && Array.isArray(ordersRes.data.orders)) {
+    shared.saveOrders(ordersRes.data.orders);
+  }
+  if (configRes && configRes.ok && configRes.data && configRes.data.ok) {
+    if (configRes.data.catalog) {
+      localStorage.setItem(ADMIN_PRODUCTS_KEY, JSON.stringify(configRes.data.catalog));
+      shared.reloadAdminProducts();
+    }
+    if (Array.isArray(configRes.data.coupons)) {
+      localStorage.setItem(ADMIN_COUPONS_KEY, JSON.stringify(configRes.data.coupons));
+    }
+  }
+  renderAllAdminTabs();
+  if (showNotice) showAdminToast('Synced latest cross-device orders & catalog from MongoDB.');
+  return true;
+}
+
+function pushAdminStoreConfig(patch) {
+  return adminCloudFetch('/api/store-config', {
+    method: 'PUT',
+    body: JSON.stringify(patch)
+  });
+}
 
 function isAuthorizedAdminEmail(email) {
   return String(email || '').trim().toLowerCase() === ADMIN_EMAIL;
@@ -57,17 +158,19 @@ function readAdminProductState() {
   return { overrides: {}, custom: [], deletedIds: [] };
 }
 
-function writeAdminProductState(state) {
+function writeAdminProductState(state, skipCloud = false) {
   localStorage.setItem(ADMIN_PRODUCTS_KEY, JSON.stringify(state));
   getShared().reloadAdminProducts();
+  if (!skipCloud) pushAdminStoreConfig({ catalog: state });
 }
 
 function readCoupons() {
   return getShared().getManagedCoupons();
 }
 
-function writeCoupons(list) {
+function writeCoupons(list, skipCloud = false) {
   localStorage.setItem(ADMIN_COUPONS_KEY, JSON.stringify(list));
+  if (!skipCloud) pushAdminStoreConfig({ coupons: list });
 }
 
 function isAdminAuthenticated() {
@@ -93,15 +196,20 @@ function isAdminAuthenticated() {
   }
 }
 
-function setAdminAuthenticated(email) {
+function setAdminAuthenticated(email, pin = 'admin123') {
   const cleanEmail = String(email || '').trim().toLowerCase();
   if (!isAuthorizedAdminEmail(cleanEmail)) {
     clearAdminSession();
     return false;
   }
+  const cleanPin = String(pin || 'admin123').trim();
+  try {
+    if (typeof sessionStorage !== 'undefined') sessionStorage.setItem(ADMIN_PIN_STORAGE_KEY, cleanPin);
+  } catch (e) { }
   localStorage.setItem(ADMIN_SESSION_KEY, JSON.stringify({
     authenticated: true,
     email: ADMIN_EMAIL,
+    pin: cleanPin,
     loginAt: new Date().toISOString()
   }));
   try {
@@ -518,6 +626,18 @@ function bootAdminWorkspace() {
     }
     getShared().reloadAdminProducts();
     renderAllAdminTabs();
+    syncAdminFromCloud(false);
+    if (!adminCloudTimer && typeof setInterval === 'function' && isCloudSyncEnvironment()) {
+      adminCloudTimer = setInterval(() => {
+        if (isAdminAuthenticated()) syncAdminFromCloud(false);
+      }, 15000);
+    }
+  } else {
+    setAdminCloudBadge(false, 'Local Mode');
+    if (adminCloudTimer && typeof clearInterval === 'function') {
+      clearInterval(adminCloudTimer);
+      adminCloudTimer = null;
+    }
   }
 }
 
@@ -540,7 +660,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (VALID_ADMIN_PINS.includes(pin)) {
       errEl?.classList.add('hidden');
-      setAdminAuthenticated(email);
+      setAdminAuthenticated(email, pin);
       bootAdminWorkspace();
       showAdminToast('Signed in to NexusStore Admin Dashboard.');
     } else if (errEl) {
@@ -571,10 +691,11 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('btn-admin-sidebar-close')?.addEventListener('click', closeAdminMobileSidebar);
   document.getElementById('admin-sidebar-overlay')?.addEventListener('click', closeAdminMobileSidebar);
 
-  document.getElementById('btn-admin-refresh')?.addEventListener('click', () => {
+  document.getElementById('btn-admin-refresh')?.addEventListener('click', async () => {
     getShared().reloadAdminProducts();
     renderAllAdminTabs();
-    showAdminToast('Synced latest orders, products, and coupons.');
+    const synced = await syncAdminFromCloud(true);
+    if (!synced) showAdminToast('Synced local orders, products, and coupons.');
   });
 
   // Orders Search, Filter & Delegated Actions
@@ -596,6 +717,10 @@ document.addEventListener('DOMContentLoaded', () => {
       status: statusText
     } : o);
     shared.saveOrders(orders);
+    adminCloudFetch('/api/orders', {
+      method: 'PATCH',
+      body: JSON.stringify({ orderId, trackingStep: stepIdx, status: statusText })
+    });
     renderAllAdminTabs();
     showAdminToast(`Order #${orderId} updated to "${stepLabel}".`);
   });
@@ -624,6 +749,7 @@ document.addEventListener('DOMContentLoaded', () => {
     } else if (action === 'order-delete') {
       const next = shared.getOrders().filter(o => o.orderId !== orderId);
       shared.saveOrders(next);
+      adminCloudFetch(`/api/orders?orderId=${encodeURIComponent(orderId)}`, { method: 'DELETE' });
       renderAllAdminTabs();
       showAdminToast(`Order #${orderId} deleted.`);
     }
@@ -639,6 +765,7 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('btn-reset-catalog')?.addEventListener('click', () => {
     localStorage.removeItem(ADMIN_PRODUCTS_KEY);
     getShared().reloadAdminProducts();
+    pushAdminStoreConfig({ catalog: { overrides: {}, custom: [], deletedIds: [] } });
     renderAllAdminTabs();
     showAdminToast('Catalog restored to default products.');
   });

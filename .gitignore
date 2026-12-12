@@ -1,6 +1,10 @@
 # Netlify Drop package
 portfolio-netlify-drop.zip
 
+# Environment secrets
+.env
+.env.local
+
 # Local dependencies & build/deploy caches
 node_modules/
 .surge/

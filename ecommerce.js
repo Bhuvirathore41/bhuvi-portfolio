@@ -2698,6 +2698,114 @@ function openCheckout() {
     return getOrders().filter(o => String(o.customerEmail || '').trim().toLowerCase() === activeEmail);
   }
 
+  function isCloudApiAvailable() {
+    return (
+      typeof fetch === 'function' &&
+      typeof window !== 'undefined' &&
+      window.location &&
+      /^https?:$/i.test(window.location.protocol)
+    );
+  }
+
+  async function cloudApiCall(path, options = {}) {
+    if (!isCloudApiAvailable()) return null;
+    try {
+      const res = await fetch(path, {
+        ...options,
+        headers: {
+          'Content-Type': 'application/json',
+          ...(options.headers || {})
+        }
+      });
+      const data = await res.json().catch(() => null);
+      return { status: res.status, ok: res.ok, data };
+    } catch (err) {
+      return null;
+    }
+  }
+
+  function mergeAccountCacheEntry(acct) {
+    if (!acct || !acct.email) return;
+    const cleanEmail = String(acct.email).trim().toLowerCase();
+    const list = getRegisteredAccounts();
+    const idx = list.findIndex(a => String(a.email || '').trim().toLowerCase() === cleanEmail);
+    const merged = idx >= 0 ? { ...list[idx], ...acct } : { ...acct };
+    if (idx >= 0) list[idx] = merged;
+    else list.push(merged);
+    saveRegisteredAccounts(list);
+  }
+
+  async function syncStoreConfigFromCloud() {
+    const res = await cloudApiCall('/api/store-config', { method: 'GET' });
+    if (!res || !res.data || !res.data.configured || !res.data.ok) return false;
+    let changed = false;
+    if (res.data.catalog) {
+      try {
+        localStorage.setItem('nexus_admin_products', JSON.stringify(res.data.catalog));
+        changed = true;
+      } catch (e) { }
+    }
+    if (Array.isArray(res.data.coupons)) {
+      try {
+        localStorage.setItem('nexus_coupons', JSON.stringify(res.data.coupons));
+        changed = true;
+      } catch (e) { }
+    }
+    if (changed) {
+      applyAdminProductState();
+      renderProducts();
+      renderCart();
+    }
+    return true;
+  }
+
+  async function syncCurrentUserOrdersFromCloud() {
+    if (!currentUser || !currentUser.loggedIn || !currentUser.email) return false;
+    const email = String(currentUser.email).trim().toLowerCase();
+    const res = await cloudApiCall(`/api/orders?email=${encodeURIComponent(email)}`, { method: 'GET' });
+    if (!res || !res.data || !res.data.configured || !res.data.ok || !Array.isArray(res.data.orders)) {
+      return false;
+    }
+    const cloudOrders = res.data.orders.map(normalizeOrderRecord);
+    const otherOrders = getOrders().filter(o => String(o.customerEmail || '').trim().toLowerCase() !== email);
+    const mergedMap = new Map();
+    for (const co of cloudOrders) mergedMap.set(co.orderId, co);
+    saveOrders([...Array.from(mergedMap.values()), ...otherOrders]);
+    if (currentPageState.route === 'profile' || currentPageState.route === 'track-order') {
+      handleHashRoute();
+    }
+    return true;
+  }
+
+  function pushOrderToCloud(orderObj) {
+    if (!orderObj) return Promise.resolve(false);
+    return cloudApiCall('/api/orders', {
+      method: 'POST',
+      body: JSON.stringify(orderObj)
+    }).then(res => Boolean(res && res.data && res.data.configured && res.data.ok));
+  }
+
+  function pushAccountProfileToCloud(acctObj) {
+    if (!acctObj || !acctObj.email) return Promise.resolve(false);
+    return cloudApiCall('/api/accounts', {
+      method: 'POST',
+      body: JSON.stringify({
+        action: 'updateProfile',
+        email: acctObj.email,
+        name: acctObj.name,
+        phone: acctObj.phone,
+        address: acctObj.address,
+        city: acctObj.city,
+        state: acctObj.state,
+        pin: acctObj.pin,
+        preferredCategories: acctObj.preferredCategories,
+        preferredPayment: acctObj.preferredPayment,
+        deliveryPreference: acctObj.deliveryPreference,
+        onboardingCompleted: Boolean(acctObj.onboardingCompleted)
+      })
+    });
+  }
+
   function findProductImageForOrderItem(it) {
     let prod = it.id ? PRODUCTS.find(p => p.id === it.id) : null;
     if (!prod && it.name) {
@@ -3065,6 +3173,7 @@ function openCheckout() {
       orderId: randomOrderId,
       transactionId: transactionId || ('TXN-' + Math.floor(100000 + Math.random() * 900000)),
       date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+      createdAt: new Date().toISOString(),
       estimatedDelivery: getEstimatedDeliveryWindow(),
       items: orderItems,
       subtotal: totals.subtotal,
@@ -3087,6 +3196,7 @@ function openCheckout() {
     const currentOrders = getOrders();
     currentOrders.unshift(newOrder);
     saveOrders(currentOrders);
+    pushOrderToCloud(newOrder);
 
     lastPlacedOrderId = newOrder.orderId;
     cart = [];
@@ -3438,11 +3548,31 @@ function openCheckout() {
       });
     });
 
-    document.getElementById('auth-login-form')?.addEventListener('submit', (e) => {
+    document.getElementById('auth-login-form')?.addEventListener('submit', async (e) => {
       e.preventDefault();
       const email = document.getElementById('login-email').value.trim();
       const pwd = document.getElementById('login-password').value;
-      const result = authenticateNexusAccount(email, pwd);
+
+      let result = null;
+      const cloudRes = await cloudApiCall('/api/accounts', {
+        method: 'POST',
+        body: JSON.stringify({ action: 'login', email, password: pwd })
+      });
+      if (cloudRes && cloudRes.data && cloudRes.data.configured) {
+        if (!cloudRes.ok || !cloudRes.data.ok) {
+          result = {
+            ok: false,
+            reason: cloudRes.data.reason,
+            message: cloudRes.data.message || 'Sign in failed.'
+          };
+        } else {
+          result = { ok: true, account: cloudRes.data.account };
+          mergeAccountCacheEntry(result.account);
+        }
+      } else {
+        result = authenticateNexusAccount(email, pwd);
+      }
+
       if (!result.ok) {
         setAuthError(result.message);
         showToast(result.message, false);
@@ -3463,10 +3593,22 @@ function openCheckout() {
         role: acct.role,
         onboardingCompleted: Boolean(acct.onboardingCompleted),
         preferredCategories: acct.preferredCategories || ['phones'],
-        preferredPayment: acct.preferredPayment || 'Razorpay'
+        preferredPayment: acct.preferredPayment || 'Razorpay',
+        deliveryPreference: acct.deliveryPreference || 'Standard Free Delivery'
       };
       saveUserSession();
+      if (isStoreAdminUser()) {
+        try {
+          localStorage.setItem('nexus_admin_session', JSON.stringify({
+            authenticated: true,
+            email: STORE_ADMIN_EMAIL,
+            pin: ['admin123', '2026', 'bhuvi2026'].includes(pwd) ? pwd : 'admin123',
+            loginAt: new Date().toISOString()
+          }));
+        } catch (err) { }
+      }
       syncHeaderAccountUI();
+      syncCurrentUserOrdersFromCloud();
 
       if (!acct.onboardingCompleted) {
         navigateToPage('home');
@@ -3501,13 +3643,29 @@ function openCheckout() {
       }
     });
 
-    document.getElementById('auth-register-form')?.addEventListener('submit', (e) => {
+    document.getElementById('auth-register-form')?.addEventListener('submit', async (e) => {
       e.preventDefault();
       const name = document.getElementById('reg-name').value.trim();
       const email = document.getElementById('reg-email').value.trim();
       const phone = document.getElementById('reg-phone').value.trim();
       const pwd = document.getElementById('reg-password').value;
-      const result = registerNexusAccount({ name, email, phone, password: pwd });
+
+      let result = null;
+      const cloudRes = await cloudApiCall('/api/accounts', {
+        method: 'POST',
+        body: JSON.stringify({ action: 'register', name, email, phone, password: pwd })
+      });
+      if (cloudRes && cloudRes.data && cloudRes.data.configured) {
+        if (!cloudRes.ok || !cloudRes.data.ok) {
+          result = { ok: false, message: cloudRes.data.message || 'Registration failed.' };
+        } else {
+          result = { ok: true, account: cloudRes.data.account };
+          mergeAccountCacheEntry(result.account);
+        }
+      } else {
+        result = registerNexusAccount({ name, email, phone, password: pwd });
+      }
+
       if (!result.ok) {
         setAuthError(result.message);
         fireSwal({ icon: 'error', title: 'Registration Failed', text: result.message }, result.message);
@@ -3915,6 +4073,7 @@ function renderProfilePage(container) {
     );
     saveRegisteredAccounts(accounts);
     saveUserSession();
+    pushAccountProfileToCloud(currentUser);
     syncHeaderAccountUI();
     showToast('Profile details saved successfully!');
   });
@@ -4429,6 +4588,8 @@ function buyProductNow(productId, variantOpts = null) {
     renderCart();
     updateWishlistBadge();
     handleHashRoute();
+    syncStoreConfigFromCloud();
+    syncCurrentUserOrdersFromCloud();
 
     window.addEventListener('hashchange', handleHashRoute);
 
@@ -5249,6 +5410,7 @@ document.getElementById('onboarding-form')?.addEventListener('submit', (e) => {
     );
     saveRegisteredAccounts(accounts);
     saveUserSession();
+    pushAccountProfileToCloud(currentUser);
   } else {
     try {
       localStorage.setItem(GUEST_PROFILE_STORAGE_KEY, JSON.stringify(currentUser));
