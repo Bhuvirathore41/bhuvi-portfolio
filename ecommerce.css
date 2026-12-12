@@ -1327,6 +1327,18 @@ button, input, select, textarea {
   color: #b45309;
   background: rgba(245, 158, 11, 0.16);
 }
+.stock-pill.out {
+  color: #b91c1c;
+  background: rgba(239, 68, 68, 0.14);
+}
+.product-actions button:disabled,
+.pdp-actions-row button:disabled,
+.btn-out-of-stock-disabled {
+  opacity: 0.52;
+  cursor: not-allowed;
+  filter: grayscale(0.45);
+  pointer-events: none;
+}
 .stock-dot {
   width: 6px;
   height: 6px;

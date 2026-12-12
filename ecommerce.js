@@ -1478,6 +1478,27 @@ function getProductMeta(product) {
   };
 }
 
+function isProductOutOfStock(productOrId) {
+  const prod = typeof productOrId === 'string'
+    ? PRODUCTS.find(p => p.id === productOrId)
+    : productOrId;
+  if (!prod) return false;
+  return getProductMeta(prod).stockType === 'out-of-stock';
+}
+
+function getCartOutOfStockItems() {
+  return cart.filter(item => isProductOutOfStock(item.id));
+}
+
+function showOutOfStockAlert(namesText, actionLabel = 'cannot be ordered') {
+  const msg = `${namesText} is currently Out of Stock and ${actionLabel}.`;
+  fireSwal({
+    icon: 'error',
+    title: 'Out of Stock',
+    text: msg
+  }, msg);
+}
+
 // Render Product Catalog Cards
 function renderProducts() {
   const grid = document.getElementById('products-grid');
@@ -1644,7 +1665,7 @@ function buildProductCardMarkup(product) {
             <span class="stars">★★★★★</span>
             <span>${product.rating} (${product.reviews})</span>
           </div>
-          <span class="stock-pill ${meta.stockType === 'low-stock' ? 'low' : 'in'}">
+          <span class="stock-pill ${meta.stockType === 'out-of-stock' ? 'out' : (meta.stockType === 'low-stock' ? 'low' : 'in')}">
             <span class="stock-dot"></span>${meta.stockLabel}
           </span>
         </div>
@@ -1682,14 +1703,14 @@ function buildProductCardMarkup(product) {
         ` : ''}
 
         <div class="product-actions">
-          <button class="btn btn-secondary btn-add-cart" data-action="add-cart" data-id="${product.id}">
-            <i class="fa-solid fa-cart-plus"></i> ${inCartItem ? `Added (${inCartItem.qty})` : 'Add to Cart'}
+          <button class="btn btn-secondary btn-add-cart" data-action="add-cart" data-id="${product.id}" ${meta.stockType === 'out-of-stock' ? 'disabled aria-disabled="true"' : ''}>
+            <i class="fa-solid ${meta.stockType === 'out-of-stock' ? 'fa-ban' : 'fa-cart-plus'}"></i> ${meta.stockType === 'out-of-stock' ? 'Out of Stock' : (inCartItem ? `Added (${inCartItem.qty})` : 'Add to Cart')}
           </button>
           <button class="btn-quick-view" data-action="quickview" data-id="${product.id}" title="Quick View & Customize Variants">
             <i class="fa-solid fa-eye"></i>
           </button>
-          <button class="btn btn-primary btn-buy-now" data-action="buy-now" data-id="${product.id}">
-            <i class="fa-solid fa-bolt"></i> Buy Now
+          <button class="btn btn-primary btn-buy-now" data-action="buy-now" data-id="${product.id}" ${meta.stockType === 'out-of-stock' ? 'disabled aria-disabled="true"' : ''}>
+            <i class="fa-solid ${meta.stockType === 'out-of-stock' ? 'fa-ban' : 'fa-bolt'}"></i> ${meta.stockType === 'out-of-stock' ? 'Unavailable' : 'Buy Now'}
           </button>
         </div>
       </div>
@@ -2235,6 +2256,12 @@ function closeRazorpaySimulatorModal() {
 }
 
 function initiateRazorpayCheckout(orderPayload) {
+  const oosItems = getCartOutOfStockItems();
+  if (oosItems.length > 0) {
+    showOutOfStockAlert(oosItems.map(i => i.name).join(', '), 'cannot be paid for or ordered. Please remove it from your cart');
+    return;
+  }
+
   if (!requireLoggedInAccountForOrder(cart[0]?.name || '')) {
     fireSwal({
       icon: 'warning',
@@ -2329,6 +2356,14 @@ function getStoragesForColor(prod, color) {
 
 function checkQuickViewVariantSelection(prod, storage, color) {
   if (!prod) return { ok: false, reason: 'missing-product', message: 'Product unavailable.' };
+  if (isProductOutOfStock(prod)) {
+    return {
+      ok: false,
+      reason: 'product-out-of-stock',
+      validStorages: [],
+      message: `${prod.name} is currently Out of Stock and cannot be ordered.`
+    };
+  }
   const hasStorages = Array.isArray(prod.storages) && prod.storages.length > 0;
   if (hasStorages && !storage) {
     return { ok: false, reason: 'missing-storage', validStorages: [], message: 'Please select a storage capacity first.' };
@@ -2485,8 +2520,14 @@ function openQuickView(productId) {
       }
     }
 
-    if (addBtn) addBtn.classList.toggle('is-disabled-action', !status.ok);
-    if (buyBtn) buyBtn.classList.toggle('is-disabled-action', !status.ok);
+    if (addBtn) {
+      addBtn.classList.toggle('is-disabled-action', !status.ok);
+      addBtn.disabled = status.reason === 'product-out-of-stock';
+    }
+    if (buyBtn) {
+      buyBtn.classList.toggle('is-disabled-action', !status.ok);
+      buyBtn.disabled = status.reason === 'product-out-of-stock';
+    }
   }
 
   function updateQuickViewPrice() {
@@ -2587,6 +2628,11 @@ function closeQuickView() {
 function openCheckout() {
   if (cart.length === 0) {
     showToast('Your cart is empty! Add items to checkout.', false);
+    return;
+  }
+  const oosItems = getCartOutOfStockItems();
+  if (oosItems.length > 0) {
+    showOutOfStockAlert(oosItems.map(i => i.name).join(', '), 'cannot be ordered. Please remove it from your cart');
     return;
   }
   closeCart();
@@ -3158,6 +3204,12 @@ function openCheckout() {
       return null;
     }
 
+    const oosItems = getCartOutOfStockItems();
+    if (oosItems.length > 0) {
+      showOutOfStockAlert(oosItems.map(i => i.name).join(', '), 'cannot be ordered. Remove out-of-stock items from your cart');
+      return null;
+    }
+
     if (!requireLoggedInAccountForOrder(cart[0]?.name || '')) {
       fireSwal({
         icon: 'warning',
@@ -3365,7 +3417,7 @@ function openCheckout() {
               <span class="stars">★★★★★</span>
               <span>${prod.rating} (${prod.reviews} verified reviews)</span>
             </div>
-            <span class="stock-pill ${meta.stockType === 'low-stock' ? 'low' : 'in'}">
+            <span class="stock-pill ${meta.stockType === 'out-of-stock' ? 'out' : (meta.stockType === 'low-stock' ? 'low' : 'in')}">
               <span class="stock-dot"></span>${meta.stockLabel}
             </span>
           </div>
@@ -3402,8 +3454,8 @@ function openCheckout() {
           </div>
 
           <div class="pdp-actions-row">
-            <button type="button" class="btn btn-secondary" id="pdp-add-cart-btn"><i class="fa-solid fa-cart-plus"></i> Add to Cart</button>
-            <button type="button" class="btn btn-primary" id="pdp-buy-now-btn"><i class="fa-solid fa-bolt"></i> Buy Now</button>
+            <button type="button" class="btn btn-secondary" id="pdp-add-cart-btn" ${meta.stockType === 'out-of-stock' ? 'disabled aria-disabled="true"' : ''}><i class="fa-solid ${meta.stockType === 'out-of-stock' ? 'fa-ban' : 'fa-cart-plus'}"></i> ${meta.stockType === 'out-of-stock' ? 'Out of Stock' : 'Add to Cart'}</button>
+            <button type="button" class="btn btn-primary" id="pdp-buy-now-btn" ${meta.stockType === 'out-of-stock' ? 'disabled aria-disabled="true"' : ''}><i class="fa-solid ${meta.stockType === 'out-of-stock' ? 'fa-ban' : 'fa-bolt'}"></i> ${meta.stockType === 'out-of-stock' ? 'Unavailable' : 'Buy Now'}</button>
             <button type="button" class="btn btn-outline" id="pdp-wishlist-btn">
               <i class="${isWishlisted ? 'fa-solid' : 'fa-regular'} fa-heart"></i> ${isWishlisted ? 'Wishlisted' : 'Save to Wishlist'}
             </button>
@@ -4456,7 +4508,12 @@ function closeSuccessReceipt() {
 // Add product to cart with variant support
 function addToCart(productId, qty = 1, variantOpts = null) {
   const prod = PRODUCTS.find(p => p.id === productId);
-  if (!prod) return;
+  if (!prod) return false;
+
+  if (isProductOutOfStock(prod)) {
+    showOutOfStockAlert(prod.name, 'cannot be added to your cart');
+    return false;
+  }
 
   const storage = variantOpts?.storage || (prod.storages ? prod.storages[0] : null);
   const color = variantOpts?.color || (prod.colors ? prod.colors[0] : null);
@@ -4491,6 +4548,11 @@ function addToCart(productId, qty = 1, variantOpts = null) {
 function buyProductNow(productId, variantOpts = null) {
   const prod = PRODUCTS.find(p => p.id === productId);
   if (!prod) return;
+
+  if (isProductOutOfStock(prod)) {
+    showOutOfStockAlert(prod.name, 'cannot be ordered');
+    return;
+  }
 
   const storage = variantOpts?.storage || (prod.storages ? prod.storages[0] : null);
   const color = variantOpts?.color || (prod.colors ? prod.colors[0] : null);
@@ -5730,6 +5792,9 @@ if (typeof window !== 'undefined' && typeof window.addEventListener === 'functio
       renderProducts();
       renderCart();
     }
+  });
+  window.addEventListener('focus', () => {
+    syncStoreConfigFromCloud();
   });
 }
 });

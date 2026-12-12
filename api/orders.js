@@ -45,6 +45,22 @@ module.exports = async function handler(req, res) {
         return res.status(400).json({ ok: false, error: 'Missing required order fields' });
       }
 
+      // Enforce Admin stock status on backend: reject any item marked out-of-stock or deleted
+      const catalogDoc = await db.collection('store_config').findOne({ _id: 'catalog_overrides' });
+      const cfg = catalogDoc && catalogDoc.data ? catalogDoc.data : {};
+      const overrides = cfg.overrides || {};
+      const customList = Array.isArray(cfg.custom) ? cfg.custom : [];
+      const deletedIds = Array.isArray(cfg.deletedIds) ? cfg.deletedIds : [];
+      for (const item of body.items) {
+        const id = String(item.id || '').trim();
+        const customMatch = customList.find((c) => c.id === id);
+        const stockStatus = (overrides[id] && overrides[id].stockType) || (customMatch && customMatch.stockType) || 'in-stock';
+        if (deletedIds.includes(id) || stockStatus === 'out-of-stock') {
+          const msg = `${item.name || id} is currently out of stock and cannot be ordered.`;
+          return res.status(400).json({ ok: false, configured: true, message: msg, error: msg });
+        }
+      }
+
       const doc = {
         ...body,
         orderId,
