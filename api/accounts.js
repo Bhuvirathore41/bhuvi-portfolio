@@ -142,6 +142,7 @@ module.exports = async function handler(req, res) {
 
     return res.status(400).json({ ok: false, message: 'Unsupported action' });
   } catch (err) {
-    return res.status(500).json({ ok: false, configured: true, error: err.message || 'Accounts API error' });
+    const msg = err.message || 'Accounts API error';
+    return res.status(500).json({ ok: false, configured: true, message: msg, error: msg });
   }
 };

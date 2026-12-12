@@ -92,6 +92,7 @@ module.exports = async function handler(req, res) {
 
     return res.status(405).json({ ok: false, error: 'Method not allowed' });
   } catch (err) {
-    return res.status(500).json({ ok: false, configured: true, error: err.message || 'Orders API error' });
+    const msg = err.message || 'Orders API error';
+    return res.status(500).json({ ok: false, configured: true, message: msg, error: msg });
   }
 };

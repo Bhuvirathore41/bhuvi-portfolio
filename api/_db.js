@@ -3,22 +3,29 @@ const { MongoClient } = require('mongodb');
 const ADMIN_EMAIL = 'rathorebhuvi52@gmail.com';
 const DEFAULT_DB_NAME = process.env.MONGODB_DB || 'nexusstore';
 
+function getCleanMongoUri() {
+  return String(process.env.MONGODB_URI || '').trim().replace(/^["']|["']$/g, '');
+}
+
 function isMongoConfigured() {
-  return Boolean(process.env.MONGODB_URI && String(process.env.MONGODB_URI).trim());
+  return Boolean(getCleanMongoUri());
 }
 
 async function getDb() {
-  const uri = String(process.env.MONGODB_URI || '').trim();
+  const uri = getCleanMongoUri();
   if (!uri) {
     const err = new Error('MONGODB_URI environment variable is not configured.');
     err.code = 'MONGO_NOT_CONFIGURED';
     throw err;
   }
+  if (uri.includes('<db_password>') || uri.includes('YOUR_PASSWORD') || uri.includes('PUT_YOUR_REAL_PASSWORD_HERE')) {
+    throw new Error('Vercel MONGODB_URI still has a placeholder password. Replace it with your real MongoDB Atlas Database User password.');
+  }
 
   if (!globalThis._nexusMongoPromise) {
     const client = new MongoClient(uri, {
       maxPoolSize: 5,
-      serverSelectionTimeoutMS: 5000
+      serverSelectionTimeoutMS: 8000
     });
     globalThis._nexusMongoPromise = client.connect().catch((err) => {
       globalThis._nexusMongoPromise = null;
@@ -52,6 +59,10 @@ function verifyAdminRequest(req) {
 }
 
 async function parseJsonBody(req) {
+  if (Buffer.isBuffer(req.body)) {
+    const raw = req.body.toString('utf8').trim();
+    return raw ? JSON.parse(raw) : {};
+  }
   if (req.body && typeof req.body === 'object') return req.body;
   if (typeof req.body === 'string' && req.body.trim()) {
     return JSON.parse(req.body);

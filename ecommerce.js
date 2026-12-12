@@ -3563,7 +3563,7 @@ function openCheckout() {
           result = {
             ok: false,
             reason: cloudRes.data.reason,
-            message: cloudRes.data.message || 'Sign in failed.'
+            message: cloudRes.data.message || cloudRes.data.error || 'Sign in failed.'
           };
         } else {
           result = { ok: true, account: cloudRes.data.account };
@@ -3657,7 +3657,7 @@ function openCheckout() {
       });
       if (cloudRes && cloudRes.data && cloudRes.data.configured) {
         if (!cloudRes.ok || !cloudRes.data.ok) {
-          result = { ok: false, message: cloudRes.data.message || 'Registration failed.' };
+          result = { ok: false, message: cloudRes.data.message || cloudRes.data.error || 'Registration failed.' };
         } else {
           result = { ok: true, account: cloudRes.data.account };
           mergeAccountCacheEntry(result.account);
