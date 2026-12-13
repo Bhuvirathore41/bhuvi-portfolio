@@ -2,5 +2,15 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "buildCommand": null,
   "outputDirectory": ".",
-  "cleanUrls": true
+  "cleanUrls": true,
+  "rewrites": [
+    {
+      "source": "/nexus-admin-portal",
+      "destination": "/404-not-found"
+    },
+    {
+      "source": "/nexus-admin-portal/:path*",
+      "destination": "/404-not-found"
+    }
+  ]
 }

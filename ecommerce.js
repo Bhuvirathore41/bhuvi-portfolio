@@ -1366,18 +1366,6 @@ function syncHeaderAccountUI() {
   const nameEl = document.getElementById('header-account-name');
   const emailEl = document.getElementById('header-account-email');
   const authLabelEl = document.getElementById('acct-auth-label');
-  const isAdmin = isStoreAdminUser();
-
-  document.getElementById('acct-admin-btn')?.classList.toggle('hidden', !isAdmin);
-  document.getElementById('drawer-admin-section')?.classList.toggle('hidden', !isAdmin);
-  document.getElementById('drawer-admin-link')?.classList.toggle('hidden', !isAdmin);
-  const footerAdminLink = document.getElementById('footer-admin-link');
-  if (footerAdminLink) {
-    footerAdminLink.classList.toggle('hidden', !isAdmin);
-    if (footerAdminLink.parentElement && footerAdminLink.parentElement.tagName === 'LI') {
-      footerAdminLink.parentElement.classList.toggle('hidden', !isAdmin);
-    }
-  }
 
   if (!nameEl || !emailEl) return;
 
@@ -4655,7 +4643,7 @@ function buyProductNow(productId, variantOpts = null) {
   const storage = variantOpts?.storage || getDefaultAvailableStorage(prod);
   if (isProductOutOfStock(prod, storage)) {
     showOutOfStockAlert(`${prod.name}${storage ? ` (${storage})` : ''}`, 'cannot be ordered');
-    return;
+    return false;
   }
 
   const color = variantOpts?.color || (prod.colors ? prod.colors[0] : null);

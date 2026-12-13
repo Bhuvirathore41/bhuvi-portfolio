@@ -1,0 +1,1340 @@
+/**
+ * Nexus Operations Desk - Standalone Store Catalog & Order Helpers (store-shared.js)
+ * Extracted for independent deployment away from the customer website.
+ */
+
+const STORE_ADMIN_EMAIL = 'rathorebhuvi52@gmail.com';
+
+const COLOR_HEX_MAP = {
+  'Space Black': '#1e2022',
+  'Silver': '#d1d5db',
+  'Cosmic Orange': '#e86a2c',
+  'Deep Blue': '#283655',
+  'Sky Blue': '#bfdbfe',
+  'Light Gold': '#e5d3b3',
+  'Cloud White': '#f8fafc',
+  'Lavender': '#d8b4fe',
+  'Mist Blue': '#93c5fd',
+  'Sage': '#a3b899',
+  'White': '#f8fafc',
+  'Black': '#18181b',
+  'Black Titanium': '#27272a',
+  'Desert Titanium': '#c9ad93',
+  'Natural Titanium': '#a8a29e',
+  'White Titanium': '#f1f5f9',
+  'Pink': '#f472b6',
+  'Ultramarine': '#6366f1',
+  'Teal': '#5eead4',
+  'Blue Titanium': '#334155',
+  'Blue': '#60a5fa',
+  'Green': '#86efac',
+  'Yellow': '#fde047',
+  'Midnight': '#1e293b',
+  'Starlight': '#f5f5f4',
+  'Purple': '#c4b5fd',
+  '(PRODUCT)RED': '#dc2626',
+  'Midnight Blue': '#1e3a8a',
+  'Classic White': '#f8fafc',
+  'Silver Metallic': '#cbd5e1',
+  'Carbon Black': '#18181b',
+  'Silver Grey': '#94a3b8',
+  'Shell White': '#f8fafc',
+  'Silver Aluminum': '#cbd5e1',
+  'Jet Black': '#111827',
+  'Rose Gold': '#e0b09e',
+  'Graphite Black': '#27272a',
+  'Pale Grey': '#e2e8f0',
+  'Titanium Silverblue': '#8ea4c2',
+  'Titanium Black': '#1c1e22',
+  'Titanium Gray': '#8b8d91',
+  'Titanium Violet': '#6b5b7b',
+  'Icyblue': '#c7dcf0',
+  'Navy': '#1e293b',
+  'Mint': '#9be0c8',
+  'Silver Shadow': '#a8b0bc',
+  'Awesome Iceblue': '#cbe4f9',
+  'Awesome Navy': '#232f46',
+  'Awesome Lilac': '#d4c1ec',
+  'Apricot Crush': '#f4a27e',
+  'Raisin Black': '#242126',
+  'Jazzy Green': '#76c893',
+  'Groovy Violet': '#7c62b8',
+  'Ash Black': '#1f2328',
+  'Denim Black': '#1e2430',
+  'Light Green': '#a8e6cf',
+  'Cobalt Violet': '#5b4b8a'
+};
+
+const PRODUCTS = [
+  // --- LAPTOPS ---
+  {
+    id: 'p1',
+    name: 'MacBook Pro 16" M3 Max',
+    category: 'laptops',
+    categoryLabel: 'Laptops',
+    image: 'assets/products/macbook-pro-16-m3-max.webp',
+    price: 329900,
+    oldPrice: 349900,
+    tag: 'tag-popular',
+    tagText: 'Bestseller',
+    icon: 'fa-laptop',
+    rating: 4.9,
+    reviews: 142,
+    storages: ['1TB SSD', '2TB SSD', '4TB SSD'],
+    storagePrices: { '1TB SSD': 0, '2TB SSD': 40000, '4TB SSD': 100000 },
+    colors: ['Space Black', 'Silver'],
+    colorImages: {
+      'Space Black': 'assets/products/macbook-pro-16-m3-max.webp',
+      'Silver': 'assets/products/colors/macbook-pro-silver.png'
+    },
+    description: 'Apple M3 Max chip with 14-core/16-core CPU, 36GB Unified Memory, 1TB SSD, and 16.2" Liquid Retina XDR display with ProMotion 120Hz.',
+    specs: [
+      'Apple M3 Max 14/16-Core CPU & 30/40-Core GPU',
+      '36GB Unified Memory + 1TB Fast NVMe SSD',
+      '16.2" Liquid Retina XDR (1600 nits peak)',
+      'Up to 22 Hours Battery Life & MagSafe 3'
+    ]
+  },
+
+  // --- ALL IPHONE VARIANTS (SMARTPHONES) ---
+  // --- NEXT-GEN IPHONE 17 SERIES ---
+  {
+    id: 'p2_17promax',
+    name: 'iPhone 17 Pro Max',
+    category: 'phones',
+    categoryLabel: 'Smartphones',
+    image: 'assets/products/iphone-17-pro-max.jpg',
+    price: 149900,
+    oldPrice: null,
+    tag: 'tag-new',
+    tagText: '2026 Flagship',
+    icon: 'fa-mobile-screen',
+    rating: 5.0,
+    reviews: 110,
+    storages: ['256GB', '512GB', '1TB', '2TB'],
+    storagePrices: { '256GB': 0, '512GB': 20000, '1TB': 40000, '2TB': 80000 },
+    colors: ['Cosmic Orange', 'Deep Blue', 'Silver'],
+    colorImages: {
+      'Cosmic Orange': 'assets/products/iphone-17-pro-max.jpg',
+      'Deep Blue': 'assets/products/iphone-17-pro.jpg',
+      'Silver': 'assets/products/colors/iphone-17-pro-silver.png'
+    },
+    description: 'Flagship iPhone 17 Pro Max powered by the A19 Pro processor with vapor chamber cooling, triple 48MP Fusion cameras with telephoto zoom, and 6.9-inch Super Retina XDR display.',
+    specs: [
+      'A19 Pro Chip with Vapor Chamber Thermal Design',
+      '6.9" 120Hz ProMotion Super Retina XDR Display',
+      'Triple 48MP Fusion Camera System',
+      'Ceramic Shield 2 Front & Unibody Build'
+    ]
+  },
+  {
+    id: 'p2_17pro',
+    name: 'iPhone 17 Pro',
+    category: 'phones',
+    categoryLabel: 'Smartphones',
+    image: 'assets/products/iphone-17-pro.jpg',
+    price: 134900,
+    oldPrice: null,
+    tag: 'tag-popular',
+    tagText: 'Pro Flagship',
+    icon: 'fa-mobile-screen',
+    rating: 4.9,
+    reviews: 95,
+    storages: ['256GB', '512GB', '1TB'],
+    storagePrices: { '256GB': 0, '512GB': 20000, '1TB': 40000 },
+    colors: ['Deep Blue', 'Cosmic Orange', 'Silver'],
+    colorImages: {
+      'Deep Blue': 'assets/products/iphone-17-pro.jpg',
+      'Cosmic Orange': 'assets/products/iphone-17-pro-max.jpg',
+      'Silver': 'assets/products/colors/iphone-17-pro-silver.png'
+    },
+    description: 'Compact Pro powerhouse featuring a 6.3-inch 120Hz ProMotion display, A19 Pro silicon, vapor chamber cooling, and triple 48MP Fusion pro camera system.',
+    specs: [
+      'A19 Pro Chip with Apple Intelligence',
+      '6.3" ProMotion 1-120Hz Always-On OLED',
+      '48MP Pro Fusion Triple Camera System',
+      'Camera Control & Action Button'
+    ]
+  },
+  {
+    id: 'p2_17air',
+    name: 'iPhone 17 Air (Ultra-Slim)',
+    category: 'phones',
+    categoryLabel: 'Smartphones',
+    image: 'assets/products/iphone-17-air.jpg',
+    price: 119900,
+    oldPrice: null,
+    tag: 'tag-new',
+    tagText: 'Ultra-Slim',
+    icon: 'fa-mobile-screen',
+    rating: 4.9,
+    reviews: 140,
+    storages: ['256GB', '512GB', '1TB'],
+    storagePrices: { '256GB': 0, '512GB': 20000, '1TB': 40000 },
+    colors: ['Sky Blue', 'Light Gold', 'Cloud White', 'Space Black'],
+    colorImages: {
+      'Sky Blue': 'assets/products/iphone-17-air.jpg',
+      'Light Gold': 'assets/products/colors/iphone-17-air-light-gold.png',
+      'Cloud White': 'assets/products/colors/iphone-17-air-cloud-white.png',
+      'Space Black': 'assets/products/colors/iphone-17-air-space-black.png'
+    },
+    description: 'The thinnest iPhone ever engineered with a titanium frame, 6.5-inch ProMotion display, A19 Pro performance, and 48MP Fusion camera.',
+    specs: [
+      'Ultra-Thin Titanium Chassis',
+      '6.5" 120Hz ProMotion Super Retina XDR Display',
+      'A19 Pro Chip with Apple Intelligence',
+      '48MP Fusion Main Camera & Center Stage Front'
+    ]
+  },
+  {
+    id: 'p2_17',
+    name: 'iPhone 17',
+    category: 'phones',
+    categoryLabel: 'Smartphones',
+    image: 'assets/products/iphone-17.jpg',
+    price: 82900,
+    oldPrice: null,
+    tag: 'tag-popular',
+    tagText: '120Hz Base',
+    icon: 'fa-mobile-screen',
+    rating: 4.8,
+    reviews: 210,
+    storages: ['256GB', '512GB'],
+    storagePrices: { '256GB': 0, '512GB': 20000 },
+    colors: ['Lavender', 'Mist Blue', 'Black'],
+    colorImages: {
+      'Lavender': 'assets/products/iphone-17.jpg',
+      'Mist Blue': 'assets/products/colors/iphone-17-mist-blue.png',
+      'Black': 'assets/products/colors/iphone-17-black.png'
+    },
+    description: 'The standard iPhone redefined with a 6.3-inch 120Hz ProMotion display, A19 chip, 256GB base storage, and Dual 48MP Fusion camera system.',
+    specs: [
+      '6.3" Super Retina XDR with 120Hz ProMotion',
+      'A19 Chip with Next-Gen Neural Engine',
+      'Dual 48MP Fusion Camera System',
+      '256GB Base Storage & Fast USB-C Charging'
+    ]
+  },
+
+  // --- IPHONE 16 SERIES ---
+  {
+    id: 'p2_16promax',
+    name: 'iPhone 16 Pro Max',
+    category: 'phones',
+    categoryLabel: 'Smartphones',
+    image: 'assets/products/iphone-16-pro-max.jpg',
+    price: 134900,
+    oldPrice: 144900,
+    tag: 'tag-deal',
+    tagText: '₹10K OFF',
+    icon: 'fa-mobile-screen',
+    rating: 4.9,
+    reviews: 320,
+    storages: ['256GB', '512GB', '1TB'],
+    storagePrices: { '256GB': 0, '512GB': 20000, '1TB': 40000 },
+    colors: ['Black Titanium', 'Desert Titanium', 'Natural Titanium', 'White Titanium'],
+    colorImages: {
+      'Black Titanium': 'assets/products/iphone-16-pro-max.jpg',
+      'Desert Titanium': 'assets/products/colors/iphone-16-pro-desert.png',
+      'Natural Titanium': 'assets/products/iphone-15-pro-max.jpg',
+      'White Titanium': 'assets/products/iphone-16-pro.jpg'
+    },
+    description: 'Grade 5 Titanium flagship with tactile Camera Control, 48MP Fusion camera with 5x Telephoto zoom, and A18 Pro 3nm chip.',
+    specs: [
+      'A18 Pro Bionic 3nm Chip with 6-core GPU',
+      '6.9" Super Retina XDR with ProMotion 120Hz',
+      '48MP Fusion + 48MP Ultra-Wide + 5x Telephoto',
+      'Tactile Camera Control & Action Button'
+    ]
+  },
+  {
+    id: 'p2_16pro',
+    name: 'iPhone 16 Pro',
+    category: 'phones',
+    categoryLabel: 'Smartphones',
+    image: 'assets/products/iphone-16-pro.jpg',
+    price: 109900,
+    oldPrice: 119900,
+    tag: 'tag-popular',
+    tagText: 'Pro Power',
+    icon: 'fa-mobile-screen',
+    rating: 4.8,
+    reviews: 245,
+    storages: ['128GB', '256GB', '512GB', '1TB'],
+    storagePrices: { '128GB': 0, '256GB': 10000, '512GB': 30000, '1TB': 50000 },
+    colors: ['White Titanium', 'Desert Titanium', 'Natural Titanium', 'Black Titanium'],
+    colorImages: {
+      'White Titanium': 'assets/products/iphone-16-pro.jpg',
+      'Desert Titanium': 'assets/products/colors/iphone-16-pro-desert.png',
+      'Natural Titanium': 'assets/products/iphone-15-pro-max.jpg',
+      'Black Titanium': 'assets/products/iphone-16-pro-max.jpg'
+    },
+    description: 'Pro performance in a 6.3-inch titanium form factor. Features the A18 Pro processor, 48MP Fusion camera system, and 4K 120fps Dolby Vision.',
+    specs: [
+      'A18 Pro 3nm Processor with Apple Intelligence',
+      '6.3" Always-On Super Retina XDR Display',
+      '48MP Fusion Camera with Studio-Quality Mics',
+      'USB-C with USB 3 Speeds (Up to 10Gbps)'
+    ]
+  },
+  {
+    id: 'p2_16plus',
+    name: 'iPhone 16 Plus',
+    category: 'phones',
+    categoryLabel: 'Smartphones',
+    image: 'assets/products/iphone-16-plus.jpg',
+    price: 79900,
+    oldPrice: 89900,
+    tag: 'tag-new',
+    tagText: 'Big Screen',
+    icon: 'fa-mobile-screen',
+    rating: 4.8,
+    reviews: 180,
+    storages: ['128GB', '256GB', '512GB'],
+    storagePrices: { '128GB': 0, '256GB': 10000, '512GB': 30000 },
+    colors: ['Pink', 'Ultramarine', 'Teal'],
+    colorImages: {
+      'Pink': 'assets/products/iphone-16-plus.jpg',
+      'Ultramarine': 'assets/products/iphone-16.jpg',
+      'Teal': 'assets/products/colors/iphone-16-teal.png'
+    },
+    description: 'Expansive 6.7-inch display powered by the A18 chip, Camera Control, 48MP Fusion 2-in-1 camera, and all-day battery endurance.',
+    specs: [
+      '6.7" Super Retina XDR with Ceramic Shield',
+      'A18 3nm Processor with Apple Intelligence',
+      '48MP 2-in-1 Fusion Camera with 2x Telephoto',
+      'Up to 27 Hours Video Playback Battery'
+    ]
+  },
+  {
+    id: 'p2_16',
+    name: 'iPhone 16',
+    category: 'phones',
+    categoryLabel: 'Smartphones',
+    image: 'assets/products/iphone-16.jpg',
+    price: 69900,
+    oldPrice: 79900,
+    tag: 'tag-popular',
+    tagText: 'Latest Base',
+    icon: 'fa-mobile-screen',
+    rating: 4.8,
+    reviews: 412,
+    storages: ['128GB', '256GB', '512GB'],
+    storagePrices: { '128GB': 0, '256GB': 10000, '512GB': 30000 },
+    colors: ['Ultramarine', 'Teal', 'Pink'],
+    colorImages: {
+      'Ultramarine': 'assets/products/iphone-16.jpg',
+      'Teal': 'assets/products/colors/iphone-16-teal.png',
+      'Pink': 'assets/products/iphone-16-plus.jpg'
+    },
+    description: 'Built for Apple Intelligence. Includes the Action Button, Camera Control, 48MP Fusion camera system, and color-infused glass back.',
+    specs: [
+      '6.1" Super Retina XDR with 2000 nits peak',
+      'A18 Chip with 16-Core Neural Engine',
+      'Spatial Photos & Video Capture',
+      'Action Button for customizable shortcuts'
+    ]
+  },
+  {
+    id: 'p2_15promax',
+    name: 'iPhone 15 Pro Max',
+    category: 'phones',
+    categoryLabel: 'Smartphones',
+    image: 'assets/products/iphone-15-pro-max.jpg',
+    price: 129900,
+    oldPrice: 159900,
+    tag: 'tag-deal',
+    tagText: '₹30K OFF',
+    icon: 'fa-mobile-screen',
+    rating: 4.8,
+    reviews: 580,
+    storages: ['256GB', '512GB', '1TB'],
+    storagePrices: { '256GB': 0, '512GB': 20000, '1TB': 40000 },
+    colors: ['Natural Titanium', 'Blue Titanium', 'Black Titanium', 'White Titanium'],
+    colorImages: {
+      'Natural Titanium': 'assets/products/iphone-15-pro-max.jpg',
+      'Blue Titanium': 'assets/products/colors/iphone-15-pro-max-blue.png',
+      'Black Titanium': 'assets/products/colors/iphone-15-pro-max-black.png',
+      'White Titanium': 'assets/products/colors/iphone-15-pro-max-white.png'
+    },
+    description: 'Forged in aerospace titanium with the A17 Pro chip, customizable Action button, and 5x optical telephoto camera.',
+    specs: [
+      'A17 Pro 3nm Chip with hardware Ray Tracing',
+      'Lightweight Aerospace-Grade Titanium Frame',
+      '48MP Main Camera + 5x Telephoto Zoom',
+      'USB-C with USB 3 Speeds (Up to 10Gbps)'
+    ]
+  },
+  {
+    id: 'p2_15',
+    name: 'iPhone 15 (Dynamic Island)',
+    category: 'phones',
+    categoryLabel: 'Smartphones',
+    image: 'assets/products/iphone-15.jpg',
+    price: 59990,
+    oldPrice: 79900,
+    tag: 'tag-deal',
+    tagText: '25% OFF',
+    icon: 'fa-mobile-screen',
+    rating: 4.7,
+    reviews: 620,
+    storages: ['128GB', '256GB', '512GB'],
+    storagePrices: { '128GB': 0, '256GB': 10000, '512GB': 30000 },
+    colors: ['Pink', 'Blue', 'Green', 'Yellow', 'Black'],
+    colorImages: {
+      'Pink': 'assets/products/iphone-15.jpg',
+      'Blue': 'assets/products/colors/iphone-15-blue.png',
+      'Green': 'assets/products/colors/iphone-15-green.png',
+      'Yellow': 'assets/products/colors/iphone-15-yellow.png',
+      'Black': 'assets/products/colors/iphone-15-black.png'
+    },
+    description: 'Features Dynamic Island, 48MP main camera with 2x Telephoto, color-infused glass back, and universal USB-C charging.',
+    specs: [
+      'Dynamic Island interactive alerts & activities',
+      '48MP Main Camera with super-high resolution',
+      'A16 Bionic Chip with 5-Core GPU',
+      'Universal USB-C charging connector'
+    ]
+  },
+  {
+    id: 'p2_14',
+    name: 'iPhone 14',
+    category: 'phones',
+    categoryLabel: 'Smartphones',
+    image: 'assets/products/iphone-14.jpg',
+    price: 54990,
+    oldPrice: 79900,
+    tag: 'tag-deal',
+    tagText: '31% OFF',
+    icon: 'fa-mobile-screen',
+    rating: 4.7,
+    reviews: 790,
+    storages: ['128GB', '256GB'],
+    storagePrices: { '128GB': 0, '256GB': 10000 },
+    colors: ['Midnight', 'Starlight', 'Blue', 'Purple', '(PRODUCT)RED'],
+    colorImages: {
+      'Midnight': 'assets/products/iphone-14.jpg',
+      'Starlight': 'assets/products/colors/iphone-14-starlight.png',
+      'Blue': 'assets/products/colors/iphone-14-blue.png',
+      'Purple': 'assets/products/colors/iphone-14-purple.png',
+      '(PRODUCT)RED': 'assets/products/colors/iphone-14-red.png'
+    },
+    description: 'Dual-camera system with Photonic Engine for low-light detail, A15 Bionic chip with 5-core GPU, Crash Detection safety, and all-day battery life.',
+    specs: [
+      '6.1" Super Retina XDR OLED Display',
+      'A15 Bionic Chip with 5-core GPU',
+      'Photonic Engine & Cinematic mode in 4K',
+      'Vital safety: Crash Detection & Emergency SOS'
+    ]
+  },
+  {
+    id: 'p2_se',
+    name: 'iPhone SE (3rd Gen)',
+    category: 'phones',
+    categoryLabel: 'Smartphones',
+    image: 'assets/products/iphone-se-3rd-gen.jpg',
+    price: 39900,
+    oldPrice: 43900,
+    tag: 'tag-deal',
+    tagText: 'Budget King',
+    icon: 'fa-mobile-screen',
+    rating: 4.6,
+    reviews: 350,
+    storages: ['64GB', '128GB', '256GB'],
+    storagePrices: { '64GB': 0, '128GB': 5000, '256GB': 15000 },
+    colors: ['Starlight', 'Midnight', '(PRODUCT)RED'],
+    colorImages: {
+      'Starlight': 'assets/products/iphone-se-3rd-gen.jpg',
+      'Midnight': 'assets/products/colors/iphone-se-midnight.png',
+      '(PRODUCT)RED': 'assets/products/colors/iphone-se-red.png'
+    },
+    description: 'Iconic compact 4.7-inch design with Touch ID home button, powered by the A15 Bionic chip and 5G connectivity.',
+    specs: [
+      'Compact 4.7" Retina HD display',
+      'A15 Bionic Chip (Same as iPhone 13/14)',
+      'Touch ID Home Button for secure authentication',
+      'IP67 Water Resistance & 5G Cellular'
+    ]
+  },
+
+  // --- SAMSUNG GALAXY S26 SERIES (2026 FLAGSHIPS) ---
+  {
+    id: 's26_ultra',
+    name: 'Samsung Galaxy S26 Ultra',
+    category: 'phones',
+    categoryLabel: 'Galaxy S26 Series',
+    image: 'assets/products/galaxy-s26-ultra.jpg',
+    price: 139999,
+    oldPrice: null,
+    tag: 'tag-new',
+    tagText: '2026 Flagship',
+    icon: 'fa-mobile-screen',
+    rating: 5.0,
+    reviews: 148,
+    storages: ['256GB', '512GB', '1TB'],
+    storagePrices: { '256GB': 0, '512GB': 20000, '1TB': 50000 },
+    colors: ['Cobalt Violet', 'Titanium Black', 'Silver Shadow'],
+    colorImages: {
+      'Cobalt Violet': 'assets/products/galaxy-s26-ultra.jpg',
+      'Titanium Black': 'assets/products/colors/galaxy-s26-ultra-titanium-black.jpg',
+      'Silver Shadow': 'assets/products/colors/galaxy-s26-ultra-silver-shadow.jpg'
+    },
+    description: '2026 Ultimate Galaxy AI flagship powered by Snapdragon 8 Elite Gen 5, built-in S Pen, 6.9-inch 120Hz Dynamic AMOLED 2X display, 200MP Quad Camera, and 60W super-fast charging.',
+    specs: [
+      'Snapdragon 8 Elite Gen 5 + One UI 8.5',
+      '200MP Main + 50MP Ultrawide + 50MP Periscope',
+      '6.9" QHD+ 120Hz AMOLED 2X + S Pen',
+      '5,000mAh Battery with 60W Fast Charging'
+    ]
+  },
+  {
+    id: 's26_plus',
+    name: 'Samsung Galaxy S26+',
+    category: 'phones',
+    categoryLabel: 'Galaxy S26 Series',
+    image: 'assets/products/galaxy-s26-plus.jpg',
+    price: 119999,
+    oldPrice: null,
+    tag: 'tag-new',
+    tagText: 'New S26+',
+    icon: 'fa-mobile-screen',
+    rating: 4.9,
+    reviews: 94,
+    storages: ['256GB', '512GB'],
+    storagePrices: { '256GB': 0, '512GB': 20000 },
+    colors: ['Cobalt Violet', 'Black', 'Blue', 'Silver Shadow'],
+    colorImages: {
+      'Cobalt Violet': 'assets/products/galaxy-s26-plus.jpg',
+      'Black': 'assets/products/colors/galaxy-s26-plus-black.jpg',
+      'Blue': 'assets/products/colors/galaxy-s26-plus-blue.jpg',
+      'Silver Shadow': 'assets/products/colors/galaxy-s26-plus-silver-shadow.jpg'
+    },
+    description: 'Large-screen Galaxy S26+ featuring a 6.7-inch QHD+ 120Hz Dynamic AMOLED 2X display, 12GB RAM, 50MP ProVisual triple camera system, and 4,900mAh battery.',
+    specs: [
+      '6.7" QHD+ 120Hz Dynamic AMOLED 2X Display',
+      '12GB RAM + One UI 8.5 Galaxy AI',
+      '50MP Main + 12MP Ultrawide + 3x Telephoto',
+      '4,900mAh Battery with 45W Fast Charging'
+    ]
+  },
+  {
+    id: 's26',
+    name: 'Samsung Galaxy S26 5G',
+    category: 'phones',
+    categoryLabel: 'Galaxy S26 Series',
+    image: 'assets/products/galaxy-s26.jpg',
+    price: 87999,
+    oldPrice: null,
+    tag: 'tag-new',
+    tagText: '2nm Flagship',
+    icon: 'fa-mobile-screen',
+    rating: 4.8,
+    reviews: 112,
+    storages: ['256GB', '512GB'],
+    storagePrices: { '256GB': 0, '512GB': 20000 },
+    colors: ['Blue', 'Purple', 'Black', 'White'],
+    colorImages: {
+      'Blue': 'assets/products/galaxy-s26.jpg',
+      'Purple': 'assets/products/colors/galaxy-s26-purple.jpg',
+      'Black': 'assets/products/colors/galaxy-s26-black.jpg',
+      'White': 'assets/products/colors/galaxy-s26-white.jpg'
+    },
+    description: 'Sleek 6.3-inch flagship powered by the 2nm Exynos 2600 processor, 1–120Hz LTPO Dynamic AMOLED 2X display (2,600 nits), and 50MP OIS triple cameras.',
+    specs: [
+      '2nm Exynos 2600 Chipset + 12GB RAM',
+      '6.3" 1–120Hz LTPO Dynamic AMOLED 2X',
+      '50MP OIS + 12MP Ultrawide + 10MP 3x Zoom',
+      'IP68 Water Resistance & One UI 8.5'
+    ]
+  },
+
+  // --- SAMSUNG GALAXY SERIES (S, ULTRA, Z FOLD/FLIP, A, F, M) ---
+  {
+    id: 's25_ultra',
+    name: 'Samsung Galaxy S25 Ultra',
+    category: 'phones',
+    categoryLabel: 'Galaxy S Ultra Series',
+    image: 'assets/products/galaxy-s25-ultra.jpg',
+    price: 129999,
+    oldPrice: null,
+    tag: 'tag-new',
+    tagText: 'Galaxy AI Ultra',
+    icon: 'fa-mobile-screen',
+    rating: 4.9,
+    reviews: 165,
+    storages: ['256GB', '512GB', '1TB'],
+    storagePrices: { '256GB': 0, '512GB': 12000, '1TB': 36000 },
+    colors: ['Titanium Silverblue', 'Titanium Black', 'Titanium Gray'],
+    colorImages: {
+      'Titanium Silverblue': 'assets/products/galaxy-s25-ultra.jpg',
+      'Titanium Black': 'assets/products/colors/galaxy-s25-ultra-titanium-black.jpg',
+      'Titanium Gray': 'assets/products/colors/galaxy-s25-ultra-titanium-gray.jpg'
+    },
+    description: 'Samsung flagship Ultra smartphone with Snapdragon 8 Elite for Galaxy, integrated S Pen, 200MP Quad Telephoto camera, and 6.9-inch QHD+ Dynamic AMOLED 2X display.',
+    specs: [
+      'Snapdragon 8 Elite + Galaxy AI Suite',
+      '200MP Main + 50MP Ultrawide + 5x Periscope',
+      'Built-in S Pen Stylus & Titanium Frame',
+      '5,000mAh Battery with 45W Super Fast Charge'
+    ]
+  },
+  {
+    id: 's25',
+    name: 'Samsung Galaxy S25 5G',
+    category: 'phones',
+    categoryLabel: 'Galaxy S Series',
+    image: 'assets/products/galaxy-s25.jpg',
+    price: 80999,
+    oldPrice: null,
+    tag: 'tag-new',
+    tagText: 'New S Series',
+    icon: 'fa-mobile-screen',
+    rating: 4.8,
+    reviews: 118,
+    storages: ['256GB', '512GB'],
+    storagePrices: { '256GB': 0, '512GB': 12000 },
+    colors: ['Icyblue', 'Navy', 'Mint', 'Silver Shadow'],
+    colorImages: {
+      'Icyblue': 'assets/products/galaxy-s25.jpg',
+      'Navy': 'assets/products/colors/galaxy-s25-navy.jpg',
+      'Mint': 'assets/products/colors/galaxy-s25-mint.jpg',
+      'Silver Shadow': 'assets/products/colors/galaxy-s25-silver-shadow.jpg'
+    },
+    description: 'Compact Galaxy S flagship featuring a 6.2-inch 120Hz LTPO AMOLED display, Snapdragon 8 Elite chip, 12GB RAM, and ProVisual triple camera engine.',
+    specs: [
+      '6.2" FHD+ 120Hz Dynamic AMOLED 2X',
+      'Snapdragon 8 Elite + 12GB RAM',
+      '50MP Triple OIS ProVisual Camera',
+      'Armor Aluminum Frame & IP68 Rating'
+    ]
+  },
+  {
+    id: 's24_ultra',
+    name: 'Samsung Galaxy S24 Ultra',
+    category: 'phones',
+    categoryLabel: 'Galaxy S Ultra Series',
+    image: 'assets/products/galaxy-s24-ultra.jpg',
+    price: 109999,
+    oldPrice: 129999,
+    tag: 'tag-deal',
+    tagText: '15% OFF',
+    icon: 'fa-mobile-screen',
+    rating: 4.9,
+    reviews: 410,
+    storages: ['256GB', '512GB'],
+    storagePrices: { '256GB': 0, '512GB': 10000 },
+    colors: ['Titanium Gray', 'Titanium Black', 'Titanium Violet'],
+    colorImages: {
+      'Titanium Gray': 'assets/products/galaxy-s24-ultra.jpg',
+      'Titanium Black': 'assets/products/colors/galaxy-s24-ultra-titanium-black.jpg',
+      'Titanium Violet': 'assets/products/colors/galaxy-s24-ultra-titanium-violet.jpg'
+    },
+    description: 'Titanium S24 Ultra powerhouse with Gorilla Armor anti-reflective display, built-in S Pen, Circle to Search Galaxy AI, and 200MP Nightography zoom.',
+    specs: [
+      '6.8" QHD+ Gorilla Armor Anti-Reflective Display',
+      '200MP Quad Camera with 5x Optical Telephoto',
+      'Integrated S Pen & Titanium Chassis',
+      '7 Years of OS & Security Updates'
+    ]
+  },
+  {
+    id: 's24_fe',
+    name: 'Samsung Galaxy S24 FE',
+    category: 'phones',
+    categoryLabel: 'Galaxy S FE Series',
+    image: 'assets/products/galaxy-s24-fe.jpg',
+    price: 44999,
+    oldPrice: 59999,
+    tag: 'tag-deal',
+    tagText: '25% OFF',
+    icon: 'fa-mobile-screen',
+    rating: 4.7,
+    reviews: 235,
+    storages: ['128GB', '256GB'],
+    storagePrices: { '128GB': 0, '256GB': 6000 },
+    colors: ['Blue', 'Graphite Black', 'Mint'],
+    colorImages: {
+      'Blue': 'assets/products/galaxy-s24-fe.jpg',
+      'Graphite Black': 'assets/products/colors/galaxy-s24-fe-graphite-black.jpg',
+      'Mint': 'assets/products/colors/galaxy-s24-fe-mint.jpg'
+    },
+    description: 'Accessible S-Series flagship experience with a 6.7-inch 120Hz Dynamic AMOLED 2X screen, Galaxy AI tools, and 3x Optical Telephoto camera.',
+    specs: [
+      '6.7" 120Hz Dynamic AMOLED 2X Display',
+      'Exynos 2400e Deca-Core + Vapor Cooling',
+      '50MP OIS + 3x Telephoto Camera System',
+      'IP68 Water Resistance & Wireless Charging'
+    ]
+  },
+  {
+    id: 'z_fold6',
+    name: 'Samsung Galaxy Z Fold6 5G',
+    category: 'phones',
+    categoryLabel: 'Galaxy Z Fold Series',
+    image: 'assets/products/galaxy-z-fold6.jpg',
+    price: 164999,
+    oldPrice: 176999,
+    tag: 'tag-popular',
+    tagText: 'Foldable Flagship',
+    icon: 'fa-mobile-screen',
+    rating: 4.8,
+    reviews: 145,
+    storages: ['256GB', '512GB', '1TB'],
+    storagePrices: { '256GB': 0, '512GB': 12000, '1TB': 36000 },
+    colors: ['Silver Shadow', 'Navy', 'Pink'],
+    colorImages: {
+      'Silver Shadow': 'assets/products/galaxy-z-fold6.jpg',
+      'Navy': 'assets/products/colors/galaxy-z-fold6-navy.jpg',
+      'Pink': 'assets/products/colors/galaxy-z-fold6-pink.jpg'
+    },
+    description: 'Ultra-thin Dual Rail Flex Hinge foldable unfolding into a 7.6-inch PC-like multitasking canvas powered by Snapdragon 8 Gen 3 and Galaxy AI.',
+    specs: [
+      '7.6" Inner QXGA+ + 6.3" Cover AMOLED 2X',
+      'Snapdragon 8 Gen 3 + S Pen Fold Support',
+      '50MP Pro-Grade Triple Camera System',
+      'Dual-Rail Flex Hinge & IP48 Protection'
+    ]
+  },
+  {
+    id: 'z_flip6',
+    name: 'Samsung Galaxy Z Flip6 5G',
+    category: 'phones',
+    categoryLabel: 'Galaxy Z Flip Series',
+    image: 'assets/products/galaxy-z-flip6.jpg',
+    price: 109999,
+    oldPrice: 121999,
+    tag: 'tag-deal',
+    tagText: '10% OFF',
+    icon: 'fa-mobile-screen',
+    rating: 4.8,
+    reviews: 192,
+    storages: ['256GB', '512GB'],
+    storagePrices: { '256GB': 0, '512GB': 12000 },
+    colors: ['Mint', 'Yellow', 'Blue', 'Silver Shadow'],
+    colorImages: {
+      'Mint': 'assets/products/galaxy-z-flip6.jpg',
+      'Yellow': 'assets/products/colors/galaxy-z-flip6-yellow.jpg',
+      'Blue': 'assets/products/colors/galaxy-z-flip6-blue.jpg',
+      'Silver Shadow': 'assets/products/colors/galaxy-z-flip6-silver-shadow.jpg'
+    },
+    description: 'Pocket-sized FlexCam foldable featuring a 3.4-inch Super AMOLED FlexWindow, upgraded 50MP sensor, Vapor Chamber cooling, and 4,000mAh battery.',
+    specs: [
+      '6.7" 120Hz Main + 3.4" FlexWindow Screen',
+      '50MP Wide Camera with AI Auto Zoom',
+      'Snapdragon 8 Gen 3 for Galaxy + 12GB RAM',
+      'IP48 Water Resistance & FlexCam Mode'
+    ]
+  },
+  {
+    id: 'a55',
+    name: 'Samsung Galaxy A55 5G',
+    category: 'phones',
+    categoryLabel: 'Galaxy A Series',
+    image: 'assets/products/galaxy-a55.jpg',
+    price: 38999,
+    oldPrice: 42999,
+    tag: 'tag-popular',
+    tagText: 'Best A-Series',
+    icon: 'fa-mobile-screen',
+    rating: 4.7,
+    reviews: 328,
+    storages: ['128GB', '256GB'],
+    storagePrices: { '128GB': 0, '256GB': 4000 },
+    colors: ['Awesome Iceblue', 'Awesome Navy', 'Awesome Lilac'],
+    colorImages: {
+      'Awesome Iceblue': 'assets/products/galaxy-a55.jpg',
+      'Awesome Navy': 'assets/products/colors/galaxy-a55-navy.jpg',
+      'Awesome Lilac': 'assets/products/colors/galaxy-a55-lilac.jpg'
+    },
+    description: 'Premium brushed-metal frame A-series 5G phone with Gorilla Glass Victus+, Knox Vault hardware security, and 50MP OIS Nightography camera.',
+    specs: [
+      '6.6" FHD+ 120Hz Super AMOLED Display',
+      'Metal Frame + Gorilla Glass Victus+',
+      '50MP OIS + 12MP Ultrawide + 32MP Selfie',
+      'IP67 Water & Dust Resistance + 5,000mAh'
+    ]
+  },
+  {
+    id: 'a35',
+    name: 'Samsung Galaxy A35 5G',
+    category: 'phones',
+    categoryLabel: 'Galaxy A Series',
+    image: 'assets/products/galaxy-a35.jpg',
+    price: 27999,
+    oldPrice: 33999,
+    tag: 'tag-deal',
+    tagText: '18% OFF',
+    icon: 'fa-mobile-screen',
+    rating: 4.6,
+    reviews: 274,
+    storages: ['128GB', '256GB'],
+    storagePrices: { '128GB': 0, '256GB': 3000 },
+    colors: ['Awesome Lilac', 'Awesome Iceblue', 'Awesome Navy'],
+    colorImages: {
+      'Awesome Lilac': 'assets/products/galaxy-a35.jpg',
+      'Awesome Iceblue': 'assets/products/colors/galaxy-a35-iceblue.jpg',
+      'Awesome Navy': 'assets/products/colors/galaxy-a35-navy.jpg'
+    },
+    description: 'Sleek glass-back Galaxy A35 with Infinity-O 120Hz Super AMOLED display, 50MP OIS steady video, and 4 generations of Android OS upgrades.',
+    specs: [
+      '6.6" 120Hz Vision Booster AMOLED',
+      'Exynos 1380 5G Octa-Core Processor',
+      '50MP OIS Main Camera with VDIS Video',
+      'IP67 Protection & Samsung Knox Security'
+    ]
+  },
+  {
+    id: 'f55',
+    name: 'Samsung Galaxy F55 5G',
+    category: 'phones',
+    categoryLabel: 'Galaxy F Series',
+    image: 'assets/products/galaxy-f55.jpg',
+    price: 23999,
+    oldPrice: 28999,
+    tag: 'tag-new',
+    tagText: 'Vegan Leather',
+    icon: 'fa-mobile-screen',
+    rating: 4.6,
+    reviews: 185,
+    storages: ['128GB', '256GB'],
+    storagePrices: { '128GB': 0, '256GB': 3000 },
+    colors: ['Apricot Crush', 'Raisin Black'],
+    colorImages: {
+      'Apricot Crush': 'assets/products/galaxy-f55.jpg',
+      'Raisin Black': 'assets/products/colors/galaxy-f55-raisin-black.jpg'
+    },
+    description: 'Classy saddle-stitched vegan leather Galaxy F-Series smartphone featuring a 50MP selfie camera, Snapdragon 7 Gen 1 processor, and 45W super-fast charging.',
+    specs: [
+      'Vegan Leather Back with Saddle Stitching',
+      '6.7" sAMOLED+ 120Hz Display (1000 nits)',
+      '50MP OIS Rear + 50MP High-Res Selfie',
+      '45W Super Fast Charging + Snapdragon 7 Gen 1'
+    ]
+  },
+  {
+    id: 'f15',
+    name: 'Samsung Galaxy F15 5G',
+    category: 'phones',
+    categoryLabel: 'Galaxy F Series',
+    image: 'assets/products/galaxy-f15.jpg',
+    price: 12999,
+    oldPrice: 16999,
+    tag: 'tag-deal',
+    tagText: '24% OFF',
+    icon: 'fa-mobile-screen',
+    rating: 4.5,
+    reviews: 520,
+    storages: ['128GB'],
+    storagePrices: { '128GB': 0 },
+    colors: ['Groovy Violet', 'Jazzy Green', 'Ash Black'],
+    colorImages: {
+      'Groovy Violet': 'assets/products/galaxy-f15.jpg',
+      'Jazzy Green': 'assets/products/colors/galaxy-f15-jazzy-green.jpg',
+      'Ash Black': 'assets/products/colors/galaxy-f15-ash-black.jpg'
+    },
+    description: 'Value 5G champion featuring a massive 6,000mAh two-day battery, vibrant 90Hz sAMOLED screen, and 4 generations of OS updates.',
+    specs: [
+      '6.5" 90Hz Super AMOLED Display',
+      'Massive 6,000mAh Battery (2-Day Backup)',
+      'MediaTek Dimensity 6100+ 5G Chipset',
+      '50MP Triple Camera & 4 OS Upgrades'
+    ]
+  },
+  {
+    id: 'm55',
+    name: 'Samsung Galaxy M55 5G',
+    category: 'phones',
+    categoryLabel: 'Galaxy M Series',
+    image: 'assets/products/galaxy-m55.jpg',
+    price: 24999,
+    oldPrice: 29999,
+    tag: 'tag-popular',
+    tagText: 'Monster M55',
+    icon: 'fa-mobile-screen',
+    rating: 4.6,
+    reviews: 295,
+    storages: ['128GB', '256GB'],
+    storagePrices: { '128GB': 0, '256GB': 3000 },
+    colors: ['Denim Black', 'Light Green'],
+    colorImages: {
+      'Denim Black': 'assets/products/galaxy-m55.jpg',
+      'Light Green': 'assets/products/colors/galaxy-m55-light-green.jpg'
+    },
+    description: 'Slim 7.8mm Monster M-series smartphone powered by Snapdragon 7 Gen 1, 50MP Nightography OIS camera, Dual Recording, and 45W fast charging.',
+    specs: [
+      '6.7" Super AMOLED Plus 120Hz Display',
+      'Snapdragon 7 Gen 1 + 45W Charging',
+      '50MP OIS Main + 50MP Front Selfie Camera',
+      'Ultra-Slim 7.8mm Body & Knox Vault'
+    ]
+  },
+
+  // --- AUDIO, GAMING, ACCESSORIES ---
+  {
+    id: 'p3',
+    name: 'Sony WH-1000XM5 Wireless',
+    category: 'audio',
+    categoryLabel: 'Audio & Sound',
+    image: 'assets/products/sony-wh1000xm5.png',
+    price: 26990,
+    oldPrice: 34990,
+    tag: 'tag-deal',
+    tagText: '23% OFF',
+    icon: 'fa-headphones',
+    rating: 4.8,
+    reviews: 310,
+    colors: ['Black', 'Silver'],
+    colorImages: {
+      'Black': 'assets/products/sony-wh1000xm5.png',
+      'Silver': 'assets/products/colors/sony-wh1000xm5-silver.png'
+    },
+    description: 'Industry-leading noise cancellation engineered with dual processors and 8 microphones. Hi-Res Audio wireless, Speak-to-Chat, and 30-hour battery life.',
+    specs: [
+      'Dual Processor QN1 & V1 Noise Cancelling',
+      'Hi-Res Audio Wireless with LDAC Support',
+      '30-Hour Battery with 3-Min Ultra Quick Charge',
+      'Multipoint Connection (Switch seamlessly)'
+    ]
+  },
+  {
+    id: 'p4',
+    name: 'PlayStation 5 Slim 1TB',
+    category: 'gaming',
+    categoryLabel: 'Gaming Consoles',
+    image: 'assets/products/ps5-slim-1tb.webp',
+    price: 44990,
+    oldPrice: 49990,
+    tag: 'tag-deal',
+    tagText: 'Deal of the Day',
+    icon: 'fa-gamepad',
+    rating: 4.9,
+    reviews: 540,
+    storages: ['1TB Slim Digital', '1TB Slim Disc Edition'],
+    storagePrices: { '1TB Slim Digital': 0, '1TB Slim Disc Edition': 10000 },
+    colors: ['Classic White'],
+    description: 'Harness the power of a custom AMD Zen 2 CPU, RDNA 2 GPU, and ultra-high speed 1TB SSD with Integrated I/O for lightning-fast loading.',
+    specs: [
+      'Custom 1TB Ultra-High Speed NVMe SSD',
+      'Hardware Ray Tracing & 4K-120fps Gaming',
+      'Tempest 3D AudioTech Sound Immersion',
+      'DualSense Controller with Haptic Triggers'
+    ]
+  },
+  {
+    id: 'p5',
+    name: 'Samsung 34" Odyssey OLED G8',
+    category: 'gaming',
+    categoryLabel: 'Gaming Monitors',
+    image: 'assets/products/samsung-odyssey-oled-g8.jpg',
+    price: 89999,
+    oldPrice: 119999,
+    tag: 'tag-popular',
+    tagText: '25% OFF',
+    icon: 'fa-desktop',
+    rating: 4.7,
+    reviews: 88,
+    colors: ['Silver Metallic'],
+    description: 'Neo Quantum Processor with vibrant QD-OLED curved panel, blistering 0.03ms response time, 175Hz refresh rate, and CoreSync ambient lighting.',
+    specs: [
+      '34" Curved UWQHD (3440 x 1440) QD-OLED',
+      '175Hz Refresh Rate & 0.03ms (GtG) Response',
+      'Neo Quantum Processor with DisplayHDR 400',
+      'Built-in Gaming Hub & Samsung Smart TV'
+    ]
+  },
+  {
+    id: 'p6',
+    name: 'Keychron Q1 Pro Wireless',
+    category: 'accessories',
+    categoryLabel: 'Mechanical Keyboards',
+    image: 'assets/products/keychron-q1-pro.webp',
+    price: 17999,
+    oldPrice: 19999,
+    tag: 'tag-new',
+    tagText: 'Custom Mod',
+    icon: 'fa-keyboard',
+    rating: 4.9,
+    reviews: 95,
+    colors: ['Carbon Black'],
+    colorImages: {
+      'Carbon Black': 'assets/products/keychron-q1-pro.webp'
+    },
+    description: 'Full metal QMK/VIA wireless custom mechanical keyboard with double-gasket design, CNC aluminum body, rotary knob, and hot-swappable tactile switches.',
+    specs: [
+      'Full CNC 6063 Aluminum Body & Double-Gasket',
+      'QMK & VIA Key Remapping Support',
+      'Bluetooth 5.1 & Type-C Wired Dual Mode',
+      'Hot-Swappable K Pro Banana Tactile Switches'
+    ]
+  },
+  {
+    id: 'p7',
+    name: 'Apple Watch Series 10 GPS',
+    category: 'accessories',
+    categoryLabel: 'Wearables',
+    image: 'assets/products/apple-watch-series-10.jpg',
+    price: 46900,
+    oldPrice: null,
+    tag: 'tag-new',
+    tagText: 'Series 10',
+    icon: 'fa-stopwatch',
+    rating: 4.8,
+    reviews: 167,
+    storages: ['42mm Case', '46mm Case'],
+    storagePrices: { '42mm Case': 0, '46mm Case': 3000 },
+    colors: ['Silver Aluminum', 'Jet Black', 'Rose Gold'],
+    colorImages: {
+      'Silver Aluminum': 'assets/products/apple-watch-series-10.jpg',
+      'Jet Black': 'assets/products/colors/watch-series-10-black.png',
+      'Rose Gold': 'assets/products/colors/watch-series-10-rose-gold.png'
+    },
+    description: 'Thinnest Apple Watch ever with the largest display to date. Features advanced health sensors for sleep apnea notification, ECG, and fast charging.',
+    specs: [
+      'Wide-Angle OLED Always-On Retina Display',
+      'S10 SiP with 4-Core Neural Engine',
+      'ECG App, Blood Oxygen & Sleep Apnea Alerts',
+      'Water Resistant 50m with Depth & Water Temp'
+    ]
+  },
+  {
+    id: 'p8',
+    name: 'Logitech MX Master 3S',
+    category: 'accessories',
+    categoryLabel: 'Ergonomic Mice',
+    image: 'assets/products/logitech-mx-master-3s.webp',
+    price: 8995,
+    oldPrice: 10995,
+    tag: 'tag-popular',
+    tagText: 'Productivity King',
+    icon: 'fa-computer-mouse',
+    rating: 4.9,
+    reviews: 420,
+    colors: ['Graphite Black', 'Pale Grey'],
+    colorImages: {
+      'Graphite Black': 'assets/products/logitech-mx-master-3s.webp',
+      'Pale Grey': 'assets/products/colors/logitech-mx-master-3s-grey.png'
+    },
+    description: 'Performance wireless ergonomic mouse with Quiet Clicks, 8,000 DPI track-on-glass sensor, and MagSpeed electromagnetic scroll wheel.',
+    specs: [
+      '8,000 DPI Sensor (Tracks on any surface)',
+      'MagSpeed Scroll: 1,000 lines per second',
+      '90% Less Click Noise with Quiet Clicks',
+      'Flow Cross-Computer Multi-OS Control'
+    ]
+  }
+];
+
+const DEFAULT_PRODUCTS = PRODUCTS.map(p => ({ ...p }));
+
+const DEFAULT_COUPONS = [
+  { code: 'BHUVI10', discountPct: 10, minOrder: 0, active: true, label: '10% Storewide Discount' }
+];
+
+function getManagedCoupons() {
+  try {
+    const raw = localStorage.getItem('nexus_coupons');
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) return parsed;
+    }
+  } catch (e) { }
+  return DEFAULT_COUPONS.map(c => ({ ...c }));
+}
+
+function resolveActiveCoupon(code) {
+  if (!code) return null;
+  const upper = String(code).trim().toUpperCase();
+  return getManagedCoupons().find(c => String(c.code).toUpperCase() === upper && c.active !== false) || null;
+}
+
+function applyAdminProductState() {
+  let adminData = { overrides: {}, custom: [], deletedIds: [] };
+  try {
+    const raw = localStorage.getItem('nexus_admin_products');
+    if (raw) adminData = { ...adminData, ...JSON.parse(raw) };
+  } catch (e) { }
+
+  const deletedSet = new Set(Array.isArray(adminData.deletedIds) ? adminData.deletedIds : []);
+  const overrides = adminData.overrides && typeof adminData.overrides === 'object' ? adminData.overrides : {};
+  const custom = Array.isArray(adminData.custom) ? adminData.custom : [];
+
+  const merged = [];
+  DEFAULT_PRODUCTS.forEach(p => {
+    if (deletedSet.has(p.id)) return;
+    const ov = overrides[p.id];
+    merged.push(ov ? { ...p, ...ov } : { ...p });
+  });
+  custom.forEach(cp => {
+    if (cp && cp.id && !deletedSet.has(cp.id)) {
+      merged.push({ ...cp });
+    }
+  });
+
+  PRODUCTS.splice(0, PRODUCTS.length, ...merged);
+}
+
+function formatINR(amount) {
+  return '₹' + Math.round(amount).toLocaleString('en-IN');
+}
+
+function getProductMeta(product) {
+  const lower = product.name.toLowerCase();
+  let brand = 'Nexus';
+  if (lower.includes('iphone') || lower.includes('macbook') || lower.includes('apple')) {
+    brand = 'Apple';
+  } else if (lower.includes('sony') || lower.includes('playstation')) {
+    brand = 'Sony';
+  } else if (lower.includes('samsung')) {
+    brand = 'Samsung';
+  } else if (lower.includes('keychron')) {
+    brand = 'Keychron';
+  } else if (lower.includes('logitech')) {
+    brand = 'Logitech';
+  }
+
+  const discountPercent = product.oldPrice && product.oldPrice > product.price
+    ? Math.round(((product.oldPrice - product.price) / product.oldPrice) * 100)
+    : 0;
+  const defaultStock = ['p2_15promax', 'p4', 'p2_se'].includes(product.id) ? 'low-stock' : 'in-stock';
+  const stockType = product.stockType || defaultStock;
+  const stockLabel = stockType === 'out-of-stock'
+    ? 'Out of Stock'
+    : (stockType === 'low-stock' ? 'Limited Stock' : 'In Stock');
+
+  return {
+    brand,
+    discountPercent,
+    stockType,
+    stockLabel
+  };
+}
+
+function getStorageStockStatus(productOrId, storage) {
+  const prod = typeof productOrId === 'string'
+    ? PRODUCTS.find(p => p.id === productOrId)
+    : productOrId;
+  if (!prod) return 'in-stock';
+  const baseStock = getProductMeta(prod).stockType;
+  if (baseStock === 'out-of-stock') return 'out-of-stock';
+  if (storage && prod.storageStock && prod.storageStock[storage]) {
+    return prod.storageStock[storage];
+  }
+  return baseStock;
+}
+
+function getDefaultAvailableStorage(prod) {
+  if (!prod || !Array.isArray(prod.storages) || prod.storages.length === 0) return null;
+  return prod.storages.find(s => getStorageStockStatus(prod, s) !== 'out-of-stock') || prod.storages[0];
+}
+
+function isProductOutOfStock(productOrId, storage = null) {
+  const prod = typeof productOrId === 'string'
+    ? PRODUCTS.find(p => p.id === productOrId)
+    : productOrId;
+  if (!prod) return false;
+  const baseStock = getProductMeta(prod).stockType;
+  if (baseStock === 'out-of-stock') return true;
+  if (storage) {
+    return getStorageStockStatus(prod, storage) === 'out-of-stock';
+  }
+  if (Array.isArray(prod.storages) && prod.storages.length > 0 && prod.storageStock) {
+    return prod.storages.every(s => getStorageStockStatus(prod, s) === 'out-of-stock');
+  }
+  return false;
+}
+
+function getProductGstRate(product) {
+  if (!product) return 18;
+  // Gaming consoles (HSN 9504) & monitors > 32" (HSN 8528) attract 28% GST in India;
+  // Smartphones, laptops, headphones, smartwatches, and computer peripherals attract 18% GST.
+  if (product.category === 'gaming') return 28;
+  return 18;
+}
+
+const ORDER_TIMELINE_STEPS = [
+    { key: 'placed', label: 'Order Placed', icon: 'fa-receipt' },
+    { key: 'confirmed', label: 'Confirmed', icon: 'fa-clipboard-check' },
+    { key: 'processing', label: 'Processing', icon: 'fa-gears' },
+    { key: 'shipped', label: 'Shipped', icon: 'fa-box' },
+    { key: 'out-for-delivery', label: 'Out for Delivery', icon: 'fa-truck-fast' },
+    { key: 'delivered', label: 'Delivered', icon: 'fa-circle-check' }
+  ];
+
+  function resolveOrderTrackingStep(statusText) {
+    const s = String(statusText || '').toLowerCase();
+    if (s.includes('delivered')) return 5;
+    if (s.includes('out for delivery')) return 4;
+    if (s.includes('shipped')) return 3;
+    if (s.includes('processing')) return 2;
+    if (s.includes('confirmed')) return 1;
+    return 0;
+  }
+
+  function deriveOrderTime(raw) {
+    if (raw && raw.orderTime) return String(raw.orderTime).trim();
+    if (raw && raw.createdAt) {
+      const dt = new Date(raw.createdAt);
+      if (!Number.isNaN(dt.getTime())) {
+        return dt.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
+      }
+    }
+    return '';
+  }
+
+  function formatOrderTimestamp(ord) {
+    if (!ord) return '';
+    const t = deriveOrderTime(ord);
+    return t ? `${ord.date} • ${t}` : (ord.date || '');
+  }
+
+  function normalizeOrderRecord(raw) {
+    const items = Array.isArray(raw.items) ? raw.items : [];
+    const rawSubtotal = typeof raw.subtotal === 'number'
+      ? raw.subtotal
+      : items.reduce((acc, it) => acc + ((Number(it.price) || 0) * (Number(it.qty) || 1)), 0);
+    const discount = typeof raw.discount === 'number' ? raw.discount : 0;
+    const shipping = typeof raw.shipping === 'number' ? raw.shipping : 0;
+    const gst = typeof raw.gst === 'number'
+      ? raw.gst
+      : Math.max(0, (Number(raw.total) || 0) - Math.max(0, rawSubtotal - discount) - shipping);
+
+    return {
+      ...raw,
+      orderTime: deriveOrderTime(raw),
+      name: raw.name || 'Bhuvi Rathore',
+      phone: raw.phone || '+91 7999510832',
+      address: raw.address || 'City Center, Gwalior, Madhya Pradesh - 474001',
+      payMethod: raw.payMethod || 'UPI / QR',
+      subtotal: rawSubtotal,
+      discount,
+      shipping,
+      gst,
+      total: typeof raw.total === 'number' ? raw.total : Math.max(0, rawSubtotal - discount) + shipping + gst,
+      estimatedDelivery: raw.estimatedDelivery || (raw.status === 'Delivered' ? 'Delivered on Schedule' : '2–3 Business Days'),
+      trackingStep: typeof raw.trackingStep === 'number' ? raw.trackingStep : resolveOrderTrackingStep(raw.status)
+    };
+  }
+
+  // My Orders Modal
+  function getOrders() {
+    try {
+      const saved = localStorage.getItem('nexus_orders');
+      if (saved) return JSON.parse(saved).map(normalizeOrderRecord);
+    } catch (e) { }
+
+    return [
+      normalizeOrderRecord({
+        orderId: 'ORD-84920',
+        date: 'May 12, 2026',
+        orderTime: '10:30:00 AM',
+        estimatedDelivery: 'Delivered on May 15, 2026',
+        name: 'Bhuvi Rathore',
+        customerEmail: STORE_ADMIN_EMAIL,
+        phone: '+91 7999510832',
+        payMethod: 'UPI / QR',
+        items: [
+          { id: 'p2_16promax', name: 'iPhone 16 Pro Max (256GB • Desert Titanium)', qty: 1, price: 144900, gstRate: 18 }
+        ],
+        subtotal: 144900,
+        discount: 0,
+        shipping: 0,
+        gst: 26082,
+        total: 170982,
+        status: 'Delivered',
+        address: 'City Center, Gwalior, Madhya Pradesh - 474001'
+      })
+    ];
+  }
+
+  function saveOrders(orders) {
+    try {
+      localStorage.setItem('nexus_orders', JSON.stringify(orders));
+    } catch (e) { }
+  }
+
+function buildOrderInvoiceHtml(order) {
+    const rowsHtml = order.items.map(it => {
+      const lineTotal = (Number(it.price) || 0) * (Number(it.qty) || 1);
+      return `<tr>
+      <td style="padding:10px;border-bottom:1px solid #e2e8f0;">${it.name}</td>
+      <td style="padding:10px;border-bottom:1px solid #e2e8f0;text-align:center;">${it.qty}</td>
+      <td style="padding:10px;border-bottom:1px solid #e2e8f0;text-align:right;">${formatINR(it.price)}</td>
+      <td style="padding:10px;border-bottom:1px solid #e2e8f0;text-align:center;">${it.gstRate || 18}%</td>
+      <td style="padding:10px;border-bottom:1px solid #e2e8f0;text-align:right;"><strong>${formatINR(lineTotal)}</strong></td>
+    </tr>`;
+    }).join('');
+
+    return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>NexusStore Tax Invoice - #${order.orderId}</title>
+</head>
+<body style="font-family:Arial,sans-serif;max-width:780px;margin:32px auto;color:#0f172a;line-height:1.5;">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #4f46e5;padding-bottom:16px;margin-bottom:20px;">
+    <div>
+      <h1 style="margin:0;color:#4f46e5;">NexusStore</h1>
+      <p style="margin:4px 0 0;color:#475569;font-size:13px;">Retail Tax Invoice (Simulated Demo Receipt)</p>
+    </div>
+    <div style="text-align:right;font-size:13px;">
+      <div><strong>Invoice / Order ID:</strong> #${order.orderId}</div>
+      <div><strong>Order Date &amp; Time:</strong> ${formatOrderTimestamp(order)}</div>
+      <div><strong>Status:</strong> ${order.status}</div>
+    </div>
+  </div>
+  <div style="display:flex;justify-content:space-between;gap:20px;margin-bottom:20px;font-size:14px;">
+    <div>
+      <strong>Billed &amp; Shipped To:</strong><br>
+      ${order.name}<br>
+      ${order.address}<br>
+      Phone: ${order.phone}
+    </div>
+    <div style="text-align:right;">
+      <strong>Payment Method:</strong><br>
+      ${order.payMethod}<br>
+      Delivery: ${order.estimatedDelivery}
+    </div>
+  </div>
+  <table style="width:100%;border-collapse:collapse;font-size:14px;margin-bottom:20px;">
+    <thead>
+      <tr style="background:#f1f5f9;">
+        <th style="padding:10px;text-align:left;">Product</th>
+        <th style="padding:10px;text-align:center;">Qty</th>
+        <th style="padding:10px;text-align:right;">Unit Price</th>
+        <th style="padding:10px;text-align:center;">GST</th>
+        <th style="padding:10px;text-align:right;">Amount</th>
+      </tr>
+    </thead>
+    <tbody>${rowsHtml}</tbody>
+  </table>
+  <div style="max-width:320px;margin-left:auto;font-size:14px;">
+    <div style="display:flex;justify-content:space-between;padding:4px 0;"><span>Subtotal:</span><span>${formatINR(order.subtotal)}</span></div>
+    ${order.discount > 0 ? `<div style="display:flex;justify-content:space-between;padding:4px 0;color:#15803d;"><span>Coupon Discount:</span><span>-${formatINR(order.discount)}</span></div>` : ''}
+    <div style="display:flex;justify-content:space-between;padding:4px 0;"><span>Shipping:</span><span>${order.shipping === 0 ? 'FREE' : formatINR(order.shipping)}</span></div>
+    <div style="display:flex;justify-content:space-between;padding:4px 0;"><span>Estimated GST:</span><span>${formatINR(order.gst)}</span></div>
+    <div style="display:flex;justify-content:space-between;padding:8px 0;border-top:2px solid #0f172a;margin-top:6px;font-size:16px;"><strong>Total Paid:</strong><strong>${formatINR(order.total)}</strong></div>
+  </div>
+</body>
+</html>`;
+  }
+
+if (typeof window !== 'undefined') {
+  applyAdminProductState();
+  window.NexusShared = {
+    DEFAULT_PRODUCTS,
+    DEFAULT_COUPONS,
+    COLOR_HEX_MAP,
+    ORDER_TIMELINE_STEPS,
+    getProducts: () => PRODUCTS,
+    reloadAdminProducts: applyAdminProductState,
+    getManagedCoupons,
+    resolveActiveCoupon,
+    getOrders,
+    saveOrders,
+    formatINR,
+    getProductMeta,
+    getProductGstRate,
+    buildOrderInvoiceHtml,
+    formatOrderTimestamp
+  };
+}

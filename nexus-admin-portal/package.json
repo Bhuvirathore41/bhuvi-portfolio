@@ -1,0 +1,9 @@
+{
+  "name": "nexus-admin-portal",
+  "version": "1.0.0",
+  "description": "Standalone NexusStore Operations Desk & Admin Dashboard",
+  "private": true,
+  "dependencies": {
+    "mongodb": "^7.10.0"
+  }
+}

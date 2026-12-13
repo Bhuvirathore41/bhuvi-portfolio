@@ -10,8 +10,59 @@ const ADMIN_SESSION_KEY = 'nexus_admin_session';
 const ADMIN_PRODUCTS_KEY = 'nexus_admin_products';
 const ADMIN_COUPONS_KEY = 'nexus_coupons';
 const ADMIN_PIN_STORAGE_KEY = 'nexus_admin_pin';
+const ADMIN_API_BASE_KEY = 'nexus_admin_api_base';
 const VALID_ADMIN_PINS = ['admin123', '2026', 'bhuvi2026'];
 let adminCloudTimer = null;
+
+function normalizeApiBase(rawUrl) {
+  const clean = String(rawUrl || '').trim().replace(/\/+$/, '');
+  if (!clean) return '';
+  if (/^https?:\/\//i.test(clean)) return clean;
+  return `https://${clean}`;
+}
+
+function getAdminApiBase() {
+  try {
+    if (typeof window !== 'undefined' && window.location && window.location.search && typeof URLSearchParams === 'function') {
+      const params = new URLSearchParams(window.location.search);
+      const queryApi = params.get('api') || params.get('store');
+      if (queryApi) {
+        const normalized = normalizeApiBase(queryApi);
+        localStorage.setItem(ADMIN_API_BASE_KEY, normalized);
+        return normalized;
+      }
+    }
+    return normalizeApiBase(localStorage.getItem(ADMIN_API_BASE_KEY) || '');
+  } catch (e) {
+    return '';
+  }
+}
+
+function setAdminApiBase(rawUrl) {
+  const normalized = normalizeApiBase(rawUrl);
+  try {
+    if (normalized) localStorage.setItem(ADMIN_API_BASE_KEY, normalized);
+    else localStorage.removeItem(ADMIN_API_BASE_KEY);
+  } catch (e) { }
+  syncStorefrontLinks();
+  return normalized;
+}
+
+function syncStorefrontLinks() {
+  const base = getAdminApiBase();
+  const storeHref = base ? `${base}/ecommerce.html` : '';
+  ['sidebar-store-link', 'topbar-store-link'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    if (storeHref) {
+      el.setAttribute('href', storeHref);
+      el.classList.remove('hidden');
+    } else {
+      el.setAttribute('href', '#');
+      el.classList.add('hidden');
+    }
+  });
+}
 
 function getStoredAdminPin() {
   try {
@@ -44,8 +95,10 @@ function setAdminCloudBadge(connected, labelText) {
 
 async function adminCloudFetch(path, options = {}) {
   if (!isCloudSyncEnvironment()) return null;
+  const apiBase = getAdminApiBase();
+  const url = apiBase && path.startsWith('/') ? `${apiBase}${path}` : path;
   try {
-    const res = await fetch(path, {
+    const res = await fetch(url, {
       ...options,
       headers: {
         'Content-Type': 'application/json',
@@ -69,7 +122,7 @@ async function syncAdminFromCloud(showNotice = false) {
 
   const health = await adminCloudFetch('/api/health', { method: 'GET' });
   if (!health || !health.data) {
-    setAdminCloudBadge(false, 'Local Mode');
+    setAdminCloudBadge(false, getAdminApiBase() ? 'Store API Unreachable' : 'Connect Store API');
     return false;
   }
   if (!health.data.configured) {
@@ -175,14 +228,6 @@ function writeCoupons(list, skipCloud = false) {
 
 function isAdminAuthenticated() {
   try {
-    const rawUser = localStorage.getItem('nexus_user');
-    if (rawUser) {
-      const storeUser = JSON.parse(rawUser);
-      if (storeUser && (!storeUser.loggedIn || !isAuthorizedAdminEmail(storeUser.email))) {
-        localStorage.removeItem(ADMIN_SESSION_KEY);
-        return false;
-      }
-    }
     const raw = localStorage.getItem(ADMIN_SESSION_KEY);
     if (!raw) return false;
     const data = JSON.parse(raw);
@@ -641,19 +686,6 @@ function bootAdminWorkspace() {
   const roleBadge = document.getElementById('admin-role-badge');
   const authed = isAdminAuthenticated();
 
-  if (!authed) {
-    try {
-      const rawUser = localStorage.getItem('nexus_user');
-      if (rawUser) {
-        const u = JSON.parse(rawUser);
-        if (u && u.loggedIn && resolveUserRole(u.email) === ADMIN_ROLES.CUSTOMER && errEl) {
-          errEl.textContent = `403 Restricted Route: Customer accounts (${u.email}) cannot access Admin Dashboard.`;
-          errEl.classList.remove('hidden');
-        }
-      }
-    } catch (e) { }
-  }
-
   if (loginScreen) loginScreen.classList.toggle('hidden', authed);
   if (shell) shell.classList.toggle('hidden', !authed);
 
@@ -960,6 +992,36 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
+  // Storefront API Connection Modal (Cross-Origin / Standalone Static Mode)
+  function openApiConfigModal() {
+    const input = document.getElementById('api-base-url-input');
+    if (input) input.value = getAdminApiBase();
+    document.getElementById('api-config-modal')?.classList.remove('hidden');
+  }
+  function closeApiConfigModal() {
+    document.getElementById('api-config-modal')?.classList.add('hidden');
+  }
+  document.getElementById('btn-admin-api-config')?.addEventListener('click', openApiConfigModal);
+  document.getElementById('btn-close-api-modal')?.addEventListener('click', closeApiConfigModal);
+  document.getElementById('btn-clear-api-url')?.addEventListener('click', async () => {
+    setAdminApiBase('');
+    closeApiConfigModal();
+    await syncAdminFromCloud(true);
+    showAdminToast('Switched to same-origin /api endpoints.');
+  });
+  document.getElementById('api-config-form')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const val = document.getElementById('api-base-url-input')?.value || '';
+    const saved = setAdminApiBase(val);
+    closeApiConfigModal();
+    const ok = await syncAdminFromCloud(true);
+    showAdminToast(
+      ok ? `Connected to ${saved || '/api'}` : 'Saved API endpoint (verify URL & CORS /health).',
+      Boolean(ok)
+    );
+  });
+
+  syncStorefrontLinks();
   bootAdminWorkspace();
 
   // Real-time multi-tab sync: automatically show new orders placed in NexusStore tabs
