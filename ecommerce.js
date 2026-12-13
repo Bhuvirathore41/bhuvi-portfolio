@@ -1042,6 +1042,71 @@ function getManagedCoupons() {
   return DEFAULT_COUPONS.map(c => ({ ...c }));
 }
 
+function getActiveCouponsList() {
+  return getManagedCoupons().filter(c => c && c.code && c.active !== false);
+}
+
+function buildAvailableOffersMarkup(subtotal = 0) {
+  const active = getActiveCouponsList();
+  if (active.length === 0) {
+    return `
+      <div class="cart-offers-head">
+        <span><i class="fa-solid fa-tags"></i> Offers &amp; Coupons</span>
+      </div>
+      <div class="offer-chip-sub">No active promo codes available right now.</div>
+    `;
+  }
+  return `
+    <div class="cart-offers-head">
+      <span><i class="fa-solid fa-tags"></i> Available Offers &amp; Coupons (${active.length})</span>
+    </div>
+    <div class="cart-offers-list">
+      ${active.map(c => {
+        const minReq = Number(c.minOrder) || 0;
+        const isApplied = appliedCoupon && String(appliedCoupon).toUpperCase() === String(c.code).toUpperCase();
+        const minText = minReq > 0
+          ? (subtotal >= minReq ? `Min order ${formatINR(minReq)} (Unlocked)` : `Min order ${formatINR(minReq)}`)
+          : 'Valid on any order';
+        return `
+          <div class="offer-chip-row">
+            <div class="offer-chip-meta">
+              <div class="offer-chip-top">
+                <span class="offer-chip-code">${c.code}</span>
+                <span class="offer-chip-pct">${c.discountPct}% OFF</span>
+              </div>
+              <div class="offer-chip-sub">${c.label ? `${c.label} • ` : ''}${minText}</div>
+            </div>
+            <button type="button"
+                    class="btn-offer-apply ${isApplied ? 'is-applied' : ''}"
+                    data-quick-apply-coupon="${c.code}"
+                    ${isApplied ? 'disabled' : ''}>
+              ${isApplied ? 'Applied ✓' : 'Apply'}
+            </button>
+          </div>
+        `;
+      }).join('')}
+    </div>
+  `;
+}
+
+function updateHomeOffersStrip() {
+  const textEl = document.getElementById('deals-promo-text');
+  if (!textEl) return;
+  const active = getActiveCouponsList();
+  if (active.length > 0) {
+    const first = active[0];
+    textEl.innerHTML = `
+      <span class="deals-pill"><i class="fa-solid fa-ticket"></i> Extra ${first.discountPct}% OFF</span>
+      <strong>Use code <code>${first.code}</code> at checkout${active.length > 1 ? ` (+${active.length - 1} more active coupon${active.length > 2 ? 's' : ''})` : ''}!</strong>
+    `;
+  } else {
+    textEl.innerHTML = `
+      <span class="deals-pill"><i class="fa-solid fa-tag"></i> Instant Markdowns</span>
+      <strong>Apply active promo codes at checkout on top of instant markdowns!</strong>
+    `;
+  }
+}
+
 function resolveActiveCoupon(code) {
   if (!code) return null;
   const upper = String(code).trim().toUpperCase();
@@ -1577,6 +1642,7 @@ function renderProducts() {
   }
 
   renderShowcaseSections();
+  updateHomeOffersStrip();
 }
 
 // Render active sidebar filter chips above the catalog grid
@@ -2081,6 +2147,17 @@ function renderCart() {
   } else {
     if (discountLine) discountLine.style.display = 'none';
     if (couponAppliedTag) couponAppliedTag.classList.add('hidden');
+  }
+
+  const cartOffersBox = document.getElementById('cart-offers-box');
+  if (cartOffersBox) {
+    const activeOffers = getActiveCouponsList();
+    if (activeOffers.length > 0 || cart.length > 0) {
+      cartOffersBox.innerHTML = buildAvailableOffersMarkup(totals.subtotal);
+      cartOffersBox.classList.remove('hidden');
+    } else {
+      cartOffersBox.classList.add('hidden');
+    }
   }
 
   // Delivery ETA & Total Savings Summary
@@ -2946,6 +3023,9 @@ function openCheckout() {
       applyWebsiteSettingsToStorefront();
       renderProducts();
       renderCart();
+      if (['checkout', 'offers', 'profile'].includes(currentPageState.route)) {
+        handleHashRoute();
+      }
     }
     return true;
   }
@@ -3377,6 +3457,7 @@ function openCheckout() {
       items: orderItems,
       subtotal: totals.subtotal,
       discount: totals.discount,
+      couponCode: appliedCoupon || null,
       shipping: totals.shipping,
       gst: totals.gst,
       gstByRate: totals.gstByRate,
@@ -4087,6 +4168,15 @@ function openCheckout() {
             <input type="text" id="page-coupon-input" placeholder="Enter Promo Code">
             <button type="button" class="btn btn-secondary btn-sm" id="btn-page-apply-coupon">Apply</button>
           </div>
+          ${totals.discount > 0 && appliedCoupon ? `
+            <div class="coupon-tag">
+              <span><i class="fa-solid fa-check"></i> Code <strong>${appliedCoupon}</strong> Applied</span>
+              <button type="button" id="btn-page-remove-coupon" title="Remove Coupon">&times;</button>
+            </div>
+          ` : ''}
+          <div class="cart-offers-box" id="checkout-offers-box">
+            ${buildAvailableOffersMarkup(totals.subtotal)}
+          </div>
 
           <div class="cart-summary-breakdown">
             <div class="summary-line"><span>Subtotal:</span><span>${formatINR(totals.subtotal)}</span></div>
@@ -4115,6 +4205,18 @@ function openCheckout() {
         applyCouponCode();
         renderCheckoutPage(container);
       }
+    });
+
+    document.getElementById('btn-page-remove-coupon')?.addEventListener('click', () => {
+      removeCouponCode();
+      renderCheckoutPage(container);
+    });
+
+    document.getElementById('checkout-offers-box')?.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-quick-apply-coupon]');
+      if (!btn) return;
+      quickApplyCouponCode(btn.getAttribute('data-quick-apply-coupon'));
+      renderCheckoutPage(container);
     });
 
     document.getElementById('btn-open-guest-onboarding')?.addEventListener('click', () => {
@@ -4562,6 +4664,87 @@ function renderPolicyPage(container, policyKey) {
   `;
 }
 
+function renderOffersPage(container) {
+  const activeCoupons = getActiveCouponsList();
+  const dealProducts = PRODUCTS.filter(p => p.oldPrice && p.oldPrice > p.price).slice(0, 4);
+
+  container.innerHTML = `
+    <div class="container">
+      ${renderPageBreadcrumb('Offers & Coupons')}
+      <div class="page-card">
+        <div class="orders-page-head" style="margin-bottom:1.1rem;">
+          <div>
+            <h2><i class="fa-solid fa-tags"></i> Offers &amp; Promo Coupons</h2>
+            <p style="color:var(--text-muted);font-size:0.88rem;">Live coupons activated from Store Admin — apply any code directly to your order summary.</p>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" id="btn-offers-open-cart">
+            <i class="fa-solid fa-cart-shopping"></i> Open Cart Summary
+          </button>
+        </div>
+
+        ${activeCoupons.length === 0 ? `
+          <div style="text-align:center;padding:2rem 1rem;border:1px dashed var(--border-color);border-radius:12px;">
+            <i class="fa-solid fa-ticket" style="font-size:2rem;color:#94a3b8;margin-bottom:0.5rem;"></i>
+            <h3>No Active Promo Coupons Right Now</h3>
+            <p style="color:var(--text-muted);margin-top:0.35rem;">Check back soon or explore instant price markdowns below.</p>
+          </div>
+        ` : `
+          <div class="offers-page-grid" id="offers-page-cards">
+            ${activeCoupons.map(c => {
+              const isApplied = appliedCoupon && String(appliedCoupon).toUpperCase() === String(c.code).toUpperCase();
+              const minReq = Number(c.minOrder) || 0;
+              return `
+                <article class="offer-ticket-card">
+                  <div class="offer-chip-top" style="justify-content:space-between;">
+                    <span class="offer-chip-code" style="font-size:0.9rem;padding:0.22rem 0.65rem;">${c.code}</span>
+                    <span class="offer-chip-pct" style="font-size:0.95rem;">${c.discountPct}% OFF</span>
+                  </div>
+                  <strong style="font-size:0.96rem;color:#0f172a;">${c.label || 'Storewide Promo Discount'}</strong>
+                  <div style="font-size:0.8rem;color:var(--text-muted);">
+                    ${minReq > 0 ? `Minimum Order: ${formatINR(minReq)}` : 'Valid on all products (No minimum order)'}
+                  </div>
+                  <div style="display:flex;gap:0.5rem;margin-top:auto;">
+                    <button type="button" class="btn btn-primary btn-sm" data-offer-apply="${c.code}" ${isApplied ? 'disabled' : ''}>
+                      <i class="fa-solid ${isApplied ? 'fa-check' : 'fa-bolt'}"></i> ${isApplied ? 'Applied' : 'Apply to Order'}
+                    </button>
+                    <button type="button" class="btn btn-outline btn-sm" data-offer-copy="${c.code}">
+                      <i class="fa-regular fa-copy"></i> Copy Code
+                    </button>
+                  </div>
+                </article>
+              `;
+            }).join('')}
+          </div>
+        `}
+
+        ${dealProducts.length > 0 ? `
+          <div style="margin-top:2rem;">
+            <h3 style="margin-bottom:0.85rem;">Top Instant Markdowns</h3>
+            <div class="products-grid">${dealProducts.map(buildProductCardMarkup).join('')}</div>
+          </div>
+        ` : ''}
+      </div>
+    </div>
+  `;
+
+  document.getElementById('btn-offers-open-cart')?.addEventListener('click', openCart);
+  document.getElementById('offers-page-cards')?.addEventListener('click', (e) => {
+    const applyBtn = e.target.closest('[data-offer-apply]');
+    if (applyBtn) {
+      const code = applyBtn.getAttribute('data-offer-apply');
+      quickApplyCouponCode(code);
+      renderOffersPage(container);
+      return;
+    }
+    const copyBtn = e.target.closest('[data-offer-copy]');
+    if (copyBtn) {
+      const code = copyBtn.getAttribute('data-offer-copy');
+      navigator.clipboard?.writeText(code);
+      showToast(`Copied coupon code "${code}"!`);
+    }
+  });
+}
+
 function navigateToPage(route = 'home', params = {}) {
   const landing = document.getElementById('storefront-home');
   const pageView = document.getElementById('store-page-view');
@@ -4595,6 +4778,7 @@ function navigateToPage(route = 'home', params = {}) {
   else if (cleanRoute === 'payment-success') renderPaymentSuccessPage(pageView, params.id);
   else if (cleanRoute === 'profile') renderProfilePage(pageView);
   else if (cleanRoute === 'wishlist') renderWishlistPage(pageView);
+  else if (cleanRoute === 'offers') renderOffersPage(pageView);
   else if (cleanRoute === 'track-order') renderOrderTrackingPage(pageView, params.id);
   else if (cleanRoute === 'contact') renderContactPage(pageView);
   else if (cleanRoute === 'about') renderAboutPage(pageView);
@@ -4615,7 +4799,7 @@ function handleHashRoute() {
   }
   const clean = hash.replace(/^#/, '');
   const [route, ...rest] = clean.split('/');
-  const knownRoutes = ['product', 'login', 'register', 'checkout', 'payment-success', 'profile', 'wishlist', 'track-order', 'contact', 'about', 'privacy', 'terms', 'refund'];
+  const knownRoutes = ['product', 'login', 'register', 'checkout', 'payment-success', 'profile', 'wishlist', 'offers', 'track-order', 'contact', 'about', 'privacy', 'terms', 'refund'];
   if (knownRoutes.includes(route)) {
     navigateToPage(route, { id: rest.join('/') || null });
   }
@@ -4774,6 +4958,35 @@ function buyProductNow(productId, variantOpts = null) {
   }
 
   // Apply Coupon Engine
+  function quickApplyCouponCode(rawCode) {
+    const code = String(rawCode || '').trim().toUpperCase();
+    if (!code) return false;
+    if (appliedCoupon) {
+      if (code === appliedCoupon) {
+        showToast(`Promo code ${appliedCoupon} is already applied.`, false);
+      } else {
+        showToast(`Promo code ${appliedCoupon} is already applied. Remove it before applying "${code}".`, false);
+      }
+      return false;
+    }
+    const matchedCoupon = resolveActiveCoupon(code);
+    if (!matchedCoupon) {
+      showToast(`Code "${code}" is invalid or inactive.`, false);
+      return false;
+    }
+    const subtotalNow = calculateOrderTotals(cart, null).subtotal;
+    const minReq = Number(matchedCoupon.minOrder) || 0;
+    if (subtotalNow < minReq) {
+      showToast(`Code ${matchedCoupon.code} requires minimum order of ${formatINR(minReq)}.`, false);
+      return false;
+    }
+    appliedCoupon = matchedCoupon.code;
+    try { localStorage.setItem('nexus_coupon', matchedCoupon.code); } catch (e) { }
+    renderCart();
+    showToast(`Promo code ${matchedCoupon.code} applied! ${matchedCoupon.discountPct}% discount added.`);
+    return true;
+  }
+
   function applyCouponCode() {
     const input = document.getElementById('coupon-input');
     if (!input) return;
@@ -4789,23 +5002,12 @@ function buyProductNow(productId, variantOpts = null) {
       return;
     }
 
-    const matchedCoupon = resolveActiveCoupon(code);
-    if (matchedCoupon) {
-      const subtotalNow = calculateOrderTotals(cart, null).subtotal;
-      const minReq = Number(matchedCoupon.minOrder) || 0;
-      if (subtotalNow < minReq) {
-        showToast(`Code ${matchedCoupon.code} requires minimum order of ${formatINR(minReq)}.`, false);
-        return;
-      }
-      appliedCoupon = matchedCoupon.code;
-      try { localStorage.setItem('nexus_coupon', matchedCoupon.code); } catch (e) { }
-      renderCart();
-      showToast(`Promo code ${matchedCoupon.code} applied! ${matchedCoupon.discountPct}% discount added.`);
-      input.value = '';
-    } else if (code === '') {
+    if (code === '') {
       showToast('Please enter a promo code.', false);
-    } else {
-      showToast(`Code "${code}" is invalid or inactive.`, false);
+      return;
+    }
+    if (quickApplyCouponCode(code)) {
+      input.value = '';
     }
   }
 
@@ -5062,6 +5264,8 @@ function buyProductNow(productId, variantOpts = null) {
           openOrders();
         } else if (action === 'wishlist') {
           navigateToPage('wishlist');
+        } else if (action === 'offers') {
+          navigateToPage('offers');
         } else if (action === 'profile') {
           navigateToPage('profile');
         } else if (action === 'addresses') {
@@ -5215,20 +5419,18 @@ function buyProductNow(productId, variantOpts = null) {
       });
     }
 
-    // View Coupons & Deals Code Copy helper
-    function copyPromoCodeBanner() {
-      const activePromo = getManagedCoupons().find(c => c.active !== false);
-      if (activePromo) {
-        showToast(`Active promo code: ${activePromo.code} (${activePromo.discountPct}% OFF) — Copied!`);
-        navigator.clipboard?.writeText(activePromo.code);
-      } else {
-        showToast('No active promo codes right now. Check Exclusive Deals!', false);
-      }
-    }
+    // View Coupons & Deals Code -> Open Offers & Coupons Page
     const btnViewCoupons = document.getElementById('btn-view-coupons');
     const btnDealsCopyCode = document.getElementById('btn-deals-copy-code');
-    if (btnViewCoupons) btnViewCoupons.addEventListener('click', copyPromoCodeBanner);
-    if (btnDealsCopyCode) btnDealsCopyCode.addEventListener('click', copyPromoCodeBanner);
+    if (btnViewCoupons) btnViewCoupons.addEventListener('click', () => navigateToPage('offers'));
+    if (btnDealsCopyCode) btnDealsCopyCode.addEventListener('click', () => navigateToPage('offers'));
+
+    document.querySelectorAll('.js-footer-offers').forEach(link => {
+      link.addEventListener('click', (e) => {
+        e.preventDefault();
+        navigateToPage('offers');
+      });
+    });
 
     // Newsletter Subscription Handler
     const newsletterForm = document.getElementById('newsletter-form');
@@ -5353,6 +5555,7 @@ function buyProductNow(productId, variantOpts = null) {
     const acctOrdersBtn = document.getElementById('acct-orders-btn');
     const acctTrackBtn = document.getElementById('acct-track-btn');
     const acctWishlistBtn = document.getElementById('acct-wishlist-btn');
+    const acctOffersBtn = document.getElementById('acct-offers-btn');
     const acctCouponBtn = document.getElementById('acct-coupon-btn');
     const acctLoginBtn = document.getElementById('acct-login-btn');
 
@@ -5391,6 +5594,12 @@ function buyProductNow(productId, variantOpts = null) {
       acctWishlistBtn.addEventListener('click', () => {
         closeAccountDropdown();
         navigateToPage('wishlist');
+      });
+    }
+    if (acctOffersBtn) {
+      acctOffersBtn.addEventListener('click', () => {
+        closeAccountDropdown();
+        navigateToPage('offers');
       });
     }
     if (acctCouponBtn) {
@@ -5468,6 +5677,11 @@ function buyProductNow(productId, variantOpts = null) {
     const btnRemoveCoupon = document.getElementById('btn-remove-coupon');
     if (btnApplyCoupon) btnApplyCoupon.addEventListener('click', applyCouponCode);
     if (btnRemoveCoupon) btnRemoveCoupon.addEventListener('click', removeCouponCode);
+    document.getElementById('cart-offers-box')?.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-quick-apply-coupon]');
+      if (!btn) return;
+      quickApplyCouponCode(btn.getAttribute('data-quick-apply-coupon'));
+    });
 
     // Quick View Modal
     const qvCloseBtn = document.getElementById('qv-close-btn');

@@ -25,7 +25,7 @@
     crossorigin="anonymous" referrerpolicy="no-referrer" />
 
   <!-- Stylesheet (v5.4 cache-bust) -->
-  <link rel="stylesheet" href="ecommerce.css?v=5.5">
+  <link rel="stylesheet" href="ecommerce.css?v=5.6">
 
   <!-- SweetAlert2 & Razorpay Checkout -->
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
@@ -95,6 +95,9 @@
             </button>
             <button type="button" class="account-menu-item" id="acct-wishlist-btn" role="menuitem">
               <i class="fa-regular fa-heart"></i> Saved Wishlist
+            </button>
+            <button type="button" class="account-menu-item" id="acct-offers-btn" role="menuitem">
+              <i class="fa-solid fa-tags"></i> Offers &amp; Coupons
             </button>
             <button type="button" class="account-menu-item" id="acct-login-btn" role="menuitem">
               <i class="fa-solid fa-right-to-bracket"></i> <span id="acct-auth-label">Sign In / Register</span>
@@ -199,6 +202,9 @@
             <button type="button" class="menu-action-link" data-drawer-action="wishlist">
               <i class="fa-regular fa-heart"></i> Wishlist
             </button>
+            <button type="button" class="menu-action-link" data-drawer-action="offers">
+              <i class="fa-solid fa-tags"></i> Offers &amp; Coupons
+            </button>
             <button type="button" class="menu-action-link" data-drawer-action="addresses">
               <i class="fa-solid fa-location-dot"></i> Saved Addresses
             </button>
@@ -245,8 +251,7 @@
           </p>
           <div class="hero-banner-cta">
             <a href="#product-section" class="btn btn-primary"><i class="fa-solid fa-bolt"></i> Shop Trending Items</a>
-            <button class="btn btn-outline" id="btn-view-coupons"><i class="fa-solid fa-ticket"></i> View
-              Coupons</button>
+            <button class="btn btn-outline" id="btn-view-coupons"><i class="fa-solid fa-ticket"></i> Offers &amp; Coupons</button>
           </div>
         </div>
 
@@ -423,13 +428,13 @@
           </button>
         </div>
 
-        <div class="deals-promo-strip">
-          <div class="deals-promo-text">
+        <div class="deals-promo-strip" id="deals-promo-strip">
+          <div class="deals-promo-text" id="deals-promo-text">
             <span class="deals-pill"><i class="fa-solid fa-tag"></i> Instant Markdowns</span>
             <strong>Apply active promo codes at checkout on top of instant markdowns!</strong>
           </div>
           <button type="button" class="btn btn-primary btn-sm" id="btn-deals-copy-code">
-            <i class="fa-solid fa-ticket"></i> Check Active Offers
+            <i class="fa-solid fa-tags"></i> View Offers &amp; Coupons
           </button>
         </div>
 
@@ -739,6 +744,7 @@
         <span><i class="fa-solid fa-check"></i> Promo code applied</span>
         <button id="btn-remove-coupon">&times;</button>
       </div>
+      <div id="cart-offers-box" class="cart-offers-box hidden"></div>
 
       <!-- Pricing Breakdown -->
       <div class="cart-summary-breakdown">
@@ -1010,6 +1016,7 @@
             <li><a href="#product-section" class="js-footer-filter" data-filter="categories">Categories</a></li>
             <li><a href="#product-section" class="js-footer-filter" data-filter="new-arrivals">New Arrivals</a></li>
             <li><a href="#product-section" class="js-footer-filter" data-filter="best-sellers">Best Sellers</a></li>
+            <li><a href="#offers" class="js-footer-offers">Offers &amp; Coupons</a></li>
             <li><a href="#" class="js-footer-info" data-info="about">About Us</a></li>
           </ul>
         </div>
@@ -1271,7 +1278,7 @@
   </div>
 
   <!-- Main JavaScript File (v6.0 cache-bust) -->
-  <script src="ecommerce.js?v=6.3"></script>
+  <script src="ecommerce.js?v=6.4"></script>
 </body>
 
 </html>

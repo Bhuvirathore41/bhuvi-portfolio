@@ -4183,6 +4183,105 @@ button, input, select, textarea {
   color: #92400e;
 }
 
+.cart-offers-box {
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.06), rgba(59, 130, 246, 0.06));
+  border: 1px dashed rgba(99, 102, 241, 0.35);
+  border-radius: 10px;
+  padding: 0.65rem 0.75rem;
+  margin-bottom: 0.85rem;
+}
+.cart-offers-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--primary);
+  margin-bottom: 0.45rem;
+}
+.cart-offers-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+.offer-chip-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  background: #ffffff;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  padding: 0.45rem 0.6rem;
+}
+.offer-chip-meta {
+  min-width: 0;
+}
+.offer-chip-top {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+.offer-chip-code {
+  font-size: 0.73rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  color: #4f46e5;
+  background: #eef2ff;
+  border: 1px dashed #818cf8;
+  padding: 0.1rem 0.4rem;
+  border-radius: 5px;
+}
+.offer-chip-pct {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #059669;
+}
+.offer-chip-sub {
+  font-size: 0.71rem;
+  color: var(--text-muted);
+  margin-top: 0.15rem;
+}
+.btn-offer-apply {
+  flex-shrink: 0;
+  padding: 0.28rem 0.65rem;
+  font-size: 0.74rem;
+  font-weight: 700;
+  border-radius: 6px;
+  border: 1px solid var(--primary);
+  background: #ffffff;
+  color: var(--primary);
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+.btn-offer-apply:hover:not(:disabled) {
+  background: var(--primary);
+  color: #ffffff;
+}
+.btn-offer-apply.is-applied,
+.btn-offer-apply:disabled {
+  background: #dcfce7;
+  border-color: #86efac;
+  color: #15803d;
+  cursor: default;
+}
+.offers-page-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1rem;
+}
+.offer-ticket-card {
+  background: #ffffff;
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  padding: 1.15rem;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
 @media (max-width: 600px) {
   .ob-row-3,
   .rzp-tabs {
