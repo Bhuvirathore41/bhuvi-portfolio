@@ -65,7 +65,10 @@ const COLOR_HEX_MAP = {
   'Ash Black': '#1f2328',
   'Denim Black': '#1e2430',
   'Light Green': '#a8e6cf',
-  'Cobalt Violet': '#5b4b8a'
+  'Cobalt Violet': '#5b4b8a',
+  'Burgundy Titanium': '#6d2e3d',
+  'Deep Purple': '#584472',
+  'Champagne Gold': '#e6d3b3'
 };
 
 const PRODUCTS = [
@@ -100,6 +103,126 @@ const PRODUCTS = [
   },
 
   // --- ALL IPHONE VARIANTS (SMARTPHONES) ---
+  // --- NEXT-GEN IPHONE 18 SERIES ---
+  {
+    id: 'p2_18promax',
+    name: 'iPhone 18 Pro Max',
+    category: 'phones',
+    categoryLabel: 'Smartphones',
+    image: 'assets/products/iphone-18-pro-max.jpg',
+    price: 159900,
+    oldPrice: null,
+    tag: 'tag-new',
+    tagText: '2026 Flagship',
+    icon: 'fa-mobile-screen',
+    rating: 5.0,
+    reviews: 64,
+    storages: ['256GB', '512GB', '1TB', '2TB'],
+    storagePrices: { '256GB': 0, '512GB': 20000, '1TB': 40000, '2TB': 80000 },
+    colors: ['Burgundy Titanium', 'Space Black', 'Natural Titanium'],
+    colorImages: {
+      'Burgundy Titanium': 'assets/products/iphone-18-pro-max.jpg',
+      'Space Black': 'assets/products/colors/iphone-18-pro-max-space-black.jpg',
+      'Natural Titanium': 'assets/products/colors/iphone-18-pro-max-natural-titanium.jpg'
+    },
+    description: 'Flagship iPhone 18 Pro Max powered by the 2nm A20 Pro chip, featuring a 6.9-inch 120Hz ProMotion display, variable-aperture 48MP Fusion camera system, and precision Titanium build.',
+    specs: [
+      'A20 Pro 2nm Chip with Next-Gen Neural Engine',
+      '6.9" 120Hz ProMotion Super Retina XDR Display',
+      'Variable-Aperture Triple 48MP Fusion Camera',
+      'C2 5G Modem & Aerospace-Grade Titanium Frame'
+    ]
+  },
+  {
+    id: 'p2_18pro',
+    name: 'iPhone 18 Pro',
+    category: 'phones',
+    categoryLabel: 'Smartphones',
+    image: 'assets/products/iphone-18-pro.jpg',
+    price: 144900,
+    oldPrice: null,
+    tag: 'tag-new',
+    tagText: 'Pro Flagship',
+    icon: 'fa-mobile-screen',
+    rating: 4.9,
+    reviews: 52,
+    storages: ['256GB', '512GB', '1TB'],
+    storagePrices: { '256GB': 0, '512GB': 20000, '1TB': 40000 },
+    colors: ['Deep Purple', 'Burgundy Titanium', 'Silver'],
+    colorImages: {
+      'Deep Purple': 'assets/products/iphone-18-pro.jpg',
+      'Burgundy Titanium': 'assets/products/colors/iphone-18-pro-burgundy.jpg',
+      'Silver': 'assets/products/colors/iphone-18-pro-silver.jpg'
+    },
+    description: 'Compact Pro powerhouse featuring a 6.3-inch 120Hz ProMotion display, A20 Pro silicon, variable-aperture 48MP main sensor, and multi-spectral pro imaging.',
+    specs: [
+      'A20 Pro 2nm Chip with Apple Intelligence',
+      '6.3" ProMotion 1-120Hz Always-On OLED',
+      '48MP Variable-Aperture Triple Pro Camera',
+      'Solid-State Action & Camera Control Buttons'
+    ]
+  },
+  {
+    id: 'p2_18air',
+    name: 'iPhone 18 Air (Ultra-Slim)',
+    category: 'phones',
+    categoryLabel: 'Smartphones',
+    image: 'assets/products/iphone-18-air.jpg',
+    price: 124900,
+    oldPrice: null,
+    tag: 'tag-new',
+    tagText: 'Ultra-Slim',
+    icon: 'fa-mobile-screen',
+    rating: 4.9,
+    reviews: 48,
+    storages: ['256GB', '512GB', '1TB'],
+    storagePrices: { '256GB': 0, '512GB': 20000, '1TB': 40000 },
+    colors: ['Champagne Gold', 'Sky Blue', 'Cloud White', 'Space Black'],
+    colorImages: {
+      'Champagne Gold': 'assets/products/iphone-18-air.jpg',
+      'Sky Blue': 'assets/products/colors/iphone-18-air-sky-blue.jpg',
+      'Cloud White': 'assets/products/colors/iphone-18-air-cloud-white.jpg',
+      'Space Black': 'assets/products/colors/iphone-18-air-space-black.jpg'
+    },
+    description: 'Featherweight 5.5mm Titanium iPhone 18 Air featuring a 6.5-inch 120Hz ProMotion display, A20 chip, high-density silicon-carbon battery, and 48MP Fusion camera bar.',
+    specs: [
+      '5.5mm Ultra-Slim Titanium Chassis',
+      '6.5" 120Hz ProMotion Super Retina XDR Display',
+      'A20 Chip with On-Device Apple Intelligence',
+      '48MP Fusion Main Camera & High-Density Battery'
+    ]
+  },
+  {
+    id: 'p2_18',
+    name: 'iPhone 18',
+    category: 'phones',
+    categoryLabel: 'Smartphones',
+    image: 'assets/products/iphone-18.jpg',
+    price: 89900,
+    oldPrice: null,
+    tag: 'tag-new',
+    tagText: 'New Release',
+    icon: 'fa-mobile-screen',
+    rating: 4.8,
+    reviews: 76,
+    storages: ['256GB', '512GB'],
+    storagePrices: { '256GB': 0, '512GB': 20000 },
+    colors: ['Teal', 'Lavender', 'Midnight', 'Starlight'],
+    colorImages: {
+      'Teal': 'assets/products/iphone-18.jpg',
+      'Lavender': 'assets/products/colors/iphone-18-lavender.jpg',
+      'Midnight': 'assets/products/colors/iphone-18-midnight.jpg',
+      'Starlight': 'assets/products/colors/iphone-18-starlight.jpg'
+    },
+    description: 'The latest standard iPhone 18 with a 6.3-inch 120Hz ProMotion display, next-gen A20 chip, 256GB base storage, C2 5G modem, and Dual 48MP Fusion camera system.',
+    specs: [
+      '6.3" Super Retina XDR with 120Hz ProMotion',
+      'A20 Chip with Next-Gen Neural Engine',
+      'Dual 48MP Fusion Camera System',
+      '256GB Base Storage & All-Day Battery Life'
+    ]
+  },
+
   // --- NEXT-GEN IPHONE 17 SERIES ---
   {
     id: 'p2_17promax',
