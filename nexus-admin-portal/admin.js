@@ -17,8 +17,13 @@ let adminCloudTimer = null;
 function normalizeApiBase(rawUrl) {
   const clean = String(rawUrl || '').trim().replace(/\/+$/, '');
   if (!clean) return '';
-  if (/^https?:\/\//i.test(clean)) return clean;
-  return `https://${clean}`;
+  const withProto = /^https?:\/\//i.test(clean) ? clean : `https://${clean}`;
+  try {
+    if (typeof URL === 'function') {
+      return new URL(withProto).origin;
+    }
+  } catch (e) { }
+  return withProto.replace(/^(https?:\/\/[^\/]+).*$/i, '$1');
 }
 
 function getAdminApiBase() {
