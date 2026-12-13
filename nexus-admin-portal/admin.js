@@ -439,19 +439,34 @@ function syncSidebarBadges() {
     if (shared.getProductMeta(p).stockType !== 'in-stock') return true;
     return p.storageStock && Object.values(p.storageStock).some(v => v !== 'in-stock');
   }).length;
+  const isCancelledOrd = (o) => o.trackingStep === -1 || /cancel|return/i.test(String(o.status || ''));
+  const pendingOrders = orders.filter(o => !isCancelledOrd(o) && (o.trackingStep === 0 || o.trackingStep === 1)).length;
+  const processingOrders = orders.filter(o => !isCancelledOrd(o) && o.trackingStep === 2).length;
+  const shippedOrders = orders.filter(o => !isCancelledOrd(o) && (o.trackingStep === 3 || o.trackingStep === 4)).length;
+  const deliveredOrders = orders.filter(o => !isCancelledOrd(o) && o.trackingStep === 5).length;
+  const cancelledOrders = orders.filter(isCancelledOrd).length;
+  const refundedOrders = orders.filter(o => o.paymentStatus === 'Refunded').length;
+  const alertFeedCount = inventoryAlerts + pendingOrders + refundedOrders;
 
   const setCount = (id, val) => {
     const el = document.getElementById(id);
     if (el) el.textContent = val;
   };
   setCount('nav-orders-count', orders.length);
+  setCount('nav-orders-pending-count', pendingOrders);
+  setCount('nav-orders-processing-count', processingOrders);
+  setCount('nav-orders-shipped-count', shippedOrders);
+  setCount('nav-orders-delivered-count', deliveredOrders);
+  setCount('nav-orders-cancelled-count', cancelledOrders);
   setCount('nav-payments-count', orders.length);
+  setCount('nav-refunds-count', refundedOrders);
   setCount('nav-products-count', products.length);
   setCount('nav-categories-count', categories.filter(c => c.active !== false).length);
   setCount('nav-customers-count', customers.length);
   setCount('nav-coupons-count', readCoupons().filter(c => c.active !== false).length);
   setCount('nav-inventory-count', inventoryAlerts);
   setCount('nav-reviews-count', reviews.filter(r => r.visible !== false).length);
+  setCount('nav-notifications-count', alertFeedCount);
 }
 
 function renderAnalyticsTab() {
@@ -590,7 +605,16 @@ function renderOrdersTab() {
   if (!container) return;
 
   const orders = shared.getOrders().filter(ord => {
-    if (stepFilter !== 'all' && String(ord.trackingStep) !== stepFilter) return false;
+    const isCancelled = ord.trackingStep === -1 || /cancel|return/i.test(String(ord.status || ''));
+    if (stepFilter === 'pending') {
+      if (isCancelled || (ord.trackingStep !== 0 && ord.trackingStep !== 1)) return false;
+    } else if (stepFilter === 'shipped') {
+      if (isCancelled || (ord.trackingStep !== 3 && ord.trackingStep !== 4)) return false;
+    } else if (stepFilter === 'cancelled') {
+      if (!isCancelled) return false;
+    } else if (stepFilter !== 'all') {
+      if (isCancelled || String(ord.trackingStep) !== stepFilter) return false;
+    }
     if (!query) return true;
     const itemText = ord.items.map(i => i.name).join(' ').toLowerCase();
     return String(ord.orderId).toLowerCase().includes(query) ||
@@ -622,6 +646,8 @@ function renderOrdersTab() {
         <div class="order-admin-controls">
           <select class="admin-select" data-action="order-status" data-order-id="${ord.orderId}" aria-label="Tracking status for ${ord.orderId}">
             ${steps.map((st, idx) => `<option value="${idx}" ${ord.trackingStep === idx ? 'selected' : ''}>Step ${idx + 1}: ${st.label}</option>`).join('')}
+            <option value="-1" ${ord.trackingStep === -1 || /cancel/i.test(String(ord.status || '')) ? 'selected' : ''}>Cancelled by Admin</option>
+            <option value="-2" ${/return/i.test(String(ord.status || '')) ? 'selected' : ''}>Returned &amp; Refunded</option>
           </select>
           <button type="button" class="btn-admin btn-admin-outline btn-admin-sm" data-action="order-invoice" data-order-id="${ord.orderId}">
             <i class="fa-solid fa-file-arrow-down"></i> Invoice
@@ -924,6 +950,7 @@ function renderPaymentsTab() {
   let list = orders;
   if (methodFilter === 'razorpay') list = list.filter(o => !String(o.payMethod).toUpperCase().includes('COD'));
   else if (methodFilter === 'cod') list = list.filter(o => String(o.payMethod).toUpperCase().includes('COD'));
+  else if (methodFilter === 'refunded') list = list.filter(o => o.paymentStatus === 'Refunded');
   if (q) {
     list = list.filter(o => `${o.orderId} ${o.transactionId || ''} ${o.name} ${o.customerEmail || ''}`.toLowerCase().includes(q));
   }
@@ -1185,6 +1212,92 @@ function renderSettingsTab() {
   setVal('set-store-status', s.storeStatus || 'live');
 }
 
+function renderNotificationsTab() {
+  const wrap = document.getElementById('admin-notifications-list');
+  if (!wrap) return;
+  const shared = getShared();
+  const products = shared.getProducts();
+  const orders = shared.getOrders();
+  const alerts = [];
+
+  products.forEach(p => {
+    const meta = shared.getProductMeta(p);
+    if (meta.stockType === 'out-of-stock') {
+      alerts.push({ tone: 'paused', icon: 'fa-ban', title: `${p.name} is Out of Stock`, detail: 'All variants unavailable in storefront', actionTab: 'inventory', subFilter: 'out-of-stock', navKey: 'stock-alerts' });
+    } else if (p.storageStock) {
+      const oosKeys = Object.entries(p.storageStock).filter(([, st]) => st === 'out-of-stock').map(([k]) => k);
+      if (oosKeys.length > 0) {
+        alerts.push({ tone: 'paused', icon: 'fa-triangle-exclamation', title: `${p.name} (${oosKeys.join(', ')}) Out of Stock`, detail: 'Storage-specific variant marked out of stock', actionTab: 'inventory', subFilter: 'out-of-stock', navKey: 'stock-alerts' });
+      }
+    }
+  });
+
+  orders.slice(0, 5).forEach(o => {
+    alerts.push({
+      tone: o.trackingStep === 5 ? 'delivered' : 'shipped',
+      icon: 'fa-bag-shopping',
+      title: `Order #${o.orderId} • ${shared.formatINR(o.total)}`,
+      detail: `${o.name} (${o.customerEmail || 'Customer'}) — ${o.status} • ${shared.formatOrderTimestamp ? shared.formatOrderTimestamp(o) : o.date}`,
+      actionTab: 'orders',
+      subFilter: 'all',
+      navKey: 'orders-all'
+    });
+  });
+
+  if (alerts.length === 0) {
+    wrap.innerHTML = '<p style="color:#64748b;">All clear! No pending system notifications.</p>';
+    return;
+  }
+  wrap.innerHTML = alerts.map(a => `
+    <div class="coupon-row-card">
+      <div>
+        <div style="display:flex;align-items:center;gap:0.5rem;">
+          <span class="status-badge ${a.tone}"><i class="fa-solid ${a.icon}"></i> Alert</span>
+          <strong>${a.title}</strong>
+        </div>
+        <div style="font-size:0.78rem;color:#64748b;margin-top:0.2rem;">${a.detail}</div>
+      </div>
+      <button type="button" class="btn-admin btn-admin-outline btn-admin-xs" data-notify-tab="${a.actionTab}" data-notify-filter="${a.subFilter}" data-notify-key="${a.navKey}">
+        Open
+      </button>
+    </div>
+  `).join('');
+}
+
+function renderAdminProfileTab() {
+  const wrap = document.getElementById('admin-profile-card-body');
+  if (!wrap) return;
+  let loginAt = 'Active Session';
+  try {
+    const raw = localStorage.getItem(ADMIN_SESSION_KEY);
+    if (raw) {
+      const s = JSON.parse(raw);
+      if (s && s.loginAt) loginAt = new Date(s.loginAt).toLocaleString('en-IN');
+    }
+  } catch (e) { }
+  const apiEndpoint = getAdminApiBase() || 'Same-Origin /api (Vercel MongoDB)';
+  wrap.innerHTML = `
+    <div class="kpi-grid" style="margin-bottom:0;">
+      <div class="kpi-card">
+        <div class="kpi-icon"><i class="fa-solid fa-user-shield"></i></div>
+        <div>
+          <div class="kpi-label">Authorized Super Admin</div>
+          <div class="kpi-value" style="font-size:1.15rem;">Bhuvi Rathore</div>
+          <div class="kpi-sub">${ADMIN_EMAIL}</div>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon green"><i class="fa-solid fa-database"></i></div>
+        <div>
+          <div class="kpi-label">API Connection</div>
+          <div class="kpi-value" style="font-size:1.05rem;">${apiEndpoint}</div>
+          <div class="kpi-sub">Session started: ${loginAt}</div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
 function renderAllAdminTabs() {
   syncSidebarBadges();
   renderAnalyticsTab();
@@ -1198,32 +1311,81 @@ function renderAllAdminTabs() {
   renderReviewsTab();
   renderReportsTab();
   renderSettingsTab();
+  renderNotificationsTab();
+  renderAdminProfileTab();
 }
 
-function switchAdminTab(tabName) {
+function switchAdminTab(tabName, opts = {}) {
   activeAdminTab = tabName;
+  const subFilter = opts.subFilter;
+  const reportFocus = opts.reportFocus;
+  const explicitKey = opts.navKey;
+
+  if (tabName === 'orders' && subFilter !== undefined) {
+    const ordSel = document.getElementById('orders-status-filter');
+    if (ordSel) ordSel.value = subFilter;
+    renderOrdersTab();
+  } else if (tabName === 'inventory' && subFilter !== undefined) {
+    const invSel = document.getElementById('inventory-stock-filter');
+    if (invSel) invSel.value = subFilter;
+    renderInventoryTab();
+  } else if (tabName === 'payments' && subFilter !== undefined) {
+    const paySel = document.getElementById('payments-method-filter');
+    if (paySel) paySel.value = subFilter;
+    renderPaymentsTab();
+  }
+
+  const customTitles = {
+    'stock-alerts': 'Stock Alerts',
+    'orders-pending': 'Pending Orders',
+    'orders-processing': 'Processing Orders',
+    'orders-shipped': 'Shipped Orders',
+    'orders-delivered': 'Delivered Orders',
+    'orders-cancelled': 'Cancelled & Returned Orders',
+    'gst-reports': 'GST & Tax Reports',
+    refunds: 'Refunds & Adjustments',
+    'sales-analytics': 'Sales Analytics',
+    'product-performance': 'Product Performance',
+    'revenue-reports': 'Revenue Reports'
+  };
   const titles = {
     analytics: 'Dashboard Overview',
-    products: 'Products Management',
-    categories: 'Categories Management',
-    orders: 'Orders Management',
-    customers: 'Customers Management',
+    products: 'Products',
+    categories: 'Categories',
+    orders: 'All Orders',
+    customers: 'All Customers',
     payments: 'Payments & Transactions',
     coupons: 'Coupons & Discounts',
     inventory: 'Inventory Management',
-    reviews: 'Reviews & Ratings',
+    reviews: 'Customer Reviews',
     reports: 'Sales Reports & Analytics',
+    notifications: 'System Notifications',
+    'admin-profile': 'Admin Profile',
     settings: 'Website Settings'
   };
   const titleEl = document.getElementById('admin-page-title');
-  if (titleEl) titleEl.textContent = titles[tabName] || 'Admin Dashboard';
+  if (titleEl) titleEl.textContent = (explicitKey && customTitles[explicitKey]) || titles[tabName] || 'Admin Dashboard';
 
   document.querySelectorAll('.sidebar-nav-btn').forEach(btn => {
-    btn.classList.toggle('active', btn.getAttribute('data-admin-tab') === tabName);
+    const btnKey = btn.getAttribute('data-nav-key');
+    const isMatch = explicitKey ? (btnKey === explicitKey) : (btn.getAttribute('data-admin-tab') === tabName);
+    btn.classList.toggle('active', isMatch);
+    if (isMatch) {
+      const grp = btn.closest('.sidebar-group');
+      if (grp) {
+        grp.classList.add('open');
+        grp.querySelector('.sidebar-group-toggle')?.setAttribute('aria-expanded', 'true');
+      }
+    }
   });
   document.querySelectorAll('.admin-panel').forEach(panel => {
     panel.classList.toggle('active', panel.id === `panel-${tabName}`);
   });
+
+  if (tabName === 'reports' && reportFocus) {
+    const focusMap = { gst: 'reports-kpi-grid', sales: 'reports-kpi-grid', products: 'reports-top-products', revenue: 'reports-payment-bars' };
+    document.getElementById(focusMap[reportFocus])?.scrollIntoView?.({ behavior: 'smooth', block: 'nearest' });
+  }
 
   closeAdminMobileSidebar();
 }
@@ -1367,12 +1529,34 @@ document.addEventListener('DOMContentLoaded', () => {
     showAdminToast('Signed out from Admin Dashboard.');
   });
 
+  // Collapsible Sidebar Groups
+  document.querySelectorAll('.sidebar-group-toggle').forEach(toggle => {
+    toggle.addEventListener('click', () => {
+      const grp = toggle.closest('.sidebar-group');
+      if (!grp) return;
+      const isOpen = grp.classList.toggle('open');
+      toggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    });
+  });
+
   // Navigation Tabs
   document.querySelectorAll('[data-admin-tab]').forEach(btn => {
-    btn.addEventListener('click', () => switchAdminTab(btn.getAttribute('data-admin-tab')));
+    btn.addEventListener('click', () => switchAdminTab(btn.getAttribute('data-admin-tab'), {
+      subFilter: btn.getAttribute('data-sub-filter') ?? undefined,
+      reportFocus: btn.getAttribute('data-report-focus') ?? undefined,
+      navKey: btn.getAttribute('data-nav-key') ?? undefined
+    }));
   });
   document.querySelectorAll('[data-jump-tab]').forEach(btn => {
     btn.addEventListener('click', () => switchAdminTab(btn.getAttribute('data-jump-tab')));
+  });
+  document.getElementById('admin-notifications-list')?.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-notify-tab]');
+    if (!btn) return;
+    switchAdminTab(btn.getAttribute('data-notify-tab'), {
+      subFilter: btn.getAttribute('data-notify-filter') ?? undefined,
+      navKey: btn.getAttribute('data-notify-key') ?? undefined
+    });
   });
 
   // Mobile Sidebar
@@ -1398,10 +1582,24 @@ document.addEventListener('DOMContentLoaded', () => {
     const sel = e.target.closest('[data-action="order-status"]');
     if (!sel) return;
     const orderId = sel.getAttribute('data-order-id');
-    const stepIdx = Math.min(5, Math.max(0, Number(sel.value) || 0));
+    const rawVal = Number(sel.value);
     const shared = getShared();
-    const stepLabel = shared.ORDER_TIMELINE_STEPS[stepIdx].label;
-    const statusText = stepIdx === 5 ? 'Delivered' : `${stepLabel} (Updated by Admin)`;
+    let stepIdx = 0;
+    let stepLabel = 'Order Placed';
+    let statusText = 'Order Placed';
+    if (rawVal === -1) {
+      stepIdx = -1;
+      stepLabel = 'Cancelled';
+      statusText = 'Cancelled by Admin';
+    } else if (rawVal === -2) {
+      stepIdx = -1;
+      stepLabel = 'Returned & Refunded';
+      statusText = 'Returned & Refunded';
+    } else {
+      stepIdx = Math.min(5, Math.max(0, rawVal || 0));
+      stepLabel = shared.ORDER_TIMELINE_STEPS[stepIdx].label;
+      statusText = stepIdx === 5 ? 'Delivered' : `${stepLabel} (Updated by Admin)`;
+    }
 
     const orders = shared.getOrders().map(o => o.orderId === orderId ? {
       ...o,
