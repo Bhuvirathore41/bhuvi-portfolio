@@ -1342,6 +1342,25 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
+  document.getElementById('btn-toggle-login-pin')?.addEventListener('click', (e) => {
+    const pinInput = document.getElementById('admin-login-pin');
+    if (!pinInput) return;
+    const show = pinInput.type === 'password';
+    pinInput.type = show ? 'text' : 'password';
+    const icon = e.currentTarget.querySelector('i');
+    if (icon) icon.className = show ? 'fa-regular fa-eye' : 'fa-regular fa-eye-slash';
+  });
+
+  document.getElementById('btn-admin-forgot-pin')?.addEventListener('click', () => {
+    const errEl = document.getElementById('admin-login-error');
+    const msg = `Admin login is restricted to ${ADMIN_EMAIL}. Use your configured Admin PIN / ADMIN_PASSCODE.`;
+    if (errEl) {
+      errEl.textContent = msg;
+      errEl.classList.remove('hidden');
+    }
+    showAdminToast(msg, false);
+  });
+
   document.getElementById('btn-admin-logout')?.addEventListener('click', () => {
     clearAdminSession();
     bootAdminWorkspace();
