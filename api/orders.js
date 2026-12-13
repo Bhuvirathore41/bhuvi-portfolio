@@ -92,6 +92,7 @@ module.exports = async function handler(req, res) {
       const updateFields = { updatedAt: new Date().toISOString() };
       if (typeof body.trackingStep === 'number') updateFields.trackingStep = body.trackingStep;
       if (typeof body.status === 'string' && body.status.trim()) updateFields.status = body.status.trim();
+      if (typeof body.paymentStatus === 'string' && body.paymentStatus.trim()) updateFields.paymentStatus = body.paymentStatus.trim();
 
       await col.updateOne({ orderId }, { $set: updateFields });
       return res.status(200).json({ ok: true, configured: true, orderId, ...updateFields });

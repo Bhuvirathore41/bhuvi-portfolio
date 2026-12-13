@@ -880,6 +880,49 @@ h1, h2, h3, h4 {
   color: #b45309;
 }
 
+.toolbar-sub {
+  font-size: 0.85rem;
+  color: var(--adm-muted);
+  font-weight: 500;
+}
+
+.inv-storage-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 0.22rem 0.5rem;
+  border-radius: 6px;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  color: #1e293b;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.15s ease;
+}
+.inv-storage-btn.in-stock {
+  background: #ecfdf5;
+  border-color: #6ee7b7;
+  color: #047857;
+}
+.inv-storage-btn.low-stock {
+  background: #fffbeb;
+  border-color: #fcd34d;
+  color: #b45309;
+}
+.inv-storage-btn.out-of-stock {
+  background: #fef2f2;
+  border-color: #fca5a5;
+  color: #b91c1c;
+  text-decoration: line-through;
+}
+
+.sidebar-nav {
+  overflow-y: auto;
+  max-height: calc(100vh - 170px);
+}
+
 @media (max-width: 860px) {
   .admin-sidebar {
     position: fixed;

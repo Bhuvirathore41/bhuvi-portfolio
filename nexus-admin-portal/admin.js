@@ -11,7 +11,36 @@ const ADMIN_PRODUCTS_KEY = 'nexus_admin_products';
 const ADMIN_COUPONS_KEY = 'nexus_coupons';
 const ADMIN_PIN_STORAGE_KEY = 'nexus_admin_pin';
 const ADMIN_API_BASE_KEY = 'nexus_admin_api_base';
+const ADMIN_CATEGORIES_KEY = 'nexus_admin_categories';
+const ADMIN_REVIEWS_KEY = 'nexus_admin_reviews';
+const ADMIN_SETTINGS_KEY = 'nexus_store_settings';
+const ADMIN_CUSTOMERS_KEY = 'nexus_admin_customers';
 const VALID_ADMIN_PINS = ['admin123', '2026', 'bhuvi2026'];
+
+const DEFAULT_ADMIN_CATEGORIES = [
+  { slug: 'phones', label: 'Smartphones', desc: 'iPhone & Samsung Galaxy Flagships', active: true },
+  { slug: 'laptops', label: 'Laptops', desc: 'MacBook Pro & Creator Workstations', active: true },
+  { slug: 'audio', label: 'Audio & Sound', desc: 'ANC Headphones & Spatial Audio', active: true },
+  { slug: 'gaming', label: 'Gaming', desc: 'Consoles & High-Refresh Monitors', active: true },
+  { slug: 'accessories', label: 'Accessories', desc: 'Keyboards, Mice & Wearables', active: true }
+];
+
+const DEFAULT_ADMIN_REVIEWS = [
+  { id: 'rev_1', author: 'Aarav Sharma', city: 'Bengaluru', product: 'iPhone 17 Pro Max', rating: 5.0, quote: 'Fast delivery and genuine sealed Apple box. Variant selection made picking Titanium finishes super smooth.', visible: true },
+  { id: 'rev_2', author: 'Priya Kulkarni', city: 'Pune', product: 'MacBook Pro 16" M3 Max', rating: 5.0, quote: 'Ordered my MacBook Pro M3 Max setup during Exclusive Deals and saved over ₹20,000. Super clean UPI checkout experience.', visible: true },
+  { id: 'rev_3', author: 'Rohan Verma', city: 'Delhi NCR', product: 'Sony WH-1000XM5', rating: 4.9, quote: 'Sony WH-1000XM5 deal price beat every major marketplace, and order tracking showed up right away in My Orders.', visible: true },
+  { id: 'rev_4', author: 'Neha Singh', city: 'Hyderabad', product: 'Keychron Q1 Pro', rating: 4.9, quote: 'Picked up both the Keychron Q1 Pro keyboard and MX Master 3S mouse here. Fast packaging, genuine warranty, and zero hassle.', visible: true }
+];
+
+const DEFAULT_WEBSITE_SETTINGS = {
+  storeName: 'NexusStore',
+  supportEmail: 'rathorebhuvi52@gmail.com',
+  supportPhone: '+91 7999510832',
+  freeShippingThreshold: 999,
+  announcementText: '⚡ Flash Sale: Limited-time savings across flagship tech',
+  deliveryWindow: 'Free Express Shipping Nationwide',
+  storeStatus: 'live'
+};
 let adminCloudTimer = null;
 
 function normalizeApiBase(rawUrl) {
@@ -147,13 +176,17 @@ async function syncAdminFromCloud(showNotice = false) {
 
   setAdminCloudBadge(true, 'MongoDB Live Sync');
   const shared = getShared();
-  const [ordersRes, configRes] = await Promise.all([
+  const [ordersRes, configRes, accountsRes] = await Promise.all([
     adminCloudFetch('/api/orders?admin=true', { method: 'GET' }),
-    adminCloudFetch('/api/store-config', { method: 'GET' })
+    adminCloudFetch('/api/store-config', { method: 'GET' }),
+    adminCloudFetch('/api/accounts?admin=true', { method: 'GET' })
   ]);
 
   if (ordersRes && ordersRes.ok && ordersRes.data && ordersRes.data.ok && Array.isArray(ordersRes.data.orders)) {
     shared.saveOrders(ordersRes.data.orders);
+  }
+  if (accountsRes && accountsRes.ok && accountsRes.data && accountsRes.data.ok && Array.isArray(accountsRes.data.accounts)) {
+    try { localStorage.setItem(ADMIN_CUSTOMERS_KEY, JSON.stringify(accountsRes.data.accounts)); } catch (e) { }
   }
   if (configRes && configRes.ok && configRes.data && configRes.data.ok) {
     if (configRes.data.catalog) {
@@ -163,9 +196,18 @@ async function syncAdminFromCloud(showNotice = false) {
     if (Array.isArray(configRes.data.coupons)) {
       localStorage.setItem(ADMIN_COUPONS_KEY, JSON.stringify(configRes.data.coupons));
     }
+    if (Array.isArray(configRes.data.categories)) {
+      localStorage.setItem(ADMIN_CATEGORIES_KEY, JSON.stringify(configRes.data.categories));
+    }
+    if (Array.isArray(configRes.data.reviews)) {
+      localStorage.setItem(ADMIN_REVIEWS_KEY, JSON.stringify(configRes.data.reviews));
+    }
+    if (configRes.data.settings && typeof configRes.data.settings === 'object') {
+      localStorage.setItem(ADMIN_SETTINGS_KEY, JSON.stringify(configRes.data.settings));
+    }
   }
   renderAllAdminTabs();
-  if (showNotice) showAdminToast('Synced latest cross-device orders & catalog from MongoDB.');
+  if (showNotice) showAdminToast('Synced latest orders, customers, catalog & settings from MongoDB.');
   return true;
 }
 
@@ -237,6 +279,107 @@ function writeCoupons(list, skipCloud = false) {
   if (!skipCloud) pushAdminStoreConfig({ coupons: list });
 }
 
+function readCategories() {
+  try {
+    const raw = localStorage.getItem(ADMIN_CATEGORIES_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+    }
+  } catch (e) { }
+  return DEFAULT_ADMIN_CATEGORIES.map(c => ({ ...c }));
+}
+
+function writeCategories(list, skipCloud = false) {
+  localStorage.setItem(ADMIN_CATEGORIES_KEY, JSON.stringify(list));
+  if (!skipCloud) pushAdminStoreConfig({ categories: list });
+}
+
+function readReviews() {
+  try {
+    const raw = localStorage.getItem(ADMIN_REVIEWS_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) return parsed;
+    }
+  } catch (e) { }
+  return DEFAULT_ADMIN_REVIEWS.map(r => ({ ...r }));
+}
+
+function writeReviews(list, skipCloud = false) {
+  localStorage.setItem(ADMIN_REVIEWS_KEY, JSON.stringify(list));
+  if (!skipCloud) pushAdminStoreConfig({ reviews: list });
+}
+
+function readWebsiteSettings() {
+  try {
+    const raw = localStorage.getItem(ADMIN_SETTINGS_KEY);
+    if (raw) return { ...DEFAULT_WEBSITE_SETTINGS, ...JSON.parse(raw) };
+  } catch (e) { }
+  return { ...DEFAULT_WEBSITE_SETTINGS };
+}
+
+function writeWebsiteSettings(settings, skipCloud = false) {
+  const merged = { ...DEFAULT_WEBSITE_SETTINGS, ...settings };
+  localStorage.setItem(ADMIN_SETTINGS_KEY, JSON.stringify(merged));
+  if (!skipCloud) pushAdminStoreConfig({ settings: merged });
+}
+
+function readCustomersMerged() {
+  const shared = getShared();
+  const orders = shared.getOrders();
+  let accounts = [];
+  try {
+    const rawCloud = localStorage.getItem(ADMIN_CUSTOMERS_KEY);
+    if (rawCloud) accounts = JSON.parse(rawCloud);
+  } catch (e) { }
+  if (!Array.isArray(accounts) || accounts.length === 0) {
+    try {
+      const rawLocal = localStorage.getItem('nexus_accounts');
+      if (rawLocal) accounts = JSON.parse(rawLocal);
+    } catch (e) { }
+  }
+  const byEmail = new Map();
+  (Array.isArray(accounts) ? accounts : []).forEach(a => {
+    const em = String(a.email || '').trim().toLowerCase();
+    if (!em) return;
+    byEmail.set(em, {
+      name: a.name || 'Customer',
+      email: em,
+      phone: a.phone || '-',
+      city: a.city || '-',
+      state: a.state || '',
+      role: a.role || (isAuthorizedAdminEmail(em) ? 'super_admin' : 'customer'),
+      blocked: Boolean(a.blocked),
+      createdAt: a.createdAt || '',
+      ordersCount: 0,
+      totalSpent: 0
+    });
+  });
+  orders.forEach(o => {
+    const em = String(o.customerEmail || '').trim().toLowerCase();
+    if (!em) return;
+    if (!byEmail.has(em)) {
+      byEmail.set(em, {
+        name: o.name || 'Guest Customer',
+        email: em,
+        phone: o.phone || '-',
+        city: o.city || '-',
+        state: o.state || '',
+        role: isAuthorizedAdminEmail(em) ? 'super_admin' : 'customer',
+        blocked: false,
+        createdAt: o.createdAt || o.date || '',
+        ordersCount: 0,
+        totalSpent: 0
+      });
+    }
+    const rec = byEmail.get(em);
+    rec.ordersCount += 1;
+    rec.totalSpent += Number(o.total) || 0;
+  });
+  return Array.from(byEmail.values());
+}
+
 function isAdminAuthenticated() {
   try {
     const raw = localStorage.getItem(ADMIN_SESSION_KEY);
@@ -287,13 +430,28 @@ function clearAdminSession() {
 
 function syncSidebarBadges() {
   const shared = getShared();
-  const ordersCountEl = document.getElementById('nav-orders-count');
-  const productsCountEl = document.getElementById('nav-products-count');
-  const couponsCountEl = document.getElementById('nav-coupons-count');
+  const orders = shared.getOrders();
+  const products = shared.getProducts();
+  const categories = readCategories();
+  const customers = readCustomersMerged();
+  const reviews = readReviews();
+  const inventoryAlerts = products.filter(p => {
+    if (shared.getProductMeta(p).stockType !== 'in-stock') return true;
+    return p.storageStock && Object.values(p.storageStock).some(v => v !== 'in-stock');
+  }).length;
 
-  if (ordersCountEl) ordersCountEl.textContent = shared.getOrders().length;
-  if (productsCountEl) productsCountEl.textContent = shared.getProducts().length;
-  if (couponsCountEl) couponsCountEl.textContent = readCoupons().filter(c => c.active !== false).length;
+  const setCount = (id, val) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = val;
+  };
+  setCount('nav-orders-count', orders.length);
+  setCount('nav-payments-count', orders.length);
+  setCount('nav-products-count', products.length);
+  setCount('nav-categories-count', categories.filter(c => c.active !== false).length);
+  setCount('nav-customers-count', customers.length);
+  setCount('nav-coupons-count', readCoupons().filter(c => c.active !== false).length);
+  setCount('nav-inventory-count', inventoryAlerts);
+  setCount('nav-reviews-count', reviews.filter(r => r.visible !== false).length);
 }
 
 function renderAnalyticsTab() {
@@ -606,21 +764,456 @@ function renderCouponsTab() {
   `).join('');
 }
 
+function renderCategoriesTab() {
+  const wrap = document.getElementById('admin-categories-list');
+  if (!wrap) return;
+  const shared = getShared();
+  const products = shared.getProducts();
+  const categories = readCategories();
+
+  wrap.innerHTML = `
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th>Category</th>
+          <th>Key</th>
+          <th>Products</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${categories.map(c => {
+          const cnt = products.filter(p => p.category === c.slug).length;
+          return `
+            <tr>
+              <td>
+                <strong>${c.label}</strong>
+                <div style="font-size:0.75rem;color:#64748b;">${c.desc || ''}</div>
+              </td>
+              <td><code>${c.slug}</code></td>
+              <td><strong>${cnt}</strong></td>
+              <td><span class="status-badge ${c.active !== false ? 'delivered' : 'paused'}">${c.active !== false ? 'Active' : 'Hidden'}</span></td>
+              <td>
+                <div class="table-actions">
+                  <button type="button" class="btn-admin btn-admin-outline btn-admin-xs" data-action="toggle-category" data-slug="${c.slug}">
+                    ${c.active !== false ? 'Hide' : 'Enable'}
+                  </button>
+                  <button type="button" class="btn-admin btn-admin-danger btn-admin-xs" data-action="delete-category" data-slug="${c.slug}">
+                    Delete
+                  </button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('')}
+      </tbody>
+    </table>
+  `;
+}
+
+function renderCustomersTab() {
+  const wrap = document.getElementById('admin-customers-table');
+  if (!wrap) return;
+  const shared = getShared();
+  const q = (document.getElementById('customers-search-input')?.value || '').trim().toLowerCase();
+  const statusFilter = document.getElementById('customers-status-filter')?.value || 'all';
+
+  let list = readCustomersMerged();
+  if (statusFilter === 'active') list = list.filter(c => !c.blocked);
+  else if (statusFilter === 'blocked') list = list.filter(c => c.blocked);
+  if (q) {
+    list = list.filter(c => `${c.name} ${c.email} ${c.phone} ${c.city}`.toLowerCase().includes(q));
+  }
+
+  if (list.length === 0) {
+    wrap.innerHTML = '<p style="color:#64748b;">No customer accounts found matching your search.</p>';
+    return;
+  }
+
+  wrap.innerHTML = `
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th>Customer</th>
+          <th>Phone &amp; Location</th>
+          <th>Orders</th>
+          <th>Total Spent</th>
+          <th>Status</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${list.map(c => `
+          <tr>
+            <td>
+              <strong>${c.name}</strong>
+              <div style="font-size:0.76rem;color:#64748b;">${c.email}</div>
+            </td>
+            <td>
+              <div>${c.phone}</div>
+              <div style="font-size:0.75rem;color:#64748b;">${c.city}${c.state ? `, ${c.state}` : ''}</div>
+            </td>
+            <td><strong>${c.ordersCount}</strong></td>
+            <td><strong>${shared.formatINR(c.totalSpent)}</strong></td>
+            <td>
+              <span class="status-badge ${c.blocked ? 'paused' : (c.role === 'super_admin' ? 'shipped' : 'delivered')}">
+                ${c.blocked ? 'Suspended' : (c.role === 'super_admin' ? 'Super Admin' : 'Active')}
+              </span>
+            </td>
+            <td>
+              ${c.role === 'super_admin' ? '<span style="font-size:0.76rem;color:#64748b;">Protected</span>' : `
+                <button type="button" class="btn-admin ${c.blocked ? 'btn-admin-outline' : 'btn-admin-danger'} btn-admin-xs"
+                        data-action="toggle-customer-block" data-email="${c.email}" data-blocked="${c.blocked ? '1' : '0'}">
+                  ${c.blocked ? 'Unblock' : 'Suspend'}
+                </button>
+              `}
+            </td>
+          </tr>
+        `).join('')}
+      </tbody>
+    </table>
+  `;
+}
+
+function renderPaymentsTab() {
+  const shared = getShared();
+  const orders = shared.getOrders();
+  const kpiWrap = document.getElementById('payments-kpi-grid');
+  const tableWrap = document.getElementById('admin-payments-table');
+
+  const paidOrders = orders.filter(o => (o.paymentStatus || (String(o.payMethod).toUpperCase().includes('COD') ? 'Pending' : 'Paid')) === 'Paid');
+  const paidTotal = paidOrders.reduce((acc, o) => acc + (Number(o.total) || 0), 0);
+  const pendingCod = orders.filter(o => (o.paymentStatus || (String(o.payMethod).toUpperCase().includes('COD') ? 'Pending' : 'Paid')) === 'Pending');
+  const pendingTotal = pendingCod.reduce((acc, o) => acc + (Number(o.total) || 0), 0);
+  const refundedCount = orders.filter(o => o.paymentStatus === 'Refunded').length;
+
+  if (kpiWrap) {
+    kpiWrap.innerHTML = `
+      <div class="kpi-card">
+        <div class="kpi-icon green"><i class="fa-solid fa-circle-check"></i></div>
+        <div>
+          <div class="kpi-label">Collected Payments</div>
+          <div class="kpi-value">${shared.formatINR(paidTotal)}</div>
+          <div class="kpi-sub">${paidOrders.length} settled transactions</div>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon amber"><i class="fa-solid fa-hourglass-half"></i></div>
+        <div>
+          <div class="kpi-label">Pending COD Collection</div>
+          <div class="kpi-value">${shared.formatINR(pendingTotal)}</div>
+          <div class="kpi-sub">${pendingCod.length} COD orders</div>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon blue"><i class="fa-solid fa-shield-halved"></i></div>
+        <div>
+          <div class="kpi-label">Refunded / Adjusted</div>
+          <div class="kpi-value">${refundedCount}</div>
+          <div class="kpi-sub">Total gateway logs: ${orders.length}</div>
+        </div>
+      </div>
+    `;
+  }
+
+  if (!tableWrap) return;
+  const q = (document.getElementById('payments-search-input')?.value || '').trim().toLowerCase();
+  const methodFilter = document.getElementById('payments-method-filter')?.value || 'all';
+
+  let list = orders;
+  if (methodFilter === 'razorpay') list = list.filter(o => !String(o.payMethod).toUpperCase().includes('COD'));
+  else if (methodFilter === 'cod') list = list.filter(o => String(o.payMethod).toUpperCase().includes('COD'));
+  if (q) {
+    list = list.filter(o => `${o.orderId} ${o.transactionId || ''} ${o.name} ${o.customerEmail || ''}`.toLowerCase().includes(q));
+  }
+
+  if (list.length === 0) {
+    tableWrap.innerHTML = '<p style="color:#64748b;">No payment records match your filter.</p>';
+    return;
+  }
+
+  tableWrap.innerHTML = `
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th>Order &amp; Txn ID</th>
+          <th>Customer</th>
+          <th>Method</th>
+          <th>Amount (incl. GST)</th>
+          <th>Date &amp; Time</th>
+          <th>Payment Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${list.map(o => {
+          const payState = o.paymentStatus || (String(o.payMethod).toUpperCase().includes('COD') ? 'Pending' : 'Paid');
+          const txnId = o.transactionId || `TXN-${String(o.orderId || '').replace(/\D/g, '') || '001'}`;
+          return `
+            <tr>
+              <td>
+                <strong>#${o.orderId}</strong>
+                <div style="font-size:0.74rem;color:#64748b;">${txnId}</div>
+              </td>
+              <td>
+                <div>${o.name}</div>
+                <div style="font-size:0.74rem;color:#64748b;">${o.customerEmail || ''}</div>
+              </td>
+              <td>${o.payMethod}</td>
+              <td><strong>${shared.formatINR(o.total)}</strong></td>
+              <td style="font-size:0.78rem;color:#475569;">${shared.formatOrderTimestamp(o)}</td>
+              <td>
+                <select class="admin-select" data-action="payment-status" data-order-id="${o.orderId}">
+                  <option value="Paid" ${payState === 'Paid' ? 'selected' : ''}>Paid</option>
+                  <option value="Pending" ${payState === 'Pending' ? 'selected' : ''}>Pending</option>
+                  <option value="Refunded" ${payState === 'Refunded' ? 'selected' : ''}>Refunded</option>
+                </select>
+              </td>
+            </tr>
+          `;
+        }).join('')}
+      </tbody>
+    </table>
+  `;
+}
+
+function renderInventoryTab() {
+  const wrap = document.getElementById('admin-inventory-table');
+  if (!wrap) return;
+  const shared = getShared();
+  const q = (document.getElementById('inventory-search-input')?.value || '').trim().toLowerCase();
+  const filter = document.getElementById('inventory-stock-filter')?.value || 'all';
+
+  let list = shared.getProducts().filter(p => {
+    const meta = shared.getProductMeta(p);
+    const hasOosStorage = p.storageStock && Object.values(p.storageStock).some(v => v === 'out-of-stock');
+    if (filter === 'in-stock' && meta.stockType !== 'in-stock') return false;
+    if (filter === 'low-stock' && meta.stockType !== 'low-stock') return false;
+    if (filter === 'out-of-stock' && meta.stockType !== 'out-of-stock' && !hasOosStorage) return false;
+    if (!q) return true;
+    return `${p.name} ${p.id} ${(p.storages || []).join(' ')}`.toLowerCase().includes(q);
+  });
+
+  if (list.length === 0) {
+    wrap.innerHTML = '<p style="color:#64748b;">No inventory items match your filter.</p>';
+    return;
+  }
+
+  wrap.innerHTML = `
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th>Product</th>
+          <th>Global Stock</th>
+          <th>Click Storage Pill to Toggle Stock</th>
+          <th>Quick Edit</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${list.map(p => {
+          const meta = shared.getProductMeta(p);
+          const storages = Array.isArray(p.storages) ? p.storages : [];
+          return `
+            <tr>
+              <td>
+                <strong>${p.name}</strong>
+                <div style="font-size:0.74rem;color:#64748b;">${p.categoryLabel} • ${shared.formatINR(p.price)}</div>
+              </td>
+              <td>
+                <select class="admin-select" data-action="inv-global-stock" data-id="${p.id}">
+                  <option value="in-stock" ${meta.stockType === 'in-stock' ? 'selected' : ''}>In Stock</option>
+                  <option value="low-stock" ${meta.stockType === 'low-stock' ? 'selected' : ''}>Limited Stock</option>
+                  <option value="out-of-stock" ${meta.stockType === 'out-of-stock' ? 'selected' : ''}>Out of Stock</option>
+                </select>
+              </td>
+              <td>
+                <div style="display:flex;flex-wrap:wrap;gap:0.35rem;">
+                  ${storages.length > 0 ? storages.map(s => {
+                    const st = (meta.stockType === 'out-of-stock') ? 'out-of-stock' : ((p.storageStock && p.storageStock[s]) || meta.stockType);
+                    const lbl = st === 'out-of-stock' ? 'Out' : (st === 'low-stock' ? 'Low' : 'In');
+                    return `<button type="button" class="inv-storage-btn ${st}" data-action="inv-cycle-storage" data-id="${p.id}" data-storage="${s}" title="Click to cycle ${s} stock status">${s} (${lbl})</button>`;
+                  }).join('') : '<span style="font-size:0.76rem;color:#64748b;">Single edition</span>'}
+                </div>
+              </td>
+              <td>
+                <button type="button" class="btn-admin btn-admin-outline btn-admin-xs" data-action="edit-product" data-id="${p.id}">Edit</button>
+              </td>
+            </tr>
+          `;
+        }).join('')}
+      </tbody>
+    </table>
+  `;
+}
+
+function renderReviewsTab() {
+  const wrap = document.getElementById('admin-reviews-list');
+  if (!wrap) return;
+  const reviews = readReviews();
+  if (reviews.length === 0) {
+    wrap.innerHTML = '<p style="color:#64748b;">No reviews available yet.</p>';
+    return;
+  }
+  wrap.innerHTML = reviews.map(r => `
+    <div class="coupon-row-card">
+      <div>
+        <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+          <strong>${r.author}</strong>
+          <span style="font-size:0.76rem;color:#64748b;">(${r.city})</span>
+          <span class="status-badge ${r.visible !== false ? 'delivered' : 'paused'}">${r.visible !== false ? 'Published' : 'Hidden'}</span>
+          <span style="color:#f59e0b;font-weight:700;font-size:0.82rem;">★ ${Number(r.rating || 5).toFixed(1)}</span>
+        </div>
+        ${r.product ? `<div style="font-size:0.75rem;color:#4f46e5;font-weight:600;margin-top:0.15rem;">${r.product}</div>` : ''}
+        <div style="font-size:0.8rem;color:#334155;margin-top:0.25rem;">"${r.quote}"</div>
+      </div>
+      <div class="coupon-row-actions">
+        <button type="button" class="btn-admin btn-admin-outline btn-admin-xs" data-action="toggle-review" data-id="${r.id}">
+          ${r.visible !== false ? 'Hide' : 'Publish'}
+        </button>
+        <button type="button" class="btn-admin btn-admin-danger btn-admin-xs" data-action="delete-review" data-id="${r.id}">
+          Delete
+        </button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderReportsTab() {
+  const shared = getShared();
+  const orders = shared.getOrders();
+  const kpiWrap = document.getElementById('reports-kpi-grid');
+  const topWrap = document.getElementById('reports-top-products');
+  const payBarsWrap = document.getElementById('reports-payment-bars');
+
+  const grossRevenue = orders.reduce((acc, o) => acc + (Number(o.total) || 0), 0);
+  const totalDiscount = orders.reduce((acc, o) => acc + (Number(o.discount) || 0), 0);
+  const totalGst = orders.reduce((acc, o) => acc + (Number(o.gst) || 0), 0);
+  const netMerchandise = orders.reduce((acc, o) => acc + (Number(o.subtotal) || 0), 0);
+
+  if (kpiWrap) {
+    kpiWrap.innerHTML = `
+      <div class="kpi-card">
+        <div class="kpi-icon green"><i class="fa-solid fa-sack-dollar"></i></div>
+        <div>
+          <div class="kpi-label">Gross Sales (Incl. GST)</div>
+          <div class="kpi-value">${shared.formatINR(grossRevenue)}</div>
+          <div class="kpi-sub">Across ${orders.length} total orders</div>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon"><i class="fa-solid fa-cart-shopping"></i></div>
+        <div>
+          <div class="kpi-label">Net Merchandise Value</div>
+          <div class="kpi-value">${shared.formatINR(netMerchandise)}</div>
+          <div class="kpi-sub">Discounts Applied: -${shared.formatINR(totalDiscount)}</div>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon blue"><i class="fa-solid fa-landmark"></i></div>
+        <div>
+          <div class="kpi-label">GST Liability Collected</div>
+          <div class="kpi-value">${shared.formatINR(totalGst)}</div>
+          <div class="kpi-sub">CGST + SGST Summary</div>
+        </div>
+      </div>
+    `;
+  }
+
+  const productTotals = new Map();
+  const payChannelTotals = new Map();
+  orders.forEach(o => {
+    const pm = o.payMethod || 'Other';
+    payChannelTotals.set(pm, (payChannelTotals.get(pm) || 0) + (Number(o.total) || 0));
+    (o.items || []).forEach(it => {
+      const key = it.name || it.id;
+      const cur = productTotals.get(key) || { name: key, qty: 0, revenue: 0 };
+      cur.qty += Number(it.qty) || 1;
+      cur.revenue += (Number(it.price) || 0) * (Number(it.qty) || 1);
+      productTotals.set(key, cur);
+    });
+  });
+
+  if (topWrap) {
+    const sorted = Array.from(productTotals.values()).sort((a, b) => b.revenue - a.revenue).slice(0, 8);
+    topWrap.innerHTML = sorted.length === 0
+      ? '<p style="color:#64748b;">No product sales data yet.</p>'
+      : `
+        <table class="admin-table">
+          <thead><tr><th>Product Ordered</th><th>Units</th><th>Revenue</th></tr></thead>
+          <tbody>
+            ${sorted.map(row => `
+              <tr>
+                <td><strong>${row.name}</strong></td>
+                <td>${row.qty}</td>
+                <td><strong>${shared.formatINR(row.revenue)}</strong></td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+  }
+
+  if (payBarsWrap) {
+    const entries = Array.from(payChannelTotals.entries());
+    const maxPay = Math.max(1, ...entries.map(([, val]) => val));
+    payBarsWrap.innerHTML = entries.length === 0
+      ? '<p style="color:#64748b;">No payment method data yet.</p>'
+      : entries.map(([method, val]) => {
+        const pct = Math.round((val / maxPay) * 100);
+        return `
+          <div class="bar-row">
+            <div class="bar-meta"><span>${method}</span><span>${shared.formatINR(val)}</span></div>
+            <div class="bar-track"><div class="bar-fill" style="width:${pct}%;"></div></div>
+          </div>
+        `;
+      }).join('');
+  }
+}
+
+function renderSettingsTab() {
+  const s = readWebsiteSettings();
+  const setVal = (id, val) => {
+    const el = document.getElementById(id);
+    if (el) el.value = val;
+  };
+  setVal('set-store-name', s.storeName || 'NexusStore');
+  setVal('set-support-email', s.supportEmail || 'rathorebhuvi52@gmail.com');
+  setVal('set-support-phone', s.supportPhone || '+91 7999510832');
+  setVal('set-free-shipping', s.freeShippingThreshold ?? 999);
+  setVal('set-announcement', s.announcementText || '');
+  setVal('set-delivery-window', s.deliveryWindow || 'Free Express Shipping Nationwide');
+  setVal('set-store-status', s.storeStatus || 'live');
+}
+
 function renderAllAdminTabs() {
   syncSidebarBadges();
   renderAnalyticsTab();
-  renderOrdersTab();
   renderProductsTab();
+  renderCategoriesTab();
+  renderOrdersTab();
+  renderCustomersTab();
+  renderPaymentsTab();
   renderCouponsTab();
+  renderInventoryTab();
+  renderReviewsTab();
+  renderReportsTab();
+  renderSettingsTab();
 }
 
 function switchAdminTab(tabName) {
   activeAdminTab = tabName;
   const titles = {
-    analytics: 'Store Analytics',
-    orders: 'Orders & Tracking Management',
-    products: 'Products Inventory (CRUD)',
-    coupons: 'Promo Coupons Manager'
+    analytics: 'Dashboard Overview',
+    products: 'Products Management',
+    categories: 'Categories Management',
+    orders: 'Orders Management',
+    customers: 'Customers Management',
+    payments: 'Payments & Transactions',
+    coupons: 'Coupons & Discounts',
+    inventory: 'Inventory Management',
+    reviews: 'Reviews & Ratings',
+    reports: 'Sales Reports & Analytics',
+    settings: 'Website Settings'
   };
   const titleEl = document.getElementById('admin-page-title');
   if (titleEl) titleEl.textContent = titles[tabName] || 'Admin Dashboard';
@@ -1001,6 +1594,222 @@ document.addEventListener('DOMContentLoaded', () => {
       renderAllAdminTabs();
       showAdminToast(`Deleted coupon "${code}".`);
     }
+  });
+
+  // Categories CRUD
+  document.getElementById('category-create-form')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const slug = (document.getElementById('cat-slug-input')?.value || '').trim().toLowerCase().replace(/[^a-z0-9_-]/g, '');
+    const label = (document.getElementById('cat-label-input')?.value || '').trim();
+    const desc = (document.getElementById('cat-desc-input')?.value || '').trim();
+    if (!slug || !label) return;
+    const list = readCategories().filter(c => c.slug !== slug);
+    list.push({ slug, label, desc, active: true });
+    writeCategories(list);
+    e.target.reset();
+    renderAllAdminTabs();
+    showAdminToast(`Saved category "${label}".`);
+  });
+
+  document.getElementById('admin-categories-list')?.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-action]');
+    if (!btn) return;
+    const action = btn.getAttribute('data-action');
+    const slug = btn.getAttribute('data-slug');
+    let list = readCategories();
+    if (action === 'toggle-category') {
+      list = list.map(c => c.slug === slug ? { ...c, active: c.active === false } : c);
+      writeCategories(list);
+      renderAllAdminTabs();
+      showAdminToast(`Updated category "${slug}".`);
+    } else if (action === 'delete-category') {
+      list = list.filter(c => c.slug !== slug);
+      writeCategories(list);
+      renderAllAdminTabs();
+      showAdminToast(`Deleted category "${slug}".`);
+    }
+  });
+
+  // Customers Search, Filter & Suspend/Unblock
+  document.getElementById('customers-search-input')?.addEventListener('input', renderCustomersTab);
+  document.getElementById('customers-status-filter')?.addEventListener('change', renderCustomersTab);
+  document.getElementById('admin-customers-table')?.addEventListener('click', async (e) => {
+    const btn = e.target.closest('[data-action="toggle-customer-block"]');
+    if (!btn) return;
+    const email = btn.getAttribute('data-email');
+    const nextBlocked = btn.getAttribute('data-blocked') !== '1';
+    try {
+      const rawCloud = localStorage.getItem(ADMIN_CUSTOMERS_KEY);
+      if (rawCloud) {
+        const list = JSON.parse(rawCloud).map(a => String(a.email).toLowerCase() === email ? { ...a, blocked: nextBlocked } : a);
+        localStorage.setItem(ADMIN_CUSTOMERS_KEY, JSON.stringify(list));
+      }
+    } catch (err) { }
+    await adminCloudFetch('/api/accounts', {
+      method: 'PATCH',
+      body: JSON.stringify({ email, blocked: nextBlocked })
+    });
+    renderAllAdminTabs();
+    showAdminToast(`${nextBlocked ? 'Suspended' : 'Activated'} customer account ${email}.`);
+  });
+
+  // Payments Search, Filter & Status Updates
+  document.getElementById('payments-search-input')?.addEventListener('input', renderPaymentsTab);
+  document.getElementById('payments-method-filter')?.addEventListener('change', renderPaymentsTab);
+  document.getElementById('admin-payments-table')?.addEventListener('change', async (e) => {
+    const sel = e.target.closest('[data-action="payment-status"]');
+    if (!sel) return;
+    const orderId = sel.getAttribute('data-order-id');
+    const paymentStatus = sel.value;
+    const shared = getShared();
+    const updated = shared.getOrders().map(o => o.orderId === orderId ? { ...o, paymentStatus } : o);
+    shared.saveOrders(updated);
+    await adminCloudFetch('/api/orders', {
+      method: 'PATCH',
+      body: JSON.stringify({ orderId, paymentStatus })
+    });
+    renderAllAdminTabs();
+    showAdminToast(`Payment status for #${orderId} set to ${paymentStatus}.`);
+  });
+
+  // Inventory Management Filters, Global Stock Select & 1-Click Storage Toggle
+  document.getElementById('inventory-search-input')?.addEventListener('input', renderInventoryTab);
+  document.getElementById('inventory-stock-filter')?.addEventListener('change', renderInventoryTab);
+  document.getElementById('admin-inventory-table')?.addEventListener('change', (e) => {
+    const sel = e.target.closest('[data-action="inv-global-stock"]');
+    if (!sel) return;
+    const id = sel.getAttribute('data-id');
+    const stockType = sel.value;
+    const state = readAdminProductState();
+    const prod = getShared().getProducts().find(p => p.id === id);
+    const storageStock = {};
+    if (prod && Array.isArray(prod.storages)) {
+      prod.storages.forEach(s => { storageStock[s] = stockType; });
+    }
+    const customIdx = state.custom.findIndex(c => c.id === id);
+    if (customIdx >= 0) {
+      state.custom[customIdx] = { ...state.custom[customIdx], stockType, ...(prod?.storages?.length ? { storageStock } : {}) };
+    } else {
+      state.overrides[id] = { ...(state.overrides[id] || {}), stockType, ...(prod?.storages?.length ? { storageStock } : {}) };
+    }
+    writeAdminProductState(state);
+    renderAllAdminTabs();
+    showAdminToast(`Updated stock for "${prod?.name || id}" to ${stockType}.`);
+  });
+
+  document.getElementById('admin-inventory-table')?.addEventListener('click', (e) => {
+    const editBtn = e.target.closest('[data-action="edit-product"]');
+    if (editBtn) {
+      openProductModal(editBtn.getAttribute('data-id'));
+      return;
+    }
+    const stBtn = e.target.closest('[data-action="inv-cycle-storage"]');
+    if (!stBtn) return;
+    const id = stBtn.getAttribute('data-id');
+    const storage = stBtn.getAttribute('data-storage');
+    const prod = getShared().getProducts().find(p => p.id === id);
+    if (!prod) return;
+    const meta = getShared().getProductMeta(prod);
+    const curSt = (meta.stockType === 'out-of-stock') ? 'out-of-stock' : ((prod.storageStock && prod.storageStock[storage]) || meta.stockType);
+    const cycle = { 'in-stock': 'low-stock', 'low-stock': 'out-of-stock', 'out-of-stock': 'in-stock' };
+    const nextSt = cycle[curSt] || 'in-stock';
+
+    const storageStock = {};
+    (prod.storages || []).forEach(s => {
+      storageStock[s] = s === storage ? nextSt : ((meta.stockType === 'out-of-stock') ? 'out-of-stock' : ((prod.storageStock && prod.storageStock[s]) || meta.stockType));
+    });
+    const vals = Object.values(storageStock);
+    const nextGlobal = vals.every(v => v === 'out-of-stock') ? 'out-of-stock' : (vals.some(v => v === 'in-stock') ? 'in-stock' : 'low-stock');
+
+    const state = readAdminProductState();
+    const customIdx = state.custom.findIndex(c => c.id === id);
+    if (customIdx >= 0) {
+      state.custom[customIdx] = { ...state.custom[customIdx], stockType: nextGlobal, storageStock };
+    } else {
+      state.overrides[id] = { ...(state.overrides[id] || {}), stockType: nextGlobal, storageStock };
+    }
+    writeAdminProductState(state);
+    renderAllAdminTabs();
+    showAdminToast(`${prod.name} (${storage}) marked "${nextSt}".`);
+  });
+
+  // Reviews & Ratings CRUD
+  document.getElementById('review-create-form')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const author = (document.getElementById('rev-author-input')?.value || '').trim();
+    const city = (document.getElementById('rev-city-input')?.value || '').trim();
+    const rating = Number(document.getElementById('rev-rating-input')?.value || 5);
+    const product = (document.getElementById('rev-product-input')?.value || '').trim();
+    const quote = (document.getElementById('rev-quote-input')?.value || '').trim();
+    if (!author || !quote) return;
+    const list = readReviews();
+    list.unshift({ id: 'rev_' + Date.now(), author, city: city || 'India', rating, product, quote, visible: true });
+    writeReviews(list);
+    e.target.reset();
+    renderAllAdminTabs();
+    showAdminToast(`Published review by ${author}.`);
+  });
+
+  document.getElementById('admin-reviews-list')?.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-action]');
+    if (!btn) return;
+    const action = btn.getAttribute('data-action');
+    const id = btn.getAttribute('data-id');
+    let list = readReviews();
+    if (action === 'toggle-review') {
+      list = list.map(r => r.id === id ? { ...r, visible: r.visible === false } : r);
+      writeReviews(list);
+      renderAllAdminTabs();
+      showAdminToast('Updated review visibility.');
+    } else if (action === 'delete-review') {
+      list = list.filter(r => r.id !== id);
+      writeReviews(list);
+      renderAllAdminTabs();
+      showAdminToast('Deleted review.');
+    }
+  });
+
+  // Sales Reports CSV Export
+  document.getElementById('btn-export-sales-csv')?.addEventListener('click', () => {
+    const shared = getShared();
+    const orders = shared.getOrders();
+    const header = ['OrderId', 'Date', 'Time', 'Customer', 'Email', 'PayMethod', 'PaymentStatus', 'Subtotal', 'Discount', 'GST', 'Total', 'Status'];
+    const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const rows = orders.map(o => [
+      o.orderId, o.date, o.orderTime || '', o.name, o.customerEmail || '', o.payMethod,
+      o.paymentStatus || (String(o.payMethod).toUpperCase().includes('COD') ? 'Pending' : 'Paid'),
+      o.subtotal, o.discount, o.gst, o.total, o.status
+    ].map(esc).join(','));
+    const csv = [header.join(','), ...rows].join('\n');
+    try {
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'NexusStore_Sales_Report.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (err) { }
+    showAdminToast('Exported NexusStore_Sales_Report.csv');
+  });
+
+  // Website Settings Save
+  document.getElementById('website-settings-form')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const settings = {
+      storeName: (document.getElementById('set-store-name')?.value || 'NexusStore').trim(),
+      supportEmail: (document.getElementById('set-support-email')?.value || '').trim(),
+      supportPhone: (document.getElementById('set-support-phone')?.value || '').trim(),
+      freeShippingThreshold: Math.max(0, Number(document.getElementById('set-free-shipping')?.value) || 0),
+      announcementText: (document.getElementById('set-announcement')?.value || '').trim(),
+      deliveryWindow: (document.getElementById('set-delivery-window')?.value || '').trim(),
+      storeStatus: document.getElementById('set-store-status')?.value || 'live'
+    };
+    writeWebsiteSettings(settings);
+    renderAllAdminTabs();
+    showAdminToast('Website settings saved and synced to MongoDB.');
   });
 
   // Storefront API Connection Modal (Cross-Origin / Standalone Static Mode)

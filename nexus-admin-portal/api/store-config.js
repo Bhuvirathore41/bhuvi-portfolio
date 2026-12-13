@@ -1,5 +1,13 @@
 const { isMongoConfigured, getDb, setCorsHeaders, verifyAdminRequest, parseJsonBody } = require('./_db');
 
+const CONFIG_KEYS = [
+  { bodyKey: 'catalog', docId: 'catalog_overrides' },
+  { bodyKey: 'coupons', docId: 'coupons' },
+  { bodyKey: 'categories', docId: 'categories' },
+  { bodyKey: 'reviews', docId: 'reviews' },
+  { bodyKey: 'settings', docId: 'settings' }
+];
+
 module.exports = async function handler(req, res) {
   setCorsHeaders(res);
   if (req.method === 'OPTIONS') return res.status(200).end();
@@ -13,16 +21,12 @@ module.exports = async function handler(req, res) {
     const col = db.collection('store_config');
 
     if (req.method === 'GET') {
-      const [catalogDoc, couponsDoc] = await Promise.all([
-        col.findOne({ _id: 'catalog_overrides' }),
-        col.findOne({ _id: 'coupons' })
-      ]);
-      return res.status(200).json({
-        ok: true,
-        configured: true,
-        catalog: catalogDoc ? catalogDoc.data : null,
-        coupons: couponsDoc ? couponsDoc.data : null
+      const docs = await Promise.all(CONFIG_KEYS.map((k) => col.findOne({ _id: k.docId })));
+      const payload = { ok: true, configured: true };
+      CONFIG_KEYS.forEach((k, idx) => {
+        payload[k.bodyKey] = docs[idx] ? docs[idx].data : null;
       });
+      return res.status(200).json(payload);
     }
 
     if (req.method === 'PUT') {
@@ -30,20 +34,16 @@ module.exports = async function handler(req, res) {
         return res.status(403).json({ ok: false, error: 'Admin authorization required' });
       }
       const body = await parseJsonBody(req);
+      const now = new Date().toISOString();
       const ops = [];
-      if (body.catalog !== undefined) {
-        ops.push(col.updateOne(
-          { _id: 'catalog_overrides' },
-          { $set: { data: body.catalog, updatedAt: new Date().toISOString() } },
-          { upsert: true }
-        ));
-      }
-      if (body.coupons !== undefined) {
-        ops.push(col.updateOne(
-          { _id: 'coupons' },
-          { $set: { data: body.coupons, updatedAt: new Date().toISOString() } },
-          { upsert: true }
-        ));
+      for (const k of CONFIG_KEYS) {
+        if (body[k.bodyKey] !== undefined) {
+          ops.push(col.updateOne(
+            { _id: k.docId },
+            { $set: { data: body[k.bodyKey], updatedAt: now } },
+            { upsert: true }
+          ));
+        }
       }
       await Promise.all(ops);
       return res.status(200).json({ ok: true, configured: true });

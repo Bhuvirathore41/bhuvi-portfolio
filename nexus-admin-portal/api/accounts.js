@@ -1,5 +1,5 @@
 const crypto = require('crypto');
-const { ADMIN_EMAIL, isMongoConfigured, getDb, setCorsHeaders, parseJsonBody } = require('./_db');
+const { ADMIN_EMAIL, isMongoConfigured, getDb, setCorsHeaders, verifyAdminRequest, parseJsonBody } = require('./_db');
 
 function hashPassword(password) {
   const salt = crypto.randomBytes(16).toString('hex');
@@ -58,6 +58,34 @@ module.exports = async function handler(req, res) {
     const col = db.collection('accounts');
     await ensureSeededAdminAccount(col);
 
+    if (req.method === 'GET') {
+      const isAdminReq = String(req.query?.admin || '').toLowerCase() === 'true';
+      if (!isAdminReq || !verifyAdminRequest(req)) {
+        return res.status(403).json({ ok: false, error: 'Admin authorization required' });
+      }
+      const accounts = await col
+        .find({}, { projection: { _id: 0, passwordHash: 0, password: 0 } })
+        .sort({ createdAt: -1 })
+        .toArray();
+      return res.status(200).json({ ok: true, configured: true, accounts });
+    }
+
+    if (req.method === 'PATCH') {
+      if (!verifyAdminRequest(req)) {
+        return res.status(403).json({ ok: false, error: 'Admin authorization required' });
+      }
+      const body = await parseJsonBody(req);
+      const email = String(body.email || '').trim().toLowerCase();
+      if (!email || email === ADMIN_EMAIL) {
+        return res.status(400).json({ ok: false, message: 'Valid customer email is required' });
+      }
+      const updates = { updatedAt: new Date().toISOString() };
+      if (typeof body.blocked === 'boolean') updates.blocked = body.blocked;
+      await col.updateOne({ email }, { $set: updates });
+      const updated = await col.findOne({ email });
+      return res.status(200).json({ ok: true, configured: true, account: sanitizeAccount(updated) });
+    }
+
     if (req.method !== 'POST') {
       return res.status(405).json({ ok: false, error: 'Method not allowed' });
     }
@@ -115,6 +143,9 @@ module.exports = async function handler(req, res) {
       const acct = await col.findOne({ email });
       if (!acct) {
         return res.status(404).json({ ok: false, reason: 'not-found', message: `No account found for "${email}". Please Create Account first.` });
+      }
+      if (acct.blocked === true) {
+        return res.status(403).json({ ok: false, reason: 'blocked', message: 'Account is temporarily suspended. Please contact support.' });
       }
       if (!verifyPassword(password, acct.passwordHash)) {
         return res.status(401).json({ ok: false, reason: 'wrong-password', message: 'Incorrect password. Please try again.' });

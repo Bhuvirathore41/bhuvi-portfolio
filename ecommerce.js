@@ -1826,7 +1826,7 @@ function syncCategoryActiveStates(cat) {
   syncSidebarControls();
 }
 
-const FREE_SHIPPING_THRESHOLD = 999;
+let FREE_SHIPPING_THRESHOLD = 999;
 const STANDARD_SHIPPING_FEE = 99;
 const SHIPPING_GST_RATE = 18;
 
@@ -2866,6 +2866,47 @@ function openCheckout() {
     saveRegisteredAccounts(list);
   }
 
+  function applyWebsiteSettingsToStorefront() {
+    try {
+      const raw = localStorage.getItem('nexus_store_settings');
+      if (raw) {
+        const s = JSON.parse(raw);
+        if (s && typeof s.freeShippingThreshold === 'number' && s.freeShippingThreshold >= 0) {
+          FREE_SHIPPING_THRESHOLD = s.freeShippingThreshold;
+        }
+        const bar = document.querySelector('.top-bar-left');
+        if (bar && s) {
+          const spans = bar.querySelectorAll('span');
+          if (spans[0] && s.announcementText) spans[0].textContent = s.announcementText;
+          if (spans[2] && s.deliveryWindow) spans[2].innerHTML = `<i class="fa-solid fa-truck-fast"></i> ${s.deliveryWindow}`;
+        }
+      }
+      const rawRev = localStorage.getItem('nexus_admin_reviews');
+      const revGrid = document.querySelector('.reviews-grid');
+      if (rawRev && revGrid) {
+        const reviews = JSON.parse(rawRev).filter(r => r && r.visible !== false);
+        if (reviews.length > 0) {
+          revGrid.innerHTML = reviews.map(r => {
+            const initials = String(r.author || 'U').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('') || 'U';
+            return `
+              <article class="review-card">
+                <div class="review-stars">★★★★★ <span>${Number(r.rating || 5).toFixed(1)}</span></div>
+                <p class="review-quote">"${r.quote}"</p>
+                <div class="review-author">
+                  <div class="review-avatar">${initials}</div>
+                  <div>
+                    <strong>${r.author}</strong>
+                    <span>Verified Buyer • ${r.city || 'India'}</span>
+                  </div>
+                </div>
+              </article>
+            `;
+          }).join('');
+        }
+      }
+    } catch (e) { }
+  }
+
   async function syncStoreConfigFromCloud() {
     const res = await cloudApiCall('/api/store-config', { method: 'GET' });
     if (!res || !res.data || !res.data.configured || !res.data.ok) return false;
@@ -2882,8 +2923,27 @@ function openCheckout() {
         changed = true;
       } catch (e) { }
     }
+    if (Array.isArray(res.data.categories)) {
+      try {
+        localStorage.setItem('nexus_admin_categories', JSON.stringify(res.data.categories));
+        changed = true;
+      } catch (e) { }
+    }
+    if (Array.isArray(res.data.reviews)) {
+      try {
+        localStorage.setItem('nexus_admin_reviews', JSON.stringify(res.data.reviews));
+        changed = true;
+      } catch (e) { }
+    }
+    if (res.data.settings && typeof res.data.settings === 'object') {
+      try {
+        localStorage.setItem('nexus_store_settings', JSON.stringify(res.data.settings));
+        changed = true;
+      } catch (e) { }
+    }
     if (changed) {
       applyAdminProductState();
+      applyWebsiteSettingsToStorefront();
       renderProducts();
       renderCart();
     }
@@ -4761,6 +4821,7 @@ function buyProductNow(productId, variantOpts = null) {
   // ==========================================
   document.addEventListener('DOMContentLoaded', () => {
     loadState();
+    applyWebsiteSettingsToStorefront();
     syncHeaderAccountUI();
     renderProducts();
     renderCart();
@@ -5897,8 +5958,9 @@ document.querySelectorAll('.modal-overlay').forEach(overlay => {
 // Sync Admin catalog/order/coupon updates made in another tab
 if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
   window.addEventListener('storage', (e) => {
-    if (!e || !e.key || ['nexus_admin_products', 'nexus_coupons', 'nexus_orders'].includes(e.key)) {
+    if (!e || !e.key || ['nexus_admin_products', 'nexus_coupons', 'nexus_orders', 'nexus_store_settings', 'nexus_admin_reviews'].includes(e.key)) {
       applyAdminProductState();
+      applyWebsiteSettingsToStorefront();
       renderProducts();
       renderCart();
     }
