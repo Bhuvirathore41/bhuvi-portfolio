@@ -53,10 +53,13 @@ module.exports = async function handler(req, res) {
       const deletedIds = Array.isArray(cfg.deletedIds) ? cfg.deletedIds : [];
       for (const item of body.items) {
         const id = String(item.id || '').trim();
+        const storage = String(item.storage || '').trim();
         const customMatch = customList.find((c) => c.id === id);
         const stockStatus = (overrides[id] && overrides[id].stockType) || (customMatch && customMatch.stockType) || 'in-stock';
-        if (deletedIds.includes(id) || stockStatus === 'out-of-stock') {
-          const msg = `${item.name || id} is currently out of stock and cannot be ordered.`;
+        const storageStockMap = (overrides[id] && overrides[id].storageStock) || (customMatch && customMatch.storageStock) || null;
+        const storageStatus = (storage && storageStockMap && storageStockMap[storage]) || stockStatus;
+        if (deletedIds.includes(id) || stockStatus === 'out-of-stock' || storageStatus === 'out-of-stock') {
+          const msg = `${item.name || id}${storage ? ` (${storage})` : ''} is currently out of stock and cannot be ordered.`;
           return res.status(400).json({ ok: false, configured: true, message: msg, error: msg });
         }
       }

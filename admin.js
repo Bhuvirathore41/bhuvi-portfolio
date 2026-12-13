@@ -485,7 +485,18 @@ function renderProductsTab() {
               <td>${p.categoryLabel}</td>
               <td><strong>${shared.formatINR(p.price)}</strong></td>
               <td>${p.oldPrice ? shared.formatINR(p.oldPrice) : '—'}</td>
-              <td><span class="status-badge ${meta.stockType}">${meta.stockLabel}</span></td>
+              <td>
+                <span class="status-badge ${meta.stockType}">${meta.stockLabel}</span>
+                ${Array.isArray(p.storages) && p.storages.length > 0 && p.storageStock ? `
+                  <div class="storage-stock-summary">
+                    ${p.storages.map(s => {
+                      const st = p.storageStock[s] || meta.stockType;
+                      const lbl = st === 'out-of-stock' ? 'Out' : (st === 'low-stock' ? 'Low' : 'In');
+                      return `<span class="storage-stock-tag ${st}">${s}: ${lbl}</span>`;
+                    }).join('')}
+                  </div>
+                ` : ''}
+              </td>
               <td>
                 <div style="display:flex;gap:0.4rem;">
                   <button type="button" class="btn-admin btn-admin-outline btn-admin-xs" data-action="edit-product" data-id="${p.id}">
@@ -588,6 +599,32 @@ function openProductModal(productId = null) {
   document.getElementById('edit-prod-tag').value = existing ? existing.tagText : 'New Arrival';
   document.getElementById('edit-prod-image').value = existing ? existing.image : 'assets/products/galaxy-s26-ultra.jpg';
   document.getElementById('edit-prod-desc').value = existing ? existing.description : '';
+
+  const storageWrap = document.getElementById('edit-storage-stock-wrap');
+  const storageListEl = document.getElementById('edit-storage-stock-list');
+  if (storageWrap && storageListEl) {
+    const storages = existing && Array.isArray(existing.storages) ? existing.storages : [];
+    if (storages.length > 0) {
+      const fallbackStock = existing ? shared.getProductMeta(existing).stockType : 'in-stock';
+      storageListEl.innerHTML = storages.map(s => {
+        const curVal = (existing.storageStock && existing.storageStock[s]) || fallbackStock;
+        return `
+          <div class="storage-stock-row">
+            <span class="storage-stock-label">${s}</span>
+            <select class="admin-select" data-storage-key="${s}">
+              <option value="in-stock" ${curVal === 'in-stock' ? 'selected' : ''}>In Stock</option>
+              <option value="low-stock" ${curVal === 'low-stock' ? 'selected' : ''}>Limited Stock</option>
+              <option value="out-of-stock" ${curVal === 'out-of-stock' ? 'selected' : ''}>Out of Stock</option>
+            </select>
+          </div>
+        `;
+      }).join('');
+      storageWrap.classList.remove('hidden');
+    } else {
+      storageListEl.innerHTML = '';
+      storageWrap.classList.add('hidden');
+    }
+  }
 
   if (titleEl) titleEl.textContent = existing ? `Edit: ${existing.name}` : 'Add New Product';
   modal?.classList.remove('hidden');
@@ -789,18 +826,42 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
+  document.getElementById('edit-prod-stock')?.addEventListener('change', (e) => {
+    const nextVal = e.target.value;
+    document.querySelectorAll('#edit-storage-stock-list select[data-storage-key]').forEach(sel => {
+      sel.value = nextVal;
+    });
+  });
+
   document.getElementById('product-editor-form')?.addEventListener('submit', (e) => {
     e.preventDefault();
     const existingId = document.getElementById('edit-prod-id').value.trim();
     const name = document.getElementById('edit-prod-name').value.trim();
     const category = document.getElementById('edit-prod-category').value;
-    const stockType = document.getElementById('edit-prod-stock').value;
+    let stockType = document.getElementById('edit-prod-stock').value;
     const price = Number(document.getElementById('edit-prod-price').value) || 0;
     const oldPriceVal = Number(document.getElementById('edit-prod-old-price').value) || 0;
     const oldPrice = oldPriceVal > price ? oldPriceVal : null;
     const tagText = document.getElementById('edit-prod-tag').value.trim() || 'Featured';
     const image = document.getElementById('edit-prod-image').value.trim() || 'assets/products/galaxy-s26-ultra.jpg';
     const description = document.getElementById('edit-prod-desc').value.trim();
+
+    const storageSelects = Array.from(document.querySelectorAll('#edit-storage-stock-list select[data-storage-key]'));
+    const storageStock = {};
+    storageSelects.forEach(sel => {
+      const k = sel.getAttribute('data-storage-key');
+      if (k) storageStock[k] = sel.value || 'in-stock';
+    });
+    const storageVals = Object.values(storageStock);
+    if (storageVals.length > 0) {
+      if (storageVals.every(v => v === 'out-of-stock')) {
+        stockType = 'out-of-stock';
+      } else if (storageVals.some(v => v === 'in-stock')) {
+        stockType = 'in-stock';
+      } else {
+        stockType = 'low-stock';
+      }
+    }
 
     const catLabels = {
       phones: 'Smartphones',
@@ -828,7 +889,8 @@ document.addEventListener('DOMContentLoaded', () => {
       tag: oldPrice ? 'tag-deal' : 'tag-new',
       tagText,
       image,
-      description
+      description,
+      ...(Object.keys(storageStock).length > 0 ? { storageStock } : {})
     };
 
     if (existingId) {

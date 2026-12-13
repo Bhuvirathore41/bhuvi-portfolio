@@ -834,6 +834,52 @@ h1, h2, h3, h4 {
   }
 }
 
+.storage-stock-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 0.55rem;
+  background: #f8fafc;
+  border: 1px solid var(--adm-border);
+  border-radius: 10px;
+  padding: 0.7rem;
+}
+.storage-stock-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 0.5rem 0.6rem;
+}
+.storage-stock-label {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #1e293b;
+}
+.storage-stock-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin-top: 0.3rem;
+}
+.storage-stock-tag {
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 0.1rem 0.42rem;
+  border-radius: 6px;
+  background: #f1f5f9;
+  color: #334155;
+}
+.storage-stock-tag.out-of-stock {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+.storage-stock-tag.low-stock {
+  background: #fef3c7;
+  color: #b45309;
+}
+
 @media (max-width: 860px) {
   .admin-sidebar {
     position: fixed;

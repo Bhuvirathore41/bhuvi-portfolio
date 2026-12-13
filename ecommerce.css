@@ -1422,6 +1422,12 @@ button, input, select, textarea {
   padding: 0.1rem 0.42rem;
   border-radius: 5px;
 }
+.card-storage-chip.is-oos {
+  color: #b91c1c;
+  background: rgba(239, 68, 68, 0.1);
+  border-color: rgba(239, 68, 68, 0.35);
+  text-decoration: line-through;
+}
 
 .product-actions {
   display: grid;
