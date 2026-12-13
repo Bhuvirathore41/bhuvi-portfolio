@@ -1416,17 +1416,38 @@ button, input, select, textarea {
 .card-storage-chip {
   font-size: 0.7rem;
   font-weight: 600;
+  font-family: inherit;
   color: var(--text-muted);
   background: var(--bg-subtle);
   border: 1px solid var(--border-color);
-  padding: 0.1rem 0.42rem;
+  padding: 0.14rem 0.48rem;
   border-radius: 5px;
+  cursor: pointer;
+  transition: border-color 0.16s ease, background 0.16s ease, color 0.16s ease, transform 0.16s ease, box-shadow 0.16s ease;
+}
+.card-storage-chip:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+  transform: translateY(-1px);
+}
+.card-storage-chip.active {
+  color: var(--primary);
+  background: rgba(99, 102, 241, 0.12);
+  border-color: var(--primary);
+  box-shadow: 0 0 0 1.5px rgba(99, 102, 241, 0.25);
 }
 .card-storage-chip.is-oos {
   color: #b91c1c;
   background: rgba(239, 68, 68, 0.1);
   border-color: rgba(239, 68, 68, 0.35);
   text-decoration: line-through;
+}
+.card-storage-chip.is-oos:hover,
+.card-storage-chip.is-oos.active {
+  color: #b91c1c;
+  border-color: #dc2626;
+  background: rgba(239, 68, 68, 0.16);
+  box-shadow: 0 0 0 1.5px rgba(220, 38, 38, 0.25);
 }
 
 .product-actions {
