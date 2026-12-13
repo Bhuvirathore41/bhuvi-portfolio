@@ -59,6 +59,16 @@ module.exports = async function handler(req, res) {
     await ensureSeededAdminAccount(col);
 
     if (req.method === 'GET') {
+      const statusEmail = String(req.query?.statusEmail || '').trim().toLowerCase();
+      if (statusEmail) {
+        const acct = await col.findOne({ email: statusEmail }, { projection: { _id: 0, blocked: 1 } });
+        return res.status(200).json({
+          ok: true,
+          configured: true,
+          exists: Boolean(acct),
+          blocked: Boolean(acct && acct.blocked === true)
+        });
+      }
       const isAdminReq = String(req.query?.admin || '').toLowerCase() === 'true';
       if (!isAdminReq || !verifyAdminRequest(req)) {
         return res.status(403).json({ ok: false, error: 'Admin authorization required' });
@@ -157,6 +167,10 @@ module.exports = async function handler(req, res) {
       const email = String(body.email || '').trim().toLowerCase();
       if (!email) {
         return res.status(400).json({ ok: false, message: 'Email is required' });
+      }
+      const existingProfile = await col.findOne({ email }, { projection: { blocked: 1 } });
+      if (existingProfile && existingProfile.blocked === true) {
+        return res.status(403).json({ ok: false, reason: 'blocked', blocked: true, message: 'Account is temporarily suspended. Please contact support.' });
       }
       const allowedKeys = [
         'name', 'phone', 'address', 'city', 'state', 'pin',

@@ -1176,8 +1176,71 @@ const GUEST_PROFILE_STORAGE_KEY = 'nexus_guest_profile';
 let pendingPostOnboardingCheckout = false;
 let pendingBuyNowProductName = '';
 
+function isAccountSuspendedLocal(rawEmail) {
+  const clean = String(rawEmail || '').trim().toLowerCase();
+  if (!clean) return false;
+  try {
+    const regMatch = getRegisteredAccounts().find(a => String(a.email || '').trim().toLowerCase() === clean);
+    if (regMatch && regMatch.blocked === true) return true;
+    const rawAdm = localStorage.getItem('nexus_admin_customers');
+    if (rawAdm) {
+      const admList = JSON.parse(rawAdm);
+      if (Array.isArray(admList)) {
+        const admMatch = admList.find(a => String(a.email || '').trim().toLowerCase() === clean);
+        if (admMatch && admMatch.blocked === true) return true;
+      }
+    }
+  } catch (e) { }
+  return false;
+}
+
+function handleSuspendedAccountLock(rawEmail, customMsg = '') {
+  const clean = String(rawEmail || '').trim().toLowerCase();
+  if (clean) {
+    try {
+      const accts = getRegisteredAccounts();
+      let updated = false;
+      const next = accts.map(a => {
+        if (String(a.email || '').trim().toLowerCase() === clean) {
+          updated = true;
+          return { ...a, blocked: true };
+        }
+        return a;
+      });
+      if (updated) saveRegisteredAccounts(next);
+    } catch (e) { }
+  }
+  if (currentUser && currentUser.loggedIn && (!clean || String(currentUser.email || '').trim().toLowerCase() === clean)) {
+    try {
+      localStorage.removeItem('nexus_user');
+      localStorage.removeItem('nexus_admin_session');
+    } catch (e) { }
+    resetCurrentUserToGuest();
+    syncHeaderAccountUI();
+  }
+  pendingPostOnboardingCheckout = false;
+  closeCart();
+  closeCheckout();
+  closeRazorpaySimulatorModal();
+  if (['checkout', 'payment-success'].includes(currentPageState.route)) {
+    navigateToPage('login');
+  }
+  const msg = customMsg || 'Your account has been suspended by Store Admin and cannot place orders.';
+  fireSwal({
+    icon: 'error',
+    title: 'Account Suspended',
+    text: msg
+  }, msg);
+}
+
 function requireLoggedInAccountForOrder(productName = '') {
-  if (currentUser && currentUser.loggedIn) return true;
+  if (currentUser && currentUser.loggedIn) {
+    if (isAccountSuspendedLocal(currentUser.email)) {
+      handleSuspendedAccountLock(currentUser.email);
+      return false;
+    }
+    return true;
+  }
   pendingPostOnboardingCheckout = true;
   pendingBuyNowProductName = productName || (cart[0]?.name || '');
   closeCart();
@@ -1271,7 +1334,7 @@ function loadState() {
       const matchedAcct = parsedUser?.loggedIn
         ? getRegisteredAccounts().find(a => String(a.email || '').trim().toLowerCase() === regEmail)
         : null;
-      if (matchedAcct) {
+      if (matchedAcct && !matchedAcct.blocked && !isAccountSuspendedLocal(matchedAcct.email)) {
         currentUser = {
           loggedIn: true,
           name: matchedAcct.name || parsedUser.name,
@@ -1350,6 +1413,9 @@ function authenticateNexusAccount(rawEmail, password) {
   const acct = getRegisteredAccounts().find(a => String(a.email || '').trim().toLowerCase() === email);
   if (!acct) {
     return { ok: false, reason: 'not-found', message: `No account found for "${email}". Please Create Account first.` };
+  }
+  if (acct.blocked === true || isAccountSuspendedLocal(email)) {
+    return { ok: false, reason: 'blocked', message: 'Your account has been suspended by Store Admin. Please contact support.' };
   }
   if (acct.password !== password) {
     return { ok: false, reason: 'wrong-password', message: 'Incorrect password. Please try again.' };
@@ -2772,6 +2838,7 @@ function openCheckout() {
     showOutOfStockAlert(oosItems.map(i => i.name).join(', '), 'cannot be ordered. Please remove it from your cart');
     return;
   }
+  syncCurrentUserAccountStatusFromCloud();
   closeCart();
   if (!requireLoggedInAccountForOrder(cart[0]?.name || '')) {
     showToast('Please create an account or sign in before buying any item.', false);
@@ -3030,6 +3097,21 @@ function openCheckout() {
     return true;
   }
 
+  async function syncCurrentUserAccountStatusFromCloud() {
+    if (!currentUser || !currentUser.loggedIn || !currentUser.email) return true;
+    const email = String(currentUser.email).trim().toLowerCase();
+    if (isAccountSuspendedLocal(email)) {
+      handleSuspendedAccountLock(email);
+      return false;
+    }
+    const res = await cloudApiCall(`/api/accounts?statusEmail=${encodeURIComponent(email)}`, { method: 'GET' });
+    if (res && res.data && res.data.configured && res.data.ok && res.data.blocked === true) {
+      handleSuspendedAccountLock(email);
+      return false;
+    }
+    return true;
+  }
+
   async function syncCurrentUserOrdersFromCloud() {
     if (!currentUser || !currentUser.loggedIn || !currentUser.email) return false;
     const email = String(currentUser.email).trim().toLowerCase();
@@ -3049,11 +3131,11 @@ function openCheckout() {
   }
 
   function pushOrderToCloud(orderObj) {
-    if (!orderObj) return Promise.resolve(false);
+    if (!orderObj) return Promise.resolve({ ok: false, configured: false });
     return cloudApiCall('/api/orders', {
       method: 'POST',
       body: JSON.stringify(orderObj)
-    }).then(res => Boolean(res && res.data && res.data.configured && res.data.ok));
+    });
   }
 
   function pushAccountProfileToCloud(acctObj) {
@@ -3476,7 +3558,6 @@ function openCheckout() {
     const currentOrders = getOrders();
     currentOrders.unshift(newOrder);
     saveOrders(currentOrders);
-    pushOrderToCloud(newOrder);
 
     lastPlacedOrderId = newOrder.orderId;
     cart = [];
@@ -3488,6 +3569,21 @@ function openCheckout() {
     closeCheckout();
 
     navigateToPage('payment-success', { id: newOrder.orderId });
+
+    pushOrderToCloud(newOrder).then((res) => {
+      if (res && res.data && res.data.configured && (!res.ok || !res.data.ok)) {
+        // Roll back local optimistic order when backend rejects (e.g. suspended account or out-of-stock)
+        saveOrders(getOrders().filter(o => o.orderId !== newOrder.orderId));
+        if (lastPlacedOrderId === newOrder.orderId) lastPlacedOrderId = null;
+        if (res.status === 403 || res.data.blocked || res.data.reason === 'blocked') {
+          handleSuspendedAccountLock(newOrder.customerEmail, res.data.message);
+        } else {
+          if (currentPageState.route === 'payment-success') navigateToPage('home');
+          const errMsg = res.data.message || res.data.error || 'Order could not be placed.';
+          fireSwal({ icon: 'error', title: 'Order Rejected', text: errMsg }, errMsg);
+        }
+      }
+    });
     return newOrder;
   }
 
@@ -4225,7 +4321,7 @@ function openCheckout() {
       openFirstTimeOnboardingModal({ reason: 'checkout', productName: pendingBuyNowProductName });
     });
 
-    document.getElementById('page-checkout-form')?.addEventListener('submit', (e) => {
+    document.getElementById('page-checkout-form')?.addEventListener('submit', async (e) => {
       e.preventDefault();
       if (!requireLoggedInAccountForOrder(cart[0]?.name || '')) {
         fireSwal({
@@ -4235,6 +4331,8 @@ function openCheckout() {
         }, 'Please create an account or sign in before ordering.');
         return;
       }
+      const acctActive = await syncCurrentUserAccountStatusFromCloud();
+      if (!acctActive) return;
   const payload = {
     name: document.getElementById('p-ship-name').value,
     phone: document.getElementById('p-ship-phone').value,
@@ -5030,6 +5128,7 @@ function buyProductNow(productId, variantOpts = null) {
     updateWishlistBadge();
     handleHashRoute();
     syncStoreConfigFromCloud();
+    syncCurrentUserAccountStatusFromCloud();
     syncCurrentUserOrdersFromCloud();
 
     window.addEventListener('hashchange', handleHashRoute);
@@ -5777,7 +5876,7 @@ function buyProductNow(productId, variantOpts = null) {
     // Checkout Form Submission (Fallback Modal)
     const checkoutForm = document.getElementById('checkout-form');
     if (checkoutForm) {
-      checkoutForm.addEventListener('submit', (e) => {
+      checkoutForm.addEventListener('submit', async (e) => {
         e.preventDefault();
         if (!requireLoggedInAccountForOrder(cart[0]?.name || '')) {
           fireSwal({
@@ -5787,6 +5886,8 @@ function buyProductNow(productId, variantOpts = null) {
           }, 'Please create an account or sign in before ordering.');
           return;
         }
+        const acctActive = await syncCurrentUserAccountStatusFromCloud();
+        if (!acctActive) return;
     const payload = {
       name: document.getElementById('ship-name').value,
       phone: document.getElementById('ship-phone').value,
@@ -6181,6 +6282,7 @@ if (typeof window !== 'undefined' && typeof window.addEventListener === 'functio
   });
   window.addEventListener('focus', () => {
     syncStoreConfigFromCloud();
+    syncCurrentUserAccountStatusFromCloud();
   });
 }
 });

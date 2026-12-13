@@ -45,6 +45,13 @@ module.exports = async function handler(req, res) {
         return res.status(400).json({ ok: false, error: 'Missing required order fields' });
       }
 
+      // Enforce Admin account suspension on backend: reject any order from a blocked customer account
+      const buyerAcct = await db.collection('accounts').findOne({ email: customerEmail }, { projection: { blocked: 1 } });
+      if (buyerAcct && buyerAcct.blocked === true) {
+        const blockMsg = 'Your account has been suspended by Store Admin and cannot place orders.';
+        return res.status(403).json({ ok: false, configured: true, blocked: true, reason: 'blocked', message: blockMsg, error: blockMsg });
+      }
+
       // Enforce Admin stock status on backend: reject any item marked out-of-stock or deleted
       const catalogDoc = await db.collection('store_config').findOne({ _id: 'catalog_overrides' });
       const cfg = catalogDoc && catalogDoc.data ? catalogDoc.data : {};
