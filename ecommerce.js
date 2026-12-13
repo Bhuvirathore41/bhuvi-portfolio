@@ -1029,9 +1029,7 @@ const PRODUCTS = [
 
 const DEFAULT_PRODUCTS = PRODUCTS.map(p => ({ ...p }));
 
-const DEFAULT_COUPONS = [
-  { code: 'BHUVI10', discountPct: 10, minOrder: 0, active: true, label: '10% Storewide Discount' }
-];
+const DEFAULT_COUPONS = [];
 
 function getManagedCoupons() {
   try {
@@ -1081,7 +1079,7 @@ function applyAdminProductState() {
 // ==========================================
 let cart = [];
 let wishlist = new Set();
-let appliedCoupon = null; // 'BHUVI10'
+let appliedCoupon = null; // Active promo code
 let currentCategory = 'all';
 let specialTagFilter = null;
 let searchQuery = '';
@@ -3390,7 +3388,7 @@ function openCheckout() {
         },
         {
           heading: '3. Promotional Codes',
-          body: 'Discount codes such as BHUVI10 (10% OFF) apply once per active cart proportionally across line items before GST computation.'
+          body: 'Active promotional codes created in the Store Admin Portal apply once per cart proportionally across line items before GST computation.'
         }
       ]
     },
@@ -4026,13 +4024,13 @@ function openCheckout() {
           ` : ''}
 
           <div class="coupon-box">
-            <input type="text" id="page-coupon-input" placeholder="Promo Code (Try BHUVI10)">
+            <input type="text" id="page-coupon-input" placeholder="Enter Promo Code">
             <button type="button" class="btn btn-secondary btn-sm" id="btn-page-apply-coupon">Apply</button>
           </div>
 
           <div class="cart-summary-breakdown">
             <div class="summary-line"><span>Subtotal:</span><span>${formatINR(totals.subtotal)}</span></div>
-            ${totals.discount > 0 ? `<div class="summary-line" style="color:#10b981;"><span>Coupon Discount (BHUVI10):</span><span>-${formatINR(totals.discount)}</span></div>` : ''}
+            ${totals.discount > 0 ? `<div class="summary-line" style="color:#10b981;"><span>Coupon Discount${appliedCoupon ? ` (${appliedCoupon})` : ''}:</span><span>-${formatINR(totals.discount)}</span></div>` : ''}
             <div class="summary-line"><span>Shipping:</span><span>${totals.shippingFree ? 'FREE' : formatINR(totals.shipping)}</span></div>
             <div class="summary-line"><span>${gstLabel}</span><span>${formatINR(totals.gst)}</span></div>
             <div class="summary-total-line"><span>Total Payable:</span><strong>${formatINR(totals.total)}</strong></div>
@@ -4171,7 +4169,7 @@ function renderProfilePage(container) {
         <div class="profile-stats-row">
           <div class="profile-stat-box"><strong>${orders.length}</strong><span>Total Orders Placed</span></div>
           <div class="profile-stat-box"><strong>${wishlist.size}</strong><span>Wishlist Items Saved</span></div>
-          <div class="profile-stat-box"><strong>BHUVI10</strong><span>VIP Member Promo (10% OFF)</span></div>
+          <div class="profile-stat-box"><strong>${(getManagedCoupons().find(c => c.active !== false)?.code) || 'INSIDER'}</strong><span>${(getManagedCoupons().find(c => c.active !== false)) ? `Active Promo (${getManagedCoupons().find(c => c.active !== false).discountPct}% OFF)` : 'NexusStore Member'}</span></div>
         </div>
 
         <div class="profile-page-grid">
@@ -4466,7 +4464,7 @@ function renderAboutPage(container) {
         </div>
         <div class="legal-section-block">
           <h3>Why Customers Choose NexusStore</h3>
-          <p>Every item features interactive variant selectors (capacity and finish), transparent pre-tax &amp; GST (18% / 28%) invoice computation, real-time cart discount calculations (such as code <strong>BHUVI10</strong>), and end-to-end 6-stage order tracking.</p>
+          <p>Every item features interactive variant selectors (capacity and finish), transparent pre-tax &amp; GST (18% / 28%) invoice computation, real-time cart discount calculations, and end-to-end 6-stage order tracking.</p>
         </div>
         <div style="margin-top:1.25rem;display:flex;gap:0.75rem;flex-wrap:wrap;">
           <button type="button" class="btn btn-primary" data-nav-route="home">Shop Catalog</button>
@@ -4745,9 +4743,9 @@ function buyProductNow(productId, variantOpts = null) {
       showToast(`Promo code ${matchedCoupon.code} applied! ${matchedCoupon.discountPct}% discount added.`);
       input.value = '';
     } else if (code === '') {
-      showToast('Please enter a promo code (Try BHUVI10).', false);
+      showToast('Please enter a promo code.', false);
     } else {
-      showToast(`Code "${code}" is invalid or inactive. Try "BHUVI10".`, false);
+      showToast(`Code "${code}" is invalid or inactive.`, false);
     }
   }
 
@@ -5158,8 +5156,13 @@ function buyProductNow(productId, variantOpts = null) {
 
     // View Coupons & Deals Code Copy helper
     function copyPromoCodeBanner() {
-      showToast('Exclusive 10% OFF code: BHUVI10 — Auto-copied to clipboard!');
-      navigator.clipboard?.writeText('BHUVI10');
+      const activePromo = getManagedCoupons().find(c => c.active !== false);
+      if (activePromo) {
+        showToast(`Active promo code: ${activePromo.code} (${activePromo.discountPct}% OFF) — Copied!`);
+        navigator.clipboard?.writeText(activePromo.code);
+      } else {
+        showToast('No active promo codes right now. Check Exclusive Deals!', false);
+      }
     }
     const btnViewCoupons = document.getElementById('btn-view-coupons');
     const btnDealsCopyCode = document.getElementById('btn-deals-copy-code');
@@ -5188,7 +5191,7 @@ function buyProductNow(productId, variantOpts = null) {
 
         try { localStorage.setItem('nexus_newsletter_email', email); } catch (err) { }
         newsletterEmailInput.value = '';
-        showToast('Subscribed! Use promo code BHUVI10 for 10% OFF your order.');
+        showToast('Subscribed! You will receive NexusStore updates and deal alerts.');
       });
     }
 
@@ -5725,7 +5728,7 @@ const storeInfoCloseBtn = document.getElementById('store-info-close-btn');
 const STORE_INFO_CONTENT = {
   profile: {
     title: '<i class="fa-regular fa-id-badge"></i> My Profile',
-    html: '<h4>Bhuvi Rathore</h4><p><strong>Email:</strong> rathorebhuvi52@gmail.com<br><strong>Phone:</strong> +91 7999510832<br><strong>Membership:</strong> NexusStore Insider (Promo Code: <strong>BHUVI10</strong>)</p><h4>Quick Shortcuts</h4><p>Use the top bar or sidebar to view your order history, tracking timelines, and saved wishlist items.</p>'
+    html: '<h4>Bhuvi Rathore</h4><p><strong>Email:</strong> rathorebhuvi52@gmail.com<br><strong>Phone:</strong> +91 7999510832<br><strong>Membership:</strong> NexusStore Insider</p><h4>Quick Shortcuts</h4><p>Use the top bar or sidebar to view your order history, tracking timelines, and saved wishlist items.</p>'
   },
   addresses: {
     title: '<i class="fa-solid fa-location-dot"></i> Saved Addresses',
@@ -5737,11 +5740,11 @@ const STORE_INFO_CONTENT = {
   },
   about: {
     title: '<i class="fa-solid fa-bag-shopping"></i> About NexusStore',
-    html: '<h4>Modern Curated Tech Storefront</h4><p>NexusStore offers verified smartphones, laptops, audio gear, gaming consoles, and productivity accessories with transparent India MRP pricing, variant customization, and instant simulated checkout.</p><h4>Why Shop With Us</h4><p>Built by Bhuvi Rathore as a full-stack e-commerce platform with live search, wishlist persistence, promo code support (<strong>BHUVI10</strong>), and responsive multi-device design.</p>'
+    html: '<h4>Modern Curated Tech Storefront</h4><p>NexusStore offers verified smartphones, laptops, audio gear, gaming consoles, and productivity accessories with transparent India MRP pricing, variant customization, and instant simulated checkout.</p><h4>Why Shop With Us</h4><p>Built by Bhuvi Rathore as a full-stack e-commerce platform with live search, wishlist persistence, dynamic promo code support, and responsive multi-device design.</p>'
   },
   faqs: {
     title: '<i class="fa-solid fa-circle-question"></i> Help Center &amp; FAQs',
-    html: '<h4>How do I apply promo code BHUVI10?</h4><p>Open your Shopping Cart drawer and enter <strong>BHUVI10</strong> in the promo code field for an instant 10% discount.</p><h4>Can I change storage capacity or color finish?</h4><p>Yes! Click the eye icon or any product card image to open Quick View and customize capacity and color before adding to cart.</p><h4>How do I track an order?</h4><p>Open My Orders and click any order card to inspect the 6-step tracking timeline, AWB number, and downloadable GST invoice.</p>'
+    html: '<h4>How do I apply a promo code?</h4><p>Open your Shopping Cart drawer and enter an active promo code in the coupon field for an instant checkout discount.</p><h4>Can I change storage capacity or color finish?</h4><p>Yes! Click the eye icon or any product card image to open Quick View and customize capacity and color before adding to cart.</p><h4>How do I track an order?</h4><p>Open My Orders and click any order card to inspect the 6-step tracking timeline, AWB number, and downloadable GST invoice.</p>'
   },
   shipping: {
     title: '<i class="fa-solid fa-truck-fast"></i> Shipping Information',

@@ -91,10 +91,11 @@ function isCloudSyncEnvironment() {
   );
 }
 
-function setAdminCloudBadge(connected, labelText) {
+function setAdminCloudBadge(connected, labelText, detail = '') {
   const badge = document.getElementById('admin-cloud-badge');
   if (!badge) return;
   badge.classList.toggle('local-mode', !connected);
+  badge.title = detail || labelText;
   badge.innerHTML = `<span class="sync-dot"></span> ${labelText}`;
 }
 
@@ -135,7 +136,12 @@ async function syncAdminFromCloud(showNotice = false) {
     return false;
   }
   if (!health.data.connected) {
-    setAdminCloudBadge(false, 'MongoDB Disconnected');
+    const rawErr = String(health.data.error || '').trim();
+    const shortErr = /auth|password/i.test(rawErr)
+      ? 'MongoDB Auth Failed'
+      : (/timed?\s*out|ETIMEDOUT|ENOTFOUND|selection/i.test(rawErr) ? 'MongoDB Network Blocked' : 'MongoDB Disconnected');
+    setAdminCloudBadge(false, shortErr, rawErr);
+    if (showNotice && rawErr) showAdminToast(`MongoDB Error: ${rawErr}`, false);
     return false;
   }
 

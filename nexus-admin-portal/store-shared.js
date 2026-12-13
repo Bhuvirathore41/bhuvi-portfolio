@@ -1026,9 +1026,7 @@ const PRODUCTS = [
 
 const DEFAULT_PRODUCTS = PRODUCTS.map(p => ({ ...p }));
 
-const DEFAULT_COUPONS = [
-  { code: 'BHUVI10', discountPct: 10, minOrder: 0, active: true, label: '10% Storewide Discount' }
-];
+const DEFAULT_COUPONS = [];
 
 function getManagedCoupons() {
   try {
