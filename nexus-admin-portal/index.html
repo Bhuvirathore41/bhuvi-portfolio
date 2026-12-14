@@ -19,7 +19,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
     integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA=="
     crossorigin="anonymous" referrerpolicy="no-referrer" />
-  <link rel="stylesheet" href="admin.css?v=1.6">
+  <link rel="stylesheet" href="admin.css?v=1.7">
 </head>
 
 <body>
@@ -99,20 +99,20 @@
       </div>
 
       <nav class="sidebar-nav" aria-label="Admin Navigation">
-        <!-- GROUP 1: MAIN -->
-        <div class="sidebar-group open" data-sidebar-group="main">
+        <!-- 1. DASHBOARD -->
+        <div class="sidebar-group open" data-sidebar-group="dashboard">
           <button type="button" class="sidebar-group-toggle" aria-expanded="true">
-            <span>MAIN</span>
+            <span>DASHBOARD</span>
             <i class="fa-solid fa-chevron-down"></i>
           </button>
           <div class="sidebar-group-items">
             <button type="button" class="sidebar-nav-btn active" data-admin-tab="analytics" data-nav-key="overview">
-              <i class="fa-solid fa-gauge-high"></i> Dashboard Overview
+              <i class="fa-solid fa-gauge-high"></i> Overview
             </button>
           </div>
         </div>
 
-        <!-- GROUP 2: PRODUCT MANAGEMENT -->
+        <!-- 2. PRODUCT MANAGEMENT -->
         <div class="sidebar-group open" data-sidebar-group="products">
           <button type="button" class="sidebar-group-toggle" aria-expanded="true">
             <span>PRODUCT MANAGEMENT</span>
@@ -120,24 +120,24 @@
           </button>
           <div class="sidebar-group-items">
             <button type="button" class="sidebar-nav-btn" data-admin-tab="products" data-nav-key="products">
-              <i class="fa-solid fa-box-open"></i> Products
+              <i class="fa-solid fa-box-open"></i> All Products
               <span class="nav-pill-count" id="nav-products-count">0</span>
+            </button>
+            <button type="button" class="sidebar-nav-btn" id="sidebar-add-product-btn" data-nav-key="add-product">
+              <i class="fa-solid fa-circle-plus"></i> Add Product
             </button>
             <button type="button" class="sidebar-nav-btn" data-admin-tab="categories" data-nav-key="categories">
               <i class="fa-solid fa-layer-group"></i> Categories
               <span class="nav-pill-count" id="nav-categories-count">0</span>
             </button>
             <button type="button" class="sidebar-nav-btn" data-admin-tab="inventory" data-sub-filter="all" data-nav-key="inventory">
-              <i class="fa-solid fa-warehouse"></i> Inventory Management
-            </button>
-            <button type="button" class="sidebar-nav-btn" data-admin-tab="inventory" data-sub-filter="out-of-stock" data-nav-key="stock-alerts">
-              <i class="fa-solid fa-triangle-exclamation"></i> Stock Alerts
+              <i class="fa-solid fa-warehouse"></i> Inventory
               <span class="nav-pill-count alert-pill" id="nav-inventory-count">0</span>
             </button>
           </div>
         </div>
 
-        <!-- GROUP 3: ORDER MANAGEMENT -->
+        <!-- 3. ORDER MANAGEMENT -->
         <div class="sidebar-group" data-sidebar-group="orders">
           <button type="button" class="sidebar-group-toggle" aria-expanded="false">
             <span>ORDER MANAGEMENT</span>
@@ -149,29 +149,33 @@
               <span class="nav-pill-count" id="nav-orders-count">0</span>
             </button>
             <button type="button" class="sidebar-nav-btn" data-admin-tab="orders" data-sub-filter="pending" data-nav-key="orders-pending">
-              <i class="fa-solid fa-clock"></i> Pending Orders
+              <i class="fa-solid fa-clock"></i> Pending
               <span class="nav-pill-count" id="nav-orders-pending-count">0</span>
             </button>
             <button type="button" class="sidebar-nav-btn" data-admin-tab="orders" data-sub-filter="2" data-nav-key="orders-processing">
-              <i class="fa-solid fa-gears"></i> Processing Orders
+              <i class="fa-solid fa-gears"></i> Processing
               <span class="nav-pill-count" id="nav-orders-processing-count">0</span>
             </button>
             <button type="button" class="sidebar-nav-btn" data-admin-tab="orders" data-sub-filter="shipped" data-nav-key="orders-shipped">
-              <i class="fa-solid fa-truck-fast"></i> Shipped Orders
+              <i class="fa-solid fa-truck-fast"></i> Shipped
               <span class="nav-pill-count" id="nav-orders-shipped-count">0</span>
             </button>
             <button type="button" class="sidebar-nav-btn" data-admin-tab="orders" data-sub-filter="5" data-nav-key="orders-delivered">
-              <i class="fa-solid fa-circle-check"></i> Delivered Orders
+              <i class="fa-solid fa-circle-check"></i> Delivered
               <span class="nav-pill-count" id="nav-orders-delivered-count">0</span>
             </button>
             <button type="button" class="sidebar-nav-btn" data-admin-tab="orders" data-sub-filter="cancelled" data-nav-key="orders-cancelled">
-              <i class="fa-solid fa-ban"></i> Cancelled &amp; Returned Orders
+              <i class="fa-solid fa-ban"></i> Cancelled
               <span class="nav-pill-count" id="nav-orders-cancelled-count">0</span>
+            </button>
+            <button type="button" class="sidebar-nav-btn" data-admin-tab="orders" data-sub-filter="returned" data-nav-key="orders-returned">
+              <i class="fa-solid fa-rotate-left"></i> Returns
+              <span class="nav-pill-count" id="nav-orders-returned-count">0</span>
             </button>
           </div>
         </div>
 
-        <!-- GROUP 4: CUSTOMER MANAGEMENT -->
+        <!-- 4. CUSTOMER MANAGEMENT -->
         <div class="sidebar-group" data-sidebar-group="customers">
           <button type="button" class="sidebar-group-toggle" aria-expanded="false">
             <span>CUSTOMER MANAGEMENT</span>
@@ -189,32 +193,31 @@
           </div>
         </div>
 
-        <!-- GROUP 5: FINANCE -->
+        <!-- 5. FINANCE -->
         <div class="sidebar-group" data-sidebar-group="finance">
           <button type="button" class="sidebar-group-toggle" aria-expanded="false">
             <span>FINANCE</span>
             <i class="fa-solid fa-chevron-down"></i>
           </button>
           <div class="sidebar-group-items">
+            <button type="button" class="sidebar-nav-btn" data-admin-tab="reports" data-report-focus="revenue" data-nav-key="finance-revenue">
+              <i class="fa-solid fa-sack-dollar"></i> Revenue
+            </button>
             <button type="button" class="sidebar-nav-btn" data-admin-tab="payments" data-sub-filter="all" data-nav-key="payments">
-              <i class="fa-solid fa-credit-card"></i> Payments &amp; Transactions
+              <i class="fa-solid fa-credit-card"></i> Payments
               <span class="nav-pill-count" id="nav-payments-count">0</span>
             </button>
             <button type="button" class="sidebar-nav-btn" data-admin-tab="reports" data-report-focus="gst" data-nav-key="gst-reports">
-              <i class="fa-solid fa-file-invoice-dollar"></i> GST &amp; Tax Reports
-            </button>
-            <button type="button" class="sidebar-nav-btn" data-admin-tab="coupons" data-nav-key="coupons">
-              <i class="fa-solid fa-ticket"></i> Coupons &amp; Discounts
-              <span class="nav-pill-count" id="nav-coupons-count">0</span>
+              <i class="fa-solid fa-file-invoice-dollar"></i> GST &amp; Tax
             </button>
             <button type="button" class="sidebar-nav-btn" data-admin-tab="payments" data-sub-filter="refunded" data-nav-key="refunds">
-              <i class="fa-solid fa-rotate-left"></i> Refunds
+              <i class="fa-solid fa-money-bill-transfer"></i> Refunds
               <span class="nav-pill-count" id="nav-refunds-count">0</span>
             </button>
           </div>
         </div>
 
-        <!-- GROUP 6: ANALYTICS & REPORTS -->
+        <!-- 6. ANALYTICS & REPORTS -->
         <div class="sidebar-group" data-sidebar-group="reports">
           <button type="button" class="sidebar-group-toggle" aria-expanded="false">
             <span>ANALYTICS &amp; REPORTS</span>
@@ -222,33 +225,52 @@
           </button>
           <div class="sidebar-group-items">
             <button type="button" class="sidebar-nav-btn" data-admin-tab="reports" data-report-focus="sales" data-nav-key="sales-analytics">
-              <i class="fa-solid fa-chart-line"></i> Sales Analytics
+              <i class="fa-solid fa-chart-line"></i> Sales Reports
             </button>
             <button type="button" class="sidebar-nav-btn" data-admin-tab="reports" data-report-focus="products" data-nav-key="product-performance">
-              <i class="fa-solid fa-ranking-star"></i> Product Performance
+              <i class="fa-solid fa-ranking-star"></i> Product Reports
             </button>
-            <button type="button" class="sidebar-nav-btn" data-admin-tab="reports" data-report-focus="revenue" data-nav-key="revenue-reports">
-              <i class="fa-solid fa-chart-pie"></i> Revenue Reports
+            <button type="button" class="sidebar-nav-btn" data-admin-tab="reports" data-report-focus="customers" data-nav-key="customer-reports">
+              <i class="fa-solid fa-user-chart"></i> Customer Reports
             </button>
           </div>
         </div>
 
-        <!-- GROUP 7: SYSTEM -->
-        <div class="sidebar-group" data-sidebar-group="system">
+        <!-- 7. MARKETING -->
+        <div class="sidebar-group" data-sidebar-group="marketing">
           <button type="button" class="sidebar-group-toggle" aria-expanded="false">
-            <span>SYSTEM</span>
+            <span>MARKETING</span>
             <i class="fa-solid fa-chevron-down"></i>
           </button>
           <div class="sidebar-group-items">
-            <button type="button" class="sidebar-nav-btn" data-admin-tab="notifications" data-nav-key="notifications">
-              <i class="fa-solid fa-bell"></i> Notifications
-              <span class="nav-pill-count alert-pill" id="nav-notifications-count">0</span>
+            <button type="button" class="sidebar-nav-btn" data-admin-tab="coupons" data-nav-key="coupons">
+              <i class="fa-solid fa-ticket"></i> Coupons
+              <span class="nav-pill-count" id="nav-coupons-count">0</span>
             </button>
-            <button type="button" class="sidebar-nav-btn" data-admin-tab="admin-profile" data-nav-key="admin-profile">
-              <i class="fa-solid fa-user-shield"></i> Admin Profile
+            <button type="button" class="sidebar-nav-btn" data-admin-tab="coupons" data-nav-key="discounts">
+              <i class="fa-solid fa-percent"></i> Discounts
+            </button>
+            <button type="button" class="sidebar-nav-btn" data-admin-tab="settings" data-nav-key="promotions">
+              <i class="fa-solid fa-bullhorn"></i> Promotions
+            </button>
+          </div>
+        </div>
+
+        <!-- 8. SYSTEM SETTINGS -->
+        <div class="sidebar-group" data-sidebar-group="system">
+          <button type="button" class="sidebar-group-toggle" aria-expanded="false">
+            <span>SYSTEM SETTINGS</span>
+            <i class="fa-solid fa-chevron-down"></i>
+          </button>
+          <div class="sidebar-group-items">
+            <button type="button" class="sidebar-nav-btn" data-admin-tab="admin-profile" data-nav-key="admin-users">
+              <i class="fa-solid fa-user-shield"></i> Admin Users
+            </button>
+            <button type="button" class="sidebar-nav-btn" data-admin-tab="admin-profile" data-nav-key="roles-permissions">
+              <i class="fa-solid fa-key"></i> Roles &amp; Permissions
             </button>
             <button type="button" class="sidebar-nav-btn" data-admin-tab="settings" data-nav-key="settings">
-              <i class="fa-solid fa-gear"></i> Settings
+              <i class="fa-solid fa-gear"></i> General Settings
             </button>
           </div>
         </div>
@@ -271,21 +293,39 @@
           <button type="button" class="admin-menu-btn" id="btn-admin-menu" aria-label="Open Navigation">
             <i class="fa-solid fa-bars"></i>
           </button>
-          <div>
+          <button type="button" class="topbar-overview-btn" id="btn-topbar-overview" title="Return to Dashboard Overview">
             <h2 id="admin-page-title">Dashboard Overview</h2>
-            <p class="topbar-sub">Real-time sync with NexusStore checkout, catalog, customers &amp; settings</p>
+            <p class="topbar-sub">Real-time sync with NexusStore checkout, catalog &amp; customers</p>
+          </button>
+          <div class="topbar-search-wrap" id="topbar-search-wrap">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" id="admin-global-search" placeholder="Global Search: products, order ID, customer..." autocomplete="off">
+            <div class="global-search-results hidden" id="admin-global-search-results"></div>
           </div>
         </div>
         <div class="topbar-right">
-          <span class="role-badge" id="admin-role-badge"><i class="fa-solid fa-crown"></i> Super Admin</span>
-          <span class="sync-badge" id="admin-cloud-badge"><span class="sync-dot"></span> Checking Cloud...</span>
+          <select id="dashboard-date-range" class="admin-select topbar-date-select" aria-label="Dashboard Date Range Filter" title="Filter Dashboard Date Range">
+            <option value="all" selected>All Time</option>
+            <option value="today">Today</option>
+            <option value="7d">Last 7 Days</option>
+            <option value="30d">Last 30 Days</option>
+            <option value="year">This Year</option>
+          </select>
+          <span class="sync-badge" id="admin-cloud-badge" title="MongoDB Live Sync Status"><span class="sync-dot"></span> Checking Cloud...</span>
           <button type="button" class="btn-admin btn-admin-outline btn-admin-sm" id="btn-admin-api-config"
             title="Connect Storefront API URL or MongoDB Backend">
             <i class="fa-solid fa-plug"></i> API Server
           </button>
           <button type="button" class="btn-admin btn-admin-outline btn-admin-sm" id="btn-admin-refresh"
-            title="Reload Latest Store Data">
-            <i class="fa-solid fa-rotate"></i> Refresh
+            title="Refresh Dashboard">
+            <i class="fa-solid fa-rotate"></i> Refresh Dashboard
+          </button>
+          <button type="button" class="topbar-icon-btn" id="btn-topbar-notifications" title="Notifications &amp; Store Alerts" aria-label="Notifications">
+            <i class="fa-solid fa-bell"></i>
+            <span class="topbar-bell-badge" id="nav-notifications-count">0</span>
+          </button>
+          <button type="button" class="role-badge role-badge-btn" id="admin-role-badge" title="Open Super Admin Profile">
+            <i class="fa-solid fa-crown"></i> Super Admin Profile
           </button>
           <a href="#" class="btn-admin btn-admin-primary btn-admin-sm hidden" id="topbar-store-link" target="_blank" rel="noopener">
             <i class="fa-solid fa-arrow-up-right-from-square"></i> View Store
@@ -296,7 +336,24 @@
       <div class="admin-content">
         <!-- TAB 1: ANALYTICS -->
         <section id="panel-analytics" class="admin-panel active">
-          <div class="kpi-grid" id="analytics-kpi-grid"></div>
+          <div class="kpi-grid kpi-grid-6" id="analytics-kpi-grid"></div>
+
+          <!-- Sales Overview Chart (Daily / Weekly / Monthly / Yearly) -->
+          <div class="admin-card">
+            <div class="card-head sales-overview-head">
+              <div>
+                <h3><i class="fa-solid fa-chart-column"></i> Sales Overview</h3>
+                <p class="card-sub-muted" id="sales-overview-subtitle">Revenue performance &amp; order velocity</p>
+              </div>
+              <div class="sales-period-tabs" id="sales-period-tabs" role="tablist" aria-label="Sales Overview Period">
+                <button type="button" class="period-tab-btn active" data-sales-period="daily">Daily</button>
+                <button type="button" class="period-tab-btn" data-sales-period="weekly">Weekly</button>
+                <button type="button" class="period-tab-btn" data-sales-period="monthly">Monthly</button>
+                <button type="button" class="period-tab-btn" data-sales-period="yearly">Yearly</button>
+              </div>
+            </div>
+            <div id="analytics-sales-overview"></div>
+          </div>
 
           <div class="analytics-two-col">
             <div class="admin-card">
@@ -314,11 +371,19 @@
             </div>
           </div>
 
+          <!-- Top Selling Products + Recent Orders -->
           <div class="admin-card">
             <div class="card-head">
-              <h3><i class="fa-solid fa-clock-rotate-left"></i> Recent Orders Snapshot</h3>
-              <button type="button" class="btn-admin btn-admin-outline btn-admin-xs" data-jump-tab="orders">Manage All
-                Orders</button>
+              <h3><i class="fa-solid fa-fire"></i> Top Selling Products</h3>
+              <button type="button" class="btn-admin btn-admin-outline btn-admin-xs" data-jump-tab="products">Manage Products</button>
+            </div>
+            <div id="analytics-top-products" class="table-wrap"></div>
+          </div>
+
+          <div class="admin-card">
+            <div class="card-head">
+              <h3><i class="fa-solid fa-clock-rotate-left"></i> Recent Orders</h3>
+              <button type="button" class="btn-admin btn-admin-outline btn-admin-xs" data-jump-tab="orders">Manage All Orders</button>
             </div>
             <div id="analytics-recent-orders" class="table-wrap"></div>
           </div>
@@ -341,7 +406,8 @@
               <option value="3">Shipped</option>
               <option value="4">Out for Delivery</option>
               <option value="5">Delivered</option>
-              <option value="cancelled">Cancelled &amp; Returned</option>
+              <option value="cancelled">Cancelled Orders</option>
+              <option value="returned">Returned Orders</option>
             </select>
           </div>
           <div id="admin-orders-list" class="orders-admin-stack"></div>
@@ -580,6 +646,12 @@
               <div id="reports-payment-bars" class="bars-stack"></div>
             </div>
           </div>
+          <div class="admin-card">
+            <div class="card-head">
+              <h3><i class="fa-solid fa-users-viewfinder"></i> Customer Reports &amp; Top Spenders</h3>
+            </div>
+            <div id="reports-customer-summary" class="table-wrap"></div>
+          </div>
         </section>
 
         <!-- TAB 11: WEBSITE SETTINGS -->
@@ -756,7 +828,7 @@
 
   <!-- Standalone Store Helpers + Admin Controller -->
   <script src="store-shared.js?v=1.1"></script>
-  <script src="admin.js?v=2.4"></script>
+  <script src="admin.js?v=2.5"></script>
 </body>
 
 </html>

@@ -428,6 +428,32 @@ function clearAdminSession() {
   localStorage.removeItem(ADMIN_SESSION_KEY);
 }
 
+function parseOrderDateMs(ord) {
+  if (ord && ord.orderTimestamp) {
+    const ms = new Date(ord.orderTimestamp).getTime();
+    if (!Number.isNaN(ms)) return ms;
+  }
+  if (ord && ord.date) {
+    const ms = new Date(ord.date).getTime();
+    if (!Number.isNaN(ms)) return ms;
+  }
+  return Date.now();
+}
+
+function filterOrdersByDateRange(orders, range = 'all') {
+  if (!range || range === 'all') return orders;
+  const now = new Date();
+  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  return orders.filter(o => {
+    const ms = parseOrderDateMs(o);
+    if (range === 'today') return ms >= startOfToday;
+    if (range === '7d') return ms >= Date.now() - 7 * 86400000;
+    if (range === '30d') return ms >= Date.now() - 30 * 86400000;
+    if (range === 'year') return new Date(ms).getFullYear() === now.getFullYear();
+    return true;
+  });
+}
+
 function syncSidebarBadges() {
   const shared = getShared();
   const orders = shared.getOrders();
@@ -439,12 +465,15 @@ function syncSidebarBadges() {
     if (shared.getProductMeta(p).stockType !== 'in-stock') return true;
     return p.storageStock && Object.values(p.storageStock).some(v => v !== 'in-stock');
   }).length;
-  const isCancelledOrd = (o) => o.trackingStep === -1 || /cancel|return/i.test(String(o.status || ''));
-  const pendingOrders = orders.filter(o => !isCancelledOrd(o) && (o.trackingStep === 0 || o.trackingStep === 1)).length;
-  const processingOrders = orders.filter(o => !isCancelledOrd(o) && o.trackingStep === 2).length;
-  const shippedOrders = orders.filter(o => !isCancelledOrd(o) && (o.trackingStep === 3 || o.trackingStep === 4)).length;
-  const deliveredOrders = orders.filter(o => !isCancelledOrd(o) && o.trackingStep === 5).length;
-  const cancelledOrders = orders.filter(isCancelledOrd).length;
+  const isReturnedOrd = (o) => /return/i.test(String(o.status || ''));
+  const isCancelledOnlyOrd = (o) => !isReturnedOrd(o) && (o.trackingStep === -1 || /cancel/i.test(String(o.status || '')));
+  const isInactiveOrd = (o) => isReturnedOrd(o) || isCancelledOnlyOrd(o);
+  const pendingOrders = orders.filter(o => !isInactiveOrd(o) && (o.trackingStep === 0 || o.trackingStep === 1)).length;
+  const processingOrders = orders.filter(o => !isInactiveOrd(o) && o.trackingStep === 2).length;
+  const shippedOrders = orders.filter(o => !isInactiveOrd(o) && (o.trackingStep === 3 || o.trackingStep === 4)).length;
+  const deliveredOrders = orders.filter(o => !isInactiveOrd(o) && o.trackingStep === 5).length;
+  const cancelledOrders = orders.filter(isCancelledOnlyOrd).length;
+  const returnedOrders = orders.filter(isReturnedOrd).length;
   const refundedOrders = orders.filter(o => o.paymentStatus === 'Refunded').length;
   const alertFeedCount = inventoryAlerts + pendingOrders + refundedOrders;
 
@@ -458,6 +487,7 @@ function syncSidebarBadges() {
   setCount('nav-orders-shipped-count', shippedOrders);
   setCount('nav-orders-delivered-count', deliveredOrders);
   setCount('nav-orders-cancelled-count', cancelledOrders);
+  setCount('nav-orders-returned-count', returnedOrders);
   setCount('nav-payments-count', orders.length);
   setCount('nav-refunds-count', refundedOrders);
   setCount('nav-products-count', products.length);
@@ -469,15 +499,140 @@ function syncSidebarBadges() {
   setCount('nav-notifications-count', alertFeedCount);
 }
 
+let activeDashboardDateRange = 'all';
+let activeSalesPeriod = 'daily';
+
+function renderSalesOverviewChart(orders) {
+  const wrap = document.getElementById('analytics-sales-overview');
+  const subEl = document.getElementById('sales-overview-subtitle');
+  if (!wrap) return;
+  const shared = getShared();
+  const period = activeSalesPeriod || 'daily';
+  const now = new Date();
+  const buckets = [];
+
+  if (period === 'daily') {
+    if (subEl) subEl.textContent = 'Daily sales revenue over the last 7 days';
+    for (let i = 6; i >= 0; i--) {
+      const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
+      const key = `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+      buckets.push({
+        key,
+        label: d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }),
+        revenue: 0,
+        count: 0
+      });
+    }
+    orders.forEach(o => {
+      const d = new Date(parseOrderDateMs(o));
+      const key = `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+      const b = buckets.find(x => x.key === key);
+      if (b) {
+        b.revenue += Number(o.total) || 0;
+        b.count += 1;
+      }
+    });
+  } else if (period === 'weekly') {
+    if (subEl) subEl.textContent = 'Weekly sales revenue across the last 4 weeks';
+    const dayMs = 86400000;
+    const todayEnd = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999).getTime();
+    for (let w = 3; w >= 0; w--) {
+      const end = todayEnd - w * 7 * dayMs;
+      const start = end - 7 * dayMs + 1;
+      buckets.push({
+        start,
+        end,
+        label: w === 0 ? 'This Week' : `${w}w Ago`,
+        revenue: 0,
+        count: 0
+      });
+    }
+    orders.forEach(o => {
+      const ms = parseOrderDateMs(o);
+      const b = buckets.find(x => ms >= x.start && ms <= x.end);
+      if (b) {
+        b.revenue += Number(o.total) || 0;
+        b.count += 1;
+      }
+    });
+  } else if (period === 'monthly') {
+    if (subEl) subEl.textContent = 'Monthly sales revenue over the last 6 months';
+    for (let m = 5; m >= 0; m--) {
+      const d = new Date(now.getFullYear(), now.getMonth() - m, 1);
+      const key = `${d.getFullYear()}-${d.getMonth()}`;
+      buckets.push({
+        key,
+        label: d.toLocaleDateString('en-IN', { month: 'short', year: '2-digit' }),
+        revenue: 0,
+        count: 0
+      });
+    }
+    orders.forEach(o => {
+      const d = new Date(parseOrderDateMs(o));
+      const key = `${d.getFullYear()}-${d.getMonth()}`;
+      const b = buckets.find(x => x.key === key);
+      if (b) {
+        b.revenue += Number(o.total) || 0;
+        b.count += 1;
+      }
+    });
+  } else {
+    if (subEl) subEl.textContent = 'Yearly sales performance summary';
+    const curYear = now.getFullYear();
+    for (let y = curYear - 3; y <= curYear; y++) {
+      buckets.push({ key: y, label: String(y), revenue: 0, count: 0 });
+    }
+    orders.forEach(o => {
+      const y = new Date(parseOrderDateMs(o)).getFullYear();
+      const b = buckets.find(x => x.key === y);
+      if (b) {
+        b.revenue += Number(o.total) || 0;
+        b.count += 1;
+      }
+    });
+  }
+
+  const maxRev = Math.max(1, ...buckets.map(b => b.revenue));
+  const periodRev = buckets.reduce((a, b) => a + b.revenue, 0);
+  const periodOrders = buckets.reduce((a, b) => a + b.count, 0);
+
+  wrap.innerHTML = `
+    <div class="sales-summary-strip">
+      <div><span>Period Revenue:</span> <strong>${shared.formatINR(periodRev)}</strong></div>
+      <div><span>Orders in View:</span> <strong>${periodOrders}</strong></div>
+      <div><span>Peak Interval:</span> <strong>${shared.formatINR(Math.max(0, ...buckets.map(b => b.revenue)))}</strong></div>
+    </div>
+    <div class="sales-columns-chart">
+      ${buckets.map(b => {
+        const hPct = b.revenue > 0 ? Math.max(10, Math.round((b.revenue / maxRev) * 100)) : 4;
+        return `
+          <div class="sales-col-item" title="${b.label}: ${shared.formatINR(b.revenue)} (${b.count} orders)">
+            <div class="sales-col-val">${b.revenue > 0 ? shared.formatINR(b.revenue) : '₹0'}</div>
+            <div class="sales-col-track">
+              <div class="sales-col-fill ${b.revenue === 0 ? 'empty' : ''}" style="height:${hPct}%"></div>
+            </div>
+            <div class="sales-col-label">${b.label}</div>
+            <div class="sales-col-count">${b.count} ord</div>
+          </div>
+        `;
+      }).join('')}
+    </div>
+  `;
+}
+
 function renderAnalyticsTab() {
   const shared = getShared();
-  const orders = shared.getOrders();
+  const allOrders = shared.getOrders();
+  const orders = filterOrdersByDateRange(allOrders, activeDashboardDateRange);
   const products = shared.getProducts();
+  const customers = readCustomersMerged();
 
   const totalRevenue = orders.reduce((acc, o) => acc + (Number(o.total) || 0), 0);
   const totalGst = orders.reduce((acc, o) => acc + (Number(o.gst) || 0), 0);
   const deliveredCount = orders.filter(o => o.trackingStep === 5 || String(o.status).toLowerCase().includes('delivered')).length;
+  const pendingCount = orders.filter(o => o.trackingStep !== -1 && !/cancel|return/i.test(String(o.status || '')) && (o.trackingStep === 0 || o.trackingStep === 1)).length;
   const lowOrOutCount = products.filter(p => shared.getProductMeta(p).stockType !== 'in-stock').length;
+  const suspendedCustCount = customers.filter(c => c.blocked).length;
 
   const kpiGrid = document.getElementById('analytics-kpi-grid');
   if (kpiGrid) {
@@ -495,7 +650,7 @@ function renderAnalyticsTab() {
         <div>
           <div class="kpi-label">Total Orders</div>
           <div class="kpi-value">${orders.length}</div>
-          <div class="kpi-sub">${deliveredCount} Delivered • ${orders.length - deliveredCount} Active</div>
+          <div class="kpi-sub">${deliveredCount} Delivered • ${Math.max(0, orders.length - deliveredCount)} Active</div>
         </div>
       </div>
       <div class="kpi-card">
@@ -514,8 +669,26 @@ function renderAnalyticsTab() {
           <div class="kpi-sub">${lowOrOutCount} Low/Out of Stock alerts</div>
         </div>
       </div>
+      <div class="kpi-card">
+        <div class="kpi-icon purple"><i class="fa-solid fa-users"></i></div>
+        <div>
+          <div class="kpi-label">Total Customers</div>
+          <div class="kpi-value">${customers.length}</div>
+          <div class="kpi-sub">${customers.length - suspendedCustCount} Active • ${suspendedCustCount} Suspended</div>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon rose"><i class="fa-solid fa-hourglass-half"></i></div>
+        <div>
+          <div class="kpi-label">Pending Orders</div>
+          <div class="kpi-value">${pendingCount}</div>
+          <div class="kpi-sub">Placed / Confirmed awaiting dispatch</div>
+        </div>
+      </div>
     `;
   }
+
+  renderSalesOverviewChart(orders);
 
   // Category Breakdown Bars
   const catBars = document.getElementById('analytics-category-bars');
@@ -561,35 +734,103 @@ function renderAnalyticsTab() {
     }).join('');
   }
 
-  // Recent Orders Table
+  // Top Selling Products (with Product image, Product name, Units sold, Revenue)
+  const topProdWrap = document.getElementById('analytics-top-products');
+  if (topProdWrap) {
+    const salesMap = new Map();
+    orders.forEach(o => {
+      (o.items || []).forEach(it => {
+        const key = String(it.name || it.id || 'Product');
+        const matchedProd = products.find(p => p.id === it.id || p.name === it.name);
+        const cur = salesMap.get(key) || {
+          name: key,
+          category: matchedProd ? (matchedProd.categoryLabel || matchedProd.category) : 'Storefront Item',
+          image: it.image || (matchedProd ? matchedProd.image : 'assets/products/iphone-18-pro-max.jpg'),
+          units: 0,
+          revenue: 0
+        };
+        const qty = Number(it.qty) || 1;
+        cur.units += qty;
+        cur.revenue += (Number(it.price) || 0) * qty;
+        salesMap.set(key, cur);
+      });
+    });
+    const topRows = Array.from(salesMap.values()).sort((a, b) => b.revenue - a.revenue).slice(0, 6);
+    topProdWrap.innerHTML = topRows.length === 0
+      ? '<p style="color:#64748b;font-size:0.88rem;">No product sales recorded in this date range yet.</p>'
+      : `
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th>Units Sold</th>
+              <th>Revenue</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${topRows.map(row => `
+              <tr>
+                <td>
+                  <div class="prod-cell">
+                    <img src="${row.image}" alt="${row.name}">
+                    <div>
+                      <strong>${row.name}</strong>
+                      <div class="prod-cell-sub">${row.category}</div>
+                    </div>
+                  </div>
+                </td>
+                <td><strong>${row.units}</strong> units</td>
+                <td><strong>${shared.formatINR(row.revenue)}</strong></td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+  }
+
+  // Recent Orders Table (Order ID, Customer Name, Order Date, Amount, Payment Status, Order Status, Action button)
   const recentWrap = document.getElementById('analytics-recent-orders');
   if (recentWrap) {
     if (orders.length === 0) {
-      recentWrap.innerHTML = '<p style="color:#64748b;font-size:0.88rem;">No orders found yet.</p>';
+      recentWrap.innerHTML = '<p style="color:#64748b;font-size:0.88rem;">No orders found in this date range.</p>';
     } else {
       recentWrap.innerHTML = `
         <table class="admin-table">
           <thead>
             <tr>
               <th>Order ID</th>
-              <th>Customer</th>
-              <th>Date &amp; Time</th>
-              <th>Payment</th>
-              <th>Status</th>
-              <th>Total</th>
+              <th>Customer Name</th>
+              <th>Order Date</th>
+              <th>Amount</th>
+              <th>Payment Status</th>
+              <th>Order Status</th>
+              <th>Action</th>
             </tr>
           </thead>
           <tbody>
-            ${orders.slice(0, 6).map(ord => `
-              <tr>
-                <td><strong>#${ord.orderId}</strong></td>
-                <td>${ord.name}</td>
-                <td>${shared.formatOrderTimestamp ? shared.formatOrderTimestamp(ord) : ord.date}</td>
-                <td>${ord.payMethod}</td>
-                <td><span class="status-badge ${ord.trackingStep === 5 ? 'delivered' : 'active'}">${ord.status}</span></td>
-                <td><strong>${shared.formatINR(ord.total)}</strong></td>
-              </tr>
-            `).join('')}
+            ${orders.slice(0, 8).map(ord => {
+              const paySt = ord.paymentStatus || (/razorpay|upi|card/i.test(String(ord.payMethod || '')) ? 'Paid' : 'Pending COD');
+              const payTone = paySt === 'Refunded' ? 'paused' : (paySt === 'Paid' ? 'delivered' : 'active');
+              return `
+                <tr>
+                  <td><strong>#${ord.orderId}</strong></td>
+                  <td>
+                    <div><strong>${ord.name}</strong></div>
+                    ${ord.customerEmail ? `<div class="prod-cell-sub">${ord.customerEmail}</div>` : ''}
+                  </td>
+                  <td>${shared.formatOrderTimestamp ? shared.formatOrderTimestamp(ord) : ord.date}</td>
+                  <td><strong>${shared.formatINR(ord.total)}</strong></td>
+                  <td><span class="status-badge ${payTone}">${paySt} (${ord.payMethod || 'Online'})</span></td>
+                  <td><span class="status-badge ${ord.trackingStep === 5 ? 'delivered' : (ord.trackingStep === -1 ? 'paused' : 'active')}">${ord.status}</span></td>
+                  <td>
+                    <div style="display:flex;gap:0.35rem;flex-wrap:wrap;">
+                      <button type="button" class="btn-admin btn-admin-outline btn-admin-xs" data-recent-order-id="${ord.orderId}">Manage</button>
+                      <button type="button" class="btn-admin btn-admin-outline btn-admin-xs" data-recent-invoice-id="${ord.orderId}" title="Download Invoice"><i class="fa-solid fa-file-arrow-down"></i></button>
+                    </div>
+                  </td>
+                </tr>
+              `;
+            }).join('')}
           </tbody>
         </table>
       `;
@@ -605,15 +846,18 @@ function renderOrdersTab() {
   if (!container) return;
 
   const orders = shared.getOrders().filter(ord => {
-    const isCancelled = ord.trackingStep === -1 || /cancel|return/i.test(String(ord.status || ''));
+    const isReturned = /return/i.test(String(ord.status || ''));
+    const isCancelledOnly = !isReturned && (ord.trackingStep === -1 || /cancel/i.test(String(ord.status || '')));
     if (stepFilter === 'pending') {
-      if (isCancelled || (ord.trackingStep !== 0 && ord.trackingStep !== 1)) return false;
+      if (isReturned || isCancelledOnly || (ord.trackingStep !== 0 && ord.trackingStep !== 1)) return false;
     } else if (stepFilter === 'shipped') {
-      if (isCancelled || (ord.trackingStep !== 3 && ord.trackingStep !== 4)) return false;
+      if (isReturned || isCancelledOnly || (ord.trackingStep !== 3 && ord.trackingStep !== 4)) return false;
     } else if (stepFilter === 'cancelled') {
-      if (!isCancelled) return false;
+      if (!isCancelledOnly) return false;
+    } else if (stepFilter === 'returned') {
+      if (!isReturned) return false;
     } else if (stepFilter !== 'all') {
-      if (isCancelled || String(ord.trackingStep) !== stepFilter) return false;
+      if (isReturned || isCancelledOnly || String(ord.trackingStep) !== stepFilter) return false;
     }
     if (!query) return true;
     const itemText = ord.items.map(i => i.name).join(' ').toLowerCase();
@@ -1195,6 +1439,29 @@ function renderReportsTab() {
         `;
       }).join('');
   }
+
+  const custSummaryWrap = document.getElementById('reports-customer-summary');
+  if (custSummaryWrap) {
+    const customers = readCustomersMerged();
+    custSummaryWrap.innerHTML = customers.length === 0
+      ? '<p style="color:#64748b;">No customer accounts yet.</p>'
+      : `
+        <table class="admin-table">
+          <thead><tr><th>Customer</th><th>Email</th><th>Orders</th><th>Total Spend</th><th>Account Status</th></tr></thead>
+          <tbody>
+            ${customers.sort((a, b) => (b.totalSpend || 0) - (a.totalSpend || 0)).slice(0, 8).map(c => `
+              <tr>
+                <td><strong>${c.name || 'Customer'}</strong></td>
+                <td>${c.email || '—'}</td>
+                <td>${c.orderCount || 0}</td>
+                <td><strong>${shared.formatINR(c.totalSpend || 0)}</strong></td>
+                <td><span class="status-badge ${c.blocked ? 'paused' : 'delivered'}">${c.blocked ? 'Suspended' : 'Active'}</span></td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+  }
 }
 
 function renderSettingsTab() {
@@ -1277,7 +1544,7 @@ function renderAdminProfileTab() {
   } catch (e) { }
   const apiEndpoint = getAdminApiBase() || 'Same-Origin /api (Vercel MongoDB)';
   wrap.innerHTML = `
-    <div class="kpi-grid" style="margin-bottom:0;">
+    <div class="kpi-grid" style="margin-bottom:1.15rem;">
       <div class="kpi-card">
         <div class="kpi-icon"><i class="fa-solid fa-user-shield"></i></div>
         <div>
@@ -1294,6 +1561,25 @@ function renderAdminProfileTab() {
           <div class="kpi-sub">Session started: ${loginAt}</div>
         </div>
       </div>
+    </div>
+    <div class="table-wrap">
+      <table class="admin-table">
+        <thead><tr><th>Role Level</th><th>Account Identity</th><th>Permissions &amp; Access</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><span class="role-badge"><i class="fa-solid fa-crown"></i> Super Admin</span></td>
+            <td><strong>${ADMIN_EMAIL}</strong></td>
+            <td>Full Portal Access (Catalog, Orders, Customers, Finance, Coupons, Settings) + Backend API Secret Verification</td>
+            <td><span class="status-badge delivered">Active</span></td>
+          </tr>
+          <tr>
+            <td><span class="status-badge active">Customer</span></td>
+            <td>Registered Storefront Accounts</td>
+            <td>Shopping, Orders, Wishlist, Saved Addresses (No Admin Portal access)</td>
+            <td><span class="status-badge delivered">Restricted</span></td>
+          </tr>
+        </tbody>
+      </table>
     </div>
   `;
 }
@@ -1336,32 +1622,39 @@ function switchAdminTab(tabName, opts = {}) {
   }
 
   const customTitles = {
+    'add-product': 'Add Product',
     'stock-alerts': 'Stock Alerts',
     'orders-pending': 'Pending Orders',
     'orders-processing': 'Processing Orders',
     'orders-shipped': 'Shipped Orders',
     'orders-delivered': 'Delivered Orders',
-    'orders-cancelled': 'Cancelled & Returned Orders',
+    'orders-cancelled': 'Cancelled Orders',
+    'orders-returned': 'Returned Orders',
+    'finance-revenue': 'Finance • Revenue',
     'gst-reports': 'GST & Tax Reports',
     refunds: 'Refunds & Adjustments',
-    'sales-analytics': 'Sales Analytics',
-    'product-performance': 'Product Performance',
-    'revenue-reports': 'Revenue Reports'
+    'sales-analytics': 'Sales Reports',
+    'product-performance': 'Product Reports',
+    'customer-reports': 'Customer Reports',
+    discounts: 'Marketing • Discounts',
+    promotions: 'Marketing • Promotions',
+    'admin-users': 'System • Admin Users',
+    'roles-permissions': 'System • Roles & Permissions'
   };
   const titles = {
     analytics: 'Dashboard Overview',
-    products: 'Products',
+    products: 'All Products',
     categories: 'Categories',
     orders: 'All Orders',
     customers: 'All Customers',
     payments: 'Payments & Transactions',
-    coupons: 'Coupons & Discounts',
+    coupons: 'Marketing • Coupons & Discounts',
     inventory: 'Inventory Management',
     reviews: 'Customer Reviews',
-    reports: 'Sales Reports & Analytics',
+    reports: 'Analytics & Reports',
     notifications: 'System Notifications',
-    'admin-profile': 'Admin Profile',
-    settings: 'Website Settings'
+    'admin-profile': 'Admin Users & Profile',
+    settings: 'General & Store Settings'
   };
   const titleEl = document.getElementById('admin-page-title');
   if (titleEl) titleEl.textContent = (explicitKey && customTitles[explicitKey]) || titles[tabName] || 'Admin Dashboard';
@@ -1383,7 +1676,13 @@ function switchAdminTab(tabName, opts = {}) {
   });
 
   if (tabName === 'reports' && reportFocus) {
-    const focusMap = { gst: 'reports-kpi-grid', sales: 'reports-kpi-grid', products: 'reports-top-products', revenue: 'reports-payment-bars' };
+    const focusMap = {
+      gst: 'reports-kpi-grid',
+      sales: 'reports-kpi-grid',
+      products: 'reports-top-products',
+      revenue: 'reports-payment-bars',
+      customers: 'reports-customer-summary'
+    };
     document.getElementById(focusMap[reportFocus])?.scrollIntoView?.({ behavior: 'smooth', block: 'nearest' });
   }
 
@@ -1457,7 +1756,7 @@ function bootAdminWorkspace() {
 
   if (authed) {
     if (roleBadge) {
-      roleBadge.innerHTML = '<i class="fa-solid fa-crown"></i> Super Admin';
+      roleBadge.innerHTML = '<i class="fa-solid fa-crown"></i> Super Admin Profile';
     }
     getShared().reloadAdminProducts();
     renderAllAdminTabs();
@@ -1566,6 +1865,101 @@ document.addEventListener('DOMContentLoaded', () => {
   });
   document.getElementById('btn-admin-sidebar-close')?.addEventListener('click', closeAdminMobileSidebar);
   document.getElementById('admin-sidebar-overlay')?.addEventListener('click', closeAdminMobileSidebar);
+
+  document.getElementById('btn-topbar-overview')?.addEventListener('click', () => switchAdminTab('analytics', { navKey: 'overview' }));
+  document.getElementById('btn-topbar-notifications')?.addEventListener('click', () => switchAdminTab('notifications', { navKey: 'notifications' }));
+  document.getElementById('admin-role-badge')?.addEventListener('click', () => switchAdminTab('admin-profile', { navKey: 'admin-users' }));
+  document.getElementById('sidebar-add-product-btn')?.addEventListener('click', () => {
+    switchAdminTab('products', { navKey: 'add-product' });
+    openProductModal();
+  });
+
+  document.getElementById('dashboard-date-range')?.addEventListener('change', (e) => {
+    activeDashboardDateRange = e.target.value || 'all';
+    renderAnalyticsTab();
+  });
+
+  document.getElementById('sales-period-tabs')?.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-sales-period]');
+    if (!btn) return;
+    activeSalesPeriod = btn.getAttribute('data-sales-period') || 'daily';
+    document.querySelectorAll('#sales-period-tabs [data-sales-period]').forEach(b => {
+      b.classList.toggle('active', b.getAttribute('data-sales-period') === activeSalesPeriod);
+    });
+    renderSalesOverviewChart(filterOrdersByDateRange(getShared().getOrders(), activeDashboardDateRange));
+  });
+
+  document.getElementById('analytics-recent-orders')?.addEventListener('click', (e) => {
+    const manageBtn = e.target.closest('[data-recent-order-id]');
+    if (manageBtn) {
+      const ordId = manageBtn.getAttribute('data-recent-order-id');
+      const ordSearch = document.getElementById('orders-search-input');
+      if (ordSearch) ordSearch.value = ordId;
+      switchAdminTab('orders', { subFilter: 'all', navKey: 'orders-all' });
+      renderOrdersTab();
+      return;
+    }
+    const invBtn = e.target.closest('[data-recent-invoice-id]');
+    if (invBtn) {
+      const ordId = invBtn.getAttribute('data-recent-invoice-id');
+      const ord = getShared().getOrders().find(o => o.orderId === ordId);
+      if (ord) downloadAdminOrderInvoice(ord);
+    }
+  });
+
+  const globalSearchInput = document.getElementById('admin-global-search');
+  const globalSearchResults = document.getElementById('admin-global-search-results');
+  const renderGlobalSearchResults = (rawQ) => {
+    if (!globalSearchResults) return;
+    const q = String(rawQ || '').trim().toLowerCase();
+    if (!q) {
+      globalSearchResults.classList.add('hidden');
+      globalSearchResults.innerHTML = '';
+      return;
+    }
+    const shared = getShared();
+    const matchedProducts = shared.getProducts().filter(p => `${p.name} ${p.categoryLabel} ${p.id}`.toLowerCase().includes(q)).slice(0, 4);
+    const matchedOrders = shared.getOrders().filter(o => `${o.orderId} ${o.name} ${o.customerEmail || ''}`.toLowerCase().includes(q)).slice(0, 4);
+    const matchedCustomers = readCustomersMerged().filter(c => `${c.name} ${c.email} ${c.phone || ''}`.toLowerCase().includes(q)).slice(0, 3);
+    const rows = [
+      ...matchedOrders.map(o => ({ type: 'Order', title: `#${o.orderId} • ${o.name}`, sub: `${shared.formatINR(o.total)} • ${o.status}`, tab: 'orders', filterVal: o.orderId, inputId: 'orders-search-input' })),
+      ...matchedProducts.map(p => ({ type: 'Product', title: p.name, sub: `${p.categoryLabel} • ${shared.formatINR(p.price)}`, tab: 'products', filterVal: p.name, inputId: 'products-search-input' })),
+      ...matchedCustomers.map(c => ({ type: 'Customer', title: c.name || c.email, sub: `${c.email} • ${c.orderCount || 0} orders`, tab: 'customers', filterVal: c.email || c.name, inputId: 'customers-search-input' }))
+    ];
+    globalSearchResults.innerHTML = rows.length === 0
+      ? '<div class="global-search-empty">No matching products, orders, or customers found.</div>'
+      : rows.map(r => `
+          <button type="button" class="global-search-item" data-gs-tab="${r.tab}" data-gs-input="${r.inputId}" data-gs-val="${String(r.filterVal).replace(/"/g, '&quot;')}">
+            <span class="gs-tag">${r.type}</span>
+            <div class="gs-meta">
+              <strong>${r.title}</strong>
+              <small>${r.sub}</small>
+            </div>
+          </button>
+        `).join('');
+    globalSearchResults.classList.remove('hidden');
+  };
+  globalSearchInput?.addEventListener('input', (e) => renderGlobalSearchResults(e.target.value));
+  globalSearchInput?.addEventListener('focus', (e) => {
+    if (e.target.value.trim()) renderGlobalSearchResults(e.target.value);
+  });
+  globalSearchResults?.addEventListener('click', (e) => {
+    const item = e.target.closest('[data-gs-tab]');
+    if (!item) return;
+    const tab = item.getAttribute('data-gs-tab');
+    const inpId = item.getAttribute('data-gs-input');
+    const val = item.getAttribute('data-gs-val') || '';
+    const targetInput = document.getElementById(inpId);
+    if (targetInput) targetInput.value = val;
+    globalSearchResults.classList.add('hidden');
+    switchAdminTab(tab);
+    renderAllAdminTabs();
+  });
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('#topbar-search-wrap')) {
+      globalSearchResults?.classList.add('hidden');
+    }
+  });
 
   document.getElementById('btn-admin-refresh')?.addEventListener('click', async () => {
     getShared().reloadAdminProducts();
