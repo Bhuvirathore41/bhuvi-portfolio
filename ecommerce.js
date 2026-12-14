@@ -1528,12 +1528,6 @@ function saveRegisteredAccounts(list) {
   } catch (e) { }
 }
 
-function normalizePhone10(rawPhone) {
-  const digits = String(rawPhone || '').replace(/\D/g, '');
-  if (digits.length < 10) return '';
-  return digits.slice(-10);
-}
-
 function authenticateNexusAccount(rawEmail, password) {
   const email = String(rawEmail || '').trim().toLowerCase();
   if (!email || !password) {
@@ -1556,11 +1550,10 @@ function registerNexusAccount({ name, email, phone, password }) {
   const cleanName = String(name || '').trim();
   const cleanEmail = String(email || '').trim().toLowerCase();
   const cleanPhone = String(phone || '').trim();
-  const cleanPhone10 = normalizePhone10(cleanPhone);
   if (!cleanName || !cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
     return { ok: false, message: 'Please enter a valid full name and email address.' };
   }
-  if (!cleanPhone10) {
+  if (cleanPhone.replace(/\D/g, '').length < 10) {
     return { ok: false, message: 'Please enter a valid 10-digit mobile number.' };
   }
   if (!password || password.length < 6) {
@@ -1570,9 +1563,6 @@ function registerNexusAccount({ name, email, phone, password }) {
   const list = getRegisteredAccounts();
   if (list.some(a => String(a.email || '').trim().toLowerCase() === cleanEmail)) {
     return { ok: false, message: `An account for "${cleanEmail}" already exists. Please Sign In.` };
-  }
-  if (list.some(a => normalizePhone10(a.phone) === cleanPhone10)) {
-    return { ok: false, message: `Mobile number ending in ${cleanPhone10.slice(-4)} is already registered. Please Sign In.` };
   }
 
   const newAccount = {
@@ -4016,62 +4006,17 @@ function openCheckout() {
               <button type="button" class="auth-tab-btn ${initialTab === 'register' ? 'active' : ''}" data-auth-tab="register">Create Account</button>
             </div>
             <p id="auth-error-banner" class="hidden" style="background:#fef2f2;color:#b91c1c;border:1px solid #fecaca;border-radius:8px;padding:0.55rem 0.75rem;font-size:0.84rem;font-weight:600;margin-bottom:0.85rem;"></p>
-            <div id="auth-login-section" class="${initialTab === 'register' ? 'hidden' : ''}">
-              <div class="auth-method-switch" role="tablist" aria-label="Sign In Method">
-                <button type="button" class="auth-method-btn active" data-login-method="phone">
-                  <i class="fa-solid fa-mobile-screen-button"></i> Phone &amp; OTP
-                </button>
-                <button type="button" class="auth-method-btn" data-login-method="email">
-                  <i class="fa-regular fa-envelope"></i> Email &amp; Password
-                </button>
+            <form id="auth-login-form" class="${initialTab === 'register' ? 'hidden' : ''}" autocomplete="off">
+              <div class="form-group">
+                <label>Email Address *</label>
+                <input type="email" id="login-email" required placeholder="you@example.com" autocomplete="username">
               </div>
-
-              <form id="auth-phone-otp-form" autocomplete="off">
-                <div id="otp-phone-step">
-                  <div class="form-group">
-                    <label>Registered Mobile Number *</label>
-                    <div class="phone-input-group">
-                      <span class="phone-prefix">+91</span>
-                      <input type="tel" id="login-phone-input" required maxlength="14" inputmode="numeric" placeholder="Enter 10-digit mobile number" autocomplete="tel-national">
-                    </div>
-                  </div>
-                  <p class="auth-helper-hint"><i class="fa-solid fa-shield-halved"></i> We&apos;ll send a 6-digit OTP to your registered mobile number to verify your login.</p>
-                  <button type="submit" class="btn btn-primary btn-block" id="btn-send-phone-otp">
-                    <i class="fa-solid fa-paper-plane"></i> Send OTP to Mobile
-                  </button>
-                </div>
-
-                <div id="otp-verify-step" class="hidden">
-                  <div class="otp-sent-banner">
-                    <span id="otp-sent-label"><i class="fa-solid fa-circle-check"></i> SMS OTP sent to ******0000</span>
-                    <button type="button" class="otp-link-btn" id="btn-change-otp-phone">Change</button>
-                  </div>
-                  <div class="form-group">
-                    <label>Enter 6-Digit OTP *</label>
-                    <input type="text" id="login-otp-code" class="otp-code-input" maxlength="6" inputmode="numeric" placeholder="• • • • • •" autocomplete="one-time-code">
-                  </div>
-                  <button type="button" class="btn btn-primary btn-block" id="btn-verify-phone-otp">
-                    <i class="fa-solid fa-shield-check"></i> Verify &amp; Continue Login
-                  </button>
-                  <div class="otp-resend-row">
-                    <span>Didn&apos;t receive the SMS?</span>
-                    <button type="button" class="otp-link-btn" id="btn-resend-phone-otp" disabled>Resend OTP in 30s</button>
-                  </div>
-                </div>
-              </form>
-
-              <form id="auth-login-form" class="hidden" autocomplete="off">
-                <div class="form-group">
-                  <label>Email Address *</label>
-                  <input type="email" id="login-email" required placeholder="you@example.com" autocomplete="username">
-                </div>
-                <div class="form-group">
-                  <label>Password *</label>
-                  <input type="password" id="login-password" required minlength="6" placeholder="Minimum 6 characters" autocomplete="current-password">
-                </div>
-                <button type="submit" class="btn btn-primary btn-block"><i class="fa-solid fa-right-to-bracket"></i> Sign In to NexusStore</button>
-              </form>
-            </div>
+              <div class="form-group">
+                <label>Password *</label>
+                <input type="password" id="login-password" required minlength="6" placeholder="Minimum 6 characters" autocomplete="current-password">
+              </div>
+              <button type="submit" class="btn btn-primary btn-block"><i class="fa-solid fa-right-to-bracket"></i> Sign In to NexusStore</button>
+            </form>
             <form id="auth-register-form" class="${initialTab === 'register' ? '' : 'hidden'}" autocomplete="off">
               <div class="form-group">
                 <label>Full Name *</label>
@@ -4121,58 +4066,49 @@ function openCheckout() {
       }
     };
 
-    let otpResendTimer = null;
-    let activeOtpPhone = '';
-
-    const clearOtpCountdown = () => {
-      if (otpResendTimer) {
-        clearInterval(otpResendTimer);
-        otpResendTimer = null;
-      }
-    };
-
-    const startOtpCountdown = () => {
-      clearOtpCountdown();
-      const resendBtn = document.getElementById('btn-resend-phone-otp');
-      if (!resendBtn) return;
-      let secs = 30;
-      resendBtn.disabled = true;
-      resendBtn.textContent = `Resend OTP in ${secs}s`;
-      otpResendTimer = setInterval(() => {
-        secs -= 1;
-        if (secs <= 0) {
-          clearOtpCountdown();
-          resendBtn.disabled = false;
-          resendBtn.textContent = 'Resend OTP';
-        } else {
-          resendBtn.textContent = `Resend OTP in ${secs}s`;
-        }
-      }, 1000);
-    };
-
     container.querySelectorAll('[data-auth-tab]').forEach(btn => {
       btn.addEventListener('click', () => {
         const tab = btn.getAttribute('data-auth-tab');
         setAuthError('');
         container.querySelectorAll('[data-auth-tab]').forEach(b => b.classList.toggle('active', b.getAttribute('data-auth-tab') === tab));
-        document.getElementById('auth-login-section')?.classList.toggle('hidden', tab !== 'login');
+        document.getElementById('auth-login-form')?.classList.toggle('hidden', tab !== 'login');
         document.getElementById('auth-register-form')?.classList.toggle('hidden', tab !== 'register');
       });
     });
 
-    container.querySelectorAll('[data-login-method]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const method = btn.getAttribute('data-login-method');
-        setAuthError('');
-        container.querySelectorAll('[data-login-method]').forEach(b => b.classList.toggle('active', b.getAttribute('data-login-method') === method));
-        document.getElementById('auth-phone-otp-form')?.classList.toggle('hidden', method !== 'phone');
-        document.getElementById('auth-login-form')?.classList.toggle('hidden', method !== 'email');
-      });
-    });
+    document.getElementById('auth-login-form')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('login-email').value.trim();
+      const pwd = document.getElementById('login-password').value;
 
-    const completeCustomerSignIn = (acct, pwd = '') => {
-      clearOtpCountdown();
+      let result = null;
+      const cloudRes = await cloudApiCall('/api/accounts', {
+        method: 'POST',
+        body: JSON.stringify({ action: 'login', email, password: pwd })
+      });
+      if (cloudRes && cloudRes.data && cloudRes.data.configured) {
+        if (!cloudRes.ok || !cloudRes.data.ok) {
+          result = {
+            ok: false,
+            reason: cloudRes.data.reason,
+            message: cloudRes.data.message || cloudRes.data.error || 'Sign in failed.'
+          };
+        } else {
+          result = { ok: true, account: cloudRes.data.account };
+          mergeAccountCacheEntry(result.account);
+        }
+      } else {
+        result = authenticateNexusAccount(email, pwd);
+      }
+
+      if (!result.ok) {
+        setAuthError(result.message);
+        showToast(result.message, false);
+        return;
+      }
+
       setAuthError('');
+      const acct = result.account;
       currentUser = {
         loggedIn: true,
         name: acct.name,
@@ -4233,207 +4169,6 @@ function openCheckout() {
         }, `Welcome back, ${currentUser.name}!`);
         navigateToPage('profile');
       }
-    };
-
-    const requestPhoneOtp = async (phoneRaw) => {
-      const phone10 = normalizePhone10(phoneRaw);
-      if (!phone10) {
-        const msg = 'Please enter a valid 10-digit mobile number.';
-        setAuthError(msg);
-        showToast(msg, false);
-        return;
-      }
-      const sendBtn = document.getElementById('btn-send-phone-otp');
-      if (sendBtn) {
-        sendBtn.disabled = true;
-        sendBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Sending OTP...';
-      }
-
-      let result = null;
-      const cloudRes = await cloudApiCall('/api/accounts', {
-        method: 'POST',
-        body: JSON.stringify({ action: 'sendPhoneOtp', phone: phone10 })
-      });
-      if (cloudRes && cloudRes.data && cloudRes.data.configured) {
-        if (!cloudRes.ok || !cloudRes.data.ok || !cloudRes.data.smsDelivered) {
-          result = {
-            ok: false,
-            reason: cloudRes.data.reason,
-            message: cloudRes.data.message || cloudRes.data.error || 'Could not deliver SMS OTP.'
-          };
-        } else {
-          result = cloudRes.data;
-        }
-      } else {
-        result = {
-          ok: false,
-          reason: 'sms-not-configured',
-          message: 'Live SMS Gateway requires your hosted Vercel API with MONGODB_URI and an SMS provider key configured (or use Email & Password).'
-        };
-      }
-
-      if (sendBtn) {
-        sendBtn.disabled = false;
-        sendBtn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Send OTP to Mobile';
-      }
-
-      if (!result.ok) {
-        setAuthError(result.message);
-        if (result.reason === 'not-found') {
-          fireSwal({
-            icon: 'info',
-            title: 'Account Not Found',
-            text: `${result.message} Would you like to create an account with +91 ${phone10}?`,
-            showCancelButton: true,
-            confirmButtonText: 'Create Account'
-          }, result.message).then((swalRes) => {
-            if (swalRes && swalRes.isConfirmed) {
-              container.querySelector('[data-auth-tab="register"]')?.click();
-              const regPhone = document.getElementById('reg-phone');
-              if (regPhone) regPhone.value = phone10;
-              document.getElementById('reg-name')?.focus();
-            }
-          });
-        } else if (result.reason === 'sms-not-configured') {
-          fireSwal({
-            icon: 'warning',
-            title: 'SMS Gateway Setup Required',
-            text: result.message
-          }, result.message);
-        } else {
-          showToast(result.message, false);
-        }
-        return;
-      }
-
-      setAuthError('');
-      activeOtpPhone = phone10;
-      document.getElementById('otp-phone-step')?.classList.add('hidden');
-      document.getElementById('otp-verify-step')?.classList.remove('hidden');
-      const sentLabel = document.getElementById('otp-sent-label');
-      if (sentLabel) {
-        sentLabel.innerHTML = `<i class="fa-solid fa-circle-check"></i> Live SMS OTP sent to ${result.maskedPhone}`;
-      }
-      const otpInput = document.getElementById('login-otp-code');
-      if (otpInput) {
-        otpInput.value = '';
-        otpInput.focus();
-      }
-      startOtpCountdown();
-      showToast(`SMS OTP sent to ${result.maskedPhone}`);
-    };
-
-    document.getElementById('auth-phone-otp-form')?.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const verifyStep = document.getElementById('otp-verify-step');
-      if (verifyStep && !verifyStep.classList.contains('hidden')) {
-        document.getElementById('btn-verify-phone-otp')?.click();
-        return;
-      }
-      const rawPhone = document.getElementById('login-phone-input')?.value || '';
-      await requestPhoneOtp(rawPhone);
-    });
-
-    document.getElementById('btn-change-otp-phone')?.addEventListener('click', () => {
-      clearOtpCountdown();
-      activeOtpPhone = '';
-      setAuthError('');
-      document.getElementById('otp-verify-step')?.classList.add('hidden');
-      document.getElementById('otp-phone-step')?.classList.remove('hidden');
-      document.getElementById('login-phone-input')?.focus();
-    });
-
-    document.getElementById('btn-resend-phone-otp')?.addEventListener('click', async () => {
-      const targetPhone = activeOtpPhone || document.getElementById('login-phone-input')?.value || '';
-      await requestPhoneOtp(targetPhone);
-    });
-
-    document.getElementById('btn-verify-phone-otp')?.addEventListener('click', async () => {
-      const phone = activeOtpPhone || document.getElementById('login-phone-input')?.value || '';
-      const otp = (document.getElementById('login-otp-code')?.value || '').replace(/\D/g, '');
-      if (otp.length !== 6) {
-        const msg = 'Please enter the 6-digit OTP to verify and continue.';
-        setAuthError(msg);
-        showToast(msg, false);
-        return;
-      }
-
-      const verifyBtn = document.getElementById('btn-verify-phone-otp');
-      if (verifyBtn) {
-        verifyBtn.disabled = true;
-        verifyBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Verifying OTP...';
-      }
-
-      let result = null;
-      const cloudRes = await cloudApiCall('/api/accounts', {
-        method: 'POST',
-        body: JSON.stringify({ action: 'verifyPhoneOtp', phone, otp })
-      });
-      if (cloudRes && cloudRes.data && cloudRes.data.configured) {
-        if (!cloudRes.ok || !cloudRes.data.ok) {
-          result = {
-            ok: false,
-            reason: cloudRes.data.reason,
-            message: cloudRes.data.message || cloudRes.data.error || 'OTP verification failed.'
-          };
-        } else {
-          result = { ok: true, account: cloudRes.data.account };
-          mergeAccountCacheEntry(result.account);
-        }
-      } else {
-        result = {
-          ok: false,
-          reason: 'sms-not-configured',
-          message: 'Live SMS Gateway requires the hosted API to verify your mobile OTP.'
-        };
-      }
-
-      if (verifyBtn) {
-        verifyBtn.disabled = false;
-        verifyBtn.innerHTML = '<i class="fa-solid fa-shield-check"></i> Verify & Continue Login';
-      }
-
-      if (!result.ok) {
-        setAuthError(result.message);
-        showToast(result.message, false);
-        return;
-      }
-
-      completeCustomerSignIn(result.account);
-    });
-
-    document.getElementById('auth-login-form')?.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const email = document.getElementById('login-email').value.trim();
-      const pwd = document.getElementById('login-password').value;
-
-      let result = null;
-      const cloudRes = await cloudApiCall('/api/accounts', {
-        method: 'POST',
-        body: JSON.stringify({ action: 'login', email, password: pwd })
-      });
-      if (cloudRes && cloudRes.data && cloudRes.data.configured) {
-        if (!cloudRes.ok || !cloudRes.data.ok) {
-          result = {
-            ok: false,
-            reason: cloudRes.data.reason,
-            message: cloudRes.data.message || cloudRes.data.error || 'Sign in failed.'
-          };
-        } else {
-          result = { ok: true, account: cloudRes.data.account };
-          mergeAccountCacheEntry(result.account);
-        }
-      } else {
-        result = authenticateNexusAccount(email, pwd);
-      }
-
-      if (!result.ok) {
-        setAuthError(result.message);
-        showToast(result.message, false);
-        return;
-      }
-
-      completeCustomerSignIn(result.account, pwd);
     });
 
     document.getElementById('auth-register-form')?.addEventListener('submit', async (e) => {
