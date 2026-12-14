@@ -3507,19 +3507,6 @@ button, input, select, textarea {
   font-weight: 600;
   margin-bottom: 0.75rem;
 }
-.otp-demo-banner {
-  display: flex;
-  align-items: center;
-  gap: 0.45rem;
-  background: #fef3c7;
-  color: #92400e;
-  border: 1px solid #fde68a;
-  border-radius: var(--radius-sm);
-  padding: 0.55rem 0.75rem;
-  font-size: 0.83rem;
-  font-weight: 600;
-  margin-bottom: 0.85rem;
-}
 .otp-code-input {
   text-align: center;
   letter-spacing: 0.45em;

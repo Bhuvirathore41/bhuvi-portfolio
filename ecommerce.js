@@ -1534,68 +1534,6 @@ function normalizePhone10(rawPhone) {
   return digits.slice(-10);
 }
 
-let pendingLocalPhoneOtp = null;
-
-function sendLocalPhoneOtp(rawPhone) {
-  const phone10 = normalizePhone10(rawPhone);
-  if (!phone10) {
-    return { ok: false, message: 'Please enter a valid 10-digit mobile number.' };
-  }
-  const acct = getRegisteredAccounts().find(a => normalizePhone10(a.phone) === phone10);
-  if (!acct) {
-    return { ok: false, reason: 'not-found', message: `No account found for mobile ending in ${phone10.slice(-4)}. Please Create Account first.` };
-  }
-  if (acct.blocked === true || isAccountSuspendedLocal(acct.email)) {
-    return { ok: false, reason: 'blocked', message: 'Your account has been suspended by Store Admin. Please contact support.' };
-  }
-  const code = String(Math.floor(100000 + Math.random() * 900000));
-  pendingLocalPhoneOtp = {
-    phone10,
-    email: acct.email,
-    code,
-    expiresAt: Date.now() + 5 * 60 * 1000,
-    attempts: 0
-  };
-  return {
-    ok: true,
-    smsDelivered: false,
-    provider: 'demo',
-    testOtp: code,
-    maskedPhone: '******' + phone10.slice(-4),
-    expiresInSec: 300
-  };
-}
-
-function verifyLocalPhoneOtp(rawPhone, rawOtp) {
-  const phone10 = normalizePhone10(rawPhone);
-  const otp = String(rawOtp || '').replace(/\D/g, '');
-  if (!phone10) return { ok: false, message: 'Please enter a valid 10-digit mobile number.' };
-  if (otp.length !== 6) return { ok: false, message: 'Please enter the 6-digit OTP.' };
-  if (!pendingLocalPhoneOtp || pendingLocalPhoneOtp.phone10 !== phone10) {
-    return { ok: false, message: 'Please tap Send OTP first to receive a 6-digit code.' };
-  }
-  if (Date.now() > pendingLocalPhoneOtp.expiresAt) {
-    pendingLocalPhoneOtp = null;
-    return { ok: false, message: 'OTP expired. Please request a new OTP.' };
-  }
-  if (pendingLocalPhoneOtp.attempts >= 5) {
-    pendingLocalPhoneOtp = null;
-    return { ok: false, message: 'Too many invalid OTP attempts. Please request a new OTP.' };
-  }
-  if (pendingLocalPhoneOtp.code !== otp) {
-    pendingLocalPhoneOtp.attempts += 1;
-    return { ok: false, reason: 'invalid-otp', message: 'Invalid OTP code. Please check and try again.' };
-  }
-  const acct = getRegisteredAccounts().find(a => String(a.email || '').trim().toLowerCase() === String(pendingLocalPhoneOtp.email || '').trim().toLowerCase())
-    || getRegisteredAccounts().find(a => normalizePhone10(a.phone) === phone10);
-  pendingLocalPhoneOtp = null;
-  if (!acct) return { ok: false, reason: 'not-found', message: 'Account not found.' };
-  if (acct.blocked === true || isAccountSuspendedLocal(acct.email)) {
-    return { ok: false, reason: 'blocked', message: 'Your account has been suspended by Store Admin. Please contact support.' };
-  }
-  return { ok: true, account: acct };
-}
-
 function authenticateNexusAccount(rawEmail, password) {
   const email = String(rawEmail || '').trim().toLowerCase();
   if (!email || !password) {
@@ -4105,12 +4043,8 @@ function openCheckout() {
 
                 <div id="otp-verify-step" class="hidden">
                   <div class="otp-sent-banner">
-                    <span id="otp-sent-label"><i class="fa-solid fa-circle-check"></i> OTP sent to ******0000</span>
+                    <span id="otp-sent-label"><i class="fa-solid fa-circle-check"></i> SMS OTP sent to ******0000</span>
                     <button type="button" class="otp-link-btn" id="btn-change-otp-phone">Change</button>
-                  </div>
-                  <div id="otp-demo-box" class="otp-demo-banner hidden">
-                    <i class="fa-solid fa-flask"></i>
-                    <span id="otp-demo-text">Test Mode OTP: <strong>000000</strong></span>
                   </div>
                   <div class="form-group">
                     <label>Enter 6-Digit OTP *</label>
@@ -4120,7 +4054,7 @@ function openCheckout() {
                     <i class="fa-solid fa-shield-check"></i> Verify &amp; Continue Login
                   </button>
                   <div class="otp-resend-row">
-                    <span>Didn&apos;t receive the code?</span>
+                    <span>Didn&apos;t receive the SMS?</span>
                     <button type="button" class="otp-link-btn" id="btn-resend-phone-otp" disabled>Resend OTP in 30s</button>
                   </div>
                 </div>
@@ -4321,17 +4255,21 @@ function openCheckout() {
         body: JSON.stringify({ action: 'sendPhoneOtp', phone: phone10 })
       });
       if (cloudRes && cloudRes.data && cloudRes.data.configured) {
-        if (!cloudRes.ok || !cloudRes.data.ok) {
+        if (!cloudRes.ok || !cloudRes.data.ok || !cloudRes.data.smsDelivered) {
           result = {
             ok: false,
             reason: cloudRes.data.reason,
-            message: cloudRes.data.message || cloudRes.data.error || 'Could not send OTP.'
+            message: cloudRes.data.message || cloudRes.data.error || 'Could not deliver SMS OTP.'
           };
         } else {
           result = cloudRes.data;
         }
       } else {
-        result = sendLocalPhoneOtp(phone10);
+        result = {
+          ok: false,
+          reason: 'sms-not-configured',
+          message: 'Live SMS Gateway requires your hosted Vercel API with MONGODB_URI and an SMS provider key configured (or use Email & Password).'
+        };
       }
 
       if (sendBtn) {
@@ -4356,6 +4294,12 @@ function openCheckout() {
               document.getElementById('reg-name')?.focus();
             }
           });
+        } else if (result.reason === 'sms-not-configured') {
+          fireSwal({
+            icon: 'warning',
+            title: 'SMS Gateway Setup Required',
+            text: result.message
+          }, result.message);
         } else {
           showToast(result.message, false);
         }
@@ -4368,19 +4312,7 @@ function openCheckout() {
       document.getElementById('otp-verify-step')?.classList.remove('hidden');
       const sentLabel = document.getElementById('otp-sent-label');
       if (sentLabel) {
-        sentLabel.innerHTML = result.smsDelivered
-          ? `<i class="fa-solid fa-circle-check"></i> SMS OTP sent to ${result.maskedPhone}`
-          : `<i class="fa-solid fa-circle-check"></i> OTP generated for ${result.maskedPhone}`;
-      }
-      const demoBox = document.getElementById('otp-demo-box');
-      const demoText = document.getElementById('otp-demo-text');
-      if (demoBox && demoText) {
-        if (!result.smsDelivered && result.testOtp) {
-          demoText.innerHTML = `SMS Gateway not configured — Demo OTP: <strong>${result.testOtp}</strong>`;
-          demoBox.classList.remove('hidden');
-        } else {
-          demoBox.classList.add('hidden');
-        }
+        sentLabel.innerHTML = `<i class="fa-solid fa-circle-check"></i> Live SMS OTP sent to ${result.maskedPhone}`;
       }
       const otpInput = document.getElementById('login-otp-code');
       if (otpInput) {
@@ -4388,7 +4320,7 @@ function openCheckout() {
         otpInput.focus();
       }
       startOtpCountdown();
-      showToast(result.smsDelivered ? `OTP sent to ${result.maskedPhone}` : `Verification OTP ready (${result.testOtp})`);
+      showToast(`SMS OTP sent to ${result.maskedPhone}`);
     };
 
     document.getElementById('auth-phone-otp-form')?.addEventListener('submit', async (e) => {
@@ -4449,7 +4381,11 @@ function openCheckout() {
           mergeAccountCacheEntry(result.account);
         }
       } else {
-        result = verifyLocalPhoneOtp(phone, otp);
+        result = {
+          ok: false,
+          reason: 'sms-not-configured',
+          message: 'Live SMS Gateway requires the hosted API to verify your mobile OTP.'
+        };
       }
 
       if (verifyBtn) {

@@ -58,6 +58,17 @@ function verifyAdminRequest(req) {
   return getAllowedAdminPins().includes(pin);
 }
 
+function getConfiguredSmsProvider() {
+  if (String(process.env.TWO_FACTOR_API_KEY || '').trim()) return '2factor';
+  if (String(process.env.FAST2SMS_API_KEY || '').trim()) return 'fast2sms';
+  const sid = String(process.env.TWILIO_ACCOUNT_SID || '').trim();
+  const token = String(process.env.TWILIO_AUTH_TOKEN || '').trim();
+  if (sid && token && String(process.env.TWILIO_VERIFY_SERVICE_SID || '').trim()) return 'twilio-verify';
+  if (sid && token && String(process.env.TWILIO_PHONE_NUMBER || '').trim()) return 'twilio';
+  if (String(process.env.MSG91_AUTHKEY || '').trim() && String(process.env.MSG91_TEMPLATE_ID || '').trim()) return 'msg91';
+  return null;
+}
+
 async function parseJsonBody(req) {
   if (Buffer.isBuffer(req.body)) {
     const raw = req.body.toString('utf8').trim();
@@ -82,6 +93,7 @@ module.exports = {
   ADMIN_EMAIL,
   DEFAULT_DB_NAME,
   isMongoConfigured,
+  getConfiguredSmsProvider,
   getDb,
   setCorsHeaders,
   verifyAdminRequest,

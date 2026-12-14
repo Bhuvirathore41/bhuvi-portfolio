@@ -1,5 +1,5 @@
 const crypto = require('crypto');
-const { ADMIN_EMAIL, isMongoConfigured, getDb, setCorsHeaders, verifyAdminRequest, parseJsonBody } = require('./_db');
+const { ADMIN_EMAIL, isMongoConfigured, getConfiguredSmsProvider, getDb, setCorsHeaders, verifyAdminRequest, parseJsonBody } = require('./_db');
 
 function hashPassword(password) {
   const salt = crypto.randomBytes(16).toString('hex');
@@ -40,65 +40,124 @@ async function findAccountByPhone(col, phone10) {
 }
 
 async function dispatchSmsOtp(phone10, otp) {
-  const fast2smsKey = String(process.env.FAST2SMS_API_KEY || '').trim();
-  if (fast2smsKey && typeof fetch === 'function') {
+  const provider = getConfiguredSmsProvider();
+  if (!provider) {
+    const err = new Error('Live SMS Gateway is not configured on the server. Add TWO_FACTOR_API_KEY, FAST2SMS_API_KEY, TWILIO credentials, or MSG91 credentials in Vercel Environment Variables.');
+    err.code = 'SMS_NOT_CONFIGURED';
+    throw err;
+  }
+
+  if (provider === '2factor') {
+    const twoFactorKey = String(process.env.TWO_FACTOR_API_KEY || '').trim();
+    const template = String(process.env.TWO_FACTOR_TEMPLATE || '').trim();
+    const suffix = template ? `/${encodeURIComponent(template)}` : '';
+    const res = await fetch(`https://2factor.in/API/V1/${encodeURIComponent(twoFactorKey)}/SMS/+91${phone10}/${encodeURIComponent(otp)}${suffix}`);
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || String(data.Status || '').toLowerCase() !== 'success') {
+      throw new Error(data.Details || '2Factor SMS delivery failed.');
+    }
+    return { delivered: true, provider: '2factor', externalManaged: false };
+  }
+
+  if (provider === 'fast2sms') {
+    const fast2smsKey = String(process.env.FAST2SMS_API_KEY || '').trim();
+    const route = String(process.env.FAST2SMS_ROUTE || 'q').trim().toLowerCase();
+    const payload = route === 'otp'
+      ? { route: 'otp', variables_values: otp, numbers: phone10 }
+      : {
+          route: route || 'q',
+          message: `Your NexusStore login verification OTP is ${otp}. Valid for 5 minutes. Do not share this code.`,
+          language: 'english',
+          flash: 0,
+          numbers: phone10
+        };
     const res = await fetch('https://www.fast2sms.com/dev/bulkV2', {
       method: 'POST',
       headers: {
         authorization: fast2smsKey,
         'Content-Type': 'application/json'
       },
-      body: JSON.stringify({
-        route: process.env.FAST2SMS_ROUTE || 'q',
-        message: `Your NexusStore login verification OTP is ${otp}. Valid for 5 minutes. Do not share this code.`,
-        language: 'english',
-        flash: 0,
-        numbers: phone10
-      })
+      body: JSON.stringify(payload)
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok || data.return === false) {
       throw new Error(data.message?.[0] || data.message || 'Fast2SMS failed to deliver OTP.');
     }
-    return { delivered: true, provider: 'fast2sms' };
+    return { delivered: true, provider: 'fast2sms', externalManaged: false };
   }
 
-  const twilioSid = String(process.env.TWILIO_ACCOUNT_SID || '').trim();
-  const twilioToken = String(process.env.TWILIO_AUTH_TOKEN || '').trim();
-  const twilioFrom = String(process.env.TWILIO_PHONE_NUMBER || '').trim();
-  if (twilioSid && twilioToken && twilioFrom && typeof fetch === 'function') {
+  if (provider === 'twilio-verify') {
+    const sid = String(process.env.TWILIO_ACCOUNT_SID || '').trim();
+    const token = String(process.env.TWILIO_AUTH_TOKEN || '').trim();
+    const verifySid = String(process.env.TWILIO_VERIFY_SERVICE_SID || '').trim();
+    const authHeader = 'Basic ' + Buffer.from(`${sid}:${token}`).toString('base64');
+    const body = new URLSearchParams({ To: `+91${phone10}`, Channel: 'sms' });
+    const res = await fetch(`https://verify.twilio.com/v2/Services/${encodeURIComponent(verifySid)}/Verifications`, {
+      method: 'POST',
+      headers: { Authorization: authHeader, 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: body.toString()
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      throw new Error(data.message || 'Twilio Verify failed to send SMS OTP.');
+    }
+    return { delivered: true, provider: 'twilio-verify', externalManaged: true };
+  }
+
+  if (provider === 'twilio') {
+    const twilioSid = String(process.env.TWILIO_ACCOUNT_SID || '').trim();
+    const twilioToken = String(process.env.TWILIO_AUTH_TOKEN || '').trim();
+    const twilioFrom = String(process.env.TWILIO_PHONE_NUMBER || '').trim();
     const authHeader = 'Basic ' + Buffer.from(`${twilioSid}:${twilioToken}`).toString('base64');
     const body = new URLSearchParams({
       To: `+91${phone10}`,
       From: twilioFrom,
       Body: `Your NexusStore verification OTP is ${otp}. Valid for 5 minutes.`
     });
-    const res = await fetch(`https://api.twilio.com/2010-04-01/Accounts/${twilioSid}/Messages.json`, {
+    const res = await fetch(`https://api.twilio.com/2010-04-01/Accounts/${encodeURIComponent(twilioSid)}/Messages.json`, {
       method: 'POST',
-      headers: {
-        Authorization: authHeader,
-        'Content-Type': 'application/x-www-form-urlencoded'
-      },
+      headers: { Authorization: authHeader, 'Content-Type': 'application/x-www-form-urlencoded' },
       body: body.toString()
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
       throw new Error(data.message || 'Twilio failed to send SMS OTP.');
     }
-    return { delivered: true, provider: 'twilio' };
+    return { delivered: true, provider: 'twilio', externalManaged: false };
   }
 
-  const twoFactorKey = String(process.env.TWO_FACTOR_API_KEY || '').trim();
-  if (twoFactorKey && typeof fetch === 'function') {
-    const res = await fetch(`https://2factor.in/API/V1/${encodeURIComponent(twoFactorKey)}/SMS/+91${phone10}/${encodeURIComponent(otp)}`);
+  if (provider === 'msg91') {
+    const authkey = String(process.env.MSG91_AUTHKEY || '').trim();
+    const templateId = String(process.env.MSG91_TEMPLATE_ID || '').trim();
+    const url = `https://control.msg91.com/api/v5/otp?template_id=${encodeURIComponent(templateId)}&mobile=91${phone10}&otp=${encodeURIComponent(otp)}`;
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { authkey, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ OTP: otp })
+    });
     const data = await res.json().catch(() => ({}));
-    if (!res.ok || String(data.Status || '').toLowerCase() !== 'success') {
-      throw new Error(data.Details || '2Factor SMS delivery failed.');
+    if (!res.ok || data.type === 'error') {
+      throw new Error(data.message || 'MSG91 SMS delivery failed.');
     }
-    return { delivered: true, provider: '2factor' };
+    return { delivered: true, provider: 'msg91', externalManaged: false };
   }
 
-  return { delivered: false, provider: 'demo' };
+  throw new Error('Unsupported SMS provider');
+}
+
+async function verifyExternalTwilioOtp(phone10, otp) {
+  const sid = String(process.env.TWILIO_ACCOUNT_SID || '').trim();
+  const token = String(process.env.TWILIO_AUTH_TOKEN || '').trim();
+  const verifySid = String(process.env.TWILIO_VERIFY_SERVICE_SID || '').trim();
+  const authHeader = 'Basic ' + Buffer.from(`${sid}:${token}`).toString('base64');
+  const body = new URLSearchParams({ To: `+91${phone10}`, Code: otp });
+  const res = await fetch(`https://verify.twilio.com/v2/Services/${encodeURIComponent(verifySid)}/VerificationCheck`, {
+    method: 'POST',
+    headers: { Authorization: authHeader, 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: body.toString()
+  });
+  const data = await res.json().catch(() => ({}));
+  return res.ok && data.status === 'approved';
 }
 
 async function ensureSeededAdminAccount(col) {
@@ -249,6 +308,17 @@ module.exports = async function handler(req, res) {
     }
 
     if (action === 'sendPhoneOtp') {
+      const smsProvider = getConfiguredSmsProvider();
+      if (!smsProvider) {
+        return res.status(503).json({
+          ok: false,
+          configured: true,
+          smsGatewayConfigured: false,
+          reason: 'sms-not-configured',
+          message: 'Live SMS Gateway is not configured on the server. Add TWO_FACTOR_API_KEY, FAST2SMS_API_KEY, TWILIO credentials, or MSG91 credentials in Vercel Environment Variables.'
+        });
+      }
+
       const phone10 = normalizePhone10(body.phone);
       if (!phone10) {
         return res.status(400).json({ ok: false, message: 'Please enter a valid 10-digit mobile number.' });
@@ -271,7 +341,14 @@ module.exports = async function handler(req, res) {
         }
       }
 
-      const otp = String(crypto.randomInt(100000, 1000000));
+      const otp = smsProvider === 'twilio-verify' ? '' : String(crypto.randomInt(100000, 1000000));
+      let smsStatus;
+      try {
+        smsStatus = await dispatchSmsOtp(phone10, otp);
+      } catch (smsErr) {
+        return res.status(502).json({ ok: false, configured: true, message: smsErr.message || 'Could not send SMS OTP.' });
+      }
+
       const nowIso = new Date().toISOString();
       const expiresAt = new Date(Date.now() + 5 * 60 * 1000).toISOString();
       await otpCol.updateOne(
@@ -280,7 +357,9 @@ module.exports = async function handler(req, res) {
           $set: {
             phoneNormalized: phone10,
             email: acct.email,
-            otpHash: hashPassword(otp),
+            provider: smsStatus.provider,
+            externalManaged: Boolean(smsStatus.externalManaged),
+            otpHash: otp ? hashPassword(otp) : '',
             attempts: 0,
             lastSentAt: nowIso,
             expiresAt
@@ -292,28 +371,30 @@ module.exports = async function handler(req, res) {
         await col.updateOne({ email: acct.email }, { $set: { phoneNormalized: phone10 } });
       }
 
-      let smsStatus;
-      try {
-        smsStatus = await dispatchSmsOtp(phone10, otp);
-      } catch (smsErr) {
-        return res.status(502).json({ ok: false, configured: true, message: smsErr.message || 'Could not send SMS OTP.' });
-      }
-
       return res.status(200).json({
         ok: true,
         configured: true,
-        smsDelivered: smsStatus.delivered,
+        smsGatewayConfigured: true,
+        smsDelivered: true,
         provider: smsStatus.provider,
-        ...(smsStatus.delivered ? {} : { testOtp: otp }),
         maskedPhone: '******' + phone10.slice(-4),
         expiresInSec: 300,
-        message: smsStatus.delivered
-          ? `6-digit OTP sent to your mobile ending in ${phone10.slice(-4)}.`
-          : `Test Mode (SMS provider not configured): use code ${otp} to verify.`
+        message: `6-digit SMS OTP sent to your mobile ending in ${phone10.slice(-4)}.`
       });
     }
 
     if (action === 'verifyPhoneOtp') {
+      const smsProvider = getConfiguredSmsProvider();
+      if (!smsProvider) {
+        return res.status(503).json({
+          ok: false,
+          configured: true,
+          smsGatewayConfigured: false,
+          reason: 'sms-not-configured',
+          message: 'Live SMS Gateway is not configured on the server.'
+        });
+      }
+
       const phone10 = normalizePhone10(body.phone);
       const otp = String(body.otp || '').replace(/\D/g, '');
       if (!phone10) {
@@ -337,9 +418,13 @@ module.exports = async function handler(req, res) {
         return res.status(429).json({ ok: false, message: 'Too many wrong OTP attempts. Please request a fresh OTP.' });
       }
 
-      if (!verifyPassword(otp, otpDoc.otpHash)) {
+      const isOtpValid = otpDoc.externalManaged && smsProvider === 'twilio-verify'
+        ? await verifyExternalTwilioOtp(phone10, otp)
+        : verifyPassword(otp, otpDoc.otpHash);
+
+      if (!isOtpValid) {
         await otpCol.updateOne({ phoneNormalized: phone10 }, { $inc: { attempts: 1 } });
-        return res.status(401).json({ ok: false, reason: 'invalid-otp', message: 'Invalid OTP. Please check the 6-digit code and try again.' });
+        return res.status(401).json({ ok: false, reason: 'invalid-otp', message: 'Invalid OTP. Please check the 6-digit code sent via SMS and try again.' });
       }
 
       await otpCol.deleteOne({ phoneNormalized: phone10 });
