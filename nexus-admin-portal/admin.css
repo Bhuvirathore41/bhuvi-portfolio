@@ -818,7 +818,10 @@ svg.lucide {
   flex-wrap: wrap;
 }
 .topbar-date-select {
-  padding: 0.36rem 0.65rem !important;
+  width: auto !important;
+  min-width: 118px;
+  flex-shrink: 0;
+  padding: 0.36rem 0.72rem !important;
   font-size: 0.79rem !important;
   font-weight: 600;
   border-radius: 8px;
@@ -935,6 +938,9 @@ svg.lucide {
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 1rem;
 }
+.kpi-grid.kpi-grid-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
 .kpi-grid.kpi-grid-6 {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
@@ -947,6 +953,18 @@ svg.lucide {
   display: flex;
   align-items: center;
   gap: 0.95rem;
+  min-width: 0;
+  overflow: hidden;
+}
+.kpi-card > div {
+  min-width: 0;
+  flex: 1;
+}
+.kpi-label,
+.kpi-value,
+.kpi-sub {
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 .kpi-icon {
   width: 46px;
@@ -1572,6 +1590,8 @@ svg.lucide {
 
 @media (max-width: 560px) {
   .kpi-grid,
+  .kpi-grid.kpi-grid-2,
+  .kpi-grid.kpi-grid-6,
   .admin-form-row {
     grid-template-columns: 1fr;
   }

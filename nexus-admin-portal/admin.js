@@ -1654,7 +1654,7 @@ function renderAdminProfileTab() {
   } catch (e) { }
   const apiEndpoint = getAdminApiBase() || 'Same-Origin /api (Vercel MongoDB)';
   wrap.innerHTML = `
-    <div class="kpi-grid" style="margin-bottom:1.15rem;">
+    <div class="kpi-grid kpi-grid-2" style="margin-bottom:1.15rem;">
       <div class="kpi-card">
         <div class="kpi-icon"><i class="fa-solid fa-user-shield"></i></div>
         <div>
