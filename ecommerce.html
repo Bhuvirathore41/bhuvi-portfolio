@@ -155,7 +155,7 @@
           <nav class="category-container menu-category-list" aria-label="Shopping Categories">
             <button type="button" class="cat-pill active" data-cat="all">
               <span class="cat-pill-left"><i class="fa-solid fa-border-all"></i> All Products</span>
-              <span class="cat-count">52</span>
+              <span class="cat-count">70</span>
             </button>
             <button type="button" class="cat-pill" data-cat="laptops">
               <span class="cat-pill-left"><i class="fa-solid fa-laptop"></i> Laptops</span>
@@ -164,10 +164,6 @@
             <button type="button" class="cat-pill" data-cat="phones">
               <span class="cat-pill-left"><i class="fa-solid fa-mobile-screen"></i> Smartphones</span>
               <span class="cat-count">45</span>
-            </button>
-            <button type="button" class="cat-pill" data-cat="tablets">
-              <span class="cat-pill-left"><i class="fa-solid fa-tablet-screen-button"></i> Tablets</span>
-              <span class="cat-count">Soon</span>
             </button>
             <button type="button" class="cat-pill" data-cat="audio">
               <span class="cat-pill-left"><i class="fa-solid fa-headphones"></i> Audio &amp; Sound</span>
@@ -179,6 +175,30 @@
             </button>
             <button type="button" class="cat-pill" data-cat="accessories">
               <span class="cat-pill-left"><i class="fa-solid fa-keyboard"></i> Accessories</span>
+              <span class="cat-count">3</span>
+            </button>
+            <button type="button" class="cat-pill" data-cat="fashion">
+              <span class="cat-pill-left"><i class="fa-solid fa-shirt"></i> Fashion</span>
+              <span class="cat-count">3</span>
+            </button>
+            <button type="button" class="cat-pill" data-cat="food">
+              <span class="cat-pill-left"><i class="fa-solid fa-bowl-food"></i> Food &amp; Grocery</span>
+              <span class="cat-count">3</span>
+            </button>
+            <button type="button" class="cat-pill" data-cat="beauty">
+              <span class="cat-pill-left"><i class="fa-solid fa-sparkles"></i> Beauty</span>
+              <span class="cat-count">3</span>
+            </button>
+            <button type="button" class="cat-pill" data-cat="home">
+              <span class="cat-pill-left"><i class="fa-solid fa-couch"></i> Home &amp; Living</span>
+              <span class="cat-count">3</span>
+            </button>
+            <button type="button" class="cat-pill" data-cat="appliances">
+              <span class="cat-pill-left"><i class="fa-solid fa-blender"></i> Appliances</span>
+              <span class="cat-count">3</span>
+            </button>
+            <button type="button" class="cat-pill" data-cat="sports">
+              <span class="cat-pill-left"><i class="fa-solid fa-dumbbell"></i> Sports &amp; Fitness</span>
               <span class="cat-count">3</span>
             </button>
           </nav>
@@ -332,17 +352,47 @@
           <button type="button" class="category-card active" data-cat="all">
             <div class="category-card-icon"><i class="fa-solid fa-border-all"></i></div>
             <h3>All Products</h3>
-            <span>52 Items</span>
+            <span>70 Items</span>
+          </button>
+          <button type="button" class="category-card" data-cat="phones">
+            <div class="category-card-icon"><i class="fa-solid fa-mobile-screen"></i></div>
+            <h3>Smartphones</h3>
+            <span>45 Items</span>
           </button>
           <button type="button" class="category-card" data-cat="laptops">
             <div class="category-card-icon"><i class="fa-solid fa-laptop"></i></div>
             <h3>Laptops</h3>
             <span>1 Item</span>
           </button>
-          <button type="button" class="category-card" data-cat="phones">
-            <div class="category-card-icon"><i class="fa-solid fa-mobile-screen"></i></div>
-            <h3>Smartphones</h3>
-            <span>45 Items</span>
+          <button type="button" class="category-card" data-cat="fashion">
+            <div class="category-card-icon"><i class="fa-solid fa-shirt"></i></div>
+            <h3>Fashion</h3>
+            <span>3 Items</span>
+          </button>
+          <button type="button" class="category-card" data-cat="food">
+            <div class="category-card-icon"><i class="fa-solid fa-bowl-food"></i></div>
+            <h3>Food &amp; Grocery</h3>
+            <span>3 Items</span>
+          </button>
+          <button type="button" class="category-card" data-cat="beauty">
+            <div class="category-card-icon"><i class="fa-solid fa-sparkles"></i></div>
+            <h3>Beauty</h3>
+            <span>3 Items</span>
+          </button>
+          <button type="button" class="category-card" data-cat="home">
+            <div class="category-card-icon"><i class="fa-solid fa-couch"></i></div>
+            <h3>Home &amp; Living</h3>
+            <span>3 Items</span>
+          </button>
+          <button type="button" class="category-card" data-cat="appliances">
+            <div class="category-card-icon"><i class="fa-solid fa-blender"></i></div>
+            <h3>Appliances</h3>
+            <span>3 Items</span>
+          </button>
+          <button type="button" class="category-card" data-cat="sports">
+            <div class="category-card-icon"><i class="fa-solid fa-dumbbell"></i></div>
+            <h3>Sports</h3>
+            <span>3 Items</span>
           </button>
           <button type="button" class="category-card" data-cat="audio">
             <div class="category-card-icon"><i class="fa-solid fa-headphones"></i></div>
@@ -449,9 +499,8 @@
         <!-- Controls Bar: Result Count & Sorters -->
         <div class="catalog-header">
           <div>
-            <h2 class="catalog-title">Explore Tech Catalog</h2>
-            <p class="catalog-subtitle" id="catalog-count-label">Showing 52 of 52 premium products &amp; flagship
-              variants</p>
+            <h2 class="catalog-title">Explore NexusStore Catalog</h2>
+            <p class="catalog-subtitle" id="catalog-count-label">Showing 70 of 70 multi-category products across Tech, Fashion, Food, Beauty, Home, Appliances &amp; Sports</p>
           </div>
 
           <div class="catalog-controls-right">
@@ -497,6 +546,18 @@
                   <span>Gaming</span></label>
                 <label class="filter-option"><input type="radio" name="filter-category" value="accessories">
                   <span>Accessories</span></label>
+                <label class="filter-option"><input type="radio" name="filter-category" value="fashion">
+                  <span>Fashion</span></label>
+                <label class="filter-option"><input type="radio" name="filter-category" value="food">
+                  <span>Food &amp; Grocery</span></label>
+                <label class="filter-option"><input type="radio" name="filter-category" value="beauty">
+                  <span>Beauty &amp; Care</span></label>
+                <label class="filter-option"><input type="radio" name="filter-category" value="home">
+                  <span>Home &amp; Living</span></label>
+                <label class="filter-option"><input type="radio" name="filter-category" value="appliances">
+                  <span>Appliances</span></label>
+                <label class="filter-option"><input type="radio" name="filter-category" value="sports">
+                  <span>Sports &amp; Fitness</span></label>
               </div>
             </div>
 
@@ -524,6 +585,14 @@
                   <span>Keychron</span></label>
                 <label class="filter-option"><input type="checkbox" name="filter-brand" value="Logitech">
                   <span>Logitech</span></label>
+                <label class="filter-option"><input type="checkbox" name="filter-brand" value="Nike">
+                  <span>Nike</span></label>
+                <label class="filter-option"><input type="checkbox" name="filter-brand" value="Dyson">
+                  <span>Dyson</span></label>
+                <label class="filter-option"><input type="checkbox" name="filter-brand" value="Philips">
+                  <span>Philips</span></label>
+                <label class="filter-option"><input type="checkbox" name="filter-brand" value="Garmin">
+                  <span>Garmin</span></label>
               </div>
             </div>
 
@@ -1149,6 +1218,18 @@
                 <label class="ob-chip"><input type="checkbox" name="ob-cat" value="gaming"> <span>Gaming</span></label>
                 <label class="ob-chip"><input type="checkbox" name="ob-cat" value="accessories">
                   <span>Accessories</span></label>
+                <label class="ob-chip"><input type="checkbox" name="ob-cat" value="fashion">
+                  <span>Fashion</span></label>
+                <label class="ob-chip"><input type="checkbox" name="ob-cat" value="food">
+                  <span>Food</span></label>
+                <label class="ob-chip"><input type="checkbox" name="ob-cat" value="beauty">
+                  <span>Beauty</span></label>
+                <label class="ob-chip"><input type="checkbox" name="ob-cat" value="home">
+                  <span>Home</span></label>
+                <label class="ob-chip"><input type="checkbox" name="ob-cat" value="appliances">
+                  <span>Appliances</span></label>
+                <label class="ob-chip"><input type="checkbox" name="ob-cat" value="sports">
+                  <span>Sports</span></label>
               </div>
             </div>
             <div class="form-row">
@@ -1287,8 +1368,8 @@
     </div>
   </div>
 
-  <!-- Main JavaScript File (v7.0 cache-bust) -->
-  <script src="ecommerce.js?v=7.0"></script>
+  <!-- Main JavaScript File (v7.1 cache-bust) -->
+  <script src="ecommerce.js?v=7.1"></script>
 </body>
 
 </html>

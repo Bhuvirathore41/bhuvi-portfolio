@@ -90,7 +90,24 @@ const COLOR_HEX_MAP = {
   'Silver Chrome': '#cdd3db',
   'Liquid Silver': '#dce1e8',
   'Spectre Blue': '#4b6c9e',
-  'Titan Black': '#1c1d21'
+  'Titan Black': '#1c1d21',
+  'Summit White': '#f8fafc',
+  'Indigo Wash': '#2f4b7c',
+  'Pitch Black': '#16181c',
+  'Blush Pink': '#e5b9be',
+  'Vienna Roast': '#4a2c18',
+  'Natural Gold': '#d9b571',
+  'Himalayan Pink': '#f3b8c0',
+  'Amber Gold': '#d97706',
+  'Clear Matte': '#e2e8f0',
+  'Amber Glass': '#b46924',
+  'Ultra Light': '#f1f5f9',
+  'Matte White': '#f8fafc',
+  'Cherry Red': '#b91c1c',
+  'Matte Black': '#1f2328',
+  'Nickel Gold': '#d4af37',
+  'Natural Willow': '#e6cfa3',
+  'Aqua Blue': '#0ea5e9'
 };
 
 const PRODUCTS = [
@@ -1604,6 +1621,515 @@ const PRODUCTS = [
       '90% Less Click Noise with Quiet Clicks',
       'Flow Cross-Computer Multi-OS Control'
     ]
+  },
+
+  // --- FASHION & LIFESTYLE ---
+  {
+    id: 'fash_sneakers',
+    name: 'Nike Air Max Pulse Sneakers',
+    category: 'fashion',
+    categoryLabel: 'Fashion & Footwear',
+    image: 'assets/products/fashion-sneakers.jpg',
+    price: 13995,
+    oldPrice: 15995,
+    tag: 'tag-popular',
+    tagText: 'Streetwear Hit',
+    icon: 'fa-shirt',
+    rating: 4.8,
+    reviews: 192,
+    storages: ['UK 8', 'UK 9', 'UK 10', 'UK 11'],
+    storagePrices: { 'UK 8': 0, 'UK 9': 0, 'UK 10': 0, 'UK 11': 0 },
+    colors: ['Summit White', 'Obsidian'],
+    colorImages: {
+      'Summit White': 'assets/products/fashion-sneakers.jpg',
+      'Obsidian': 'assets/products/colors/fashion-sneakers-obsidian.jpg'
+    },
+    description: 'Point-loaded Air cushioning inspired by London music style, pairing breathable mesh upper with textile-wrapped midsole.',
+    specs: [
+      '270-Degree Air Max Point-Loaded Cushioning',
+      'Breathable Engineered Mesh & Synthetic Overlays',
+      'Waffle Rubber Traction Outsole',
+      'Lightweight All-Day Streetwear Comfort'
+    ]
+  },
+  {
+    id: 'fash_jacket',
+    name: "Levi's Classic Indigo Denim Jacket",
+    category: 'fashion',
+    categoryLabel: 'Fashion & Apparel',
+    image: 'assets/products/fashion-denim-jacket.jpg',
+    price: 4599,
+    oldPrice: 5999,
+    tag: 'tag-deal',
+    tagText: '23% OFF',
+    icon: 'fa-shirt',
+    rating: 4.8,
+    reviews: 245,
+    storages: ['S', 'M', 'L', 'XL'],
+    storagePrices: { 'S': 0, 'M': 0, 'L': 0, 'XL': 200 },
+    colors: ['Indigo Wash', 'Pitch Black'],
+    colorImages: {
+      'Indigo Wash': 'assets/products/fashion-denim-jacket.jpg',
+      'Pitch Black': 'assets/products/colors/fashion-denim-jacket-black.jpg'
+    },
+    description: 'Iconic original trucker silhouette crafted from 100% heavyweight cotton denim with metal shank buttons and welt side pockets.',
+    specs: [
+      '100% Heavyweight Combed Cotton Denim',
+      'Classic Regular Trucker Silhouette',
+      'Pointed Collar & Brass Shank Closures',
+      'Reinforced Dual Chest Flap Pockets'
+    ]
+  },
+  {
+    id: 'fash_tote',
+    name: 'Lavie Luxe Quilted Tote Bag',
+    category: 'fashion',
+    categoryLabel: 'Fashion & Handbags',
+    image: 'assets/products/fashion-tote-bag.jpg',
+    price: 3299,
+    oldPrice: 4499,
+    tag: 'tag-new',
+    tagText: 'New Collection',
+    icon: 'fa-bag-shopping',
+    rating: 4.7,
+    reviews: 118,
+    storages: ['Standard', 'Large'],
+    storagePrices: { 'Standard': 0, 'Large': 500 },
+    colors: ['Blush Pink', 'Jet Black'],
+    colorImages: {
+      'Blush Pink': 'assets/products/fashion-tote-bag.jpg',
+      'Jet Black': 'assets/products/colors/fashion-tote-bag-jet-black.jpg'
+    },
+    description: 'Structured diamond-quilted vegan leather shoulder tote finished with gold chain straps, top zip closure, and spacious laptop sleeve.',
+    specs: [
+      'Premium Diamond-Quilted Vegan Leather',
+      'Gold-Toned Dual Chain & Leather Straps',
+      'Spacious Triple-Compartment Interior',
+      'Fits up to 14" Ultrabook Safely'
+    ]
+  },
+
+  // --- FOOD & GROCERY ---
+  {
+    id: 'food_coffee',
+    name: 'Blue Tokai Artisanal Coffee Beans',
+    category: 'food',
+    categoryLabel: 'Food & Beverages',
+    image: 'assets/products/food-coffee.jpg',
+    price: 649,
+    oldPrice: 749,
+    tag: 'tag-popular',
+    tagText: 'Single Estate',
+    icon: 'fa-mug-hot',
+    rating: 4.9,
+    reviews: 315,
+    storages: ['250g', '500g', '1kg'],
+    storagePrices: { '250g': 0, '500g': 520, '1kg': 1350 },
+    colors: ['Vienna Roast', 'Silver'],
+    colorImages: {
+      'Vienna Roast': 'assets/products/food-coffee.jpg',
+      'Silver': 'assets/products/colors/food-coffee-silver.jpg'
+    },
+    description: '100% Specialty Grade A Arabica beans roasted fresh to order in small batches with dark chocolate, cocoa nib, and smoky caramel notes.',
+    specs: [
+      '100% High-Elevation Chikmagalur Arabica',
+      'Roasted Fresh Upon Order (Nitrogen Flushed)',
+      'Zero Artificial Flavors or Chicory',
+      'Ideal for French Press, AeroPress & Espresso'
+    ]
+  },
+  {
+    id: 'food_almonds',
+    name: 'Happilo California Roasted Almonds',
+    category: 'food',
+    categoryLabel: 'Food & Gourmet Snacks',
+    image: 'assets/products/food-almonds.jpg',
+    price: 799,
+    oldPrice: 999,
+    tag: 'tag-deal',
+    tagText: '20% OFF',
+    icon: 'fa-bowl-food',
+    rating: 4.8,
+    reviews: 410,
+    storages: ['200g', '500g', '1kg'],
+    storagePrices: { '200g': 0, '500g': 450, '1kg': 950 },
+    colors: ['Natural Gold', 'Himalayan Pink'],
+    colorImages: {
+      'Natural Gold': 'assets/products/food-almonds.jpg',
+      'Himalayan Pink': 'assets/products/colors/food-almonds-pink.jpg'
+    },
+    description: 'Crunchy premium California Non-Pareil whole almonds slow dry-roasted without oil for heart-healthy daily protein & Vitamin E.',
+    specs: [
+      'Grade-A California Non-Pareil Almonds',
+      'Zero Oil Dry-Roasted Crunch',
+      'Rich in Plant Protein, Fiber & Magnesium',
+      'Airtight Vacuum-Sealed Freshness Jar'
+    ]
+  },
+  {
+    id: 'food_honey',
+    name: 'Organic India Wild Forest Honey',
+    category: 'food',
+    categoryLabel: 'Food & Organic Pantry',
+    image: 'assets/products/food-honey.jpg',
+    price: 549,
+    oldPrice: 650,
+    tag: 'tag-popular',
+    tagText: 'NMR Pure',
+    icon: 'fa-jar',
+    rating: 4.8,
+    reviews: 275,
+    storages: ['500g', '1kg'],
+    storagePrices: { '500g': 0, '1kg': 480 },
+    colors: ['Amber Gold'],
+    colorImages: {
+      'Amber Gold': 'assets/products/food-honey.jpg'
+    },
+    description: '100% raw, unfiltered multi-floral Himalayan wild forest honey tested NMR pure with zero added sugar syrup.',
+    specs: [
+      'NMR Lab-Tested 100% Pure Raw Honey',
+      'Collected From Certified Organic Forests',
+      'Natural Enzymes, Antioxidants & Pollen',
+      'Hexagonal Reuseable Glass Jar'
+    ]
+  },
+
+  // --- BEAUTY & PERSONAL CARE ---
+  {
+    id: 'beau_serum',
+    name: 'Minimalist 10% Niacinamide Face Serum',
+    category: 'beauty',
+    categoryLabel: 'Beauty & Skincare',
+    image: 'assets/products/beauty-serum.jpg',
+    price: 599,
+    oldPrice: 649,
+    tag: 'tag-popular',
+    tagText: 'Clinically Tested',
+    icon: 'fa-sparkles',
+    rating: 4.8,
+    reviews: 520,
+    storages: ['30ml', '50ml'],
+    storagePrices: { '30ml': 0, '50ml': 300 },
+    colors: ['Clear Matte'],
+    colorImages: {
+      'Clear Matte': 'assets/products/beauty-serum.jpg'
+    },
+    description: 'High-purity 10% Niacinamide + 1% Zinc daily clarifying serum formulated to control excess sebum, fade dark spots, and boost barrier health.',
+    specs: [
+      '10% Pharmaceutical-Grade Niacinamide',
+      '1% Zinc PCA + Aloe Leaf Juice Base',
+      'Fragrance-Free, Paraben-Free & Vegan',
+      'Controls Oil & Visibly Refines Pores'
+    ]
+  },
+  {
+    id: 'beau_perfume',
+    name: 'Forest Essentials Intense Oudh EDP',
+    category: 'beauty',
+    categoryLabel: 'Beauty & Fragrance',
+    image: 'assets/products/beauty-perfume.jpg',
+    price: 4250,
+    oldPrice: 4800,
+    tag: 'tag-new',
+    tagText: 'Luxury Parfum',
+    icon: 'fa-spray-can-sparkles',
+    rating: 4.9,
+    reviews: 140,
+    storages: ['50ml', '100ml'],
+    storagePrices: { '50ml': 0, '100ml': 2250 },
+    colors: ['Amber Glass'],
+    colorImages: {
+      'Amber Glass': 'assets/products/beauty-perfume.jpg'
+    },
+    description: 'Long-lasting artisanal Eau De Parfum fermented in grain alcohol with aged Himalayan oudh wood, cardamom, and warm amber musk.',
+    specs: [
+      'High-Concentration Eau De Parfum (12h+ Longevity)',
+      'Pure Steam-Distilled Essential Oils',
+      'Notes of Cardamom, Saffron & Himalayan Oudh',
+      'Hand-Crafted Heavy Glass Flacon'
+    ]
+  },
+  {
+    id: 'beau_sunscreen',
+    name: 'La Roche-Posay Anthelios SPF 50+ Gel',
+    category: 'beauty',
+    categoryLabel: 'Beauty & Sun Care',
+    image: 'assets/products/beauty-sunscreen.jpg',
+    price: 1890,
+    oldPrice: 2150,
+    tag: 'tag-popular',
+    tagText: 'UVMune 400',
+    icon: 'fa-sun',
+    rating: 4.9,
+    reviews: 230,
+    storages: ['50ml', '100ml'],
+    storagePrices: { '50ml': 0, '100ml': 1200 },
+    colors: ['Ultra Light'],
+    colorImages: {
+      'Ultra Light': 'assets/products/beauty-sunscreen.jpg'
+    },
+    description: 'Dermatologist-recommended ultra-light invisible fluid offering broad-spectrum UVA/UVB SPF 50+ protection with zero white cast.',
+    specs: [
+      'Broad Spectrum SPF 50+ PA++++ Protection',
+      'Zero White Cast Matte Dry-Touch Finish',
+      'Sweat, Sand & Water Resistant',
+      'Non-Comedogenic & Safe for Sensitive Skin'
+    ]
+  },
+
+  // --- HOME & LIVING ---
+  {
+    id: 'home_lamp',
+    name: 'Philips Hue Gradient Table Lamp',
+    category: 'home',
+    categoryLabel: 'Home Lighting',
+    image: 'assets/products/home-lamp.jpg',
+    price: 14999,
+    oldPrice: 17499,
+    tag: 'tag-new',
+    tagText: '16M Smart Colors',
+    icon: 'fa-lightbulb',
+    rating: 4.9,
+    reviews: 84,
+    storages: ['Standard'],
+    storagePrices: { 'Standard': 0 },
+    colors: ['Matte White', 'Carbon Black'],
+    colorImages: {
+      'Matte White': 'assets/products/home-lamp.jpg',
+      'Carbon Black': 'assets/products/colors/home-lamp-black.jpg'
+    },
+    description: 'Seamless multi-color gradient smart bedside & desk lamp controllable via Hue App, Apple HomeKit, Alexa, and Google Home.',
+    specs: [
+      '16 Million Colors + Tunable Warm-to-Cool White',
+      'Bluetooth & Matter-Ready Hue Bridge Sync',
+      'Frosted Polycarbonate Diffuser Design',
+      '25,000 Hours LED Lifespan'
+    ]
+  },
+  {
+    id: 'home_bedsheet',
+    name: 'Spaces 400TC Egyptian Cotton Bedsheet',
+    category: 'home',
+    categoryLabel: 'Home Textiles',
+    image: 'assets/products/home-bedsheet.jpg',
+    price: 3499,
+    oldPrice: 4999,
+    tag: 'tag-deal',
+    tagText: '30% OFF',
+    icon: 'fa-couch',
+    rating: 4.7,
+    reviews: 312,
+    storages: ['Queen', 'King'],
+    storagePrices: { 'Queen': 0, 'King': 600 },
+    colors: ['Sage', 'Cloud White'],
+    colorImages: {
+      'Sage': 'assets/products/home-bedsheet.jpg',
+      'Cloud White': 'assets/products/colors/home-bedsheet-cloud.jpg'
+    },
+    description: 'Ultra-soft sateen weave 400 thread-count long-staple Egyptian cotton flat bedsheet set with 2 coordinated pillow covers.',
+    specs: [
+      '100% Long-Staple Combed Egyptian Cotton',
+      'Silky 400 Thread-Count Sateen Weave',
+      'Includes 1 Large Bedsheet + 2 Pillow Covers',
+      'Fade-Resistant Skin-Safe Dyes'
+    ]
+  },
+  {
+    id: 'home_cookware',
+    name: 'Staub Enameled Cast Iron Dutch Oven',
+    category: 'home',
+    categoryLabel: 'Home & Kitchen',
+    image: 'assets/products/home-cookware.jpg',
+    price: 18490,
+    oldPrice: 22990,
+    tag: 'tag-popular',
+    tagText: 'French Heirloom',
+    icon: 'fa-utensils',
+    rating: 5.0,
+    reviews: 95,
+    storages: ['24cm (3.8L)', '26cm (5.2L)'],
+    storagePrices: { '24cm (3.8L)': 0, '26cm (5.2L)': 4500 },
+    colors: ['Cherry Red', 'Graphite Black'],
+    colorImages: {
+      'Cherry Red': 'assets/products/home-cookware.jpg',
+      'Graphite Black': 'assets/products/colors/home-cookware-graphite.jpg'
+    },
+    description: 'French handcrafted enameled cast-iron cocotte with self-basting spiked lid for slow-cooked biryanis, stews, and artisan sourdough bread.',
+    specs: [
+      'Heavy-Gauge French Enameled Cast Iron',
+      'Self-Basting Chistera Spiked Lid Interior',
+      'Oven, Gas & Induction Compatible up to 260°C',
+      'Lifetime Culinary Heirloom Durability'
+    ]
+  },
+
+  // --- HOME APPLIANCES ---
+  {
+    id: 'appl_airfryer',
+    name: 'Philips 6.2L Digital Air Fryer',
+    category: 'appliances',
+    categoryLabel: 'Kitchen Appliances',
+    image: 'assets/products/appl-airfryer.jpg',
+    price: 11499,
+    oldPrice: 14995,
+    tag: 'tag-popular',
+    tagText: 'RapidAir Tech',
+    icon: 'fa-blender',
+    rating: 4.8,
+    reviews: 380,
+    storages: ['4.1L', '6.2L'],
+    storagePrices: { '4.1L': 0, '6.2L': 2500 },
+    colors: ['Matte Black'],
+    colorImages: {
+      'Matte Black': 'assets/products/appl-airfryer.jpg'
+    },
+    description: 'Extra-large family-size digital air fryer using patented Starfish RapidAir circulation to crisp food evenly with up to 90% less fat.',
+    specs: [
+      'Patented Starfish RapidAir 2000W Heating',
+      'Touchscreen LED Panel with 7 Presets',
+      '6.2L Family Basket (Dishwasher-Safe Parts)',
+      'Up to 90% Less Oil Compared to Deep Frying'
+    ]
+  },
+  {
+    id: 'appl_purifier',
+    name: 'Dyson Purifier Cool Formaldehyde',
+    category: 'appliances',
+    categoryLabel: 'Air Care Appliances',
+    image: 'assets/products/appl-purifier.jpg',
+    price: 52900,
+    oldPrice: 59900,
+    tag: 'tag-new',
+    tagText: 'HEPA H13',
+    icon: 'fa-fan',
+    rating: 4.9,
+    reviews: 122,
+    storages: ['TP09'],
+    storagePrices: { 'TP09': 0 },
+    colors: ['Nickel Gold', 'White'],
+    colorImages: {
+      'Nickel Gold': 'assets/products/appl-purifier.jpg',
+      'White': 'assets/products/colors/appl-purifier-white.jpg'
+    },
+    description: 'Fully sealed HEPA H13 whole-room purifier + bladeless cooling fan capturing 99.95% of ultrafine PM2.5 allergens and destroying formaldehyde.',
+    specs: [
+      'Sealed HEPA H13 + Activated Carbon Filtration',
+      'Continuously Destroys Formaldehyde Molecules',
+      'Real-Time LCD AQI & MyDyson App Telemetry',
+      '350° Oscillation & Night Whisper Mode'
+    ]
+  },
+  {
+    id: 'appl_espresso',
+    name: "De'Longhi Magnifica Bean-to-Cup Machine",
+    category: 'appliances',
+    categoryLabel: 'Coffee Appliances',
+    image: 'assets/products/appl-espresso.jpg',
+    price: 46900,
+    oldPrice: 54900,
+    tag: 'tag-deal',
+    tagText: 'Italian Barista',
+    icon: 'fa-mug-saucer',
+    rating: 4.9,
+    reviews: 88,
+    storages: ['Standard'],
+    storagePrices: { 'Standard': 0 },
+    colors: ['Silver Metallic', 'Black'],
+    colorImages: {
+      'Silver Metallic': 'assets/products/appl-espresso.jpg',
+      'Black': 'assets/products/colors/appl-espresso-black.jpg'
+    },
+    description: 'Automatic Italian bean-to-cup espresso machine featuring an integrated 13-setting conical burr grinder, 15-bar pump, and manual steam wand.',
+    specs: [
+      'Built-In 13-Step Silent Conical Burr Grinder',
+      '15-Bar Professional Italian Espresso Extraction',
+      'Microfoam Cappuccino Stainless Milk Frother',
+      'One-Touch Single/Double Shot & Aroma Control'
+    ]
+  },
+
+  // --- SPORTS & FITNESS ---
+  {
+    id: 'sprt_bat',
+    name: 'SG Sunny Tonny English Willow Bat',
+    category: 'sports',
+    categoryLabel: 'Sports & Cricket',
+    image: 'assets/products/sports-cricket-bat.jpg',
+    price: 12499,
+    oldPrice: 15999,
+    tag: 'tag-popular',
+    tagText: 'Grade-2 Willow',
+    icon: 'fa-baseball-bat-ball',
+    rating: 4.9,
+    reviews: 156,
+    storages: ['Short Handle', 'Long Handle'],
+    storagePrices: { 'Short Handle': 0, 'Long Handle': 500 },
+    colors: ['Natural Willow'],
+    colorImages: {
+      'Natural Willow': 'assets/products/sports-cricket-bat.jpg'
+    },
+    description: 'Pro-grade handcrafted English Willow cricket bat with thick edges, traditional mid-to-low sweet spot, and Singapore cane handle.',
+    specs: [
+      'Handpicked Seasoned Grade-2 English Willow',
+      '12-Piece Imported Sarawak Cane Handle',
+      'Massive Contoured Edges & Light Pickup Balance',
+      'Pre-Knocked Finish with Full-Length Padded Cover'
+    ]
+  },
+  {
+    id: 'sprt_watch',
+    name: 'Garmin Forerunner 265 GPS Watch',
+    category: 'sports',
+    categoryLabel: 'Sports & Running',
+    image: 'assets/products/sports-garmin-watch.jpg',
+    price: 44990,
+    oldPrice: 49990,
+    tag: 'tag-new',
+    tagText: 'Triathlon GPS',
+    icon: 'fa-stopwatch-20',
+    rating: 4.9,
+    reviews: 92,
+    storages: ['42mm', '46mm'],
+    storagePrices: { '42mm': 0, '46mm': 1500 },
+    colors: ['Black', 'Aqua Blue'],
+    colorImages: {
+      'Black': 'assets/products/sports-garmin-watch.jpg',
+      'Aqua Blue': 'assets/products/colors/sports-garmin-aqua.jpg'
+    },
+    description: 'Brilliant AMOLED running & triathlon smartwatch with multi-band GNSS accuracy, HRV training readiness, and 13-day battery endurance.',
+    specs: [
+      '1.3" Bright AMOLED Touchscreen + 5 Buttons',
+      'Multi-Band SatIQ Precision GPS Tracking',
+      'Morning Report, HRV Status & Running Dynamics',
+      'Up to 13 Days Smartwatch Battery Life'
+    ]
+  },
+  {
+    id: 'sprt_dumbbells',
+    name: 'Bowflex SelectTech 552 Adjustable Dumbbells',
+    category: 'sports',
+    categoryLabel: 'Sports & Home Gym',
+    image: 'assets/products/sports-dumbbells.jpg',
+    price: 24999,
+    oldPrice: 31999,
+    tag: 'tag-deal',
+    tagText: '15 Weights in 1',
+    icon: 'fa-dumbbell',
+    rating: 4.8,
+    reviews: 205,
+    storages: ['24kg Pair'],
+    storagePrices: { '24kg Pair': 0 },
+    colors: ['Carbon Black'],
+    colorImages: {
+      'Carbon Black': 'assets/products/sports-dumbbells.jpg'
+    },
+    description: 'Space-saving dial-adjustable dumbbell pair replacing 15 sets of weights from 2.5kg to 24kg per hand with quiet durable molding.',
+    specs: [
+      'Adjusts From 2kg to 24kg With One Dial Turn',
+      'Replaces 30 Individual Gym Dumbbells',
+      'Durable Non-Slip Molding Around Steel Plates',
+      'Includes Heavy-Duty Storage Cradle Tray'
+    ]
   }
 ];
 
@@ -1746,6 +2272,40 @@ function getProductMeta(product) {
     brand = 'Keychron';
   } else if (lower.includes('logitech')) {
     brand = 'Logitech';
+  } else if (lower.includes('nike')) {
+    brand = 'Nike';
+  } else if (lower.includes("levi's") || lower.includes('levis')) {
+    brand = "Levi's";
+  } else if (lower.includes('lavie')) {
+    brand = 'Lavie';
+  } else if (lower.includes('blue tokai')) {
+    brand = 'Blue Tokai';
+  } else if (lower.includes('happilo')) {
+    brand = 'Happilo';
+  } else if (lower.includes('organic india')) {
+    brand = 'Organic India';
+  } else if (lower.includes('minimalist')) {
+    brand = 'Minimalist';
+  } else if (lower.includes('forest essentials')) {
+    brand = 'Forest Essentials';
+  } else if (lower.includes('la roche-posay')) {
+    brand = 'La Roche-Posay';
+  } else if (lower.includes('philips')) {
+    brand = 'Philips';
+  } else if (lower.includes('spaces')) {
+    brand = 'Spaces';
+  } else if (lower.includes('staub')) {
+    brand = 'Staub';
+  } else if (lower.includes('dyson')) {
+    brand = 'Dyson';
+  } else if (lower.includes("de'longhi") || lower.includes('delonghi')) {
+    brand = "De'Longhi";
+  } else if (lower.startsWith('sg ') || lower.includes('sunny tonny')) {
+    brand = 'SG';
+  } else if (lower.includes('garmin')) {
+    brand = 'Garmin';
+  } else if (lower.includes('bowflex')) {
+    brand = 'Bowflex';
   }
 
   const discountPercent = product.oldPrice && product.oldPrice > product.price
@@ -1802,8 +2362,11 @@ function isProductOutOfStock(productOrId, storage = null) {
 function getProductGstRate(product) {
   if (!product) return 18;
   // Gaming consoles (HSN 9504) & monitors > 32" (HSN 8528) attract 28% GST in India;
-  // Smartphones, laptops, headphones, smartwatches, and computer peripherals attract 18% GST.
+  // Food & grocery essentials attract 5% GST, Fashion apparel attracts 12% GST,
+  // and Electronics, Beauty, Home, Appliances, and Sports attract 18% GST.
   if (product.category === 'gaming') return 28;
+  if (product.category === 'food') return 5;
+  if (product.category === 'fashion') return 12;
   return 18;
 }
 

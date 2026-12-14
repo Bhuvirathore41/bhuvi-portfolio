@@ -78,11 +78,17 @@ const ADMIN_CUSTOMERS_KEY = 'nexus_admin_customers';
 const VALID_ADMIN_PINS = ['admin123', '2026', 'bhuvi2026'];
 
 const DEFAULT_ADMIN_CATEGORIES = [
-  { slug: 'phones', label: 'Smartphones', desc: 'iPhone & Samsung Galaxy Flagships', active: true },
+  { slug: 'phones', label: 'Smartphones', desc: 'iPhone, Galaxy, Pixel, Oppo, Vivo, OnePlus & Xiaomi', active: true },
   { slug: 'laptops', label: 'Laptops', desc: 'MacBook Pro & Creator Workstations', active: true },
   { slug: 'audio', label: 'Audio & Sound', desc: 'ANC Headphones & Spatial Audio', active: true },
   { slug: 'gaming', label: 'Gaming', desc: 'Consoles & High-Refresh Monitors', active: true },
-  { slug: 'accessories', label: 'Accessories', desc: 'Keyboards, Mice & Wearables', active: true }
+  { slug: 'accessories', label: 'Accessories', desc: 'Keyboards, Mice & Wearables', active: true },
+  { slug: 'fashion', label: 'Fashion', desc: 'Sneakers, Denim Jackets & Luxury Bags', active: true },
+  { slug: 'food', label: 'Food & Grocery', desc: 'Artisanal Coffee, Almonds & Raw Honey', active: true },
+  { slug: 'beauty', label: 'Beauty & Care', desc: 'Serums, Fragrances & Dermatological UV Care', active: true },
+  { slug: 'home', label: 'Home & Living', desc: 'Smart Lamps, Egyptian Cotton & Cast Iron', active: true },
+  { slug: 'appliances', label: 'Appliances', desc: 'Air Fryers, Air Purifiers & Espresso Makers', active: true },
+  { slug: 'sports', label: 'Sports & Fitness', desc: 'Cricket Bats, GPS Watches & Dumbbells', active: true }
 ];
 
 const DEFAULT_ADMIN_REVIEWS = [
@@ -786,7 +792,19 @@ function renderAnalyticsTab() {
   const catBars = document.getElementById('analytics-category-bars');
   if (catBars) {
     const catTotals = {};
-    const catLabels = { phones: 'Smartphones', laptops: 'Laptops', audio: 'Audio & Sound', gaming: 'Gaming', accessories: 'Accessories' };
+    const catLabels = {
+      phones: 'Smartphones',
+      laptops: 'Laptops',
+      audio: 'Audio & Sound',
+      gaming: 'Gaming',
+      accessories: 'Accessories',
+      fashion: 'Fashion',
+      food: 'Food & Grocery',
+      beauty: 'Beauty & Care',
+      home: 'Home & Living',
+      appliances: 'Appliances',
+      sports: 'Sports & Fitness'
+    };
     products.forEach(p => {
       catTotals[p.category] = (catTotals[p.category] || 0) + (Number(p.price) || 0);
     });
@@ -2223,14 +2241,26 @@ document.addEventListener('DOMContentLoaded', () => {
       laptops: 'Laptops',
       audio: 'Audio & Sound',
       gaming: 'Gaming & Monitors',
-      accessories: 'Accessories'
+      accessories: 'Accessories',
+      fashion: 'Fashion',
+      food: 'Food & Grocery',
+      beauty: 'Beauty & Care',
+      home: 'Home & Living',
+      appliances: 'Appliances',
+      sports: 'Sports & Fitness'
     };
     const catIcons = {
       phones: 'fa-mobile-screen',
       laptops: 'fa-laptop',
       audio: 'fa-headphones',
       gaming: 'fa-gamepad',
-      accessories: 'fa-keyboard'
+      accessories: 'fa-keyboard',
+      fashion: 'fa-shirt',
+      food: 'fa-bowl-food',
+      beauty: 'fa-sparkles',
+      home: 'fa-couch',
+      appliances: 'fa-blender',
+      sports: 'fa-dumbbell'
     };
 
     const state = readAdminProductState();
