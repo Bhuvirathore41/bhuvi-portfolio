@@ -3145,11 +3145,14 @@ function syncSubnavActiveState(explicitKey = null) {
   });
 }
 
+const readNotificationKeys = new Set();
+
 function getStoreNotifications() {
   const items = [];
   const orders = typeof getCurrentUserOrders === 'function' ? getCurrentUserOrders() : [];
   orders.slice(0, 3).forEach(ord => {
     items.push({
+      key: `ord-${ord.orderId}`,
       type: 'order',
       icon: 'fa-solid fa-box-open',
       title: `Order #${ord.orderId} • ${ord.status || 'Confirmed'}`,
@@ -3163,6 +3166,7 @@ function getStoreNotifications() {
   const activeCoupons = typeof getActiveCouponsList === 'function' ? getActiveCouponsList() : [];
   activeCoupons.slice(0, 2).forEach(coupon => {
     items.push({
+      key: `cpn-${coupon.code}`,
       type: 'offer',
       icon: 'fa-solid fa-tags',
       title: `Promo Code ${coupon.code} • ${coupon.discountPct}% OFF`,
@@ -3174,6 +3178,7 @@ function getStoreNotifications() {
 
   if (items.length === 0) {
     items.push({
+      key: 'info-welcome',
       type: 'info',
       icon: 'fa-solid fa-bolt',
       title: 'Welcome to NexusStore',
@@ -3187,27 +3192,38 @@ function getStoreNotifications() {
 
 function renderNotificationsDropdown() {
   const badgeEl = document.getElementById('notify-count');
+  const drawerBadgeEl = document.getElementById('drawer-notify-count');
   const listEl = document.getElementById('notify-dropdown-list');
   const notifications = getStoreNotifications();
-  const unreadCount = notificationsMarkedRead ? 0 : notifications.length;
+  const unreadCount = notificationsMarkedRead
+    ? 0
+    : notifications.filter(n => !readNotificationKeys.has(n.key)).length;
 
   if (badgeEl) {
     badgeEl.textContent = String(unreadCount);
     badgeEl.style.display = unreadCount > 0 ? 'inline-flex' : 'none';
   }
+  if (drawerBadgeEl) {
+    drawerBadgeEl.textContent = String(unreadCount);
+    drawerBadgeEl.style.display = unreadCount > 0 ? 'inline-flex' : 'none';
+  }
   if (!listEl) return;
 
-  listEl.innerHTML = notifications.map(n => `
-    <button type="button" class="notify-item ${notificationsMarkedRead ? '' : 'unread'}"
-      data-notify-action="${n.action}" data-notify-order="${n.orderId || ''}">
-      <div class="notify-item-icon ${n.type}"><i class="${n.icon}"></i></div>
-      <div class="notify-item-content">
-        <strong>${n.title}</strong>
-        <p>${n.desc}</p>
-        <span class="notify-item-time">${n.time}</span>
-      </div>
-    </button>
-  `).join('');
+  listEl.innerHTML = notifications.map(n => {
+    const isRead = notificationsMarkedRead || readNotificationKeys.has(n.key);
+    return `
+      <button type="button" class="notify-item ${isRead ? '' : 'unread'}"
+        data-notify-key="${n.key}" data-notify-action="${n.action}" data-notify-order="${n.orderId || ''}">
+        <div class="notify-item-icon ${n.type}"><i class="${n.icon}"></i></div>
+        <div class="notify-item-content">
+          <strong>${n.title}</strong>
+          <p>${n.desc}</p>
+          <span class="notify-item-time">${n.time}</span>
+        </div>
+        <i class="fa-solid fa-chevron-right notify-item-arrow" aria-hidden="true"></i>
+      </button>
+    `;
+  }).join('');
 }
 
 function syncCategoryActiveStates(cat) {
@@ -3339,6 +3355,29 @@ function calculateOrderTotals(cartItems, couponCode) {
   };
 }
 
+let prevCartTotalQty = null;
+let prevWishlistTotalCount = null;
+
+function triggerNavUpdateIndicator(target) {
+  const badgeId = target === 'cart' ? 'cart-count' : 'wishlist-count';
+  const dotId = target === 'cart' ? 'cart-update-dot' : 'wishlist-update-dot';
+  const badgeEl = document.getElementById(badgeId);
+  const dotEl = document.getElementById(dotId);
+  if (badgeEl?.classList) {
+    badgeEl.classList.remove('badge-pop');
+    if (typeof badgeEl.offsetWidth !== 'undefined') void badgeEl.offsetWidth;
+    badgeEl.classList.add('badge-pop');
+  }
+  if (dotEl?.classList) {
+    dotEl.classList.remove('hidden');
+  }
+}
+
+function clearNavUpdateIndicator(target) {
+  const dotId = target === 'cart' ? 'cart-update-dot' : 'wishlist-update-dot';
+  document.getElementById(dotId)?.classList?.add('hidden');
+}
+
 // Render Cart Drawer & Calculate Subtotal / Discounts / Shipping / GST
 function renderCart() {
   const drawerBody = document.getElementById('cart-drawer-body');
@@ -3367,6 +3406,10 @@ function renderCart() {
   cartCountBadges.forEach(badge => {
     if (badge) badge.textContent = badge.id === 'drawer-item-count' ? `${totalQty} item${totalQty === 1 ? '' : 's'}` : totalQty;
   });
+  if (prevCartTotalQty !== null && totalQty !== prevCartTotalQty) {
+    triggerNavUpdateIndicator('cart');
+  }
+  prevCartTotalQty = totalQty;
 
   const totals = calculateOrderTotals(cart, appliedCoupon);
 
@@ -3519,7 +3562,16 @@ function renderCart() {
 // Update Wishlist Badge
 function updateWishlistBadge() {
   const badge = document.getElementById('wishlist-count');
+  const drawerBadge = document.getElementById('drawer-wishlist-count');
   if (badge) badge.textContent = wishlist.size;
+  if (drawerBadge) {
+    drawerBadge.textContent = String(wishlist.size);
+    drawerBadge.style.display = wishlist.size > 0 ? 'inline-flex' : 'none';
+  }
+  if (prevWishlistTotalCount !== null && wishlist.size !== prevWishlistTotalCount) {
+    triggerNavUpdateIndicator('wishlist');
+  }
+  prevWishlistTotalCount = wishlist.size;
 }
 
 // Reset filters
@@ -3553,6 +3605,7 @@ window.resetFilters = function () {
 
 // Cart Drawer open/close
 function openCart() {
+  clearNavUpdateIndicator('cart');
   const drawer = document.getElementById('cart-drawer');
   const overlay = document.getElementById('cart-drawer-overlay');
   if (drawer && overlay) {
@@ -6453,35 +6506,61 @@ function buyProductNow(productId, variantOpts = null) {
     const searchInput = document.getElementById('search-input');
     const searchClear = document.getElementById('search-clear-btn');
     const searchSuggestions = document.getElementById('search-suggestions');
+    let activeSugIndex = -1;
 
     function hideSearchSuggestions() {
+      activeSugIndex = -1;
       if (searchSuggestions) searchSuggestions.classList.add('hidden');
+    }
+
+    function escapeHtmlInline(str) {
+      return String(str || '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+    }
+
+    function highlightSearchMatch(label, query) {
+      const safe = escapeHtmlInline(label);
+      const q = String(query || '').trim();
+      if (!q) return safe;
+      const escaped = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      return safe.replace(new RegExp(`(${escaped})`, 'gi'), '<mark class="search-sug-hl">$1</mark>');
     }
 
     function renderSearchSuggestions(rawQuery) {
       if (!searchSuggestions) return;
+      activeSugIndex = -1;
       const trimmed = rawQuery.trim();
       const matches = trimmed
         ? PRODUCTS.filter(p => matchesSearchProduct(p, trimmed)).slice(0, 6)
         : PRODUCTS.filter(p => p.tag === 'tag-popular' || p.tag === 'tag-new').slice(0, 5);
 
+      const quickChipsMarkup = !trimmed ? `
+        <div class="search-sug-quick-chips">
+          <button type="button" class="search-sug-chip" data-sug-cat="phones">Smartphones</button>
+          <button type="button" class="search-sug-chip" data-sug-cat="laptops">Laptops</button>
+          <button type="button" class="search-sug-chip" data-sug-cat="gaming">Gaming</button>
+          <button type="button" class="search-sug-chip" data-sug-cat="audio">Audio</button>
+          <button type="button" class="search-sug-chip" data-sug-cat="fashion">Fashion</button>
+        </div>
+      ` : '';
+
       if (matches.length === 0) {
         searchSuggestions.innerHTML = `
-        <div class="search-sug-header">No matches for "${trimmed.replace(/"/g, '&quot;')}"</div>
+        <div class="search-sug-header">No matches for "${escapeHtmlInline(trimmed)}"</div>
         <button type="button" class="search-sug-footer" data-sug-action="reset">
           <i class="fa-solid fa-rotate-left"></i> Reset Search Filters
         </button>
       `;
       } else {
-        const heading = trimmed ? `Matching Products (${matches.length})` : 'Popular Searches';
+        const heading = trimmed ? `Matching Products (${matches.length})` : 'Popular Searches & Quick Categories';
         searchSuggestions.innerHTML = `
-        <div class="search-sug-header">${heading}</div>
+        <div class="search-sug-header"><span>${heading}</span></div>
+        ${quickChipsMarkup}
         ${matches.map(p => `
           <button type="button" class="search-sug-item" data-sug-id="${p.id}" role="option">
-            <img src="${p.image}" alt="${p.name}" class="search-sug-thumb">
+            <img src="${p.image}" alt="${escapeHtmlInline(p.name)}" class="search-sug-thumb">
             <div class="search-sug-meta">
-              <strong>${p.name}</strong>
-              <span>${p.categoryLabel}</span>
+              <strong>${highlightSearchMatch(p.name, trimmed)}</strong>
+              <span>${escapeHtmlInline(p.categoryLabel)} • ★ ${p.rating}</span>
             </div>
             <span class="search-sug-price">${formatINR(p.price)}</span>
           </button>
@@ -6510,14 +6589,45 @@ function buyProductNow(productId, variantOpts = null) {
         renderProducts();
         renderSearchSuggestions(searchQuery);
       });
+      searchInput.addEventListener('keydown', (e) => {
+        if (!searchSuggestions || searchSuggestions.classList.contains('hidden')) return;
+        const items = Array.from(searchSuggestions.querySelectorAll('.search-sug-item'));
+        if (e.key === 'ArrowDown' && items.length > 0) {
+          e.preventDefault();
+          activeSugIndex = (activeSugIndex + 1) % items.length;
+          items.forEach((el, idx) => el.classList.toggle('active-sug', idx === activeSugIndex));
+        } else if (e.key === 'ArrowUp' && items.length > 0) {
+          e.preventDefault();
+          activeSugIndex = (activeSugIndex - 1 + items.length) % items.length;
+          items.forEach((el, idx) => el.classList.toggle('active-sug', idx === activeSugIndex));
+        } else if (e.key === 'Enter') {
+          if (activeSugIndex >= 0 && items[activeSugIndex]) {
+            e.preventDefault();
+            items[activeSugIndex].click();
+          } else {
+            hideSearchSuggestions();
+            if (typeof closeMobileSearchBar === 'function') closeMobileSearchBar();
+            document.getElementById('product-section')?.scrollIntoView({ behavior: 'smooth' });
+          }
+        }
+      });
     }
 
     if (searchSuggestions) {
       searchSuggestions.addEventListener('click', (e) => {
+        const chipBtn = e.target.closest('[data-sug-cat]');
+        if (chipBtn) {
+          const cat = chipBtn.getAttribute('data-sug-cat') || 'all';
+          hideSearchSuggestions();
+          if (typeof closeMobileSearchBar === 'function') closeMobileSearchBar();
+          applyCatalogDiscoveryFilter(cat);
+          return;
+        }
         const itemBtn = e.target.closest('[data-sug-id]');
         if (itemBtn) {
           const id = itemBtn.getAttribute('data-sug-id');
           hideSearchSuggestions();
+          if (typeof closeMobileSearchBar === 'function') closeMobileSearchBar();
           openQuickView(id);
           return;
         }
@@ -6525,9 +6635,11 @@ function buyProductNow(productId, variantOpts = null) {
         if (actionBtn) {
           const act = actionBtn.getAttribute('data-sug-action');
           hideSearchSuggestions();
+          if (typeof closeMobileSearchBar === 'function') closeMobileSearchBar();
           if (act === 'reset') {
             resetFilters();
           } else if (act === 'catalog') {
+            if (currentPageState.route !== 'home') navigateToPage('home');
             const prodSec = document.getElementById('product-section');
             if (prodSec) prodSec.scrollIntoView({ behavior: 'smooth' });
           }
@@ -6652,7 +6764,17 @@ function buyProductNow(productId, variantOpts = null) {
         } else if (action === 'orders') {
           openOrders();
         } else if (action === 'wishlist') {
+          clearNavUpdateIndicator('wishlist');
           navigateToPage('wishlist');
+        } else if (action === 'notifications') {
+          e.stopPropagation();
+          renderNotificationsDropdown();
+          const wrap = document.getElementById('nav-notify-wrap');
+          const dd = document.getElementById('notify-dropdown');
+          if (wrap && dd) {
+            wrap.classList.add('mobile-notify-open');
+            dd.classList.remove('hidden');
+          }
         } else if (action === 'offers') {
           navigateToPage('offers');
         } else if (action === 'profile') {
@@ -6972,6 +7094,7 @@ function buyProductNow(productId, variantOpts = null) {
 
     function closeNotifyDropdown() {
       if (notifyDropdown) notifyDropdown.classList.add('hidden');
+      if (navNotifyWrap) navNotifyWrap.classList.remove('mobile-notify-open');
       if (btnNotifyToggle) btnNotifyToggle.setAttribute('aria-expanded', 'false');
     }
 
@@ -7013,12 +7136,23 @@ function buyProductNow(productId, variantOpts = null) {
       notifyDropdown.addEventListener('click', (e) => {
         const item = e.target.closest('.notify-item');
         if (!item) return;
+        const key = item.getAttribute('data-notify-key');
         const action = item.getAttribute('data-notify-action');
         const orderId = item.getAttribute('data-notify-order');
+        if (key) {
+          readNotificationKeys.add(key);
+          renderNotificationsDropdown();
+        }
         closeNotifyDropdown();
-        if (action === 'track') navigateToPage('track-order', { id: orderId });
-        else if (action === 'offers') navigateToPage('offers');
-        else navigateToPage('home');
+        if (action === 'track') {
+          navigateToPage('track-order', { id: orderId });
+          showToast(orderId ? `Tracking order #${orderId}` : 'Opening order tracking');
+        } else if (action === 'offers') {
+          navigateToPage('offers');
+        } else {
+          if (currentPageState.route !== 'home') navigateToPage('home');
+          document.getElementById('product-section')?.scrollIntoView({ behavior: 'smooth' });
+        }
       });
     }
 
@@ -7083,6 +7217,7 @@ function buyProductNow(productId, variantOpts = null) {
     if (acctWishlistBtn) {
       acctWishlistBtn.addEventListener('click', () => {
         closeAccountDropdown();
+        clearNavUpdateIndicator('wishlist');
         navigateToPage('wishlist');
       });
     }
@@ -7143,7 +7278,10 @@ function buyProductNow(productId, variantOpts = null) {
     // Wishlist Navbar Button -> Wishlist Page
     const btnWishlist = document.getElementById('btn-wishlist');
     if (btnWishlist) {
-      btnWishlist.addEventListener('click', () => navigateToPage('wishlist'));
+      btnWishlist.addEventListener('click', () => {
+        clearNavUpdateIndicator('wishlist');
+        navigateToPage('wishlist');
+      });
     }
 
     // Orders Toggle Button

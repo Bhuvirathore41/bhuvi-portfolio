@@ -24,8 +24,8 @@
     integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA=="
     crossorigin="anonymous" referrerpolicy="no-referrer" />
 
-  <!-- Stylesheet (v6.2 cache-bust) -->
-  <link rel="stylesheet" href="ecommerce.css?v=6.2">
+  <!-- Stylesheet (v6.3 cache-bust) -->
+  <link rel="stylesheet" href="ecommerce.css?v=6.3">
 
   <!-- SweetAlert2 & Razorpay Checkout -->
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
@@ -129,14 +129,16 @@
           </div>
         </div>
 
-        <button class="nav-icon-btn nav-wishlist-btn" id="btn-wishlist" title="Wishlist">
+        <button class="nav-icon-btn nav-wishlist-btn" id="btn-wishlist" title="Wishlist" aria-label="Wishlist">
           <i class="fa-regular fa-heart"></i>
           <span class="badge-count" id="wishlist-count">0</span>
+          <span class="nav-update-dot hidden" id="wishlist-update-dot" aria-hidden="true"></span>
         </button>
 
         <button class="nav-icon-btn cart-btn" id="btn-cart-toggle" title="Shopping Cart" aria-label="Shopping Cart">
           <i class="fa-solid fa-cart-shopping"></i>
           <span class="badge-count" id="cart-count">0</span>
+          <span class="nav-update-dot hidden" id="cart-update-dot" aria-hidden="true"></span>
         </button>
 
         <button class="btn btn-primary btn-sm nav-login-btn orders-btn" id="btn-orders-toggle" title="My Orders">
@@ -319,6 +321,11 @@
             </button>
             <button type="button" class="menu-action-link" data-drawer-action="wishlist">
               <i class="fa-regular fa-heart"></i> Wishlist
+              <span class="badge-count drawer-inline-badge" id="drawer-wishlist-count">0</span>
+            </button>
+            <button type="button" class="menu-action-link" id="drawer-notifications-btn" data-drawer-action="notifications">
+              <i class="fa-regular fa-bell"></i> Notifications
+              <span class="badge-count drawer-inline-badge" id="drawer-notify-count">0</span>
             </button>
             <button type="button" class="menu-action-link" data-drawer-action="offers">
               <i class="fa-solid fa-tags"></i> Offers &amp; Coupons
@@ -1466,8 +1473,8 @@
     </div>
   </div>
 
-  <!-- Main JavaScript File (v7.2 cache-bust) -->
-  <script src="ecommerce.js?v=7.2"></script>
+  <!-- Main JavaScript File (v7.3 cache-bust) -->
+  <script src="ecommerce.js?v=7.3"></script>
 </body>
 
 </html>
