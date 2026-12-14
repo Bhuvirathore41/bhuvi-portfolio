@@ -5,6 +5,66 @@
  */
 
 const ADMIN_EMAIL = 'rathorebhuvi52@gmail.com';
+
+const FA_TO_LUCIDE_MAP = {
+  'fa-shield-halved': 'shield-check',
+  'fa-gauge-high': 'layout-dashboard',
+  'fa-box-open': 'package',
+  'fa-circle-plus': 'plus-circle',
+  'fa-layer-group': 'layers',
+  'fa-warehouse': 'warehouse',
+  'fa-bag-shopping': 'shopping-bag',
+  'fa-clock': 'clock',
+  'fa-gears': 'settings-2',
+  'fa-truck-fast': 'truck',
+  'fa-circle-check': 'check-circle-2',
+  'fa-ban': 'ban',
+  'fa-rotate-left': 'rotate-ccw',
+  'fa-users': 'users',
+  'fa-star': 'star',
+  'fa-sack-dollar': 'wallet',
+  'fa-credit-card': 'credit-card',
+  'fa-file-invoice-dollar': 'file-spreadsheet',
+  'fa-money-bill-transfer': 'arrow-left-right',
+  'fa-chart-line': 'trending-up',
+  'fa-ranking-star': 'award',
+  'fa-user-chart': 'user-check',
+  'fa-ticket': 'ticket',
+  'fa-percent': 'percent',
+  'fa-bullhorn': 'megaphone',
+  'fa-user-shield': 'shield',
+  'fa-key': 'key-round',
+  'fa-gear': 'settings',
+  'fa-right-from-bracket': 'log-out',
+  'fa-bell': 'bell',
+  'fa-plug': 'plug',
+  'fa-rotate': 'refresh-cw',
+  'fa-crown': 'crown',
+  'fa-indian-rupee-sign': 'indian-rupee',
+  'fa-receipt': 'receipt',
+  'fa-boxes-stacked': 'boxes',
+  'fa-hourglass-half': 'hourglass',
+  'fa-chart-column': 'bar-chart-3',
+  'fa-route': 'git-branch',
+  'fa-fire': 'flame',
+  'fa-clock-rotate-left': 'history',
+  'fa-store': 'store'
+};
+
+function refreshLucideIcons() {
+  if (typeof document === 'undefined' || typeof document.querySelectorAll !== 'function') return;
+  document.querySelectorAll('#admin-shell i[class*="fa-"]').forEach(el => {
+    if (el.getAttribute('data-lucide')) return;
+    const classes = String(el.className || '').split(/\s+/);
+    const faMatch = classes.find(c => FA_TO_LUCIDE_MAP[c]);
+    if (faMatch) {
+      el.setAttribute('data-lucide', FA_TO_LUCIDE_MAP[faMatch]);
+    }
+  });
+  if (typeof window !== 'undefined' && window.lucide && typeof window.lucide.createIcons === 'function') {
+    window.lucide.createIcons();
+  }
+}
 const ADMIN_ROLES = { CUSTOMER: 'customer', ADMIN: 'admin', SUPER_ADMIN: 'super_admin' };
 const ADMIN_SESSION_KEY = 'nexus_admin_session';
 const ADMIN_PRODUCTS_KEY = 'nexus_admin_products';
@@ -596,26 +656,58 @@ function renderSalesOverviewChart(orders) {
   const periodRev = buckets.reduce((a, b) => a + b.revenue, 0);
   const periodOrders = buckets.reduce((a, b) => a + b.count, 0);
 
+  const svgW = 640;
+  const svgH = 220;
+  const padL = 62;
+  const padR = 18;
+  const padT = 24;
+  const padB = 34;
+  const plotW = svgW - padL - padR;
+  const plotH = svgH - padT - padB;
+  const colStep = plotW / Math.max(1, buckets.length);
+  const barW = Math.min(44, Math.max(18, colStep * 0.48));
+
+  const yTicks = [0, 0.25, 0.5, 0.75, 1].map(t => {
+    const val = Math.round(maxRev * t);
+    const y = Math.round(padT + plotH - plotH * t);
+    return { val, y };
+  });
+
   wrap.innerHTML = `
     <div class="sales-summary-strip">
       <div><span>Period Revenue:</span> <strong>${shared.formatINR(periodRev)}</strong></div>
       <div><span>Orders in View:</span> <strong>${periodOrders}</strong></div>
       <div><span>Peak Interval:</span> <strong>${shared.formatINR(Math.max(0, ...buckets.map(b => b.revenue)))}</strong></div>
     </div>
-    <div class="sales-columns-chart">
-      ${buckets.map(b => {
-        const hPct = b.revenue > 0 ? Math.max(10, Math.round((b.revenue / maxRev) * 100)) : 4;
-        return `
-          <div class="sales-col-item" title="${b.label}: ${shared.formatINR(b.revenue)} (${b.count} orders)">
-            <div class="sales-col-val">${b.revenue > 0 ? shared.formatINR(b.revenue) : '₹0'}</div>
-            <div class="sales-col-track">
-              <div class="sales-col-fill ${b.revenue === 0 ? 'empty' : ''}" style="height:${hPct}%"></div>
-            </div>
-            <div class="sales-col-label">${b.label}</div>
-            <div class="sales-col-count">${b.count} ord</div>
-          </div>
-        `;
-      }).join('')}
+    <div class="recharts-style-wrap">
+      <svg class="rc-svg" viewBox="0 0 ${svgW} ${svgH}" role="img" aria-label="Sales Overview Bar Chart">
+        <defs>
+          <linearGradient id="nexusPurpleBar" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#8b5cf6" />
+            <stop offset="100%" stop-color="#7c3aed" />
+          </linearGradient>
+        </defs>
+        ${yTicks.map(tk => `
+          <line class="rc-grid-line" x1="${padL}" y1="${tk.y}" x2="${svgW - padR}" y2="${tk.y}" />
+          <text class="rc-axis-text" x="${padL - 8}" y="${tk.y + 4}" text-anchor="end">${tk.val >= 1000 ? '₹' + Math.round(tk.val / 1000) + 'k' : '₹' + tk.val}</text>
+        `).join('')}
+        ${buckets.map((b, idx) => {
+          const cx = padL + colStep * idx + colStep / 2;
+          const x = Math.round(cx - barW / 2);
+          const barH = b.revenue > 0 ? Math.max(10, Math.round((b.revenue / maxRev) * plotH)) : 4;
+          const y = padT + plotH - barH;
+          const fill = b.revenue > 0 ? 'url(#nexusPurpleBar)' : '#cbd5e1';
+          const shortVal = b.revenue > 0 ? (b.revenue >= 100000 ? '₹' + (b.revenue / 100000).toFixed(1) + 'L' : (b.revenue >= 1000 ? '₹' + Math.round(b.revenue / 1000) + 'k' : '₹' + b.revenue)) : '₹0';
+          return `
+            <g class="rc-bar">
+              <title>${b.label}: ${shared.formatINR(b.revenue)} (${b.count} order${b.count === 1 ? '' : 's'})</title>
+              <rect x="${x}" y="${y}" width="${barW}" height="${barH}" rx="6" ry="6" fill="${fill}" />
+              <text class="rc-bar-val" x="${Math.round(cx)}" y="${Math.max(13, y - 6)}" text-anchor="middle">${shortVal}</text>
+              <text class="rc-axis-text" x="${Math.round(cx)}" y="${svgH - 12}" text-anchor="middle">${b.label}</text>
+            </g>
+          `;
+        }).join('')}
+      </svg>
     </div>
   `;
 }
@@ -1599,6 +1691,7 @@ function renderAllAdminTabs() {
   renderSettingsTab();
   renderNotificationsTab();
   renderAdminProfileTab();
+  refreshLucideIcons();
 }
 
 function switchAdminTab(tabName, opts = {}) {
@@ -1687,6 +1780,7 @@ function switchAdminTab(tabName, opts = {}) {
   }
 
   closeAdminMobileSidebar();
+  refreshLucideIcons();
 }
 
 function closeAdminMobileSidebar() {
