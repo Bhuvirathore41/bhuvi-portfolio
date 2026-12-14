@@ -24,8 +24,8 @@
     integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA=="
     crossorigin="anonymous" referrerpolicy="no-referrer" />
 
-  <!-- Stylesheet (v5.4 cache-bust) -->
-  <link rel="stylesheet" href="ecommerce.css?v=5.9">
+  <!-- Stylesheet (v6.0 cache-bust) -->
+  <link rel="stylesheet" href="ecommerce.css?v=6.0">
 
   <!-- SweetAlert2 & Razorpay Checkout -->
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
@@ -69,8 +69,13 @@
           aria-label="Product search suggestions"></div>
       </div>
 
-      <!-- Nav Actions (Account, Wishlist, Cart, My Orders, Hamburger Menu) -->
+      <!-- Nav Actions (Mobile Search, Account, Notifications, Wishlist, Cart, My Orders, Hamburger Menu) -->
       <div class="nav-actions">
+        <button type="button" class="nav-icon-btn nav-mobile-search-btn" id="btn-mobile-search"
+          title="Search Products" aria-label="Search Products" aria-expanded="false">
+          <i class="fa-solid fa-magnifying-glass"></i>
+        </button>
+
         <div class="nav-account-wrap" id="nav-account-wrap">
           <button type="button" class="nav-icon-btn nav-account-btn" id="btn-account-toggle"
             title="Account &amp; Profile" aria-label="Account Profile" aria-haspopup="true" aria-expanded="false">
@@ -78,34 +83,53 @@
           </button>
           <div class="account-dropdown hidden" id="account-dropdown" role="menu">
             <div class="account-dropdown-header">
-              <div class="account-avatar" id="header-account-avatar">BR</div>
+              <div class="account-avatar" id="header-account-avatar">G</div>
               <div>
-                <strong id="header-account-name">Bhuvi Rathore</strong>
-                <span id="header-account-email">rathorebhuvi52@gmail.com</span>
+                <strong id="header-account-name">Guest Shopper</strong>
+                <span id="header-account-email">Create account / Sign in to order</span>
               </div>
             </div>
             <button type="button" class="account-menu-item" id="acct-profile-btn" role="menuitem">
               <i class="fa-regular fa-id-badge"></i> My Profile
             </button>
+            <button type="button" class="account-menu-item" id="acct-account-btn" role="menuitem">
+              <i class="fa-solid fa-user-gear"></i> My Account
+            </button>
             <button type="button" class="account-menu-item" id="acct-orders-btn" role="menuitem">
               <i class="fa-solid fa-box-open"></i> My Orders
             </button>
-            <button type="button" class="account-menu-item" id="acct-track-btn" role="menuitem">
-              <i class="fa-solid fa-route"></i> Order Tracking
-            </button>
             <button type="button" class="account-menu-item" id="acct-wishlist-btn" role="menuitem">
-              <i class="fa-regular fa-heart"></i> Saved Wishlist
+              <i class="fa-regular fa-heart"></i> Wishlist
             </button>
-            <button type="button" class="account-menu-item" id="acct-offers-btn" role="menuitem">
-              <i class="fa-solid fa-tags"></i> Offers &amp; Coupons
+            <button type="button" class="account-menu-item" id="acct-addresses-btn" role="menuitem">
+              <i class="fa-solid fa-location-dot"></i> Addresses
             </button>
+            <div class="account-dropdown-divider"></div>
             <button type="button" class="account-menu-item" id="acct-login-btn" role="menuitem">
               <i class="fa-solid fa-right-to-bracket"></i> <span id="acct-auth-label">Sign In / Register</span>
+            </button>
+            <button type="button" class="account-menu-item danger hidden" id="acct-logout-btn" role="menuitem">
+              <i class="fa-solid fa-right-from-bracket"></i> Logout
             </button>
           </div>
         </div>
 
-        <button class="nav-icon-btn" id="btn-wishlist" title="Wishlist">
+        <div class="nav-notify-wrap" id="nav-notify-wrap">
+          <button type="button" class="nav-icon-btn nav-notify-btn" id="btn-notify-toggle"
+            title="Notifications &amp; Offers" aria-label="Notifications" aria-haspopup="true" aria-expanded="false">
+            <i class="fa-regular fa-bell"></i>
+            <span class="badge-count notify-badge" id="notify-count">0</span>
+          </button>
+          <div class="notify-dropdown hidden" id="notify-dropdown" role="menu">
+            <div class="notify-dropdown-header">
+              <strong><i class="fa-solid fa-bell"></i> Notifications</strong>
+              <button type="button" class="notify-mark-btn" id="notify-mark-read-btn">Mark all read</button>
+            </div>
+            <div class="notify-dropdown-list" id="notify-dropdown-list"></div>
+          </div>
+        </div>
+
+        <button class="nav-icon-btn nav-wishlist-btn" id="btn-wishlist" title="Wishlist">
           <i class="fa-regular fa-heart"></i>
           <span class="badge-count" id="wishlist-count">0</span>
         </button>
@@ -120,12 +144,42 @@
           <i class="fa-solid fa-box-open"></i> <span class="orders-btn-label">My Orders</span>
         </button>
 
-        <button type="button" class="hamburger-btn" id="btn-menu-toggle" title="All Categories & Menu"
-          aria-label="Open Categories Menu" aria-expanded="false">
+        <button type="button" class="hamburger-btn" id="btn-menu-toggle" title="Menu &amp; Categories"
+          aria-label="Open Navigation Menu" aria-expanded="false">
           <i class="fa-solid fa-bars"></i>
         </button>
       </div>
     </div>
+
+    <!-- Secondary Category Navigation Row -->
+    <nav class="store-subnav" id="store-subnav" aria-label="Quick Category Navigation">
+      <div class="container subnav-inner">
+        <button type="button" class="subnav-link active" data-subnav-route="home">
+          <i class="fa-solid fa-house"></i> Home
+        </button>
+        <button type="button" class="subnav-link" data-subnav-cat="all">
+          <i class="fa-solid fa-border-all"></i> Shop All
+        </button>
+        <button type="button" class="subnav-link" data-subnav-cat="phones">
+          <i class="fa-solid fa-mobile-screen"></i> Smartphones
+        </button>
+        <button type="button" class="subnav-link" data-subnav-cat="laptops">
+          <i class="fa-solid fa-laptop"></i> Laptops
+        </button>
+        <button type="button" class="subnav-link" data-subnav-cat="gaming">
+          <i class="fa-solid fa-gamepad"></i> Gaming
+        </button>
+        <button type="button" class="subnav-link" data-subnav-cat="audio">
+          <i class="fa-solid fa-headphones"></i> Audio
+        </button>
+        <button type="button" class="subnav-link" data-subnav-cat="accessories">
+          <i class="fa-solid fa-keyboard"></i> Accessories
+        </button>
+        <button type="button" class="subnav-link subnav-offers" data-subnav-offers="true">
+          <i class="fa-solid fa-tags"></i> Offers
+        </button>
+      </div>
+    </nav>
   </header>
 
   <!-- HAMBURGER NAVIGATION / CATEGORIES DRAWER -->
@@ -145,13 +199,55 @@
         <input type="text" id="drawer-search-input" placeholder="Search products...">
       </div>
 
-      <!-- Collapsible Section 1: Shopping (Expanded by default) -->
-      <div class="menu-accordion-group open" data-section="shopping">
+      <!-- Primary Store Navigation Links -->
+      <div class="menu-accordion-group open" data-section="navigation">
         <button type="button" class="menu-accordion-trigger" aria-expanded="true">
-          <span><i class="fa-solid fa-bag-shopping"></i> Shopping</span>
+          <span><i class="fa-solid fa-compass"></i> Menu Navigation</span>
           <i class="fa-solid fa-chevron-down menu-chevron"></i>
         </button>
         <div class="menu-accordion-panel">
+          <nav class="menu-primary-nav" aria-label="Main Store Drawer Navigation">
+            <button type="button" class="menu-action-link" data-drawer-action="home">
+              <i class="fa-solid fa-house"></i> Home
+            </button>
+            <button type="button" class="menu-action-link" data-drawer-action="shop-all">
+              <i class="fa-solid fa-store"></i> Shop All
+            </button>
+            <button type="button" class="menu-action-link" data-drawer-cat="phones">
+              <i class="fa-solid fa-mobile-screen"></i> Smartphones
+            </button>
+            <button type="button" class="menu-action-link" data-drawer-cat="laptops">
+              <i class="fa-solid fa-laptop"></i> Laptops
+            </button>
+            <button type="button" class="menu-action-link" data-drawer-cat="gaming">
+              <i class="fa-solid fa-gamepad"></i> Gaming
+            </button>
+            <button type="button" class="menu-action-link" data-drawer-cat="audio">
+              <i class="fa-solid fa-headphones"></i> Audio &amp; Sound
+            </button>
+            <button type="button" class="menu-action-link" data-drawer-cat="accessories">
+              <i class="fa-solid fa-keyboard"></i> Accessories
+            </button>
+            <button type="button" class="menu-action-link" data-drawer-action="offers">
+              <i class="fa-solid fa-tags"></i> Offers &amp; Deals
+            </button>
+            <button type="button" class="menu-action-link" data-drawer-action="contact">
+              <i class="fa-solid fa-envelope"></i> Contact Us
+            </button>
+            <button type="button" class="menu-action-link" data-drawer-action="about">
+              <i class="fa-solid fa-circle-info"></i> About Us
+            </button>
+          </nav>
+        </div>
+      </div>
+
+      <!-- Collapsible Section 1: All Categories -->
+      <div class="menu-accordion-group" data-section="shopping">
+        <button type="button" class="menu-accordion-trigger" aria-expanded="false">
+          <span><i class="fa-solid fa-bag-shopping"></i> All Categories</span>
+          <i class="fa-solid fa-chevron-down menu-chevron"></i>
+        </button>
+        <div class="menu-accordion-panel hidden">
           <nav class="category-container menu-category-list" aria-label="Shopping Categories">
             <button type="button" class="cat-pill active" data-cat="all">
               <span class="cat-pill-left"><i class="fa-solid fa-border-all"></i> All Products</span>
@@ -216,6 +312,9 @@
             <button type="button" class="menu-action-link" data-drawer-action="profile">
               <i class="fa-regular fa-id-badge"></i> My Profile
             </button>
+            <button type="button" class="menu-action-link" data-drawer-action="account">
+              <i class="fa-solid fa-user-gear"></i> My Account
+            </button>
             <button type="button" class="menu-action-link" id="drawer-orders-btn" data-drawer-action="orders">
               <i class="fa-solid fa-box-open"></i> My Orders
             </button>
@@ -226,7 +325,7 @@
               <i class="fa-solid fa-tags"></i> Offers &amp; Coupons
             </button>
             <button type="button" class="menu-action-link" data-drawer-action="addresses">
-              <i class="fa-solid fa-location-dot"></i> Saved Addresses
+              <i class="fa-solid fa-location-dot"></i> Addresses
             </button>
           </div>
         </div>
@@ -1368,8 +1467,8 @@
     </div>
   </div>
 
-  <!-- Main JavaScript File (v7.1 cache-bust) -->
-  <script src="ecommerce.js?v=7.1"></script>
+  <!-- Main JavaScript File (v7.2 cache-bust) -->
+  <script src="ecommerce.js?v=7.2"></script>
 </body>
 
 </html>

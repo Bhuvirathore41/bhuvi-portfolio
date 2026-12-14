@@ -2604,6 +2604,8 @@ function syncHeaderAccountUI() {
   const nameEl = document.getElementById('header-account-name');
   const emailEl = document.getElementById('header-account-email');
   const authLabelEl = document.getElementById('acct-auth-label');
+  const loginBtnEl = document.getElementById('acct-login-btn');
+  const logoutBtnEl = document.getElementById('acct-logout-btn');
 
   if (!nameEl || !emailEl) return;
 
@@ -2612,18 +2614,27 @@ function syncHeaderAccountUI() {
     if (avatarEl) avatarEl.textContent = initials;
     nameEl.textContent = currentUser.name;
     emailEl.textContent = currentUser.email;
-    if (authLabelEl) authLabelEl.textContent = 'Switch Account / Sign Out';
+    if (authLabelEl) authLabelEl.textContent = 'Logout';
+    if (loginBtnEl) loginBtnEl.classList.add('hidden');
+    if (logoutBtnEl) logoutBtnEl.classList.remove('hidden');
   } else if (hasCompletedShopperDetails(currentUser)) {
     const initials = (currentUser.name || 'G').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('') || 'G';
     if (avatarEl) avatarEl.textContent = initials;
     nameEl.textContent = currentUser.name;
     emailEl.textContent = `${currentUser.email} (Guest)`;
     if (authLabelEl) authLabelEl.textContent = 'Sign In / Register';
+    if (loginBtnEl) loginBtnEl.classList.remove('hidden');
+    if (logoutBtnEl) logoutBtnEl.classList.add('hidden');
   } else {
     if (avatarEl) avatarEl.textContent = 'G';
     nameEl.textContent = 'Guest Shopper';
     emailEl.textContent = 'Create account / Sign in to order';
     if (authLabelEl) authLabelEl.textContent = 'Sign In / Register';
+    if (loginBtnEl) loginBtnEl.classList.remove('hidden');
+    if (logoutBtnEl) logoutBtnEl.classList.add('hidden');
+  }
+  if (typeof renderNotificationsDropdown === 'function') {
+    renderNotificationsDropdown();
   }
 }
 
@@ -3104,11 +3115,107 @@ function syncSidebarControls() {
   });
 }
 
+let activeSubnavKey = 'home';
+let notificationsMarkedRead = false;
+
+function syncSubnavActiveState(explicitKey = null) {
+  if (explicitKey) {
+    activeSubnavKey = explicitKey;
+  } else if (currentPageState?.route === 'offers') {
+    activeSubnavKey = 'offers';
+  } else if (currentPageState?.route === 'home') {
+    activeSubnavKey = currentCategory && currentCategory !== 'all' ? currentCategory : (activeSubnavKey === 'shop-all' ? 'shop-all' : 'home');
+  } else {
+    activeSubnavKey = currentPageState?.route || '';
+  }
+
+  document.querySelectorAll('#store-subnav .subnav-link').forEach(link => {
+    const routeAttr = link.getAttribute('data-subnav-route');
+    const catAttr = link.getAttribute('data-subnav-cat');
+    const offersAttr = link.getAttribute('data-subnav-offers');
+    let isActive = false;
+    if (routeAttr && routeAttr === activeSubnavKey) isActive = true;
+    else if (catAttr && ((catAttr === 'all' && activeSubnavKey === 'shop-all') || catAttr === activeSubnavKey)) isActive = true;
+    else if (offersAttr && activeSubnavKey === 'offers') isActive = true;
+    link.classList.toggle('active', isActive);
+  });
+
+  document.querySelectorAll('[data-drawer-cat]').forEach(btn => {
+    btn.classList.toggle('active', btn.getAttribute('data-drawer-cat') === currentCategory && currentPageState?.route === 'home');
+  });
+}
+
+function getStoreNotifications() {
+  const items = [];
+  const orders = typeof getCurrentUserOrders === 'function' ? getCurrentUserOrders() : [];
+  orders.slice(0, 3).forEach(ord => {
+    items.push({
+      type: 'order',
+      icon: 'fa-solid fa-box-open',
+      title: `Order #${ord.orderId} • ${ord.status || 'Confirmed'}`,
+      desc: `${(ord.items || []).length || 1} item(s) • Total ${formatINR(ord.totalAmount || 0)}`,
+      time: formatOrderTimestamp(ord.date || ord.createdAt),
+      action: 'track',
+      orderId: ord.orderId
+    });
+  });
+
+  const activeCoupons = typeof getActiveCouponsList === 'function' ? getActiveCouponsList() : [];
+  activeCoupons.slice(0, 2).forEach(coupon => {
+    items.push({
+      type: 'offer',
+      icon: 'fa-solid fa-tags',
+      title: `Promo Code ${coupon.code} • ${coupon.discountPct}% OFF`,
+      desc: coupon.label ? coupon.label : 'Apply at checkout to save instantly.',
+      time: 'Active Offer',
+      action: 'offers'
+    });
+  });
+
+  if (items.length === 0) {
+    items.push({
+      type: 'info',
+      icon: 'fa-solid fa-bolt',
+      title: 'Welcome to NexusStore',
+      desc: 'Explore 70+ curated products across flagship tech and lifestyle.',
+      time: 'Just now',
+      action: 'home'
+    });
+  }
+  return items;
+}
+
+function renderNotificationsDropdown() {
+  const badgeEl = document.getElementById('notify-count');
+  const listEl = document.getElementById('notify-dropdown-list');
+  const notifications = getStoreNotifications();
+  const unreadCount = notificationsMarkedRead ? 0 : notifications.length;
+
+  if (badgeEl) {
+    badgeEl.textContent = String(unreadCount);
+    badgeEl.style.display = unreadCount > 0 ? 'inline-flex' : 'none';
+  }
+  if (!listEl) return;
+
+  listEl.innerHTML = notifications.map(n => `
+    <button type="button" class="notify-item ${notificationsMarkedRead ? '' : 'unread'}"
+      data-notify-action="${n.action}" data-notify-order="${n.orderId || ''}">
+      <div class="notify-item-icon ${n.type}"><i class="${n.icon}"></i></div>
+      <div class="notify-item-content">
+        <strong>${n.title}</strong>
+        <p>${n.desc}</p>
+        <span class="notify-item-time">${n.time}</span>
+      </div>
+    </button>
+  `).join('');
+}
+
 function syncCategoryActiveStates(cat) {
   document.querySelectorAll('.cat-pill, .category-card').forEach(btn => {
     btn.classList.toggle('active', btn.getAttribute('data-cat') === cat);
   });
   syncSidebarControls();
+  syncSubnavActiveState(cat && cat !== 'all' ? cat : (activeSubnavKey === 'shop-all' ? 'shop-all' : 'home'));
 }
 
 let FREE_SHIPPING_THRESHOLD = 999;
@@ -6006,6 +6113,9 @@ function navigateToPage(route = 'home', params = {}) {
 
   const cleanRoute = route || 'home';
   currentPageState = { route: cleanRoute, param: params.id || null };
+  if (typeof syncSubnavActiveState === 'function') {
+    syncSubnavActiveState(cleanRoute === 'offers' ? 'offers' : (cleanRoute === 'home' ? (activeSubnavKey === 'shop-all' ? 'shop-all' : 'home') : cleanRoute));
+  }
 
   const targetHash = cleanRoute === 'home'
     ? '#home'
@@ -6509,13 +6619,37 @@ function buyProductNow(productId, variantOpts = null) {
           return;
         }
 
+        const drawerCatBtn = e.target.closest('[data-drawer-cat]');
+        if (drawerCatBtn) {
+          const cat = drawerCatBtn.getAttribute('data-drawer-cat') || 'all';
+          closeMenuDrawer();
+          activeSubnavKey = cat;
+          applyCatalogDiscoveryFilter(cat);
+          return;
+        }
+
         const drawerBtn = e.target.closest('[data-drawer-action]');
         if (!drawerBtn) return;
 
         const action = drawerBtn.getAttribute('data-drawer-action');
         closeMenuDrawer();
 
-        if (action === 'orders') {
+        if (action === 'home') {
+          activeSubnavKey = 'home';
+          searchQuery = '';
+          specialTagFilter = null;
+          currentCategory = 'all';
+          if (searchInput) searchInput.value = '';
+          if (searchClear) searchClear.classList.add('hidden');
+          navigateToPage('home');
+          syncCategoryActiveStates('all');
+        } else if (action === 'shop-all') {
+          activeSubnavKey = 'shop-all';
+          searchQuery = '';
+          if (searchInput) searchInput.value = '';
+          if (searchClear) searchClear.classList.add('hidden');
+          applyCatalogDiscoveryFilter('all');
+        } else if (action === 'orders') {
           openOrders();
         } else if (action === 'wishlist') {
           navigateToPage('wishlist');
@@ -6523,10 +6657,20 @@ function buyProductNow(productId, variantOpts = null) {
           navigateToPage('offers');
         } else if (action === 'profile') {
           navigateToPage('profile');
+        } else if (action === 'account') {
+          navigateToPage(currentUser?.loggedIn ? 'profile' : 'login');
         } else if (action === 'addresses') {
-          navigateToPage('profile');
+          if (currentUser?.loggedIn) {
+            navigateToPage('profile');
+            setTimeout(() => document.getElementById('prof-address')?.focus(), 120);
+          } else {
+            showToast('Sign in to manage your saved addresses.', false);
+            navigateToPage('login');
+          }
         } else if (action === 'contact') {
           navigateToPage('contact');
+        } else if (action === 'about') {
+          navigateToPage('about');
         } else if (action === 'help') {
           openStoreInfoModal('faqs');
         } else if (action === 'return-policy') {
@@ -6802,28 +6946,119 @@ function buyProductNow(productId, variantOpts = null) {
       });
     });
 
-    // User Account / Profile dropdown toggle & actions
+    // User Account / Profile dropdown, Notification Bell, Mobile Search & Secondary Subnav
     const navAccountWrap = document.getElementById('nav-account-wrap');
     const btnAccountToggle = document.getElementById('btn-account-toggle');
     const accountDropdown = document.getElementById('account-dropdown');
     const acctProfileBtn = document.getElementById('acct-profile-btn');
+    const acctAccountBtn = document.getElementById('acct-account-btn');
     const acctOrdersBtn = document.getElementById('acct-orders-btn');
-    const acctTrackBtn = document.getElementById('acct-track-btn');
     const acctWishlistBtn = document.getElementById('acct-wishlist-btn');
-    const acctOffersBtn = document.getElementById('acct-offers-btn');
-    const acctCouponBtn = document.getElementById('acct-coupon-btn');
+    const acctAddressesBtn = document.getElementById('acct-addresses-btn');
     const acctLoginBtn = document.getElementById('acct-login-btn');
+    const acctLogoutBtn = document.getElementById('acct-logout-btn');
+
+    const navNotifyWrap = document.getElementById('nav-notify-wrap');
+    const btnNotifyToggle = document.getElementById('btn-notify-toggle');
+    const notifyDropdown = document.getElementById('notify-dropdown');
+    const notifyMarkReadBtn = document.getElementById('notify-mark-read-btn');
+    const btnMobileSearch = document.getElementById('btn-mobile-search');
+    const storeSubnav = document.getElementById('store-subnav');
 
     function closeAccountDropdown() {
       if (accountDropdown) accountDropdown.classList.add('hidden');
       if (btnAccountToggle) btnAccountToggle.setAttribute('aria-expanded', 'false');
     }
 
+    function closeNotifyDropdown() {
+      if (notifyDropdown) notifyDropdown.classList.add('hidden');
+      if (btnNotifyToggle) btnNotifyToggle.setAttribute('aria-expanded', 'false');
+    }
+
+    function closeMobileSearchBar() {
+      if (navSearchBox) navSearchBox.classList.remove('mobile-open');
+      if (btnMobileSearch) btnMobileSearch.setAttribute('aria-expanded', 'false');
+    }
+
     if (btnAccountToggle && accountDropdown) {
       btnAccountToggle.addEventListener('click', (e) => {
         e.stopPropagation();
+        closeNotifyDropdown();
         const isHidden = accountDropdown.classList.toggle('hidden');
         btnAccountToggle.setAttribute('aria-expanded', isHidden ? 'false' : 'true');
+      });
+    }
+
+    if (btnNotifyToggle && notifyDropdown) {
+      renderNotificationsDropdown();
+      btnNotifyToggle.addEventListener('click', (e) => {
+        e.stopPropagation();
+        closeAccountDropdown();
+        renderNotificationsDropdown();
+        const isHidden = notifyDropdown.classList.toggle('hidden');
+        btnNotifyToggle.setAttribute('aria-expanded', isHidden ? 'false' : 'true');
+      });
+    }
+
+    if (notifyMarkReadBtn) {
+      notifyMarkReadBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        notificationsMarkedRead = true;
+        renderNotificationsDropdown();
+        showToast('All notifications marked as read.');
+      });
+    }
+
+    if (notifyDropdown) {
+      notifyDropdown.addEventListener('click', (e) => {
+        const item = e.target.closest('.notify-item');
+        if (!item) return;
+        const action = item.getAttribute('data-notify-action');
+        const orderId = item.getAttribute('data-notify-order');
+        closeNotifyDropdown();
+        if (action === 'track') navigateToPage('track-order', { id: orderId });
+        else if (action === 'offers') navigateToPage('offers');
+        else navigateToPage('home');
+      });
+    }
+
+    if (btnMobileSearch && navSearchBox) {
+      btnMobileSearch.addEventListener('click', (e) => {
+        e.stopPropagation();
+        closeAccountDropdown();
+        closeNotifyDropdown();
+        const opened = navSearchBox.classList.toggle('mobile-open');
+        btnMobileSearch.setAttribute('aria-expanded', opened ? 'true' : 'false');
+        if (opened && searchInput) {
+          setTimeout(() => searchInput.focus(), 60);
+        }
+      });
+    }
+
+    if (storeSubnav) {
+      storeSubnav.addEventListener('click', (e) => {
+        const link = e.target.closest('.subnav-link');
+        if (!link) return;
+
+        const routeAttr = link.getAttribute('data-subnav-route');
+        const catAttr = link.getAttribute('data-subnav-cat');
+        const offersAttr = link.getAttribute('data-subnav-offers');
+
+        if (routeAttr === 'home') {
+          activeSubnavKey = 'home';
+          searchQuery = '';
+          specialTagFilter = null;
+          currentCategory = 'all';
+          if (searchInput) searchInput.value = '';
+          if (searchClear) searchClear.classList.add('hidden');
+          navigateToPage('home');
+          syncCategoryActiveStates('all');
+        } else if (catAttr) {
+          activeSubnavKey = catAttr === 'all' ? 'shop-all' : catAttr;
+          applyCatalogDiscoveryFilter(catAttr);
+        } else if (offersAttr) {
+          navigateToPage('offers');
+        }
       });
     }
 
@@ -6833,16 +7068,16 @@ function buyProductNow(productId, variantOpts = null) {
         navigateToPage('profile');
       });
     }
+    if (acctAccountBtn) {
+      acctAccountBtn.addEventListener('click', () => {
+        closeAccountDropdown();
+        navigateToPage(currentUser?.loggedIn ? 'profile' : 'login');
+      });
+    }
     if (acctOrdersBtn) {
       acctOrdersBtn.addEventListener('click', () => {
         closeAccountDropdown();
         openOrders();
-      });
-    }
-    if (acctTrackBtn) {
-      acctTrackBtn.addEventListener('click', () => {
-        closeAccountDropdown();
-        navigateToPage('track-order');
       });
     }
     if (acctWishlistBtn) {
@@ -6851,16 +7086,16 @@ function buyProductNow(productId, variantOpts = null) {
         navigateToPage('wishlist');
       });
     }
-    if (acctOffersBtn) {
-      acctOffersBtn.addEventListener('click', () => {
+    if (acctAddressesBtn) {
+      acctAddressesBtn.addEventListener('click', () => {
         closeAccountDropdown();
-        navigateToPage('offers');
-      });
-    }
-    if (acctCouponBtn) {
-      acctCouponBtn.addEventListener('click', () => {
-        closeAccountDropdown();
-        copyPromoCodeBanner();
+        if (currentUser?.loggedIn) {
+          navigateToPage('profile');
+          setTimeout(() => document.getElementById('prof-address')?.focus(), 120);
+        } else {
+          showToast('Sign in to view or edit your saved addresses.', false);
+          navigateToPage('login');
+        }
       });
     }
     if (acctLoginBtn) {
@@ -6869,14 +7104,39 @@ function buyProductNow(productId, variantOpts = null) {
         navigateToPage('login');
       });
     }
+    if (acctLogoutBtn) {
+      acctLogoutBtn.addEventListener('click', () => {
+        closeAccountDropdown();
+        resetCurrentUserToGuest();
+        try {
+          localStorage.removeItem('nexus_user');
+        } catch (err) { }
+        syncHeaderAccountUI();
+        renderOrdersModal();
+        if (currentPageState.route === 'profile' || currentPageState.route === 'checkout') {
+          navigateToPage('home');
+        }
+        fireSwal({
+          icon: 'success',
+          title: 'Logged Out',
+          text: 'You have been signed out cleanly.',
+          timer: 1800,
+          showConfirmButton: false
+        }, 'You have been logged out cleanly.');
+      });
+    }
 
     // Close header dropdowns on outside click
     document.addEventListener('click', (e) => {
-      if (navSearchBox && !navSearchBox.contains(e.target)) {
+      if (navSearchBox && !navSearchBox.contains(e.target) && !(btnMobileSearch && btnMobileSearch.contains(e.target))) {
         hideSearchSuggestions();
+        closeMobileSearchBar();
       }
       if (navAccountWrap && !navAccountWrap.contains(e.target)) {
         closeAccountDropdown();
+      }
+      if (navNotifyWrap && !navNotifyWrap.contains(e.target)) {
+        closeNotifyDropdown();
       }
     });
 
@@ -7405,7 +7665,9 @@ document.querySelector('.footer-brand-link')?.addEventListener('click', (e) => {
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
     hideSearchSuggestions();
+    closeMobileSearchBar();
     closeAccountDropdown();
+    closeNotifyDropdown();
     closeMenuDrawer();
     closeCart();
     closeQuickView();
