@@ -65,7 +65,32 @@ const COLOR_HEX_MAP = {
   'Cobalt Violet': '#5b4b8a',
   'Burgundy Titanium': '#6d2e3d',
   'Deep Purple': '#584472',
-  'Champagne Gold': '#e6d3b3'
+  'Champagne Gold': '#e6d3b3',
+  'Obsidian': '#1f2326',
+  'Porcelain': '#f4f1ea',
+  'Hazel': '#7b847a',
+  'Rose Quartz': '#e8b9c2',
+  'Desert Silver': '#d8dce3',
+  'Space Grey': '#4b5563',
+  'Pearl White': '#f8f7f4',
+  'Marble White': '#edeae4',
+  'Granite Black': '#202226',
+  'Cosmos Black': '#16191e',
+  'Rose Red': '#b91c3b',
+  'Titanium Blue': '#416694',
+  'Meteor Grey': '#64748b',
+  'Phoenix Gold': '#d9b571',
+  'Midnight Ocean': '#1b365d',
+  'Arctic Dawn': '#e7eef6',
+  'Black Eclipse': '#17191c',
+  'Nebula Noir': '#1e2229',
+  'Astral Trail': '#c8cfd9',
+  'Mercurial Silver': '#c9d0d8',
+  'Marble Sand': '#e3d5c1',
+  'Silver Chrome': '#cdd3db',
+  'Liquid Silver': '#dce1e8',
+  'Spectre Blue': '#4b6c9e',
+  'Titan Black': '#1c1d21'
 };
 
 const PRODUCTS = [
@@ -992,6 +1017,441 @@ const PRODUCTS = [
     ]
   },
 
+  // --- GOOGLE PIXEL SERIES ---
+  {
+    id: 'pixel_10_pro_xl',
+    name: 'Google Pixel 10 Pro XL',
+    category: 'phones',
+    categoryLabel: 'Pixel Series',
+    image: 'assets/products/pixel-10-pro-xl.jpg',
+    price: 124999,
+    oldPrice: null,
+    tag: 'tag-new',
+    tagText: 'Gemini AI Pro',
+    icon: 'fa-mobile-screen',
+    rating: 4.9,
+    reviews: 88,
+    storages: ['256GB', '512GB', '1TB'],
+    storagePrices: { '256GB': 0, '512GB': 15000, '1TB': 35000 },
+    colors: ['Obsidian', 'Porcelain', 'Hazel'],
+    colorImages: {
+      'Obsidian': 'assets/products/pixel-10-pro-xl.jpg',
+      'Porcelain': 'assets/products/colors/pixel-10-pro-xl-porcelain.jpg',
+      'Hazel': 'assets/products/colors/pixel-10-pro-xl-hazel.jpg'
+    },
+    description: 'Google flagship Pixel 10 Pro XL powered by Tensor G5 (3nm), 6.8" Super Actua LTPO OLED display, 50MP triple Pro camera system with 30x Super Res Zoom, and 7 years of Pixel Drops.',
+    specs: [
+      'Google Tensor G5 3nm AI Processor',
+      '6.8" Super Actua LTPO OLED (1-120Hz)',
+      '50MP Main + 48MP Ultrawide + 48MP 5x Telephoto',
+      '7 Years OS & Pixel Feature Drops'
+    ]
+  },
+  {
+    id: 'pixel_10_pro',
+    name: 'Google Pixel 10 Pro',
+    category: 'phones',
+    categoryLabel: 'Pixel Series',
+    image: 'assets/products/pixel-10-pro.jpg',
+    price: 109999,
+    oldPrice: null,
+    tag: 'tag-popular',
+    tagText: 'Compact Pro',
+    icon: 'fa-mobile-screen',
+    rating: 4.9,
+    reviews: 74,
+    storages: ['256GB', '512GB'],
+    storagePrices: { '256GB': 0, '512GB': 15000 },
+    colors: ['Rose Quartz', 'Obsidian', 'Porcelain'],
+    colorImages: {
+      'Rose Quartz': 'assets/products/pixel-10-pro.jpg',
+      'Obsidian': 'assets/products/colors/pixel-10-pro-obsidian.jpg',
+      'Porcelain': 'assets/products/colors/pixel-10-pro-porcelain.jpg'
+    },
+    description: 'Compact Pro Pixel flagship featuring a 6.3-inch Super Actua 120Hz display, Tensor G5 chip, 16GB RAM for Gemini Nano, and pro triple-lens camera visor.',
+    specs: [
+      '6.3" Super Actua OLED (3000 nits peak)',
+      'Google Tensor G5 + 16GB AI RAM',
+      'Pro Triple Camera Bar with 8K Video Boost',
+      '45W Wired Fast Charge & Qi2 Wireless'
+    ]
+  },
+  {
+    id: 'pixel_10',
+    name: 'Google Pixel 10 5G',
+    category: 'phones',
+    categoryLabel: 'Pixel Series',
+    image: 'assets/products/pixel-10.jpg',
+    price: 79999,
+    oldPrice: null,
+    tag: 'tag-new',
+    tagText: 'New Pixel 10',
+    icon: 'fa-mobile-screen',
+    rating: 4.8,
+    reviews: 96,
+    storages: ['128GB', '256GB'],
+    storagePrices: { '128GB': 0, '256GB': 10000 },
+    colors: ['Ultramarine', 'Obsidian', 'Sage'],
+    colorImages: {
+      'Ultramarine': 'assets/products/pixel-10.jpg',
+      'Obsidian': 'assets/products/colors/pixel-10-obsidian.jpg',
+      'Sage': 'assets/products/colors/pixel-10-sage.jpg'
+    },
+    description: 'Vibrant Google Pixel 10 with 6.3-inch Actua 120Hz display, Tensor G5 silicon, Gemini Live assistant, and clean Android photography without bloatware.',
+    specs: [
+      '6.3" Actua OLED 120Hz Display',
+      'Tensor G5 with On-Device Gemini AI',
+      'Dual 50MP + 48MP Macro Focus Camera',
+      'IP68 Water Resistance & Gorilla Glass Victus 2'
+    ]
+  },
+
+  // --- OPPO SERIES ---
+  {
+    id: 'oppo_find_x9_pro',
+    name: 'Oppo Find X9 Pro 5G',
+    category: 'phones',
+    categoryLabel: 'Oppo Find Series',
+    image: 'assets/products/oppo-find-x9-pro.jpg',
+    price: 99999,
+    oldPrice: 109999,
+    tag: 'tag-new',
+    tagText: 'Hasselblad Flagship',
+    icon: 'fa-mobile-screen',
+    rating: 4.9,
+    reviews: 61,
+    storages: ['256GB', '512GB'],
+    storagePrices: { '256GB': 0, '512GB': 10000 },
+    colors: ['Desert Silver', 'Space Black'],
+    colorImages: {
+      'Desert Silver': 'assets/products/oppo-find-x9-pro.jpg',
+      'Space Black': 'assets/products/colors/oppo-find-x9-pro-space-black.jpg'
+    },
+    description: 'Oppo ultra-flagship Find X9 Pro co-engineered with Hasselblad, packing quad 50MP periscope cameras, Dimensity flagship silicon, and 80W SuperVOOC charging.',
+    specs: [
+      'Hasselblad Master Camera System (Dual Periscope)',
+      '6.78" 2K Micro-Curved LTPO AMOLED 120Hz',
+      '80W SuperVOOC + 50W AirVOOC Charging',
+      'IP68/IP69 Dust & Water Resistance'
+    ]
+  },
+  {
+    id: 'oppo_reno_14_pro',
+    name: 'Oppo Reno 14 Pro 5G',
+    category: 'phones',
+    categoryLabel: 'Oppo Reno Series',
+    image: 'assets/products/oppo-reno-14-pro.jpg',
+    price: 49999,
+    oldPrice: 54999,
+    tag: 'tag-popular',
+    tagText: 'Portrait Expert',
+    icon: 'fa-mobile-screen',
+    rating: 4.8,
+    reviews: 112,
+    storages: ['256GB', '512GB'],
+    storagePrices: { '256GB': 0, '512GB': 5000 },
+    colors: ['Pearl White', 'Space Grey'],
+    colorImages: {
+      'Pearl White': 'assets/products/oppo-reno-14-pro.jpg',
+      'Space Grey': 'assets/products/colors/oppo-reno-14-pro-space-grey.jpg'
+    },
+    description: 'Ultra-sleek Oppo Reno 14 Pro featuring AI Studio Portrait photography, 50MP 3.5x telephoto portrait lens, shimmer sculpted glass back, and 6,200mAh silicon battery.',
+    specs: [
+      'Triple 50MP AI Portrait + 3.5x Telephoto',
+      '6.83" 1.5K 120Hz OLED Aerospace Design',
+      '6,200mAh Battery + 80W SuperVOOC Charge',
+      'ColorOS AI Eraser & Livephoto Studio'
+    ]
+  },
+  {
+    id: 'oppo_f29_pro',
+    name: 'Oppo F29 Pro+ 5G',
+    category: 'phones',
+    categoryLabel: 'Oppo F Series',
+    image: 'assets/products/oppo-f29-pro.jpg',
+    price: 29999,
+    oldPrice: 34999,
+    tag: 'tag-deal',
+    tagText: '360° Armour',
+    icon: 'fa-mobile-screen',
+    rating: 4.6,
+    reviews: 145,
+    storages: ['128GB', '256GB'],
+    storagePrices: { '128GB': 0, '256GB': 2500 },
+    colors: ['Marble White', 'Granite Black'],
+    colorImages: {
+      'Marble White': 'assets/products/oppo-f29-pro.jpg',
+      'Granite Black': 'assets/products/colors/oppo-f29-pro-granite-black.jpg'
+    },
+    description: 'Built like armor with IP69 waterproof rating, military-grade 360-degree drop resistance, 6,000mAh battery, and crisp 120Hz Quad-Curved AMOLED display.',
+    specs: [
+      'IP66 / IP68 / IP69 Waterproof Armour Body',
+      '6.7" 120Hz Quad-Curved AMOLED Display',
+      '6,000mAh Long-Life Battery + 80W SuperVOOC',
+      '300% Network Signal Boost Antenna'
+    ]
+  },
+
+  // --- VIVO SERIES ---
+  {
+    id: 'vivo_x200_pro',
+    name: 'Vivo X200 Pro 5G',
+    category: 'phones',
+    categoryLabel: 'Vivo X Series',
+    image: 'assets/products/vivo-x200-pro.jpg',
+    price: 94999,
+    oldPrice: 101999,
+    tag: 'tag-new',
+    tagText: 'ZEISS 200MP',
+    icon: 'fa-mobile-screen',
+    rating: 4.9,
+    reviews: 104,
+    storages: ['256GB', '512GB'],
+    storagePrices: { '256GB': 0, '512GB': 7000 },
+    colors: ['Titanium Gray', 'Cosmos Black'],
+    colorImages: {
+      'Titanium Gray': 'assets/products/vivo-x200-pro.jpg',
+      'Cosmos Black': 'assets/products/colors/vivo-x200-pro-cosmos-black.jpg'
+    },
+    description: 'Camera flagship co-engineered with ZEISS featuring a 200MP ZEISS APO Telephoto lens, V3+ imaging chip, Dimensity 9400, and massive 6,000mAh semi-solid battery.',
+    specs: [
+      '200MP ZEISS APO Telephoto + Sony LYT-818',
+      'MediaTek Dimensity 9400 + V3+ Imaging Chip',
+      '6.78" 8T LTPO ZEISS Master Color Display',
+      '6,000mAh Battery + 90W FlashCharge'
+    ]
+  },
+  {
+    id: 'vivo_v50_pro',
+    name: 'Vivo V50 Pro 5G',
+    category: 'phones',
+    categoryLabel: 'Vivo V Series',
+    image: 'assets/products/vivo-v50-pro.jpg',
+    price: 44999,
+    oldPrice: 49999,
+    tag: 'tag-popular',
+    tagText: 'ZEISS Aura Light',
+    icon: 'fa-mobile-screen',
+    rating: 4.8,
+    reviews: 129,
+    storages: ['256GB', '512GB'],
+    storagePrices: { '256GB': 0, '512GB': 5000 },
+    colors: ['Rose Red', 'Titanium Blue'],
+    colorImages: {
+      'Rose Red': 'assets/products/vivo-v50-pro.jpg',
+      'Titanium Blue': 'assets/products/colors/vivo-v50-pro-titanium-blue.jpg'
+    },
+    description: 'Wedding & Studio portrait specialist featuring ZEISS Multifocal Portrait lenses, Smart Aura Light ring flash, ultra-slim micro-curved screen, and 90W FlashCharge.',
+    specs: [
+      'ZEISS 50MP Triple Camera + Studio Aura Light',
+      '6.77" 120Hz Micro-Curved AMOLED Display',
+      '6,000mAh Ultra-Slim BlueVolt Battery',
+      '90W FlashCharge & IP68/IP69 Rated'
+    ]
+  },
+  {
+    id: 'vivo_t4_ultra',
+    name: 'Vivo T4 Ultra 5G',
+    category: 'phones',
+    categoryLabel: 'Vivo T Series',
+    image: 'assets/products/vivo-t4-ultra.jpg',
+    price: 34999,
+    oldPrice: 39999,
+    tag: 'tag-deal',
+    tagText: 'Turbo 5G',
+    icon: 'fa-mobile-screen',
+    rating: 4.7,
+    reviews: 162,
+    storages: ['128GB', '256GB'],
+    storagePrices: { '128GB': 0, '256GB': 3000 },
+    colors: ['Meteor Grey', 'Phoenix Gold'],
+    colorImages: {
+      'Meteor Grey': 'assets/products/vivo-t4-ultra.jpg',
+      'Phoenix Gold': 'assets/products/colors/vivo-t4-ultra-phoenix-gold.jpg'
+    },
+    description: 'High-performance Vivo T4 Ultra engineered for gaming and fast multitasking with Dimensity flagship-grade silicon, 120Hz 1.5K AMOLED, and 90W charging.',
+    specs: [
+      'Flagship-Class 4nm 5G Gaming Processor',
+      '6.67" 1.5K 120Hz AMOLED (4500 nits peak)',
+      '50MP OIS + 50MP Periscope Telephoto',
+      '90W FlashCharge & Vapor Cooling Chamber'
+    ]
+  },
+
+  // --- ONEPLUS SERIES ---
+  {
+    id: 'oneplus_13',
+    name: 'OnePlus 13 5G',
+    category: 'phones',
+    categoryLabel: 'OnePlus Flagship',
+    image: 'assets/products/oneplus-13.jpg',
+    price: 69999,
+    oldPrice: 74999,
+    tag: 'tag-popular',
+    tagText: 'Snapdragon 8 Elite',
+    icon: 'fa-mobile-screen',
+    rating: 4.9,
+    reviews: 185,
+    storages: ['256GB', '512GB', '1TB'],
+    storagePrices: { '256GB': 0, '512GB': 7000, '1TB': 17000 },
+    colors: ['Midnight Ocean', 'Arctic Dawn', 'Black Eclipse'],
+    colorImages: {
+      'Midnight Ocean': 'assets/products/oneplus-13.jpg',
+      'Arctic Dawn': 'assets/products/colors/oneplus-13-arctic-dawn.jpg',
+      'Black Eclipse': 'assets/products/colors/oneplus-13-black-eclipse.jpg'
+    },
+    description: 'OnePlus 13 flagship powered by Snapdragon 8 Elite, 5th-Gen Hasselblad Camera for Mobile, 6,000mAh Silicon NanoStack battery, and DisplayMate A++ 2K ProXDR screen.',
+    specs: [
+      'Snapdragon 8 Elite 3nm Platform',
+      '6.82" 2K 120Hz ProXDR Radiant Display',
+      '50MP Triple Hasselblad Camera System',
+      '6,000mAh Battery + 100W SUPERVOOC'
+    ]
+  },
+  {
+    id: 'oneplus_13r',
+    name: 'OnePlus 13R 5G',
+    category: 'phones',
+    categoryLabel: 'OnePlus R Series',
+    image: 'assets/products/oneplus-13r.jpg',
+    price: 42999,
+    oldPrice: 44999,
+    tag: 'tag-deal',
+    tagText: 'Value Flagship',
+    icon: 'fa-mobile-screen',
+    rating: 4.8,
+    reviews: 214,
+    storages: ['256GB', '512GB'],
+    storagePrices: { '256GB': 0, '512GB': 7000 },
+    colors: ['Nebula Noir', 'Astral Trail'],
+    colorImages: {
+      'Nebula Noir': 'assets/products/oneplus-13r.jpg',
+      'Astral Trail': 'assets/products/colors/oneplus-13r-astral-trail.jpg'
+    },
+    description: 'All-day performance powerhouse featuring Snapdragon 8 Gen 3, 50MP 2x Telephoto camera, flat 1.5K LTPO AMOLED panel, and 6,000mAh battery.',
+    specs: [
+      'Qualcomm Snapdragon 8 Gen 3 Processor',
+      '6.78" Flat 1.5K ProXDR LTPO 120Hz',
+      '50MP Sony LYT-700 + 50MP 2x Telephoto',
+      '6,000mAh Battery + 80W SUPERVOOC'
+    ]
+  },
+  {
+    id: 'oneplus_nord_5',
+    name: 'OnePlus Nord 5 5G',
+    category: 'phones',
+    categoryLabel: 'OnePlus Nord Series',
+    image: 'assets/products/oneplus-nord-5.jpg',
+    price: 31999,
+    oldPrice: 34999,
+    tag: 'tag-new',
+    tagText: 'Nord Bestseller',
+    icon: 'fa-mobile-screen',
+    rating: 4.7,
+    reviews: 260,
+    storages: ['128GB', '256GB'],
+    storagePrices: { '128GB': 0, '256GB': 3000 },
+    colors: ['Mercurial Silver', 'Marble Sand'],
+    colorImages: {
+      'Mercurial Silver': 'assets/products/oneplus-nord-5.jpg',
+      'Marble Sand': 'assets/products/colors/oneplus-nord-5-marble-sand.jpg'
+    },
+    description: 'Nord series crowd favorite combining fast 5G silicon, OxygenOS fluidity, Sony LYT OIS camera, and 80W fast charging in an unibody matte finish.',
+    specs: [
+      '6.74" 1.5K 120Hz Fluid AMOLED Display',
+      'Snapdragon 7+ / 8s Series 5G Performance',
+      '50MP Sony OIS Main + 16MP Front Camera',
+      '4 Years OS Updates + 6 Years Security'
+    ]
+  },
+
+  // --- XIAOMI & REDMI SERIES ---
+  {
+    id: 'xiaomi_15_ultra',
+    name: 'Xiaomi 15 Ultra 5G',
+    category: 'phones',
+    categoryLabel: 'Xiaomi Ultra Series',
+    image: 'assets/products/xiaomi-15-ultra.jpg',
+    price: 109999,
+    oldPrice: 119999,
+    tag: 'tag-new',
+    tagText: 'Leica 200MP',
+    icon: 'fa-mobile-screen',
+    rating: 4.9,
+    reviews: 78,
+    storages: ['512GB', '1TB'],
+    storagePrices: { '512GB': 0, '1TB': 12000 },
+    colors: ['Silver Chrome', 'Black'],
+    colorImages: {
+      'Silver Chrome': 'assets/products/xiaomi-15-ultra.jpg',
+      'Black': 'assets/products/colors/xiaomi-15-ultra-black.jpg'
+    },
+    description: 'Pinnacle mobile photography smartphone co-created with Leica featuring a 1-inch main sensor, 200MP Leica periscope telephoto, and Snapdragon 8 Elite.',
+    specs: [
+      'Leica 1-Inch Sensor + 200MP Periscope Zoom',
+      'Snapdragon 8 Elite + Dual-Channel IceLoop',
+      '6.73" WQHD+ All-Around Liquid AMOLED',
+      '90W HyperCharge & 80W Wireless'
+    ]
+  },
+  {
+    id: 'xiaomi_15',
+    name: 'Xiaomi 15 5G',
+    category: 'phones',
+    categoryLabel: 'Xiaomi Flagship',
+    image: 'assets/products/xiaomi-15.jpg',
+    price: 64999,
+    oldPrice: 69999,
+    tag: 'tag-popular',
+    tagText: 'Compact Leica',
+    icon: 'fa-mobile-screen',
+    rating: 4.8,
+    reviews: 118,
+    storages: ['256GB', '512GB'],
+    storagePrices: { '256GB': 0, '512GB': 7000 },
+    colors: ['Liquid Silver', 'Green', 'Black'],
+    colorImages: {
+      'Liquid Silver': 'assets/products/xiaomi-15.jpg',
+      'Green': 'assets/products/colors/xiaomi-15-green.jpg',
+      'Black': 'assets/products/colors/xiaomi-15-black.jpg'
+    },
+    description: 'Palm-sized flagship packing Leica Summilux triple 50MP cameras, Snapdragon 8 Elite, ultra-thin 1.38mm bezels, and 90W HyperCharge.',
+    specs: [
+      '6.36" CrystalRes AMOLED 120Hz Display',
+      'Snapdragon 8 Elite 3nm Platform',
+      'Triple 50MP Leica Summilux Optics',
+      '5,240mAh Silicon-Carbon Battery + 90W'
+    ]
+  },
+  {
+    id: 'redmi_note_14_pro_plus',
+    name: 'Xiaomi Redmi Note 14 Pro+ 5G',
+    category: 'phones',
+    categoryLabel: 'Redmi Note Series',
+    image: 'assets/products/redmi-note-14-pro-plus.jpg',
+    price: 30999,
+    oldPrice: 34999,
+    tag: 'tag-deal',
+    tagText: '90W Curved',
+    icon: 'fa-mobile-screen',
+    rating: 4.7,
+    reviews: 340,
+    storages: ['128GB', '256GB', '512GB'],
+    storagePrices: { '128GB': 0, '256GB': 2000, '512GB': 5000 },
+    colors: ['Spectre Blue', 'Titan Black'],
+    colorImages: {
+      'Spectre Blue': 'assets/products/redmi-note-14-pro-plus.jpg',
+      'Titan Black': 'assets/products/colors/redmi-note-14-pro-plus-titan-black.jpg'
+    },
+    description: 'India mid-range favorite with a 1.5K 120Hz curved AMOLED display, Gorilla Glass Victus 2 protection, IP68 water resistance, 50MP Light Fusion 800 camera, and 6,200mAh battery.',
+    specs: [
+      '6.67" 1.5K 120Hz Curved AMOLED Display',
+      '6,200mAh Solid-State Electrolyte Battery + 90W',
+      '50MP Light Fusion 800 OIS + 50MP Telephoto',
+      'IP68 Water Resistance & Corning Victus 2'
+    ]
+  },
+
   // --- AUDIO, GAMING, ACCESSORIES ---
   {
     id: 'p3',
@@ -1272,6 +1732,16 @@ function getProductMeta(product) {
     brand = 'Sony';
   } else if (lower.includes('samsung')) {
     brand = 'Samsung';
+  } else if (lower.includes('google') || lower.includes('pixel')) {
+    brand = 'Google';
+  } else if (lower.includes('oppo')) {
+    brand = 'Oppo';
+  } else if (lower.includes('vivo')) {
+    brand = 'Vivo';
+  } else if (lower.includes('oneplus')) {
+    brand = 'OnePlus';
+  } else if (lower.includes('xiaomi') || lower.includes('redmi')) {
+    brand = 'Xiaomi';
   } else if (lower.includes('keychron')) {
     brand = 'Keychron';
   } else if (lower.includes('logitech')) {
