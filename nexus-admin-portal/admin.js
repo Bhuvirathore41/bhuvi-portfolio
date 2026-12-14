@@ -1862,6 +1862,10 @@ function bootAdminWorkspace() {
     }
   } else {
     setAdminCloudBadge(false, 'Local Mode');
+    const emailInput = document.getElementById('admin-login-email');
+    const pinInput = document.getElementById('admin-login-pin');
+    if (emailInput) emailInput.value = '';
+    if (pinInput) pinInput.value = '';
     if (adminCloudTimer && typeof clearInterval === 'function') {
       clearInterval(adminCloudTimer);
       adminCloudTimer = null;
@@ -1880,7 +1884,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!isAuthorizedAdminEmail(email)) {
       clearAdminSession();
       if (errEl) {
-        errEl.textContent = `Access Denied: Admin Dashboard is restricted to ${ADMIN_EMAIL} only.`;
+        errEl.textContent = 'Access Denied: Only authorized Super Admin credentials are allowed.';
         errEl.classList.remove('hidden');
       }
       return;
@@ -1890,7 +1894,17 @@ document.addEventListener('DOMContentLoaded', () => {
       errEl?.classList.add('hidden');
       setAdminAuthenticated(email, pin);
       bootAdminWorkspace();
-      showAdminToast('Signed in to NexusStore Admin Dashboard.');
+      if (typeof window !== 'undefined' && window.Swal && typeof window.Swal.fire === 'function') {
+        window.Swal.fire({
+          icon: 'success',
+          title: 'Welcome to Bhupendr Rathore',
+          text: 'Signed in to NexusOps Super Admin Dashboard.',
+          confirmButtonText: 'Continue',
+          confirmButtonColor: '#7c3aed',
+          timer: 2600
+        });
+      }
+      showAdminToast('Welcome to Bhupendr Rathore');
     } else if (errEl) {
       errEl.textContent = 'Incorrect Admin PIN or password.';
       errEl.classList.remove('hidden');
@@ -1908,7 +1922,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   document.getElementById('btn-admin-forgot-pin')?.addEventListener('click', () => {
     const errEl = document.getElementById('admin-login-error');
-    const msg = `Admin login is restricted to ${ADMIN_EMAIL}. Use your configured Admin PIN / ADMIN_PASSCODE.`;
+    const msg = 'Admin login is restricted to the authorized Super Admin account. Use your configured Admin PIN / ADMIN_PASSCODE.';
     if (errEl) {
       errEl.textContent = msg;
       errEl.classList.remove('hidden');
