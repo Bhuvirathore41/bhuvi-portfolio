@@ -22,6 +22,85 @@ function sanitizeAccount(doc) {
   return safe;
 }
 
+function normalizePhone10(rawPhone) {
+  const digits = String(rawPhone || '').replace(/\D/g, '');
+  if (digits.length < 10) return '';
+  return digits.slice(-10);
+}
+
+async function findAccountByPhone(col, phone10) {
+  if (!phone10 || phone10.length !== 10) return null;
+  const byNorm = await col.findOne({ phoneNormalized: phone10 });
+  if (byNorm) return byNorm;
+  const spacedPattern = phone10.split('').join('[-\\s]*') + '$';
+  const candidate = await col.findOne({ phone: { $regex: spacedPattern } });
+  if (candidate) return candidate;
+  const allDocs = await col.find({}).toArray();
+  return allDocs.find((doc) => normalizePhone10(doc.phone) === phone10) || null;
+}
+
+async function dispatchSmsOtp(phone10, otp) {
+  const fast2smsKey = String(process.env.FAST2SMS_API_KEY || '').trim();
+  if (fast2smsKey && typeof fetch === 'function') {
+    const res = await fetch('https://www.fast2sms.com/dev/bulkV2', {
+      method: 'POST',
+      headers: {
+        authorization: fast2smsKey,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        route: process.env.FAST2SMS_ROUTE || 'q',
+        message: `Your NexusStore login verification OTP is ${otp}. Valid for 5 minutes. Do not share this code.`,
+        language: 'english',
+        flash: 0,
+        numbers: phone10
+      })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || data.return === false) {
+      throw new Error(data.message?.[0] || data.message || 'Fast2SMS failed to deliver OTP.');
+    }
+    return { delivered: true, provider: 'fast2sms' };
+  }
+
+  const twilioSid = String(process.env.TWILIO_ACCOUNT_SID || '').trim();
+  const twilioToken = String(process.env.TWILIO_AUTH_TOKEN || '').trim();
+  const twilioFrom = String(process.env.TWILIO_PHONE_NUMBER || '').trim();
+  if (twilioSid && twilioToken && twilioFrom && typeof fetch === 'function') {
+    const authHeader = 'Basic ' + Buffer.from(`${twilioSid}:${twilioToken}`).toString('base64');
+    const body = new URLSearchParams({
+      To: `+91${phone10}`,
+      From: twilioFrom,
+      Body: `Your NexusStore verification OTP is ${otp}. Valid for 5 minutes.`
+    });
+    const res = await fetch(`https://api.twilio.com/2010-04-01/Accounts/${twilioSid}/Messages.json`, {
+      method: 'POST',
+      headers: {
+        Authorization: authHeader,
+        'Content-Type': 'application/x-www-form-urlencoded'
+      },
+      body: body.toString()
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      throw new Error(data.message || 'Twilio failed to send SMS OTP.');
+    }
+    return { delivered: true, provider: 'twilio' };
+  }
+
+  const twoFactorKey = String(process.env.TWO_FACTOR_API_KEY || '').trim();
+  if (twoFactorKey && typeof fetch === 'function') {
+    const res = await fetch(`https://2factor.in/API/V1/${encodeURIComponent(twoFactorKey)}/SMS/+91${phone10}/${encodeURIComponent(otp)}`);
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || String(data.Status || '').toLowerCase() !== 'success') {
+      throw new Error(data.Details || '2Factor SMS delivery failed.');
+    }
+    return { delivered: true, provider: '2factor' };
+  }
+
+  return { delivered: false, provider: 'demo' };
+}
+
 async function ensureSeededAdminAccount(col) {
   const existing = await col.findOne({ email: ADMIN_EMAIL });
   if (existing) return existing;
@@ -107,12 +186,13 @@ module.exports = async function handler(req, res) {
       const name = String(body.name || '').trim();
       const email = String(body.email || '').trim().toLowerCase();
       const phone = String(body.phone || '').trim();
+      const phone10 = normalizePhone10(phone);
       const password = String(body.password || '');
 
       if (!name || !email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
         return res.status(400).json({ ok: false, message: 'Please enter a valid full name and email address.' });
       }
-      if (phone.replace(/\D/g, '').length < 10) {
+      if (!phone10) {
         return res.status(400).json({ ok: false, message: 'Please enter a valid 10-digit mobile number.' });
       }
       if (password.length < 6) {
@@ -123,11 +203,16 @@ module.exports = async function handler(req, res) {
       if (dup) {
         return res.status(409).json({ ok: false, message: `An account for "${email}" already exists. Please Sign In.` });
       }
+      const dupPhone = await findAccountByPhone(col, phone10);
+      if (dupPhone) {
+        return res.status(409).json({ ok: false, message: `Mobile number ending in ${phone10.slice(-4)} is already registered. Please Sign In.` });
+      }
 
       const newDoc = {
         name,
         email,
         phone,
+        phoneNormalized: phone10,
         passwordHash: hashPassword(password),
         role: email === ADMIN_EMAIL ? 'super_admin' : 'customer',
         address: '',
@@ -163,6 +248,111 @@ module.exports = async function handler(req, res) {
       return res.status(200).json({ ok: true, configured: true, account: sanitizeAccount(acct) });
     }
 
+    if (action === 'sendPhoneOtp') {
+      const phone10 = normalizePhone10(body.phone);
+      if (!phone10) {
+        return res.status(400).json({ ok: false, message: 'Please enter a valid 10-digit mobile number.' });
+      }
+      const acct = await findAccountByPhone(col, phone10);
+      if (!acct) {
+        return res.status(404).json({ ok: false, reason: 'not-found', message: `No account registered with mobile ending in ${phone10.slice(-4)}. Please Create Account first.` });
+      }
+      if (acct.blocked === true) {
+        return res.status(403).json({ ok: false, reason: 'blocked', message: 'Account is temporarily suspended. Please contact support.' });
+      }
+
+      const otpCol = db.collection('phone_otps');
+      const existingOtp = await otpCol.findOne({ phoneNormalized: phone10 });
+      if (existingOtp && existingOtp.lastSentAt) {
+        const elapsedMs = Date.now() - new Date(existingOtp.lastSentAt).getTime();
+        if (elapsedMs < 20000) {
+          const waitSec = Math.ceil((20000 - elapsedMs) / 1000);
+          return res.status(429).json({ ok: false, message: `Please wait ${waitSec}s before requesting another OTP.` });
+        }
+      }
+
+      const otp = String(crypto.randomInt(100000, 1000000));
+      const nowIso = new Date().toISOString();
+      const expiresAt = new Date(Date.now() + 5 * 60 * 1000).toISOString();
+      await otpCol.updateOne(
+        { phoneNormalized: phone10 },
+        {
+          $set: {
+            phoneNormalized: phone10,
+            email: acct.email,
+            otpHash: hashPassword(otp),
+            attempts: 0,
+            lastSentAt: nowIso,
+            expiresAt
+          }
+        },
+        { upsert: true }
+      );
+      if (!acct.phoneNormalized) {
+        await col.updateOne({ email: acct.email }, { $set: { phoneNormalized: phone10 } });
+      }
+
+      let smsStatus;
+      try {
+        smsStatus = await dispatchSmsOtp(phone10, otp);
+      } catch (smsErr) {
+        return res.status(502).json({ ok: false, configured: true, message: smsErr.message || 'Could not send SMS OTP.' });
+      }
+
+      return res.status(200).json({
+        ok: true,
+        configured: true,
+        smsDelivered: smsStatus.delivered,
+        provider: smsStatus.provider,
+        ...(smsStatus.delivered ? {} : { testOtp: otp }),
+        maskedPhone: '******' + phone10.slice(-4),
+        expiresInSec: 300,
+        message: smsStatus.delivered
+          ? `6-digit OTP sent to your mobile ending in ${phone10.slice(-4)}.`
+          : `Test Mode (SMS provider not configured): use code ${otp} to verify.`
+      });
+    }
+
+    if (action === 'verifyPhoneOtp') {
+      const phone10 = normalizePhone10(body.phone);
+      const otp = String(body.otp || '').replace(/\D/g, '');
+      if (!phone10) {
+        return res.status(400).json({ ok: false, message: 'Please enter a valid 10-digit mobile number.' });
+      }
+      if (otp.length !== 6) {
+        return res.status(400).json({ ok: false, message: 'Please enter the 6-digit OTP.' });
+      }
+
+      const otpCol = db.collection('phone_otps');
+      const otpDoc = await otpCol.findOne({ phoneNormalized: phone10 });
+      if (!otpDoc) {
+        return res.status(400).json({ ok: false, message: 'No active OTP found for this number. Please tap Send OTP again.' });
+      }
+      if (new Date(otpDoc.expiresAt).getTime() < Date.now()) {
+        await otpCol.deleteOne({ phoneNormalized: phone10 });
+        return res.status(400).json({ ok: false, message: 'OTP expired. Please request a new 6-digit code.' });
+      }
+      if ((otpDoc.attempts || 0) >= 5) {
+        await otpCol.deleteOne({ phoneNormalized: phone10 });
+        return res.status(429).json({ ok: false, message: 'Too many wrong OTP attempts. Please request a fresh OTP.' });
+      }
+
+      if (!verifyPassword(otp, otpDoc.otpHash)) {
+        await otpCol.updateOne({ phoneNormalized: phone10 }, { $inc: { attempts: 1 } });
+        return res.status(401).json({ ok: false, reason: 'invalid-otp', message: 'Invalid OTP. Please check the 6-digit code and try again.' });
+      }
+
+      await otpCol.deleteOne({ phoneNormalized: phone10 });
+      const acct = (await col.findOne({ email: otpDoc.email })) || (await findAccountByPhone(col, phone10));
+      if (!acct) {
+        return res.status(404).json({ ok: false, reason: 'not-found', message: 'Account could not be found.' });
+      }
+      if (acct.blocked === true) {
+        return res.status(403).json({ ok: false, reason: 'blocked', message: 'Account is temporarily suspended. Please contact support.' });
+      }
+      return res.status(200).json({ ok: true, configured: true, account: sanitizeAccount(acct) });
+    }
+
     if (action === 'updateProfile') {
       const email = String(body.email || '').trim().toLowerCase();
       if (!email) {
@@ -179,6 +369,10 @@ module.exports = async function handler(req, res) {
       const updates = { updatedAt: new Date().toISOString() };
       for (const k of allowedKeys) {
         if (body[k] !== undefined) updates[k] = body[k];
+      }
+      if (body.phone !== undefined) {
+        const p10 = normalizePhone10(body.phone);
+        if (p10) updates.phoneNormalized = p10;
       }
       await col.updateOne({ email }, { $set: updates });
       const updated = await col.findOne({ email });
