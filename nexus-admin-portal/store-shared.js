@@ -2654,6 +2654,7 @@ const ORDER_TIMELINE_STEPS = [
 
   function resolveOrderTrackingStep(statusText) {
     const s = String(statusText || '').toLowerCase();
+    if (s.includes('cancel') || s.includes('return')) return -1;
     if (s.includes('delivered')) return 5;
     if (s.includes('out for delivery')) return 4;
     if (s.includes('shipped')) return 3;
@@ -2690,8 +2691,27 @@ const ORDER_TIMELINE_STEPS = [
       ? raw.gst
       : Math.max(0, (Number(raw.total) || 0) - Math.max(0, rawSubtotal - discount) - shipping);
 
+    const rawStatus = String(raw.status || '').trim();
+    const isReturned = /return/i.test(rawStatus);
+    const isCancelled = !isReturned && (raw.trackingStep === -1 || /cancel/i.test(rawStatus));
+    const placedBy = raw.placedBy === 'admin' || /placed\s*by\s*admin/i.test(rawStatus) ? 'admin' : 'user';
+    let cancelledBy = null;
+    if (isCancelled) {
+      if (raw.cancelledBy === 'admin' || /by\s*admin/i.test(rawStatus)) cancelledBy = 'admin';
+      else cancelledBy = 'user';
+    }
+    let normalizedStatus = rawStatus || (placedBy === 'admin' ? 'Order Placed by Admin' : 'Order Placed by User');
+    if (isCancelled) {
+      normalizedStatus = cancelledBy === 'admin' ? 'Cancelled by Admin' : 'Cancelled by User';
+    }
+    const updatedBy = raw.updatedBy || (cancelledBy || (/updated\s*by\s*admin/i.test(rawStatus) ? 'admin' : placedBy));
+
     return {
       ...raw,
+      status: normalizedStatus,
+      placedBy,
+      updatedBy,
+      cancelledBy,
       orderTime: deriveOrderTime(raw),
       name: raw.name || 'Bhuvi Rathore',
       phone: raw.phone || '+91 7999510832',
@@ -2702,8 +2722,10 @@ const ORDER_TIMELINE_STEPS = [
       shipping,
       gst,
       total: typeof raw.total === 'number' ? raw.total : Math.max(0, rawSubtotal - discount) + shipping + gst,
-      estimatedDelivery: raw.estimatedDelivery || (raw.status === 'Delivered' ? 'Delivered on Schedule' : '2–3 Business Days'),
-      trackingStep: typeof raw.trackingStep === 'number' ? raw.trackingStep : resolveOrderTrackingStep(raw.status)
+      estimatedDelivery: raw.estimatedDelivery || (/delivered/i.test(normalizedStatus) ? 'Delivered on Schedule' : '2–3 Business Days'),
+      trackingStep: (isCancelled || isReturned)
+        ? -1
+        : (typeof raw.trackingStep === 'number' ? raw.trackingStep : resolveOrderTrackingStep(normalizedStatus))
     };
   }
 
@@ -2823,6 +2845,8 @@ if (typeof window !== 'undefined') {
     resolveActiveCoupon,
     getOrders,
     saveOrders,
+    normalizeOrderRecord,
+    resolveOrderTrackingStep,
     formatINR,
     getProductMeta,
     getProductGstRate,

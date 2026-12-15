@@ -921,9 +921,15 @@ function renderAnalyticsTab() {
             ${orders.slice(0, 8).map(ord => {
               const paySt = ord.paymentStatus || (/razorpay|upi|card/i.test(String(ord.payMethod || '')) ? 'Paid' : 'Pending COD');
               const payTone = paySt === 'Refunded' ? 'paused' : (paySt === 'Paid' ? 'delivered' : 'active');
+              const isReturned = /return/i.test(String(ord.status || ''));
+              const isCancelled = !isReturned && (ord.trackingStep === -1 || /cancel/i.test(String(ord.status || '')));
+              const statusTone = ord.trackingStep === 5 ? 'delivered' : ((isCancelled || isReturned) ? 'paused' : 'active');
               return `
                 <tr>
-                  <td><strong>#${ord.orderId}</strong></td>
+                  <td>
+                    <strong>#${ord.orderId}</strong>
+                    <div><span class="order-source-pill ${ord.placedBy === 'admin' ? 'admin' : 'user'}" style="margin-left:0;margin-top:0.22rem;">${ord.placedBy === 'admin' ? 'Order by Admin' : 'Order by User'}</span></div>
+                  </td>
                   <td>
                     <div><strong>${ord.name}</strong></div>
                     ${ord.customerEmail ? `<div class="prod-cell-sub">${ord.customerEmail}</div>` : ''}
@@ -931,7 +937,7 @@ function renderAnalyticsTab() {
                   <td>${shared.formatOrderTimestamp ? shared.formatOrderTimestamp(ord) : ord.date}</td>
                   <td><strong>${shared.formatINR(ord.total)}</strong></td>
                   <td><span class="status-badge ${payTone}">${paySt} (${ord.payMethod || 'Online'})</span></td>
-                  <td><span class="status-badge ${ord.trackingStep === 5 ? 'delivered' : (ord.trackingStep === -1 ? 'paused' : 'active')}">${ord.status}</span></td>
+                  <td><span class="status-badge ${statusTone}">${ord.status}</span></td>
                   <td>
                     <div style="display:flex;gap:0.35rem;flex-wrap:wrap;">
                       <button type="button" class="btn-admin btn-admin-outline btn-admin-xs" data-recent-order-id="${ord.orderId}">Manage</button>
@@ -983,25 +989,39 @@ function renderOrdersTab() {
   }
 
   const steps = shared.ORDER_TIMELINE_STEPS;
-  container.innerHTML = orders.map(ord => `
+  container.innerHTML = orders.map(ord => {
+    const isReturned = /return/i.test(String(ord.status || ''));
+    const isCancelledOnly = !isReturned && (ord.trackingStep === -1 || /cancel/i.test(String(ord.status || '')));
+    const isCancelledByAdmin = isCancelledOnly && (ord.cancelledBy === 'admin' || /cancelled\s*by\s*admin/i.test(String(ord.status || '')));
+    const isCancelledByUser = isCancelledOnly && !isCancelledByAdmin;
+    const isDelivered = !isCancelledOnly && !isReturned && ord.trackingStep === 5;
+    const badgeClass = isDelivered ? 'delivered' : ((isCancelledOnly || isReturned) ? 'paused' : 'active');
+    const sourceBadge = ord.placedBy === 'admin'
+      ? '<span class="order-source-pill admin"><i class="fa-solid fa-user-shield"></i> Order by Admin</span>'
+      : '<span class="order-source-pill user"><i class="fa-regular fa-user"></i> Order by User</span>';
+
+    return `
     <article class="order-admin-card" data-order-id="${ord.orderId}">
       <div class="order-admin-head">
         <div>
           <strong style="font-size:1.05rem;">#${ord.orderId}</strong>
-          <span class="status-badge ${ord.trackingStep === 5 ? 'delivered' : 'active'}" style="margin-left:0.5rem;">${ord.status}</span>
+          <span class="status-badge ${badgeClass}" style="margin-left:0.5rem;">${ord.status}</span>
+          ${sourceBadge}
           <div class="order-admin-meta">
             <span><i class="fa-regular fa-user"></i> ${ord.name}${ord.customerEmail ? ` (${ord.customerEmail})` : ''}</span>
             <span><i class="fa-regular fa-clock"></i> Ordered: <strong>${shared.formatOrderTimestamp ? shared.formatOrderTimestamp(ord) : ord.date}</strong></span>
             <span><i class="fa-solid fa-credit-card"></i> ${ord.payMethod}</span>
             <span><strong>Total: ${shared.formatINR(ord.total)}</strong></span>
           </div>
+          ${isCancelledOnly ? `<div class="order-cancel-note"><i class="fa-solid fa-ban"></i> ${isCancelledByAdmin ? 'Cancelled by Admin' : 'Cancelled by User'}${ord.cancelReason ? ` • ${ord.cancelReason}` : ''}</div>` : ''}
         </div>
 
         <div class="order-admin-controls">
           <select class="admin-select" data-action="order-status" data-order-id="${ord.orderId}" aria-label="Tracking status for ${ord.orderId}">
-            ${steps.map((st, idx) => `<option value="${idx}" ${ord.trackingStep === idx ? 'selected' : ''}>Step ${idx + 1}: ${st.label}</option>`).join('')}
-            <option value="-1" ${ord.trackingStep === -1 || /cancel/i.test(String(ord.status || '')) ? 'selected' : ''}>Cancelled by Admin</option>
-            <option value="-2" ${/return/i.test(String(ord.status || '')) ? 'selected' : ''}>Returned &amp; Refunded</option>
+            ${steps.map((st, idx) => `<option value="${idx}" ${!isCancelledOnly && !isReturned && ord.trackingStep === idx ? 'selected' : ''}>Step ${idx + 1}: ${st.label}</option>`).join('')}
+            ${isCancelledByUser ? '<option value="user-cancelled" selected disabled>Cancelled by User</option>' : ''}
+            <option value="-1" ${isCancelledByAdmin ? 'selected' : ''}>Cancelled by Admin</option>
+            <option value="-2" ${isReturned ? 'selected' : ''}>Returned &amp; Refunded</option>
           </select>
           <button type="button" class="btn-admin btn-admin-outline btn-admin-sm" data-action="order-invoice" data-order-id="${ord.orderId}">
             <i class="fa-solid fa-file-arrow-down"></i> Invoice
@@ -1027,7 +1047,8 @@ function renderOrdersTab() {
         </div>
       </div>
     </article>
-  `).join('');
+  `;
+  }).join('');
 }
 
 function renderProductsTab() {
@@ -2100,17 +2121,23 @@ document.addEventListener('DOMContentLoaded', () => {
 
   document.getElementById('admin-orders-list')?.addEventListener('change', (e) => {
     const sel = e.target.closest('[data-action="order-status"]');
-    if (!sel) return;
+    if (!sel || sel.value === 'user-cancelled') return;
     const orderId = sel.getAttribute('data-order-id');
     const rawVal = Number(sel.value);
     const shared = getShared();
     let stepIdx = 0;
     let stepLabel = 'Order Placed';
     let statusText = 'Order Placed';
+    let cancelledBy = null;
+    let cancelledAt = null;
+    let cancelReason = null;
     if (rawVal === -1) {
       stepIdx = -1;
-      stepLabel = 'Cancelled';
+      stepLabel = 'Cancelled by Admin';
       statusText = 'Cancelled by Admin';
+      cancelledBy = 'admin';
+      cancelledAt = new Date().toISOString();
+      cancelReason = 'Cancelled by Admin';
     } else if (rawVal === -2) {
       stepIdx = -1;
       stepLabel = 'Returned & Refunded';
@@ -2124,15 +2151,105 @@ document.addEventListener('DOMContentLoaded', () => {
     const orders = shared.getOrders().map(o => o.orderId === orderId ? {
       ...o,
       trackingStep: stepIdx,
-      status: statusText
+      status: statusText,
+      cancelledBy,
+      cancelledAt,
+      cancelReason,
+      updatedBy: 'admin'
     } : o);
     shared.saveOrders(orders);
     adminCloudFetch('/api/orders', {
       method: 'PATCH',
-      body: JSON.stringify({ orderId, trackingStep: stepIdx, status: statusText })
+      body: JSON.stringify({
+        orderId,
+        trackingStep: stepIdx,
+        status: statusText,
+        cancelledBy,
+        cancelledAt,
+        cancelReason,
+        updatedBy: 'admin'
+      })
     });
     renderAllAdminTabs();
     showAdminToast(`Order #${orderId} updated to "${stepLabel}".`);
+  });
+
+  function bookOrderFromAdmin({ customerEmail, name, phone, address, payMethod, productId, qty = 1 }) {
+    const shared = getShared();
+    const product = shared.getProducts().find(p => p.id === productId);
+    if (!product) {
+      showAdminToast('Please select a valid catalog product.', false);
+      return null;
+    }
+    const cleanQty = Math.max(1, Number(qty) || 1);
+    const unitPrice = Number(product.price) || 0;
+    const subtotal = unitPrice * cleanQty;
+    const gstRate = typeof shared.getProductGstRate === 'function' ? shared.getProductGstRate(product) : 18;
+    const gst = Math.round(subtotal * (gstRate / 100));
+    const total = subtotal + gst;
+    const now = new Date();
+    const newOrder = shared.normalizeOrderRecord({
+      orderId: 'ORD-' + Math.floor(10000 + Math.random() * 90000),
+      transactionId: 'ADM-' + Math.floor(100000 + Math.random() * 900000),
+      date: now.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+      orderTime: now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true }),
+      createdAt: now.toISOString(),
+      estimatedDelivery: '2–3 Business Days',
+      items: [{ id: product.id, name: product.name, qty: cleanQty, price: unitPrice, gstRate }],
+      subtotal,
+      discount: 0,
+      shipping: 0,
+      gst,
+      total,
+      status: 'Order Placed by Admin',
+      trackingStep: 0,
+      placedBy: 'admin',
+      updatedBy: 'admin',
+      cancelledBy: null,
+      name: String(name || 'Customer').trim(),
+      customerEmail: String(customerEmail || '').trim().toLowerCase(),
+      address: String(address || 'Gwalior, MP').trim(),
+      phone: String(phone || '7999510832').trim(),
+      payMethod: payMethod || 'Razorpay (UPI)'
+    });
+    const allOrders = [newOrder, ...shared.getOrders()];
+    shared.saveOrders(allOrders);
+    adminCloudFetch('/api/orders', { method: 'POST', body: JSON.stringify(newOrder) });
+    renderAllAdminTabs();
+    showAdminToast(`Order #${newOrder.orderId} booked by Admin for ${newOrder.name}.`);
+    return newOrder;
+  }
+  window.bookOrderFromAdmin = bookOrderFromAdmin;
+
+  function openBookOrderModal() {
+    const prodSelect = document.getElementById('book-ord-product');
+    if (prodSelect) {
+      const products = getShared().getProducts().filter(p => getShared().getProductMeta(p).stockType !== 'out-of-stock');
+      prodSelect.innerHTML = products.map(p => `<option value="${p.id}">${p.name} — ${getShared().formatINR(p.price)}</option>`).join('');
+    }
+    document.getElementById('admin-book-order-modal')?.classList.remove('hidden');
+  }
+  function closeBookOrderModal() {
+    document.getElementById('admin-book-order-modal')?.classList.add('hidden');
+  }
+  document.getElementById('btn-admin-book-order')?.addEventListener('click', openBookOrderModal);
+  document.getElementById('btn-close-book-order-modal')?.addEventListener('click', closeBookOrderModal);
+  document.getElementById('btn-cancel-book-order-modal')?.addEventListener('click', closeBookOrderModal);
+  document.getElementById('admin-book-order-form')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const created = bookOrderFromAdmin({
+      customerEmail: document.getElementById('book-ord-email')?.value || '',
+      name: document.getElementById('book-ord-name')?.value || '',
+      phone: document.getElementById('book-ord-phone')?.value || '',
+      payMethod: document.getElementById('book-ord-pay')?.value || 'Razorpay (UPI)',
+      productId: document.getElementById('book-ord-product')?.value || '',
+      qty: document.getElementById('book-ord-qty')?.value || 1,
+      address: document.getElementById('book-ord-address')?.value || ''
+    });
+    if (created) {
+      e.target.reset();
+      closeBookOrderModal();
+    }
   });
 
   document.getElementById('admin-orders-list')?.addEventListener('click', (e) => {

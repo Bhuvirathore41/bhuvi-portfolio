@@ -4855,6 +4855,7 @@ function openCheckout() {
 
   function resolveOrderTrackingStep(statusText) {
     const s = String(statusText || '').toLowerCase();
+    if (s.includes('cancel') || s.includes('return')) return -1;
     if (s.includes('delivered')) return 5;
     if (s.includes('out for delivery')) return 4;
     if (s.includes('shipped')) return 3;
@@ -4891,8 +4892,27 @@ function openCheckout() {
       ? raw.gst
       : Math.max(0, (Number(raw.total) || 0) - Math.max(0, rawSubtotal - discount) - shipping);
 
+    const rawStatus = String(raw.status || '').trim();
+    const isReturned = /return/i.test(rawStatus);
+    const isCancelled = !isReturned && (raw.trackingStep === -1 || /cancel/i.test(rawStatus));
+    const placedBy = raw.placedBy === 'admin' || /placed\s*by\s*admin/i.test(rawStatus) ? 'admin' : 'user';
+    let cancelledBy = null;
+    if (isCancelled) {
+      if (raw.cancelledBy === 'admin' || /by\s*admin/i.test(rawStatus)) cancelledBy = 'admin';
+      else cancelledBy = 'user';
+    }
+    let normalizedStatus = rawStatus || (placedBy === 'admin' ? 'Order Placed by Admin' : 'Order Placed by User');
+    if (isCancelled) {
+      normalizedStatus = cancelledBy === 'admin' ? 'Cancelled by Admin' : 'Cancelled by User';
+    }
+    const updatedBy = raw.updatedBy || (cancelledBy || (/updated\s*by\s*admin/i.test(rawStatus) ? 'admin' : placedBy));
+
     return {
       ...raw,
+      status: normalizedStatus,
+      placedBy,
+      updatedBy,
+      cancelledBy,
       orderTime: deriveOrderTime(raw),
       name: raw.name || 'Bhuvi Rathore',
       phone: raw.phone || '+91 7999510832',
@@ -4903,8 +4923,10 @@ function openCheckout() {
       shipping,
       gst,
       total: typeof raw.total === 'number' ? raw.total : Math.max(0, rawSubtotal - discount) + shipping + gst,
-      estimatedDelivery: raw.estimatedDelivery || (raw.status === 'Delivered' ? 'Delivered on Schedule' : '2–3 Business Days'),
-      trackingStep: typeof raw.trackingStep === 'number' ? raw.trackingStep : resolveOrderTrackingStep(raw.status)
+      estimatedDelivery: raw.estimatedDelivery || (/delivered/i.test(normalizedStatus) ? 'Delivered on Schedule' : '2–3 Business Days'),
+      trackingStep: (isCancelled || isReturned)
+        ? -1
+        : (typeof raw.trackingStep === 'number' ? raw.trackingStep : resolveOrderTrackingStep(normalizedStatus))
     };
   }
 
@@ -5247,8 +5269,9 @@ function openCheckout() {
     if (!target) return null;
     target.status = nextStatus;
     Object.assign(target, extraFields);
-    if (String(nextStatus).toLowerCase().includes('cancelled')) {
-      target.trackingStep = 0;
+    const lowerStatus = String(nextStatus).toLowerCase();
+    if (lowerStatus.includes('cancel') || lowerStatus.includes('return')) {
+      target.trackingStep = -1;
     }
     saveOrders(all);
     pushOrderToCloud(target);
@@ -5265,8 +5288,13 @@ function openCheckout() {
       return;
     }
     const doCancel = (reason = 'Cancelled by customer') => {
-      updateCustomerOrderStatus(orderId, 'Cancelled', { cancelReason: reason, cancelledAt: new Date().toISOString() });
-      showToast(`Order #${orderId} has been cancelled.`);
+      updateCustomerOrderStatus(orderId, 'Cancelled by User', {
+        cancelledBy: 'user',
+        updatedBy: 'user',
+        cancelReason: reason,
+        cancelledAt: new Date().toISOString()
+      });
+      showToast(`Order #${orderId} has been cancelled by User.`);
       renderOrderDetailsView(orderId);
       if (currentPageState.route === 'track-order') navigateToPage('track-order', { id: orderId });
     };
@@ -5374,10 +5402,27 @@ function openCheckout() {
       <span><i class="fa-solid fa-circle-check" style="color: #10b981;"></i> <strong>${step.label}</strong></span>
       <span>${idx === 0 ? formatOrderTimestamp(ord) : (idx === activeIdx && isDelivered ? ord.estimatedDelivery : 'Updated by NexusStore Order Desk')}</span>
     </div>
-  `).reverse().join('');
+  `).reverse().join('') + (isCancelled ? `
+    <div class="tracking-log-row">
+      <span><i class="fa-solid fa-ban" style="color: #dc2626;"></i> <strong>${ord.cancelledBy === 'admin' ? 'Cancelled by Admin' : 'Cancelled by User'}</strong></span>
+      <span>${ord.cancelReason ? `${ord.cancelReason}${ord.cancelledAt ? ` • ${new Date(ord.cancelledAt).toLocaleString()}` : ''}` : (ord.cancelledAt ? new Date(ord.cancelledAt).toLocaleString() : 'Recorded')}</span>
+    </div>
+  ` : '');
 
     const statusBadgeClass = isCancelled ? 'cancelled' : (isReturned ? 'returned' : (isDelivered ? 'delivered' : 'active'));
     const statusIcon = isCancelled ? 'fa-ban' : (isReturned ? 'fa-rotate-left' : (isDelivered ? 'fa-check' : 'fa-truck-fast'));
+    const sourceBadgeHtml = ord.placedBy === 'admin'
+      ? '<span class="order-actor-tag admin"><i class="fa-solid fa-user-shield"></i> Order by Admin</span>'
+      : '<span class="order-actor-tag user"><i class="fa-regular fa-user"></i> Order by User</span>';
+    const cancelNoticeHtml = isCancelled ? `
+      <div class="order-cancel-banner">
+        <i class="fa-solid fa-circle-exclamation"></i>
+        <div>
+          <strong>${ord.cancelledBy === 'admin' ? 'Cancelled by Admin' : 'Cancelled by User'}</strong>
+          <span>${ord.cancelReason ? `Reason: ${ord.cancelReason}` : 'This order has been cancelled.'}</span>
+        </div>
+      </div>
+    ` : '';
 
     body.innerHTML = `
     <div class="order-details-view" id="order-details-view" data-order-id="${ord.orderId}">
@@ -5411,12 +5456,14 @@ function openCheckout() {
           <div class="order-hero-meta">
             <span><i class="fa-regular fa-clock"></i> Ordered on <strong>${formatOrderTimestamp(ord)}</strong></span>
             <span><i class="fa-solid fa-truck-fast"></i> ${ord.estimatedDelivery}</span>
+            ${sourceBadgeHtml}
           </div>
         </div>
         <span class="order-status-pill ${statusBadgeClass}">
           <i class="fa-solid ${statusIcon}"></i> ${ord.status}
         </span>
       </div>
+      ${cancelNoticeHtml}
 
       <!-- 6-Step Order Tracking Timeline -->
       <div class="order-tracking-box ${showTrackingLog ? 'highlighted' : ''}" id="order-tracking-box">
@@ -5520,16 +5567,25 @@ function openCheckout() {
       body.innerHTML = `
       <div class="orders-list-stack">
         ${orders.map(ord => {
-        const isDelivered = ord.status === 'Delivered';
+        const lowerSt = String(ord.status || '').toLowerCase();
+        const isCancelled = lowerSt.includes('cancel');
+        const isReturned = lowerSt.includes('return');
+        const isDelivered = !isCancelled && !isReturned && (ord.trackingStep === 5 || lowerSt.includes('delivered'));
+        const pillCls = isCancelled ? 'cancelled' : (isReturned ? 'returned' : (isDelivered ? 'delivered' : 'active'));
+        const pillIcon = isCancelled ? 'fa-ban' : (isReturned ? 'fa-rotate-left' : (isDelivered ? 'fa-check' : 'fa-truck-fast'));
+        const actorBadge = ord.placedBy === 'admin'
+          ? '<span class="order-actor-tag admin"><i class="fa-solid fa-user-shield"></i> Order by Admin</span>'
+          : '<span class="order-actor-tag user"><i class="fa-regular fa-user"></i> Order by User</span>';
         return `
             <div class="order-summary-card" data-order-action="view-details" data-order-id="${ord.orderId}" role="button" tabindex="0" aria-label="View order #${ord.orderId} details">
               <div class="order-card-top">
                 <div>
                   <span class="order-id-badge">#${ord.orderId}</span>
                   <span class="order-date-text"><i class="fa-regular fa-clock"></i> ${formatOrderTimestamp(ord)}</span>
+                  ${actorBadge}
                 </div>
-                <span class="order-status-pill ${isDelivered ? 'delivered' : 'active'}">
-                  <i class="fa-solid ${isDelivered ? 'fa-check' : 'fa-truck-fast'}"></i> ${ord.status}
+                <span class="order-status-pill ${pillCls}">
+                  <i class="fa-solid ${pillIcon}"></i> ${ord.status}
                 </span>
               </div>
 
@@ -5639,7 +5695,11 @@ function openCheckout() {
       gstByRate: totals.gstByRate,
       savings: totals.totalSavings,
       total: totals.total,
-      status: 'Processing (Shipment Scheduled)',
+      status: 'Order Placed by User',
+      trackingStep: 0,
+      placedBy: 'user',
+      updatedBy: 'user',
+      cancelledBy: null,
       name: name,
       customerEmail: (currentUser && currentUser.email) ? currentUser.email : 'guest@nexusstore.in',
       city: city,
@@ -7054,15 +7114,24 @@ function renderOrderTrackingPage(container, targetOrderId = null) {
       return `<div class="page-card text-center"><p style="color:var(--text-muted);">No matching order found in your account history.</p></div>`;
     }
     const activeIdx = Math.min(ORDER_TIMELINE_STEPS.length - 1, Math.max(0, ord.trackingStep));
-    const isDelivered = activeIdx === ORDER_TIMELINE_STEPS.length - 1;
+    const lowerSt = String(ord.status || '').toLowerCase();
+    const isCancelled = lowerSt.includes('cancel');
+    const isReturned = lowerSt.includes('return');
+    const isDelivered = !isCancelled && !isReturned && activeIdx === ORDER_TIMELINE_STEPS.length - 1;
+    const pillCls = isCancelled ? 'cancelled' : (isReturned ? 'returned' : (isDelivered ? 'delivered' : 'active'));
+    const actorTag = ord.placedBy === 'admin'
+      ? '<span class="order-actor-tag admin"><i class="fa-solid fa-user-shield"></i> Order by Admin</span>'
+      : '<span class="order-actor-tag user"><i class="fa-regular fa-user"></i> Order by User</span>';
     const awbCode = `NXS-${ord.orderId.replace(/\D/g, '') || '84920'}IN`;
 
     const timelineHtml = ORDER_TIMELINE_STEPS.map((step, idx) => {
-      const cls = idx < activeIdx || (isDelivered && idx === activeIdx)
-        ? 'completed'
-        : idx === activeIdx
-          ? 'active'
-          : '';
+      const cls = isCancelled
+        ? ''
+        : (idx < activeIdx || (isDelivered && idx === activeIdx)
+          ? 'completed'
+          : idx === activeIdx
+            ? 'active'
+            : '');
       return `
         <div class="timeline-step ${cls}" data-step="${step.key}">
           <div class="timeline-dot"><i class="fa-solid ${cls === 'completed' ? 'fa-check' : step.icon}"></i></div>
@@ -7076,7 +7145,12 @@ function renderOrderTrackingPage(container, targetOrderId = null) {
         <span><i class="fa-solid fa-circle-check" style="color:#10b981;"></i> <strong>${step.label}</strong></span>
         <span>${idx === 0 ? formatOrderTimestamp(ord) : (idx === activeIdx && isDelivered ? ord.estimatedDelivery : 'NexusStore Express Logistics')}</span>
       </div>
-    `).reverse().join('');
+    `).reverse().join('') + (isCancelled ? `
+      <div class="tracking-log-row">
+        <span><i class="fa-solid fa-ban" style="color:#dc2626;"></i> <strong>${ord.cancelledBy === 'admin' ? 'Cancelled by Admin' : 'Cancelled by User'}</strong></span>
+        <span>${ord.cancelReason || 'Order cancelled'}</span>
+      </div>
+    ` : '');
 
     return `
       <div class="page-card" style="display:flex;flex-direction:column;gap:1.25rem;">
@@ -7087,9 +7161,10 @@ function renderOrderTrackingPage(container, targetOrderId = null) {
               <span>Ordered: <strong>${formatOrderTimestamp(ord)}</strong></span>
               <span>Delivery: <strong>${ord.estimatedDelivery}</strong></span>
               <span>Ship To: <strong>${ord.address}</strong></span>
+              ${actorTag}
             </div>
           </div>
-          <span class="order-status-pill ${isDelivered ? 'delivered' : 'active'}">${ord.status}</span>
+          <span class="order-status-pill ${pillCls}">${ord.status}</span>
         </div>
 
         <div class="order-tracking-box highlighted">
