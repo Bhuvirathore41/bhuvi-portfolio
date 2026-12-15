@@ -133,12 +133,97 @@ const PRODUCTS = [
       'Silver': 'assets/products/colors/macbook-pro-silver.png'
     },
     description: 'Apple M3 Max chip with 14-core/16-core CPU, 36GB Unified Memory, 1TB SSD, and 16.2" Liquid Retina XDR display with ProMotion 120Hz.',
+    warranty: '1-Year Apple Limited Warranty + 90-Day Support',
     specs: [
       'Apple M3 Max 14/16-Core CPU & 30/40-Core GPU',
       '36GB Unified Memory + 1TB Fast NVMe SSD',
       '16.2" Liquid Retina XDR (1600 nits peak)',
       'Up to 22 Hours Battery Life & MagSafe 3'
     ]
+  },
+  {
+    id: 'lap_rog_g16',
+    name: 'ASUS ROG Zephyrus G16 OLED',
+    category: 'laptops',
+    categoryLabel: 'Laptops',
+    image: 'assets/products/laptop-rog-zephyrus.jpg',
+    price: 189990,
+    oldPrice: 209990,
+    tag: 'tag-new',
+    tagText: 'OLED Gaming',
+    icon: 'fa-laptop',
+    rating: 4.8,
+    reviews: 84,
+    warranty: '2-Year ASUS ROG On-Site Warranty',
+    storages: ['16GB / 1TB SSD', '32GB / 2TB SSD'],
+    storagePrices: { '16GB / 1TB SSD': 0, '32GB / 2TB SSD': 32000 },
+    colors: ['Eclipse Gray'],
+    colorImages: { 'Eclipse Gray': 'assets/products/laptop-rog-zephyrus.jpg' },
+    description: 'Ultra-slim CNC aluminum gaming & creator laptop featuring a 240Hz ROG Nebula OLED display, Intel Core Ultra 9 processor, and RTX 4070 graphics.',
+    specs: ['16" 2.5K 240Hz ROG Nebula OLED Display', 'Intel Core Ultra 9 + NVIDIA RTX 4070 GPU', 'Slash Lighting CNC Aluminum Chassis (1.85kg)', 'Tri-Fan Cooling with Liquid Metal Thermal Compound']
+  },
+  {
+    id: 'lap_dell_xps15',
+    name: 'Dell XPS 15 OLED',
+    category: 'laptops',
+    categoryLabel: 'Laptops',
+    image: 'assets/products/laptop-dell-xps15.jpg',
+    price: 164990,
+    oldPrice: 184990,
+    tag: 'tag-popular',
+    tagText: 'Creator Pick',
+    icon: 'fa-laptop',
+    rating: 4.7,
+    reviews: 112,
+    warranty: '1-Year Dell Premium Support',
+    storages: ['16GB / 512GB SSD', '32GB / 1TB SSD'],
+    storagePrices: { '16GB / 512GB SSD': 0, '32GB / 1TB SSD': 25000 },
+    colors: ['Platinum Silver'],
+    colorImages: { 'Platinum Silver': 'assets/products/laptop-dell-xps15.jpg' },
+    description: 'Precision-crafted 15.6-inch 3.5K InfinityEdge OLED touchscreen laptop paired with a woven carbon-fiber palm rest and quad studio speakers.',
+    specs: ['15.6" 3.5K InfinityEdge OLED Anti-Reflective Touch', 'Intel Core i7 H-Series + 32GB DDR5 Support', 'CNC Machined Aluminum & Carbon-Fiber Deck', 'Dual Thunderbolt 4 Ports & SD Card Reader']
+  },
+  {
+    id: 'lap_thinkpad_x1',
+    name: 'Lenovo ThinkPad X1 Carbon Gen 12',
+    category: 'laptops',
+    categoryLabel: 'Laptops',
+    image: 'assets/products/laptop-thinkpad-x1.jpg',
+    price: 149990,
+    oldPrice: 169990,
+    tag: 'tag-deal',
+    tagText: 'Business Pro',
+    icon: 'fa-laptop',
+    rating: 4.9,
+    reviews: 96,
+    warranty: '3-Year Lenovo Premier Warranty',
+    storages: ['16GB / 512GB SSD', '32GB / 1TB SSD'],
+    storagePrices: { '16GB / 512GB SSD': 0, '32GB / 1TB SSD': 22000 },
+    colors: ['Carbon Black'],
+    colorImages: { 'Carbon Black': 'assets/products/laptop-thinkpad-x1.jpg' },
+    description: 'Featherlight 1.09kg MIL-STD-810H business flagship engineered with recycled carbon fiber, legendary tactile keyboard, and dual Thunderbolt 4.',
+    specs: ['14" 2.8K 120Hz OLED Anti-Glare Display', 'MIL-STD-810H Certified Carbon Weave Chassis', 'Dolby Voice AI Mic Array & FHD IR Privacy Camera', 'Rapid Charge (0–80% in 60 Mins) Ultrabook']
+  },
+  {
+    id: 'lap_hp_spectre',
+    name: 'HP Spectre x360 14 OLED',
+    category: 'laptops',
+    categoryLabel: 'Laptops',
+    image: 'assets/products/laptop-hp-spectre.jpg',
+    price: 142990,
+    oldPrice: 158990,
+    tag: 'tag-new',
+    tagText: '2-in-1 Convertible',
+    icon: 'fa-laptop',
+    rating: 4.8,
+    reviews: 69,
+    warranty: '1-Year HP On-Site Care Warranty',
+    storages: ['16GB / 1TB SSD', '32GB / 2TB SSD'],
+    storagePrices: { '16GB / 1TB SSD': 0, '32GB / 2TB SSD': 24000 },
+    colors: ['Nightfall Black'],
+    colorImages: { 'Nightfall Black': 'assets/products/laptop-hp-spectre.jpg' },
+    description: 'Gem-cut convertible 2-in-1 laptop featuring a 360-degree hinge, 9MP AI privacy camera, haptic ForcePad, and vivid 2.8K IMAX Enhanced OLED screen.',
+    specs: ['14" 2.8K 120Hz OLED Touchscreen (360° Hinge)', 'Intel Evo Core Ultra 7 + Intel Arc Graphics', 'HP Rechargeable Tilt Pen Compatible', 'Poly Studio Tuned Quad Speakers & Wi-Fi 7']
   },
 
   // --- ALL IPHONE VARIANTS (SMARTPHONES) ---
@@ -1622,6 +1707,174 @@ const PRODUCTS = [
       'Flow Cross-Computer Multi-OS Control'
     ]
   },
+  {
+    id: 'aud_airpods_pro2',
+    name: 'Apple AirPods Pro (2nd Gen USB-C)',
+    category: 'audio',
+    categoryLabel: 'Audio & Sound',
+    image: 'assets/products/audio-airpods-pro2.jpg',
+    price: 22900,
+    oldPrice: 24900,
+    tag: 'tag-popular',
+    tagText: 'Pro ANC Audio',
+    icon: 'fa-headphones',
+    rating: 4.9,
+    reviews: 615,
+    warranty: '1-Year Apple Limited Warranty',
+    storages: ['USB-C MagSafe Edition'],
+    storagePrices: { 'USB-C MagSafe Edition': 0 },
+    colors: ['Cloud White'],
+    colorImages: { 'Cloud White': 'assets/products/audio-airpods-pro2.jpg' },
+    description: 'Powered by the Apple H2 chip for up to 2x Active Noise Cancellation, Adaptive Audio, Personalized Spatial Audio, and IP54 dust & water resistance.',
+    specs: ['Apple H2 Headphone Chip + Precision U1 Case', 'Up to 2x Active Noise Cancellation & Transparency', 'MagSafe USB-C Case with Precision Finding Speaker', 'Up to 30 Hours Total Listening Time']
+  },
+  {
+    id: 'aud_bose_qc_ultra',
+    name: 'Bose QuietComfort Ultra Headphones',
+    category: 'audio',
+    categoryLabel: 'Audio & Sound',
+    image: 'assets/products/audio-bose-qc-ultra.jpg',
+    price: 31900,
+    oldPrice: 35900,
+    tag: 'tag-deal',
+    tagText: 'World-Class ANC',
+    icon: 'fa-headphones',
+    rating: 4.8,
+    reviews: 194,
+    warranty: '1-Year Bose India Warranty',
+    storages: ['Wireless ANC Edition'],
+    storagePrices: { 'Wireless ANC Edition': 0 },
+    colors: ['Sandstone White'],
+    colorImages: { 'Sandstone White': 'assets/products/audio-bose-qc-ultra.jpg' },
+    description: 'Breakthrough Bose Immersive Audio meets CustomTune acoustic calibration and plush protein-leather cushions for effortless all-day studio silence.',
+    specs: ['CustomTune World-Class Noise Cancellation', 'Bose Immersive Spatial Audio + Snapdragon Sound', 'Up to 24 Hours Battery Life & Multipoint Bluetooth', 'Foldable Aluminum Yoke with Luxe Carry Case']
+  },
+  {
+    id: 'gam_switch_oled',
+    name: 'Nintendo Switch OLED Model',
+    category: 'gaming',
+    categoryLabel: 'Gaming Consoles',
+    image: 'assets/products/gaming-switch-oled.jpg',
+    price: 31990,
+    oldPrice: 34990,
+    tag: 'tag-popular',
+    tagText: 'Handheld Hit',
+    icon: 'fa-gamepad',
+    rating: 4.9,
+    reviews: 410,
+    warranty: '1-Year Console Replacement Warranty',
+    storages: ['64GB Console', '64GB + 256GB Bundle'],
+    storagePrices: { '64GB Console': 0, '64GB + 256GB Bundle': 3000 },
+    colors: ['Classic White'],
+    colorImages: { 'Classic White': 'assets/products/gaming-switch-oled.jpg' },
+    description: '7-inch vibrant OLED handheld & docked home gaming system featuring a wide adjustable stand, wired LAN dock, and detachable Joy-Con controllers.',
+    specs: ['7.0-Inch Vibrant OLED Touchscreen Display', 'Play Handheld, Tabletop, or Docked TV Modes', '64GB Internal Storage + Wired LAN Dock', 'Up to 9 Hours Battery Life']
+  },
+  {
+    id: 'gam_rog_ally_x',
+    name: 'ASUS ROG Ally X Gaming Handheld',
+    category: 'gaming',
+    categoryLabel: 'Gaming Consoles',
+    image: 'assets/products/gaming-rog-ally.jpg',
+    price: 79990,
+    oldPrice: 89990,
+    tag: 'tag-new',
+    tagText: '80Wh PC Handheld',
+    icon: 'fa-gamepad',
+    rating: 4.8,
+    reviews: 73,
+    warranty: '1-Year ASUS India Warranty',
+    storages: ['24GB / 1TB NVMe', '24GB / 2TB NVMe'],
+    storagePrices: { '24GB / 1TB NVMe': 0, '24GB / 2TB NVMe': 10000 },
+    colors: ['Matte Black'],
+    colorImages: { 'Matte Black': 'assets/products/gaming-rog-ally.jpg' },
+    description: 'Next-gen Windows 11 portable gaming powerhouse equipped with AMD Ryzen Z1 Extreme, massive 80Wh battery, 24GB LPDDR5X RAM, and 120Hz VRR panel.',
+    specs: ['AMD Ryzen Z1 Extreme + 24GB 7500MHz RAM', '7" FHD 120Hz FreeSync Premium Touchscreen', 'Massive 80Wh Long-Endurance Battery + Dual USB-C', '1TB M.2 2280 SSD with Zero Gravity Thermal System']
+  },
+  {
+    id: 'acc_anker_maggo',
+    name: 'Anker MagGo 10K Qi2 Power Bank',
+    category: 'accessories',
+    categoryLabel: 'Accessories',
+    image: 'assets/products/acc-anker-maggo.jpg',
+    price: 7999,
+    oldPrice: 9999,
+    tag: 'tag-popular',
+    tagText: 'Qi2 Certified',
+    icon: 'fa-keyboard',
+    rating: 4.8,
+    reviews: 289,
+    warranty: '18-Month Anker India Warranty',
+    storages: ['10,000mAh Qi2 15W'],
+    storagePrices: { '10,000mAh Qi2 15W': 0 },
+    colors: ['Obsidian'],
+    colorImages: { 'Obsidian': 'assets/products/acc-anker-maggo.jpg' },
+    description: 'Official Qi2-certified 15W ultra-fast magnetic wireless power bank featuring a live smart LCD battery gauge, kickstand, and 27W USB-C PD bidirectional port.',
+    specs: ['Certified Qi2 15W Magnetic Wireless Fast Charge', '10,000mAh High-Density Cell + Smart LCD Display', 'Integrated Foldable Hands-Free Kickstand', 'ActiveShield 2.0 Real-Time Thermal Protection']
+  },
+  {
+    id: 'acc_belkin_3in1',
+    name: 'Belkin 3-in-1 MagSafe Charging Stand',
+    category: 'accessories',
+    categoryLabel: 'Accessories',
+    image: 'assets/products/acc-belkin-3in1.jpg',
+    price: 12999,
+    oldPrice: 14999,
+    tag: 'tag-deal',
+    tagText: 'Desk Essential',
+    icon: 'fa-keyboard',
+    rating: 4.9,
+    reviews: 175,
+    warranty: '2-Year Belkin Connected Equipment Warranty',
+    storages: ['Standard 15W', 'Qi2 Fast Charge'],
+    storagePrices: { 'Standard 15W': 0, 'Qi2 Fast Charge': 1500 },
+    colors: ['Matte White'],
+    colorImages: { 'Matte White': 'assets/products/acc-belkin-3in1.jpg' },
+    description: 'Architectural weighted desk dock simultaneously fast-charging iPhone, Apple Watch, and AirPods via official magnetic MagSafe alignment.',
+    specs: ['15W Official MagSafe Fast Wireless Charging', 'Dedicated Apple Watch Fast-Charge Magnetic Puck', 'StandBy Mode Landscape Desk Support', 'Weighted Stainless Steel & Soft-Touch Base']
+  },
+  {
+    id: 'acc_magic_trackpad',
+    name: 'Apple Magic Trackpad (USB-C)',
+    category: 'accessories',
+    categoryLabel: 'Accessories',
+    image: 'assets/products/acc-magic-trackpad.jpg',
+    price: 12500,
+    oldPrice: 14500,
+    tag: 'tag-new',
+    tagText: 'Force Touch',
+    icon: 'fa-computer-mouse',
+    rating: 4.8,
+    reviews: 132,
+    warranty: '1-Year Apple Limited Warranty',
+    storages: ['USB-C Multi-Touch'],
+    storagePrices: { 'USB-C Multi-Touch': 0 },
+    colors: ['Cloud White'],
+    colorImages: { 'Cloud White': 'assets/products/acc-magic-trackpad.jpg' },
+    description: 'Wireless and rechargeable Force Touch glass trackpad bringing full Multi-Touch macOS gestures to any Mac Studio, MacBook desk dock, or iPad setup.',
+    specs: ['Edge-to-Edge Multi-Touch Glass Surface', 'Sub-Surface Force Touch Haptic Pressure Sensors', 'USB-C Fast Charging (1+ Month Battery Life)', 'Automatic Bluetooth Pairing with macOS & iPadOS']
+  },
+  {
+    id: 'acc_razer_bw_v4',
+    name: 'Razer BlackWidow V4 Pro Keyboard',
+    category: 'accessories',
+    categoryLabel: 'Mechanical Keyboards',
+    image: 'assets/products/acc-razer-blackwidow.jpg',
+    price: 21999,
+    oldPrice: 24999,
+    tag: 'tag-new',
+    tagText: 'RGB Command Dial',
+    icon: 'fa-keyboard',
+    rating: 4.9,
+    reviews: 148,
+    warranty: '2-Year Razer India Warranty',
+    storages: ['Green Clicky Switch', 'Yellow Linear Switch'],
+    storagePrices: { 'Green Clicky Switch': 0, 'Yellow Linear Switch': 1000 },
+    colors: ['Matte Black'],
+    colorImages: { 'Matte Black': 'assets/products/acc-razer-blackwidow.jpg' },
+    description: 'Flagship mechanical desktop keyboard equipped with a programmable Razer Command Dial, 8 dedicated macro keys, plush leatherette wrist rest, and per-key Chroma RGB.',
+    specs: ['Programmable Command Dial + 8 Macro Keys', '5052 Aluminum Alloy Top Case with Doubleshot ABS Caps', 'Magnetic Leatherette Wrist Rest with Underglow', '8,000Hz HyperPolling Wired + Dual USB Passthrough']
+  },
 
   // --- FASHION & LIFESTYLE ---
   {
@@ -2304,6 +2557,24 @@ function getProductMeta(product) {
     brand = 'SG';
   } else if (lower.includes('garmin')) {
     brand = 'Garmin';
+  } else if (lower.includes('asus')) {
+    brand = 'ASUS';
+  } else if (lower.includes('dell')) {
+    brand = 'Dell';
+  } else if (lower.includes('lenovo') || lower.includes('thinkpad')) {
+    brand = 'Lenovo';
+  } else if (lower.includes('hp ')) {
+    brand = 'HP';
+  } else if (lower.includes('bose')) {
+    brand = 'Bose';
+  } else if (lower.includes('nintendo')) {
+    brand = 'Nintendo';
+  } else if (lower.includes('anker')) {
+    brand = 'Anker';
+  } else if (lower.includes('belkin')) {
+    brand = 'Belkin';
+  } else if (lower.includes('razer')) {
+    brand = 'Razer';
   } else if (lower.includes('bowflex')) {
     brand = 'Bowflex';
   }
@@ -2316,12 +2587,14 @@ function getProductMeta(product) {
   const stockLabel = stockType === 'out-of-stock'
     ? 'Out of Stock'
     : (stockType === 'low-stock' ? 'Limited Stock' : 'In Stock');
+  const warranty = product.warranty || (['laptops', 'gaming'].includes(product.category) ? '2-Year Brand Warranty' : '1-Year Manufacturer Warranty');
 
   return {
     brand,
     discountPercent,
     stockType,
-    stockLabel
+    stockLabel,
+    warranty
   };
 }
 

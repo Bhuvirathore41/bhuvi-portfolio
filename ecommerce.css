@@ -4825,3 +4825,346 @@ mark.search-sug-hl {
     grid-template-columns: 1fr 1fr;
   }
 }
+
+/* ==========================================================================
+   Quick View Meta, Product Comparison, FBT, Reviews, Multi-Address & Returns
+   ========================================================================== */
+.qv-meta-pills {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-bottom: 0.4rem;
+}
+.qv-meta-pills .qv-category {
+  margin-bottom: 0;
+}
+.qv-warranty-pill,
+.pdp-warranty-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #047857;
+  background: rgba(16, 185, 129, 0.11);
+  border: 1px solid rgba(16, 185, 129, 0.24);
+  padding: 0.16rem 0.55rem;
+  border-radius: 50px;
+}
+
+.card-top-right-btns {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.btn-compare-card {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-sm);
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.78rem;
+  cursor: pointer;
+  transition: all 0.22s ease;
+}
+.btn-compare-card:hover {
+  border-color: #7653f5;
+  color: #6545e8;
+  background: #f0eaff;
+}
+.btn-compare-card.active {
+  background: #6545e8;
+  border-color: #6545e8;
+  color: #ffffff;
+  box-shadow: 0 3px 10px rgba(101, 69, 232, 0.28);
+}
+
+/* Floating Comparison Bar & Side-by-Side Table */
+.compare-tray {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: rgba(15, 23, 42, 0.96);
+  backdrop-filter: blur(10px);
+  color: #ffffff;
+  border-top: 1px solid rgba(139, 92, 246, 0.35);
+  padding: 0.75rem 0;
+  z-index: 950;
+  box-shadow: 0 -8px 28px rgba(15, 23, 42, 0.25);
+}
+.compare-tray.hidden {
+  display: none;
+}
+.compare-tray-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.compare-tray-items {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+  flex: 1;
+}
+.compare-mini-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 10px;
+  padding: 0.3rem 0.55rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+.compare-mini-chip img {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  background: #ffffff;
+  object-fit: contain;
+  padding: 2px;
+}
+.compare-mini-chip button {
+  background: transparent;
+  border: none;
+  color: #cbd5e1;
+  font-size: 1rem;
+  cursor: pointer;
+  line-height: 1;
+}
+.compare-mini-chip button:hover {
+  color: #f87171;
+}
+.compare-tray-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+.compare-tray-actions .btn-outline {
+  color: #e2e8f0;
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+.compare-table-wrap {
+  overflow-x: auto;
+}
+.compare-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.86rem;
+}
+.compare-table th,
+.compare-table td {
+  border: 1px solid var(--border-color);
+  padding: 0.75rem 0.85rem;
+  vertical-align: top;
+  text-align: left;
+}
+.compare-table th {
+  background: var(--bg-subtle);
+  color: var(--text-muted);
+  font-size: 0.76rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  width: 145px;
+}
+.compare-col-head {
+  text-align: center !important;
+  min-width: 175px;
+}
+.compare-col-head img {
+  width: 90px;
+  height: 90px;
+  object-fit: contain;
+  display: block;
+  margin: 0 auto 0.5rem;
+}
+
+/* Frequently Bought Together (FBT) */
+.fbt-box {
+  margin-top: 2rem;
+  background: #ffffff;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: 1.5rem;
+  box-shadow: var(--shadow-sm);
+}
+.fbt-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+.fbt-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.9rem;
+}
+.fbt-item-card {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 0.75rem;
+  background: var(--bg-page);
+}
+.fbt-item-card img {
+  width: 54px;
+  height: 54px;
+  object-fit: contain;
+  background: #ffffff;
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+  padding: 4px;
+  flex-shrink: 0;
+}
+.fbt-item-info {
+  min-width: 0;
+  flex: 1;
+}
+.fbt-item-info strong {
+  display: block;
+  font-size: 0.84rem;
+  color: var(--text-main);
+  margin-bottom: 0.2rem;
+}
+.fbt-item-info span {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #6545e8;
+}
+
+/* PDP Customer Reviews & Live Reviews Showcase */
+.recent-live-reviews-wrap {
+  margin-top: 2rem;
+  padding-top: 1.5rem;
+  border-top: 1px dashed var(--border-color);
+}
+.recent-live-reviews-title {
+  font-size: 1.15rem;
+  margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.recent-live-reviews-title i {
+  color: #f59e0b;
+}
+.pdp-reviews-section {
+  margin-top: 2rem;
+  background: #ffffff;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: 1.5rem;
+}
+.pdp-review-form {
+  display: grid;
+  grid-template-columns: 1fr 160px;
+  gap: 0.75rem;
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border-color);
+}
+.pdp-review-form textarea {
+  grid-column: 1 / -1;
+  width: 100%;
+  padding: 0.65rem 0.9rem;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  font-family: inherit;
+}
+
+/* Multi-Address Management & Checkout Address Selector */
+.saved-addresses-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin: 0.85rem 0 1.25rem;
+}
+.saved-address-card {
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 0.85rem;
+  background: var(--bg-page);
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+.saved-address-card.is-default {
+  border-color: #7653f5;
+  background: rgba(139, 92, 246, 0.05);
+}
+.saved-address-actions {
+  display: flex;
+  gap: 0.45rem;
+  margin-top: 0.4rem;
+}
+.checkout-saved-addresses {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin-bottom: 1rem;
+}
+.checkout-addr-chip {
+  padding: 0.45rem 0.8rem;
+  border-radius: 10px;
+  border: 1px solid var(--border-color);
+  background: #ffffff;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-main);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.checkout-addr-chip:hover,
+.checkout-addr-chip.active {
+  border-color: #7653f5;
+  background: #f0eaff;
+  color: #6545e8;
+}
+
+/* Order Cancellation & Return Status Badges */
+.order-status-pill.cancelled {
+  background: rgba(239, 68, 68, 0.12);
+  color: #b91c1c;
+}
+.order-status-pill.returned {
+  background: rgba(245, 158, 11, 0.16);
+  color: #b45309;
+}
+.btn-order-cancel {
+  border-color: rgba(239, 68, 68, 0.35) !important;
+  color: #dc2626 !important;
+}
+.btn-order-cancel:hover {
+  background: #fef2f2 !important;
+}
+.btn-order-return {
+  border-color: rgba(245, 158, 11, 0.4) !important;
+  color: #b45309 !important;
+}
+.btn-order-return:hover {
+  background: #fffbeb !important;
+}
+
+@media (max-width: 768px) {
+  .fbt-list,
+  .saved-addresses-grid,
+  .pdp-review-form {
+    grid-template-columns: 1fr;
+  }
+}

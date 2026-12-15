@@ -24,8 +24,8 @@
     integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA=="
     crossorigin="anonymous" referrerpolicy="no-referrer" />
 
-  <!-- Stylesheet (v6.4 cache-bust) -->
-  <link rel="stylesheet" href="ecommerce.css?v=6.4">
+  <!-- Stylesheet (v6.5 cache-bust) -->
+  <link rel="stylesheet" href="ecommerce.css?v=6.5">
 
   <!-- SweetAlert2 & Razorpay Checkout -->
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
@@ -252,11 +252,11 @@
           <nav class="category-container menu-category-list" aria-label="Shopping Categories">
             <button type="button" class="cat-pill active" data-cat="all">
               <span class="cat-pill-left"><i class="fa-solid fa-border-all"></i> All Products</span>
-              <span class="cat-count">70</span>
+              <span class="cat-count">82</span>
             </button>
             <button type="button" class="cat-pill" data-cat="laptops">
               <span class="cat-pill-left"><i class="fa-solid fa-laptop"></i> Laptops</span>
-              <span class="cat-count">1</span>
+              <span class="cat-count">5</span>
             </button>
             <button type="button" class="cat-pill" data-cat="phones">
               <span class="cat-pill-left"><i class="fa-solid fa-mobile-screen"></i> Smartphones</span>
@@ -264,15 +264,15 @@
             </button>
             <button type="button" class="cat-pill" data-cat="audio">
               <span class="cat-pill-left"><i class="fa-solid fa-headphones"></i> Audio &amp; Sound</span>
-              <span class="cat-count">1</span>
+              <span class="cat-count">3</span>
             </button>
             <button type="button" class="cat-pill" data-cat="gaming">
               <span class="cat-pill-left"><i class="fa-solid fa-gamepad"></i> Gaming</span>
-              <span class="cat-count">2</span>
+              <span class="cat-count">4</span>
             </button>
             <button type="button" class="cat-pill" data-cat="accessories">
               <span class="cat-pill-left"><i class="fa-solid fa-keyboard"></i> Accessories</span>
-              <span class="cat-count">3</span>
+              <span class="cat-count">7</span>
             </button>
             <button type="button" class="cat-pill" data-cat="fashion">
               <span class="cat-pill-left"><i class="fa-solid fa-shirt"></i> Fashion</span>
@@ -605,7 +605,7 @@
         <div class="catalog-header">
           <div>
             <h2 class="catalog-title">Explore NexusStore Catalog</h2>
-            <p class="catalog-subtitle" id="catalog-count-label">Showing 70 of 70 multi-category products across Tech, Fashion, Food, Beauty, Home, Appliances &amp; Sports</p>
+            <p class="catalog-subtitle" id="catalog-count-label">Showing 82 of 82 multi-category products across Tech, Fashion, Food, Beauty, Home, Appliances &amp; Sports</p>
           </div>
 
           <div class="catalog-controls-right">
@@ -771,82 +771,118 @@
       </div>
     </section>
 
-    <!-- 6. Customer Reviews -->
+    <!-- 5B. Recently Viewed Products -->
+    <section class="section showcase-section hidden" id="recently-viewed-section">
+      <div class="container">
+        <div class="section-header-row">
+          <div>
+            <span class="section-eyebrow"><i class="fa-solid fa-clock-rotate-left"></i> Pick Up Where You Left Off</span>
+            <h2 class="catalog-title">Recently Viewed Products</h2>
+            <p class="catalog-subtitle">Quick access to items you recently explored</p>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" id="btn-clear-recently-viewed">
+            <i class="fa-solid fa-trash-can"></i> Clear History
+          </button>
+        </div>
+        <div class="products-grid showcase-grid" id="recently-viewed-grid"></div>
+      </div>
+    </section>
+
+    <!-- 5C. Recommended Products -->
+    <section class="section showcase-section section-white" id="recommended-section">
+      <div class="container">
+        <div class="section-header-row">
+          <div>
+            <span class="section-eyebrow"><i class="fa-solid fa-wand-magic-sparkles"></i> Curated For You</span>
+            <h2 class="catalog-title">Recommended Products</h2>
+            <p class="catalog-subtitle">Suggested picks matched to your browsing and wishlist activity</p>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm js-section-filter" data-tag="tag-popular">
+            Browse Popular <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </div>
+        <div class="products-grid showcase-grid" id="recommended-products-grid"></div>
+      </div>
+    </section>
+
+    <!-- 6. Customer Reviews & Recently Added Feedback -->
     <section class="section showcase-section" id="customer-reviews">
       <div class="container">
         <div class="section-header-row">
           <div>
-            <span class="section-eyebrow"><i class="fa-solid fa-shield-check"></i> Verified Buyers</span>
+            <span class="section-eyebrow"><i class="fa-solid fa-comments"></i> Sample Reviews &amp; Community Feedback</span>
             <h2 class="catalog-title">Customer Reviews</h2>
-            <p class="catalog-subtitle">Trusted by thousands of tech enthusiasts across India</p>
+            <p class="catalog-subtitle">Illustrative demo showcase feedback below — add your own review on any product page</p>
           </div>
           <div class="reviews-trust-summary">
             <div class="trust-stat">
-              <strong>4.9 / 5</strong>
-              <span>Average Rating</span>
+              <strong>4.8 / 5</strong>
+              <span>Sample Demo Avg</span>
             </div>
             <div class="trust-stat">
-              <strong>2,400+</strong>
-              <span>Verified Orders</span>
+              <strong>Live Reviews</strong>
+              <span>Submitted In-Store</span>
             </div>
             <div class="trust-stat">
-              <strong>100%</strong>
-              <span>Genuine Sealed Gear</span>
+              <strong>Demo Storefront</strong>
+              <span>MERN Showcase</span>
             </div>
           </div>
         </div>
 
         <div class="reviews-grid">
           <article class="review-card">
-            <div class="review-stars">★★★★★ <span>5.0</span></div>
-            <p class="review-quote">"Ordered the iPhone 17 Pro in Cosmic Orange and received sealed-box delivery in 2
-              days. Variant switching in Quick View made picking 512GB effortless."</p>
+            <div class="review-stars">★★★★★ <span>5.0 • Sample Showcase</span></div>
+            <p class="review-quote">"Ordered the iPhone 17 Pro in Cosmic Orange. Variant switching in Quick View made picking 512GB effortless."</p>
             <div class="review-author">
               <div class="review-avatar">AR</div>
               <div>
                 <strong>Aarav Sharma</strong>
-                <span>Verified Buyer • Bengaluru</span>
+                <span>Sample Review • Bengaluru</span>
               </div>
             </div>
           </article>
 
           <article class="review-card">
-            <div class="review-stars">★★★★★ <span>5.0</span></div>
-            <p class="review-quote">"Ordered my MacBook Pro M3 Max setup during Exclusive Deals and saved over ₹20,000. Super clean UPI checkout experience."</p>
+            <div class="review-stars">★★★★★ <span>5.0 • Sample Showcase</span></div>
+            <p class="review-quote">"Tested the MacBook Pro M3 Max bundle flow during Exclusive Deals — transparent GST &amp; coupon math is clean."</p>
             <div class="review-author">
               <div class="review-avatar">PK</div>
               <div>
                 <strong>Priya Kulkarni</strong>
-                <span>Verified Buyer • Pune</span>
+                <span>Sample Review • Pune</span>
               </div>
             </div>
           </article>
 
           <article class="review-card">
-            <div class="review-stars">★★★★★ <span>4.9</span></div>
-            <p class="review-quote">"Sony WH-1000XM5 deal price beat every major marketplace, and order tracking showed
-              up right away in My Orders."</p>
+            <div class="review-stars">★★★★★ <span>4.9 • Sample Showcase</span></div>
+            <p class="review-quote">"Compared Sony WH-1000XM5 specs side-by-side and checked order tracking status cleanly inside My Orders."</p>
             <div class="review-author">
               <div class="review-avatar">RV</div>
               <div>
                 <strong>Rohan Verma</strong>
-                <span>Verified Buyer • Delhi NCR</span>
+                <span>Sample Review • Delhi NCR</span>
               </div>
             </div>
           </article>
 
           <article class="review-card">
-            <div class="review-stars">★★★★★ <span>4.9</span></div>
-            <p class="review-quote">"Picked up both the Keychron Q1 Pro keyboard and MX Master 3S mouse here. Fast
-              packaging, genuine warranty, and zero hassle."</p>
+            <div class="review-stars">★★★★★ <span>4.9 • Sample Showcase</span></div>
+            <p class="review-quote">"Interactive Keychron Q1 Pro and MX Master 3S bundle suggestions saved time during checkout setup."</p>
             <div class="review-author">
               <div class="review-avatar">NS</div>
               <div>
                 <strong>Neha Singh</strong>
-                <span>Verified Buyer • Hyderabad</span>
+                <span>Sample Review • Hyderabad</span>
               </div>
             </div>
           </article>
+        </div>
+
+        <div class="recent-live-reviews-wrap hidden" id="recent-live-reviews-wrap">
+          <h3 class="recent-live-reviews-title"><i class="fa-solid fa-star"></i> Recently Added Reviews</h3>
+          <div class="reviews-grid" id="recent-live-reviews-grid"></div>
         </div>
       </div>
     </section>
@@ -1046,28 +1082,28 @@
         <i class="fa-solid fa-circle-check"></i>
       </div>
       <h2>Order Placed Successfully!</h2>
-      <p class="success-desc">Thank you for your order. A simulated confirmation email has been dispatched.</p>
+      <p class="success-desc">Your demo order confirmation has been recorded in My Orders with full GST breakdown.</p>
 
       <div class="order-receipt-box">
         <div class="receipt-line">
           <span>Order Number:</span>
-          <strong id="order-receipt-id">#ORD-94821</strong>
+          <strong id="order-receipt-id">--</strong>
         </div>
         <div class="receipt-line">
           <span>Delivery To:</span>
-          <strong id="order-receipt-name">Bhuvi Rathore</strong>
+          <strong id="order-receipt-name">--</strong>
         </div>
         <div class="receipt-line">
           <span>Shipping City:</span>
-          <strong id="order-receipt-city">Gwalior, MP</strong>
+          <strong id="order-receipt-city">--</strong>
         </div>
         <div class="receipt-line">
           <span>Total Amount:</span>
-          <strong id="order-receipt-total" class="highlight-price">₹0</strong>
+          <strong id="order-receipt-total" class="highlight-price">--</strong>
         </div>
         <div class="receipt-line">
           <span>Estimated Delivery:</span>
-          <strong id="order-receipt-eta">2-3 Business Days</strong>
+          <strong id="order-receipt-eta">--</strong>
         </div>
       </div>
 
@@ -1102,25 +1138,29 @@
           <i class="fa-solid fa-laptop qv-icon"></i>
         </div>
         <div class="qv-info-box">
-          <div class="qv-category" id="qv-category">Laptops</div>
-          <h2 id="qv-name">Product Name</h2>
+          <div class="qv-meta-pills">
+            <span class="product-brand-badge" id="qv-brand"></span>
+            <div class="qv-category" id="qv-category"></div>
+            <span class="qv-warranty-pill" id="qv-warranty"><i class="fa-solid fa-shield-halved"></i> <span>1-Year Brand Warranty</span></span>
+          </div>
+          <h2 id="qv-name"></h2>
           <div class="qv-rating-row">
             <span class="stars" id="qv-stars">★★★★★</span>
-            <span id="qv-rating-count">(120 reviews)</span>
+            <span id="qv-rating-count"></span>
           </div>
           <div class="qv-price-row">
-            <span class="qv-price" id="qv-price">₹99,999</span>
-            <span class="qv-old-price" id="qv-old-price">₹1,20,000</span>
-            <span class="qv-discount-pill" id="qv-discount">20% OFF</span>
+            <span class="qv-price" id="qv-price"></span>
+            <span class="qv-old-price" id="qv-old-price"></span>
+            <span class="qv-discount-pill" id="qv-discount"></span>
           </div>
-          <p class="qv-description" id="qv-desc">Description text...</p>
+          <p class="qv-description" id="qv-desc"></p>
 
           <!-- Interactive Variant Selectors (Storage & Color) -->
           <div class="qv-variants-wrap" id="qv-variants-wrap">
             <div class="variant-group" id="vg-storage">
               <div class="variant-label-row">
-                <label class="variant-label"><i class="fa-solid fa-hard-drive"></i> Storage Capacity:</label>
-                <span class="variant-status-pill prompt" id="qv-storage-status">Select storage</span>
+                <label class="variant-label"><i class="fa-solid fa-hard-drive"></i> Variant / Storage:</label>
+                <span class="variant-status-pill prompt" id="qv-storage-status"></span>
               </div>
               <div class="variant-pills" id="qv-storage-pills"></div>
             </div>
@@ -1140,6 +1180,7 @@
             <button class="btn btn-secondary" id="qv-add-cart-btn"><i class="fa-solid fa-cart-plus"></i> Add to
               Cart</button>
             <button class="btn btn-primary" id="qv-buy-now-btn"><i class="fa-solid fa-bolt"></i> Buy Now</button>
+            <button type="button" class="btn btn-outline btn-sm" id="qv-compare-btn"><i class="fa-solid fa-code-compare"></i> Compare</button>
             <button class="btn btn-outline btn-sm qv-full-page-btn" id="qv-full-details-btn">View Full Product Page <i
                 class="fa-solid fa-arrow-up-right-from-square"></i></button>
           </div>
@@ -1211,8 +1252,11 @@
           <ul>
             <li><a href="#contact" class="js-footer-info" data-info="contact">Contact Us</a></li>
             <li><a href="#track-order" class="js-footer-info" data-info="track-order">Order Tracking</a></li>
-            <li><a href="#" class="js-footer-info" data-info="faqs">FAQs</a></li>
-            <li><a href="#" class="js-footer-info" data-info="shipping">Shipping Information</a></li>
+            <li><a href="#faqs" class="js-footer-info" data-info="faqs">Frequently Asked Questions</a></li>
+            <li><a href="#shipping" class="js-footer-info" data-info="shipping">Shipping Information</a></li>
+            <li><a href="#payment-methods" class="js-footer-info" data-info="payment-methods">Payment Methods</a></li>
+            <li><a href="#warranty" class="js-footer-info" data-info="warranty">Warranty Information</a></li>
+            <li><a href="#cancellation-policy" class="js-footer-info" data-info="cancellation-policy">Cancellation Policy</a></li>
             <li><a href="#refund" class="js-footer-info" data-info="refund">Return &amp; Refund Policy</a></li>
             <li><a href="#privacy" class="js-footer-info" data-info="privacy">Privacy Policy</a></li>
             <li><a href="#terms" class="js-footer-info" data-info="terms">Terms &amp; Conditions</a></li>
@@ -1381,8 +1425,8 @@
         <div class="rzp-merchant-row">
           <div class="rzp-logo-badge"><i class="fa-solid fa-bolt"></i></div>
           <div>
-            <h3 id="rzp-merchant-title">NexusStore</h3>
-            <span class="rzp-trusted-tag"><i class="fa-solid fa-shield-halved"></i> Razorpay Trusted Business</span>
+            <h3 id="rzp-merchant-title">NexusStore Demo Pay</h3>
+            <span class="rzp-trusted-tag"><i class="fa-solid fa-flask"></i> Interactive Payment Simulation (Demo Mode)</span>
           </div>
         </div>
         <button type="button" class="rzp-close-btn" id="rzp-close-btn" aria-label="Cancel Payment">&times;</button>
@@ -1464,17 +1508,40 @@
           </div>
 
           <button type="submit" class="rzp-pay-btn" id="rzp-submit-pay-btn">
-            <i class="fa-solid fa-lock"></i> Pay Securely <span id="rzp-pay-btn-amt">₹0</span>
+            <i class="fa-solid fa-check-double"></i> Simulate Payment <span id="rzp-pay-btn-amt">₹0</span>
           </button>
-          <p class="rzp-secure-foot"><i class="fa-solid fa-shield-check"></i> Secured by <strong>Razorpay</strong> •
-            256-bit SSL Encryption</p>
+          <p class="rzp-secure-foot"><i class="fa-solid fa-circle-info"></i> Interactive Demo Simulator • No real transactions or charges are processed</p>
         </form>
       </div>
     </div>
   </div>
 
-  <!-- Main JavaScript File (v7.4 cache-bust) -->
-  <script src="ecommerce.js?v=7.4"></script>
+  <!-- FLOATING PRODUCT COMPARISON BAR -->
+  <div class="compare-tray hidden" id="compare-tray" aria-live="polite">
+    <div class="container compare-tray-inner">
+      <div class="compare-tray-items" id="compare-tray-items"></div>
+      <div class="compare-tray-actions">
+        <button type="button" class="btn btn-outline btn-sm" id="btn-compare-clear">Clear</button>
+        <button type="button" class="btn btn-primary btn-sm" id="btn-compare-open">
+          <i class="fa-solid fa-code-compare"></i> Compare (<span id="compare-tray-count">0</span>)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SIDE-BY-SIDE PRODUCT COMPARISON MODAL -->
+  <div class="modal-overlay hidden" id="compare-modal" role="dialog" aria-modal="true" aria-labelledby="compare-modal-title">
+    <div class="modal-card modal-card-lg">
+      <div class="modal-header">
+        <h3 id="compare-modal-title"><i class="fa-solid fa-code-compare"></i> Compare Products Side-by-Side</h3>
+        <button type="button" class="modal-close" id="compare-close-btn" aria-label="Close Compare Modal">&times;</button>
+      </div>
+      <div class="modal-body" id="compare-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Main JavaScript File (v7.5 cache-bust) -->
+  <script src="ecommerce.js?v=7.5"></script>
 </body>
 
 </html>

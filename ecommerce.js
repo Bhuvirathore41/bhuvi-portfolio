@@ -110,7 +110,11 @@ const COLOR_HEX_MAP = {
   'Matte Black': '#1f2328',
   'Nickel Gold': '#d4af37',
   'Natural Willow': '#e6cfa3',
-  'Aqua Blue': '#0ea5e9'
+  'Aqua Blue': '#0ea5e9',
+  'Eclipse Gray': '#334155',
+  'Platinum Silver': '#d1d5db',
+  'Nightfall Black': '#18181b',
+  'Sandstone White': '#eae6df'
 };
 
 const PRODUCTS = [
@@ -136,11 +140,124 @@ const PRODUCTS = [
       'Silver': 'assets/products/colors/macbook-pro-silver.png'
     },
     description: 'Apple M3 Max chip with 14-core/16-core CPU, 36GB Unified Memory, 1TB SSD, and 16.2" Liquid Retina XDR display with ProMotion 120Hz.',
+    warranty: '1-Year Apple Limited Warranty + 90-Day Support',
     specs: [
       'Apple M3 Max 14/16-Core CPU & 30/40-Core GPU',
       '36GB Unified Memory + 1TB Fast NVMe SSD',
       '16.2" Liquid Retina XDR (1600 nits peak)',
       'Up to 22 Hours Battery Life & MagSafe 3'
+    ]
+  },
+  {
+    id: 'lap_rog_g16',
+    name: 'ASUS ROG Zephyrus G16 OLED',
+    category: 'laptops',
+    categoryLabel: 'Laptops',
+    image: 'assets/products/laptop-rog-zephyrus.jpg',
+    price: 189990,
+    oldPrice: 209990,
+    tag: 'tag-new',
+    tagText: 'OLED Gaming',
+    icon: 'fa-laptop',
+    rating: 4.8,
+    reviews: 84,
+    warranty: '2-Year ASUS ROG On-Site Warranty',
+    storages: ['16GB / 1TB SSD', '32GB / 2TB SSD'],
+    storagePrices: { '16GB / 1TB SSD': 0, '32GB / 2TB SSD': 32000 },
+    colors: ['Eclipse Gray'],
+    colorImages: {
+      'Eclipse Gray': 'assets/products/laptop-rog-zephyrus.jpg'
+    },
+    description: 'Ultra-slim CNC aluminum gaming & creator laptop featuring a 240Hz ROG Nebula OLED display, Intel Core Ultra 9 processor, and RTX 4070 graphics.',
+    specs: [
+      '16" 2.5K 240Hz ROG Nebula OLED Display',
+      'Intel Core Ultra 9 + NVIDIA RTX 4070 GPU',
+      'Slash Lighting CNC Aluminum Chassis (1.85kg)',
+      'Tri-Fan Cooling with Liquid Metal Thermal Compound'
+    ]
+  },
+  {
+    id: 'lap_dell_xps15',
+    name: 'Dell XPS 15 OLED',
+    category: 'laptops',
+    categoryLabel: 'Laptops',
+    image: 'assets/products/laptop-dell-xps15.jpg',
+    price: 164990,
+    oldPrice: 184990,
+    tag: 'tag-popular',
+    tagText: 'Creator Pick',
+    icon: 'fa-laptop',
+    rating: 4.7,
+    reviews: 112,
+    warranty: '1-Year Dell Premium Support',
+    storages: ['16GB / 512GB SSD', '32GB / 1TB SSD'],
+    storagePrices: { '16GB / 512GB SSD': 0, '32GB / 1TB SSD': 25000 },
+    colors: ['Platinum Silver'],
+    colorImages: {
+      'Platinum Silver': 'assets/products/laptop-dell-xps15.jpg'
+    },
+    description: 'Precision-crafted 15.6-inch 3.5K InfinityEdge OLED touchscreen laptop paired with a woven carbon-fiber palm rest and quad studio speakers.',
+    specs: [
+      '15.6" 3.5K InfinityEdge OLED Anti-Reflective Touch',
+      'Intel Core i7 H-Series + 32GB DDR5 Support',
+      'CNC Machined Aluminum & Carbon-Fiber Deck',
+      'Dual Thunderbolt 4 Ports & SD Card Reader'
+    ]
+  },
+  {
+    id: 'lap_thinkpad_x1',
+    name: 'Lenovo ThinkPad X1 Carbon Gen 12',
+    category: 'laptops',
+    categoryLabel: 'Laptops',
+    image: 'assets/products/laptop-thinkpad-x1.jpg',
+    price: 149990,
+    oldPrice: 169990,
+    tag: 'tag-deal',
+    tagText: 'Business Pro',
+    icon: 'fa-laptop',
+    rating: 4.9,
+    reviews: 96,
+    warranty: '3-Year Lenovo Premier Warranty',
+    storages: ['16GB / 512GB SSD', '32GB / 1TB SSD'],
+    storagePrices: { '16GB / 512GB SSD': 0, '32GB / 1TB SSD': 22000 },
+    colors: ['Carbon Black'],
+    colorImages: {
+      'Carbon Black': 'assets/products/laptop-thinkpad-x1.jpg'
+    },
+    description: 'Featherlight 1.09kg MIL-STD-810H business flagship engineered with recycled carbon fiber, legendary tactile keyboard, and dual Thunderbolt 4.',
+    specs: [
+      '14" 2.8K 120Hz OLED Anti-Glare Display',
+      'MIL-STD-810H Certified Carbon Weave Chassis',
+      'Dolby Voice AI Mic Array & FHD IR Privacy Camera',
+      'Rapid Charge (0–80% in 60 Mins) Ultrabook'
+    ]
+  },
+  {
+    id: 'lap_hp_spectre',
+    name: 'HP Spectre x360 14 OLED',
+    category: 'laptops',
+    categoryLabel: 'Laptops',
+    image: 'assets/products/laptop-hp-spectre.jpg',
+    price: 142990,
+    oldPrice: 158990,
+    tag: 'tag-new',
+    tagText: '2-in-1 Convertible',
+    icon: 'fa-laptop',
+    rating: 4.8,
+    reviews: 69,
+    warranty: '1-Year HP On-Site Care Warranty',
+    storages: ['16GB / 1TB SSD', '32GB / 2TB SSD'],
+    storagePrices: { '16GB / 1TB SSD': 0, '32GB / 2TB SSD': 24000 },
+    colors: ['Nightfall Black'],
+    colorImages: {
+      'Nightfall Black': 'assets/products/laptop-hp-spectre.jpg'
+    },
+    description: 'Gem-cut convertible 2-in-1 laptop featuring a 360-degree hinge, 9MP AI privacy camera, haptic ForcePad, and vivid 2.8K IMAX Enhanced OLED screen.',
+    specs: [
+      '14" 2.8K 120Hz OLED Touchscreen (360° Hinge)',
+      'Intel Evo Core Ultra 7 + Intel Arc Graphics',
+      'HP Rechargeable Tilt Pen Compatible',
+      'Poly Studio Tuned Quad Speakers & Wi-Fi 7'
     ]
   },
 
@@ -1635,6 +1752,230 @@ const PRODUCTS = [
       'Flow Cross-Computer Multi-OS Control'
     ]
   },
+  {
+    id: 'aud_airpods_pro2',
+    name: 'Apple AirPods Pro (2nd Gen USB-C)',
+    category: 'audio',
+    categoryLabel: 'Audio & Sound',
+    image: 'assets/products/audio-airpods-pro2.jpg',
+    price: 22900,
+    oldPrice: 24900,
+    tag: 'tag-popular',
+    tagText: 'Pro ANC Audio',
+    icon: 'fa-headphones',
+    rating: 4.9,
+    reviews: 615,
+    warranty: '1-Year Apple Limited Warranty',
+    storages: ['USB-C MagSafe Edition'],
+    storagePrices: { 'USB-C MagSafe Edition': 0 },
+    colors: ['Cloud White'],
+    colorImages: {
+      'Cloud White': 'assets/products/audio-airpods-pro2.jpg'
+    },
+    description: 'Powered by the Apple H2 chip for up to 2x Active Noise Cancellation, Adaptive Audio, Personalized Spatial Audio, and IP54 dust & water resistance.',
+    specs: [
+      'Apple H2 Headphone Chip + Precision U1 Case',
+      'Up to 2x Active Noise Cancellation & Transparency',
+      'MagSafe USB-C Case with Precision Finding Speaker',
+      'Up to 30 Hours Total Listening Time'
+    ]
+  },
+  {
+    id: 'aud_bose_qc_ultra',
+    name: 'Bose QuietComfort Ultra Headphones',
+    category: 'audio',
+    categoryLabel: 'Audio & Sound',
+    image: 'assets/products/audio-bose-qc-ultra.jpg',
+    price: 31900,
+    oldPrice: 35900,
+    tag: 'tag-deal',
+    tagText: 'World-Class ANC',
+    icon: 'fa-headphones',
+    rating: 4.8,
+    reviews: 194,
+    warranty: '1-Year Bose India Warranty',
+    storages: ['Wireless ANC Edition'],
+    storagePrices: { 'Wireless ANC Edition': 0 },
+    colors: ['Sandstone White'],
+    colorImages: {
+      'Sandstone White': 'assets/products/audio-bose-qc-ultra.jpg'
+    },
+    description: 'Breakthrough Bose Immersive Audio meets CustomTune acoustic calibration and plush protein-leather cushions for effortless all-day studio silence.',
+    specs: [
+      'CustomTune World-Class Noise Cancellation',
+      'Bose Immersive Spatial Audio + Snapdragon Sound',
+      'Up to 24 Hours Battery Life & Multipoint Bluetooth',
+      'Foldable Aluminum Yoke with Luxe Carry Case'
+    ]
+  },
+  {
+    id: 'gam_switch_oled',
+    name: 'Nintendo Switch OLED Model',
+    category: 'gaming',
+    categoryLabel: 'Gaming Consoles',
+    image: 'assets/products/gaming-switch-oled.jpg',
+    price: 31990,
+    oldPrice: 34990,
+    tag: 'tag-popular',
+    tagText: 'Handheld Hit',
+    icon: 'fa-gamepad',
+    rating: 4.9,
+    reviews: 410,
+    warranty: '1-Year Console Replacement Warranty',
+    storages: ['64GB Console', '64GB + 256GB Bundle'],
+    storagePrices: { '64GB Console': 0, '64GB + 256GB Bundle': 3000 },
+    colors: ['Classic White'],
+    colorImages: {
+      'Classic White': 'assets/products/gaming-switch-oled.jpg'
+    },
+    description: '7-inch vibrant OLED handheld & docked home gaming system featuring a wide adjustable stand, wired LAN dock, and detachable Joy-Con controllers.',
+    specs: [
+      '7.0-Inch Vibrant OLED Touchscreen Display',
+      'Play Handheld, Tabletop, or Docked TV Modes',
+      '64GB Internal Storage + Wired LAN Dock',
+      'Up to 9 Hours Battery Life'
+    ]
+  },
+  {
+    id: 'gam_rog_ally_x',
+    name: 'ASUS ROG Ally X Gaming Handheld',
+    category: 'gaming',
+    categoryLabel: 'Gaming Consoles',
+    image: 'assets/products/gaming-rog-ally.jpg',
+    price: 79990,
+    oldPrice: 89990,
+    tag: 'tag-new',
+    tagText: '80Wh PC Handheld',
+    icon: 'fa-gamepad',
+    rating: 4.8,
+    reviews: 73,
+    warranty: '1-Year ASUS India Warranty',
+    storages: ['24GB / 1TB NVMe', '24GB / 2TB NVMe'],
+    storagePrices: { '24GB / 1TB NVMe': 0, '24GB / 2TB NVMe': 10000 },
+    colors: ['Matte Black'],
+    colorImages: {
+      'Matte Black': 'assets/products/gaming-rog-ally.jpg'
+    },
+    description: 'Next-gen Windows 11 portable gaming powerhouse equipped with AMD Ryzen Z1 Extreme, massive 80Wh battery, 24GB LPDDR5X RAM, and 120Hz VRR panel.',
+    specs: [
+      'AMD Ryzen Z1 Extreme + 24GB 7500MHz RAM',
+      '7" FHD 120Hz FreeSync Premium Touchscreen',
+      'Massive 80Wh Long-Endurance Battery + Dual USB-C',
+      '1TB M.2 2280 SSD with Zero Gravity Thermal System'
+    ]
+  },
+  {
+    id: 'acc_anker_maggo',
+    name: 'Anker MagGo 10K Qi2 Power Bank',
+    category: 'accessories',
+    categoryLabel: 'Accessories',
+    image: 'assets/products/acc-anker-maggo.jpg',
+    price: 7999,
+    oldPrice: 9999,
+    tag: 'tag-popular',
+    tagText: 'Qi2 Certified',
+    icon: 'fa-keyboard',
+    rating: 4.8,
+    reviews: 289,
+    warranty: '18-Month Anker India Warranty',
+    storages: ['10,000mAh Qi2 15W'],
+    storagePrices: { '10,000mAh Qi2 15W': 0 },
+    colors: ['Obsidian'],
+    colorImages: {
+      'Obsidian': 'assets/products/acc-anker-maggo.jpg'
+    },
+    description: 'Official Qi2-certified 15W ultra-fast magnetic wireless power bank featuring a live smart LCD battery gauge, kickstand, and 27W USB-C PD bidirectional port.',
+    specs: [
+      'Certified Qi2 15W Magnetic Wireless Fast Charge',
+      '10,000mAh High-Density Cell + Smart LCD Display',
+      'Integrated Foldable Hands-Free Kickstand',
+      'ActiveShield 2.0 Real-Time Thermal Protection'
+    ]
+  },
+  {
+    id: 'acc_belkin_3in1',
+    name: 'Belkin 3-in-1 MagSafe Charging Stand',
+    category: 'accessories',
+    categoryLabel: 'Accessories',
+    image: 'assets/products/acc-belkin-3in1.jpg',
+    price: 12999,
+    oldPrice: 14999,
+    tag: 'tag-deal',
+    tagText: 'Desk Essential',
+    icon: 'fa-keyboard',
+    rating: 4.9,
+    reviews: 175,
+    warranty: '2-Year Belkin Connected Equipment Warranty',
+    storages: ['Standard 15W', 'Qi2 Fast Charge'],
+    storagePrices: { 'Standard 15W': 0, 'Qi2 Fast Charge': 1500 },
+    colors: ['Matte White'],
+    colorImages: {
+      'Matte White': 'assets/products/acc-belkin-3in1.jpg'
+    },
+    description: 'Architectural weighted desk dock simultaneously fast-charging iPhone, Apple Watch, and AirPods via official magnetic MagSafe alignment.',
+    specs: [
+      '15W Official MagSafe Fast Wireless Charging',
+      'Dedicated Apple Watch Fast-Charge Magnetic Puck',
+      'StandBy Mode Landscape Desk Support',
+      'Weighted Stainless Steel & Soft-Touch Base'
+    ]
+  },
+  {
+    id: 'acc_magic_trackpad',
+    name: 'Apple Magic Trackpad (USB-C)',
+    category: 'accessories',
+    categoryLabel: 'Accessories',
+    image: 'assets/products/acc-magic-trackpad.jpg',
+    price: 12500,
+    oldPrice: 14500,
+    tag: 'tag-new',
+    tagText: 'Force Touch',
+    icon: 'fa-computer-mouse',
+    rating: 4.8,
+    reviews: 132,
+    warranty: '1-Year Apple Limited Warranty',
+    storages: ['USB-C Multi-Touch'],
+    storagePrices: { 'USB-C Multi-Touch': 0 },
+    colors: ['Cloud White'],
+    colorImages: {
+      'Cloud White': 'assets/products/acc-magic-trackpad.jpg'
+    },
+    description: 'Wireless and rechargeable Force Touch glass trackpad bringing full Multi-Touch macOS gestures to any Mac Studio, MacBook desk dock, or iPad setup.',
+    specs: [
+      'Edge-to-Edge Multi-Touch Glass Surface',
+      'Sub-Surface Force Touch Haptic Pressure Sensors',
+      'USB-C Fast Charging (1+ Month Battery Life)',
+      'Automatic Bluetooth Pairing with macOS & iPadOS'
+    ]
+  },
+  {
+    id: 'acc_razer_bw_v4',
+    name: 'Razer BlackWidow V4 Pro Keyboard',
+    category: 'accessories',
+    categoryLabel: 'Mechanical Keyboards',
+    image: 'assets/products/acc-razer-blackwidow.jpg',
+    price: 21999,
+    oldPrice: 24999,
+    tag: 'tag-new',
+    tagText: 'RGB Command Dial',
+    icon: 'fa-keyboard',
+    rating: 4.9,
+    reviews: 148,
+    warranty: '2-Year Razer India Warranty',
+    storages: ['Green Clicky Switch', 'Yellow Linear Switch'],
+    storagePrices: { 'Green Clicky Switch': 0, 'Yellow Linear Switch': 1000 },
+    colors: ['Matte Black'],
+    colorImages: {
+      'Matte Black': 'assets/products/acc-razer-blackwidow.jpg'
+    },
+    description: 'Flagship mechanical desktop keyboard equipped with a programmable Razer Command Dial, 8 dedicated macro keys, plush leatherette wrist rest, and per-key Chroma RGB.',
+    specs: [
+      'Programmable Command Dial + 8 Macro Keys',
+      '5052 Aluminum Alloy Top Case with Doubleshot ABS Caps',
+      'Magnetic Leatherette Wrist Rest with Underglow',
+      '8,000Hz HyperPolling Wired + Dual USB Passthrough'
+    ]
+  },
 
   // --- FASHION & LIFESTYLE ---
   {
@@ -2749,6 +3090,24 @@ function getProductMeta(product) {
     brand = 'SG';
   } else if (lower.includes('garmin')) {
     brand = 'Garmin';
+  } else if (lower.includes('asus')) {
+    brand = 'ASUS';
+  } else if (lower.includes('dell')) {
+    brand = 'Dell';
+  } else if (lower.includes('lenovo') || lower.includes('thinkpad')) {
+    brand = 'Lenovo';
+  } else if (lower.includes('hp ')) {
+    brand = 'HP';
+  } else if (lower.includes('bose')) {
+    brand = 'Bose';
+  } else if (lower.includes('nintendo')) {
+    brand = 'Nintendo';
+  } else if (lower.includes('anker')) {
+    brand = 'Anker';
+  } else if (lower.includes('belkin')) {
+    brand = 'Belkin';
+  } else if (lower.includes('razer')) {
+    brand = 'Razer';
   } else if (lower.includes('bowflex')) {
     brand = 'Bowflex';
   }
@@ -2761,12 +3120,14 @@ function getProductMeta(product) {
   const stockLabel = stockType === 'out-of-stock'
     ? 'Out of Stock'
     : (stockType === 'low-stock' ? 'Limited Stock' : 'In Stock');
+  const warranty = product.warranty || (['laptops', 'gaming'].includes(product.category) ? '2-Year Brand Warranty' : '1-Year Manufacturer Warranty');
 
   return {
     brand,
     discountPercent,
     stockType,
-    stockLabel
+    stockLabel,
+    warranty
   };
 }
 
@@ -2883,6 +3244,10 @@ function renderProducts() {
 
   renderShowcaseSections();
   updateHomeOffersStrip();
+  if (typeof renderRecentlyViewedSection === 'function') renderRecentlyViewedSection();
+  if (typeof renderRecommendedSection === 'function') renderRecommendedSection();
+  if (typeof renderLiveReviewsShowcase === 'function') renderLiveReviewsShowcase();
+  if (typeof syncCompareTrayUI === 'function') syncCompareTrayUI();
 }
 
 // Render active sidebar filter chips above the catalog grid
@@ -2933,20 +3298,259 @@ function renderActiveFilterChips() {
   bar.classList.remove('hidden');
 }
 
+function getVariantAdjustedPrice(prod, color = null, storage = null) {
+  if (!prod) return { price: 0, oldPrice: null };
+  const storageAdd = (storage && prod.storagePrices && Number(prod.storagePrices[storage])) || 0;
+  const colorAdd = (color && prod.colorPrices && Number(prod.colorPrices[color])) || 0;
+  const totalAdd = storageAdd + colorAdd;
+  const price = (Number(prod.price) || 0) + totalAdd;
+  const oldPrice = (prod.oldPrice && prod.oldPrice > prod.price) ? (Number(prod.oldPrice) + totalAdd) : null;
+  return { price, oldPrice };
+}
+
 function resolveCardVariantOverride(id) {
   const prod = PRODUCTS.find(p => p.id === id);
-  const selectedColor = cardSelectedColors[id];
+  const selectedColor = cardSelectedColors[id] || (prod?.colors ? prod.colors[0] : null);
   const selectedStorage = (cardSelectedStorages[id] && prod && prod.storages && prod.storages.includes(cardSelectedStorages[id]))
     ? cardSelectedStorages[id]
     : (prod ? getDefaultAvailableStorage(prod) : null);
-  if (!selectedColor && !selectedStorage) return null;
-  const override = {};
+  if (!selectedColor && !selectedStorage && !prod) return null;
+  const { price } = getVariantAdjustedPrice(prod, selectedColor, selectedStorage);
+  const override = { price };
   if (selectedColor) override.color = selectedColor;
   if (selectedStorage) override.storage = selectedStorage;
   return override;
 }
 
 const recentlyAddedProductIds = new Set();
+let compareIds = [];
+let recentlyViewedIds = [];
+const RECENTLY_VIEWED_KEY = 'nexus_recently_viewed';
+const REVIEWS_STORAGE_KEY = 'nexus_product_reviews';
+
+try {
+  const rawRv = localStorage.getItem(RECENTLY_VIEWED_KEY);
+  if (rawRv) {
+    const parsedRv = JSON.parse(rawRv);
+    if (Array.isArray(parsedRv)) recentlyViewedIds = parsedRv.filter(Boolean).slice(0, 8);
+  }
+} catch (e) { }
+
+function trackRecentlyViewed(productId) {
+  if (!productId || !PRODUCTS.some(p => p.id === productId)) return;
+  recentlyViewedIds = [productId, ...recentlyViewedIds.filter(id => id !== productId)].slice(0, 8);
+  try { localStorage.setItem(RECENTLY_VIEWED_KEY, JSON.stringify(recentlyViewedIds)); } catch (e) { }
+  if (typeof renderRecentlyViewedSection === 'function') renderRecentlyViewedSection();
+}
+
+function clearRecentlyViewedHistory() {
+  recentlyViewedIds = [];
+  try { localStorage.removeItem(RECENTLY_VIEWED_KEY); } catch (e) { }
+  renderRecentlyViewedSection();
+  showToast('Recently viewed history cleared.');
+}
+
+function renderRecentlyViewedSection() {
+  const sec = document.getElementById('recently-viewed-section');
+  const grid = document.getElementById('recently-viewed-grid');
+  if (!sec || !grid) return;
+  const items = recentlyViewedIds.map(id => PRODUCTS.find(p => p.id === id)).filter(Boolean).slice(0, 4);
+  if (items.length === 0) {
+    sec.classList.add('hidden');
+    grid.innerHTML = '';
+    return;
+  }
+  sec.classList.remove('hidden');
+  grid.innerHTML = items.map(buildProductCardMarkup).join('');
+}
+
+function getRecommendedProducts(excludeId = null, limit = 4) {
+  const signalIds = [...recentlyViewedIds, ...Array.from(wishlist), ...cart.map(c => c.id)];
+  const preferredCats = new Set(
+    signalIds.map(id => PRODUCTS.find(p => p.id === id)?.category).filter(Boolean)
+  );
+  let candidates = PRODUCTS.filter(p => p.id !== excludeId && !recentlyViewedIds.slice(0, 2).includes(p.id));
+  if (preferredCats.size > 0) {
+    const matched = candidates.filter(p => preferredCats.has(p.category));
+    const others = candidates.filter(p => !preferredCats.has(p.category));
+    candidates = [...matched, ...others];
+  } else {
+    candidates.sort((a, b) => (b.rating * 10 + (b.tag === 'tag-popular' ? 3 : 0)) - (a.rating * 10 + (a.tag === 'tag-popular' ? 3 : 0)));
+  }
+  return candidates.slice(0, limit);
+}
+
+function renderRecommendedSection() {
+  const grid = document.getElementById('recommended-products-grid');
+  if (!grid) return;
+  grid.innerHTML = getRecommendedProducts(null, 4).map(buildProductCardMarkup).join('');
+}
+
+function getFrequentlyBoughtTogether(prod) {
+  if (!prod) return [];
+  const bundle = [];
+  const mapIds = {
+    phones: ['aud_airpods_pro2', 'acc_anker_maggo', 'acc_belkin_3in1'],
+    laptops: ['p8', 'acc_magic_trackpad', 'acc_anker_maggo'],
+    gaming: ['acc_razer_bw_v4', 'aud_bose_qc_ultra', 'p8'],
+    audio: ['acc_anker_maggo', 'acc_belkin_3in1', 'p7']
+  };
+  const preferred = mapIds[prod.category] || ['acc_anker_maggo', 'p8', 'aud_airpods_pro2'];
+  preferred.forEach(id => {
+    const match = PRODUCTS.find(p => p.id === id && p.id !== prod.id);
+    if (match && bundle.length < 2) bundle.push(match);
+  });
+  if (bundle.length < 2) {
+    PRODUCTS.filter(p => p.id !== prod.id && !bundle.includes(p)).slice(0, 2 - bundle.length).forEach(p => bundle.push(p));
+  }
+  return bundle;
+}
+
+function getStoredReviewsList() {
+  try {
+    const raw = localStorage.getItem(REVIEWS_STORAGE_KEY);
+    if (raw) {
+      const arr = JSON.parse(raw);
+      return Array.isArray(arr) ? arr : [];
+    }
+  } catch (e) { }
+  return [];
+}
+
+function saveStoredReview(entry) {
+  const list = getStoredReviewsList();
+  list.unshift({
+    id: 'REV-' + Date.now(),
+    productId: entry.productId,
+    productName: entry.productName,
+    reviewer: entry.reviewer || 'Customer',
+    rating: Math.min(5, Math.max(1, Number(entry.rating) || 5)),
+    comment: entry.comment,
+    createdAt: new Date().toISOString()
+  });
+  try { localStorage.setItem(REVIEWS_STORAGE_KEY, JSON.stringify(list.slice(0, 40))); } catch (e) { }
+  renderLiveReviewsShowcase();
+}
+
+function renderLiveReviewsShowcase() {
+  const wrap = document.getElementById('recent-live-reviews-wrap');
+  const grid = document.getElementById('recent-live-reviews-grid');
+  if (!wrap || !grid) return;
+  const live = getStoredReviewsList().slice(0, 4);
+  if (live.length === 0) {
+    wrap.classList.add('hidden');
+    grid.innerHTML = '';
+    return;
+  }
+  wrap.classList.remove('hidden');
+  grid.innerHTML = live.map(r => {
+    const initials = (r.reviewer || 'C').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('') || 'C';
+    const stars = '★'.repeat(r.rating) + '☆'.repeat(5 - r.rating);
+    return `
+      <article class="review-card">
+        <div class="review-stars">${stars} <span>${r.rating}.0 • Customer Submission</span></div>
+        <p class="review-quote">"${String(r.comment || '').replace(/</g, '&lt;')}"</p>
+        <div class="review-author">
+          <div class="review-avatar">${initials}</div>
+          <div>
+            <strong>${String(r.reviewer || 'Customer').replace(/</g, '&lt;')}</strong>
+            <span>On ${String(r.productName || 'NexusStore Product').replace(/</g, '&lt;')}</span>
+          </div>
+        </div>
+      </article>
+    `;
+  }).join('');
+}
+
+function syncCompareTrayUI() {
+  const tray = document.getElementById('compare-tray');
+  const itemsWrap = document.getElementById('compare-tray-items');
+  const countEl = document.getElementById('compare-tray-count');
+  if (!tray || !itemsWrap) return;
+
+  const items = compareIds.map(id => PRODUCTS.find(p => p.id === id)).filter(Boolean);
+  if (items.length === 0) {
+    tray.classList.add('hidden');
+    itemsWrap.innerHTML = '';
+    return;
+  }
+  tray.classList.remove('hidden');
+  if (countEl) countEl.textContent = String(items.length);
+  itemsWrap.innerHTML = items.map(p => `
+    <div class="compare-mini-chip">
+      <img src="${p.image}" alt="${p.name}">
+      <span>${p.name}</span>
+      <button type="button" data-compare-remove="${p.id}" aria-label="Remove ${p.name} from compare">&times;</button>
+    </div>
+  `).join('');
+}
+
+function toggleCompareProduct(productId) {
+  if (!productId) return;
+  if (compareIds.includes(productId)) {
+    compareIds = compareIds.filter(id => id !== productId);
+    showToast('Removed from product comparison.');
+  } else {
+    if (compareIds.length >= 3) {
+      showToast('You can compare up to 3 products side-by-side.', false);
+      return;
+    }
+    compareIds.push(productId);
+    showToast(`Added to Compare (${compareIds.length}/3).`);
+  }
+  syncCompareTrayUI();
+  renderProducts();
+}
+
+function openCompareModal() {
+  const modal = document.getElementById('compare-modal');
+  const body = document.getElementById('compare-modal-body');
+  if (!modal || !body) return;
+  const items = compareIds.map(id => PRODUCTS.find(p => p.id === id)).filter(Boolean);
+  if (items.length === 0) {
+    showToast('Select products using the compare icon to compare specs.', false);
+    return;
+  }
+  body.innerHTML = `
+    <div class="compare-table-wrap">
+      <table class="compare-table">
+        <thead>
+          <tr>
+            <th>Feature</th>
+            ${items.map(p => `
+              <th class="compare-col-head">
+                <img src="${p.image}" alt="${p.name}">
+                <strong>${p.name}</strong>
+              </th>
+            `).join('')}
+          </tr>
+        </thead>
+        <tbody>
+          <tr><th>Brand</th>${items.map(p => `<td>${getProductMeta(p).brand}</td>`).join('')}</tr>
+          <tr><th>Category</th>${items.map(p => `<td>${p.categoryLabel}</td>`).join('')}</tr>
+          <tr><th>Price</th>${items.map(p => `<td><strong>${formatINR(p.price)}</strong>${p.oldPrice && p.oldPrice > p.price ? ` <span style="text-decoration:line-through;color:#94a3b8;font-size:0.78rem;">${formatINR(p.oldPrice)}</span>` : ''}</td>`).join('')}</tr>
+          <tr><th>Rating</th>${items.map(p => `<td>★ ${p.rating} (${p.reviews})</td>`).join('')}</tr>
+          <tr><th>Stock Status</th>${items.map(p => { const m = getProductMeta(p); return `<td><span class="stock-pill ${m.stockType === 'out-of-stock' ? 'out' : (m.stockType === 'low-stock' ? 'low' : 'in')}"><span class="stock-dot"></span>${m.stockLabel}</span></td>`; }).join('')}</tr>
+          <tr><th>Variants</th>${items.map(p => `<td>${(p.storages || ['Standard']).join(', ')}</td>`).join('')}</tr>
+          <tr><th>Colors</th>${items.map(p => `<td>${(p.colors || ['Default']).join(', ')}</td>`).join('')}</tr>
+          <tr><th>Warranty</th>${items.map(p => `<td>${getProductMeta(p).warranty}</td>`).join('')}</tr>
+          <tr><th>Key Specs</th>${items.map(p => `<td><ul style="padding-left:1rem;margin:0;font-size:0.78rem;line-height:1.45;">${(p.specs || []).map(s => `<li>${s}</li>`).join('')}</ul></td>`).join('')}</tr>
+          <tr><th>Action</th>${items.map(p => `<td><button type="button" class="btn btn-primary btn-sm btn-block" data-compare-add-cart="${p.id}"><i class="fa-solid fa-cart-plus"></i> Add to Cart</button></td>`).join('')}</tr>
+        </tbody>
+      </table>
+    </div>
+  `;
+  modal.classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeCompareModal() {
+  const modal = document.getElementById('compare-modal');
+  if (modal) {
+    modal.classList.add('hidden');
+    document.body.style.overflow = '';
+  }
+}
 
 function resolveProductVariantImage(product, color = null, storage = null) {
   if (!product) return 'assets/products/iphone-16-pro-max.jpg';
@@ -2965,6 +3569,7 @@ function resolveProductVariantImage(product, color = null, storage = null) {
 // Build reusable HTML for a catalog or showcase product card
 function buildProductCardMarkup(product) {
   const isWishlisted = wishlist.has(product.id);
+  const isCompared = compareIds.includes(product.id);
   const meta = getProductMeta(product);
   const activeColor = cardSelectedColors[product.id] || (product.colors ? product.colors[0] : null);
   const hasExplicitStorage = Boolean(cardSelectedStorages[product.id] && product.storages && product.storages.includes(cardSelectedStorages[product.id]));
@@ -2973,9 +3578,9 @@ function buildProductCardMarkup(product) {
   const justAdded = recentlyAddedProductIds.has(product.id);
   const displayImage = resolveProductVariantImage(product, activeColor, activeStorage);
 
-  const addPrice = (activeStorage && product.storagePrices && product.storagePrices[activeStorage]) || 0;
-  const cardPrice = product.price + addPrice;
-  const cardOldPrice = (product.oldPrice && product.oldPrice > product.price) ? (product.oldPrice + addPrice) : null;
+  const adjusted = getVariantAdjustedPrice(product, activeColor, activeStorage);
+  const cardPrice = adjusted.price;
+  const cardOldPrice = adjusted.oldPrice;
   const hasDiscount = Boolean(cardOldPrice && cardOldPrice > cardPrice);
   const cardDiscountPct = hasDiscount ? Math.round(((cardOldPrice - cardPrice) / cardOldPrice) * 100) : meta.discountPercent;
 
@@ -2989,12 +3594,21 @@ function buildProductCardMarkup(product) {
       <!-- Top Badges -->
       <div class="card-top-badges">
         <span class="product-tag ${product.tag}">${product.tagText}</span>
-        <button class="btn-wishlist-card ${isWishlisted ? 'active' : ''}" 
-                data-action="wishlist" 
-                data-id="${product.id}" 
-                title="${isWishlisted ? 'Remove from wishlist' : 'Add to wishlist'}">
-          <i class="${isWishlisted ? 'fa-solid' : 'fa-regular'} fa-heart"></i>
-        </button>
+        <div class="card-top-right-btns">
+          <button type="button" class="btn-compare-card ${isCompared ? 'active' : ''}"
+                  data-action="compare"
+                  data-id="${product.id}"
+                  title="${isCompared ? 'Remove from Compare' : 'Compare Specs'}"
+                  aria-label="Compare ${product.name}">
+            <i class="fa-solid fa-code-compare"></i>
+          </button>
+          <button class="btn-wishlist-card ${isWishlisted ? 'active' : ''}" 
+                  data-action="wishlist" 
+                  data-id="${product.id}" 
+                  title="${isWishlisted ? 'Remove from wishlist' : 'Add to wishlist'}">
+            <i class="${isWishlisted ? 'fa-solid' : 'fa-regular'} fa-heart"></i>
+          </button>
+        </div>
       </div>
 
       <!-- Product Image / Hover Quick View Box -->
@@ -3942,10 +4556,15 @@ function openQuickView(productId) {
   const prod = PRODUCTS.find(p => p.id === productId);
   if (!prod) return;
   quickViewProduct = prod;
+  trackRecentlyViewed(prod.id);
+  const meta = getProductMeta(prod);
 
   const modal = document.getElementById('quick-view-modal');
   const title = document.getElementById('qv-title');
   const name = document.getElementById('qv-name');
+  const brandEl = document.getElementById('qv-brand');
+  const warrantyEl = document.getElementById('qv-warranty');
+  const compareBtn = document.getElementById('qv-compare-btn');
   const category = document.getElementById('qv-category');
   const price = document.getElementById('qv-price');
   const oldPrice = document.getElementById('qv-old-price');
@@ -3957,9 +4576,16 @@ function openQuickView(productId) {
 
   if (title) title.textContent = prod.name;
   if (name) name.textContent = prod.name;
+  if (brandEl) brandEl.textContent = meta.brand;
+  if (warrantyEl) warrantyEl.innerHTML = `<i class="fa-solid fa-shield-halved"></i> <span>${meta.warranty}</span>`;
   if (category) category.textContent = prod.categoryLabel;
-  if (ratingCount) ratingCount.textContent = `(${prod.reviews} customer reviews)`;
+  if (ratingCount) ratingCount.textContent = `(${prod.reviews} ratings)`;
   if (desc) desc.textContent = prod.description;
+  if (compareBtn) {
+    const isCmp = compareIds.includes(prod.id);
+    compareBtn.classList.toggle('active', isCmp);
+    compareBtn.innerHTML = `<i class="fa-solid fa-code-compare"></i> ${isCmp ? 'Comparing' : 'Compare'}`;
+  }
 
   // --- Dynamic Variant Options (Storage starts unselected unless explicitly picked on the card; storage decides color availability) ---
   let selectedStorage = (cardSelectedStorages[prod.id] && prod.storages && prod.storages.includes(cardSelectedStorages[prod.id]))
@@ -4086,9 +4712,7 @@ function openQuickView(productId) {
   }
 
   function updateQuickViewPrice() {
-    const addPrice = (selectedStorage && prod.storagePrices && prod.storagePrices[selectedStorage]) || 0;
-    const currentPrice = prod.price + addPrice;
-    const variantOldPrice = prod.oldPrice ? prod.oldPrice + addPrice : null;
+    const { price: currentPrice, oldPrice: variantOldPrice } = getVariantAdjustedPrice(prod, selectedColor, selectedStorage);
     const hasDiscount = Boolean(variantOldPrice && variantOldPrice > currentPrice);
 
     if (price) price.textContent = formatINR(currentPrice);
@@ -4617,6 +5241,95 @@ function openCheckout() {
     showToast(`Invoice #${order.orderId} downloaded!`);
   }
 
+  function updateCustomerOrderStatus(orderId, nextStatus, extraFields = {}) {
+    const all = getOrders();
+    const target = all.find(o => o.orderId === orderId);
+    if (!target) return null;
+    target.status = nextStatus;
+    Object.assign(target, extraFields);
+    if (String(nextStatus).toLowerCase().includes('cancelled')) {
+      target.trackingStep = 0;
+    }
+    saveOrders(all);
+    pushOrderToCloud(target);
+    if (typeof renderNotificationsDropdown === 'function') renderNotificationsDropdown();
+    return target;
+  }
+
+  function cancelCustomerOrder(orderId) {
+    const ord = getCurrentUserOrders().find(o => o.orderId === orderId);
+    if (!ord) return;
+    const statusLower = String(ord.status || '').toLowerCase();
+    if (statusLower.includes('delivered') || statusLower.includes('shipped') || statusLower.includes('cancel') || statusLower.includes('return')) {
+      showToast('This order cannot be cancelled at its current stage.', false);
+      return;
+    }
+    const doCancel = (reason = 'Cancelled by customer') => {
+      updateCustomerOrderStatus(orderId, 'Cancelled', { cancelReason: reason, cancelledAt: new Date().toISOString() });
+      showToast(`Order #${orderId} has been cancelled.`);
+      renderOrderDetailsView(orderId);
+      if (currentPageState.route === 'track-order') navigateToPage('track-order', { id: orderId });
+    };
+    if (typeof Swal !== 'undefined') {
+      Swal.fire({
+        icon: 'warning',
+        title: `Cancel Order #${orderId}?`,
+        input: 'select',
+        inputOptions: {
+          'Ordered by mistake': 'Ordered by mistake',
+          'Found better price / variant': 'Found better price / variant',
+          'Delivery timeline too long': 'Delivery timeline too long',
+          'Changed delivery address': 'Need to change delivery address'
+        },
+        inputPlaceholder: 'Select cancellation reason',
+        showCancelButton: true,
+        confirmButtonColor: '#dc2626',
+        confirmButtonText: 'Yes, Cancel Order'
+      }).then(res => {
+        if (res.isConfirmed) doCancel(res.value || 'Cancelled by customer');
+      });
+    } else {
+      doCancel('Cancelled by customer');
+    }
+  }
+
+  function requestOrderReturn(orderId) {
+    const ord = getCurrentUserOrders().find(o => o.orderId === orderId);
+    if (!ord) return;
+    const statusLower = String(ord.status || '').toLowerCase();
+    if (!statusLower.includes('delivered')) {
+      showToast('Returns can only be requested after an order is delivered.', false);
+      return;
+    }
+    const doReturn = (reason = 'Product not as expected') => {
+      updateCustomerOrderStatus(orderId, 'Return Requested', { returnReason: reason, returnRequestedAt: new Date().toISOString() });
+      showToast(`Return request submitted for Order #${orderId}.`);
+      renderOrderDetailsView(orderId);
+      if (currentPageState.route === 'track-order') navigateToPage('track-order', { id: orderId });
+    };
+    if (typeof Swal !== 'undefined') {
+      Swal.fire({
+        icon: 'question',
+        title: `Return / Refund Order #${orderId}?`,
+        input: 'select',
+        inputOptions: {
+          'Defective / Damaged item': 'Defective / Damaged item',
+          'Wrong variant or color received': 'Wrong variant or color received',
+          'Missing accessories in box': 'Missing accessories in box',
+          'No longer needed (30-day window)': 'No longer needed (30-day window)'
+        },
+        inputPlaceholder: 'Select return reason',
+        showCancelButton: true,
+        confirmButtonColor: '#d97706',
+        confirmButtonText: 'Submit Return Request'
+      }).then(res => {
+        if (res.isConfirmed) doReturn(res.value || 'Return requested by customer');
+      });
+    } else {
+      doReturn('Return requested by customer');
+    }
+  }
+
   function renderOrderDetailsView(orderId, showTrackingLog = false) {
     const modal = document.getElementById('orders-modal');
     const titleEl = document.getElementById('orders-modal-title');
@@ -4635,14 +5348,17 @@ function openCheckout() {
 
     const activeIdx = Math.min(ORDER_TIMELINE_STEPS.length - 1, Math.max(0, ord.trackingStep));
     const awbCode = `NXS-${ord.orderId.replace(/\D/g, '') || '84920'}IN`;
-    const isDelivered = activeIdx === ORDER_TIMELINE_STEPS.length - 1;
+    const statusLower = String(ord.status || '').toLowerCase();
+    const isCancelled = statusLower.includes('cancel');
+    const isReturned = statusLower.includes('return');
+    const isDelivered = !isCancelled && !isReturned && activeIdx === ORDER_TIMELINE_STEPS.length - 1;
+    const canCancel = !isCancelled && !isReturned && activeIdx < 3;
+    const canReturn = isDelivered && !isReturned;
 
     const timelineHtml = ORDER_TIMELINE_STEPS.map((step, idx) => {
-      const cls = idx < activeIdx || (isDelivered && idx === activeIdx)
-        ? 'completed'
-        : idx === activeIdx
-          ? 'active'
-          : '';
+      const cls = isCancelled
+        ? ''
+        : (idx < activeIdx || (isDelivered && idx === activeIdx) ? 'completed' : idx === activeIdx ? 'active' : '');
       return `
       <div class="timeline-step ${cls}" data-step="${step.key}">
         <div class="timeline-dot">
@@ -4656,9 +5372,12 @@ function openCheckout() {
     const completedCheckpoints = ORDER_TIMELINE_STEPS.slice(0, activeIdx + 1).map((step, idx) => `
     <div class="tracking-log-row">
       <span><i class="fa-solid fa-circle-check" style="color: #10b981;"></i> <strong>${step.label}</strong></span>
-      <span>${idx === 0 ? formatOrderTimestamp(ord) : (idx === activeIdx && isDelivered ? ord.estimatedDelivery : 'Verified by NexusStore Logistics')}</span>
+      <span>${idx === 0 ? formatOrderTimestamp(ord) : (idx === activeIdx && isDelivered ? ord.estimatedDelivery : 'Updated by NexusStore Order Desk')}</span>
     </div>
   `).reverse().join('');
+
+    const statusBadgeClass = isCancelled ? 'cancelled' : (isReturned ? 'returned' : (isDelivered ? 'delivered' : 'active'));
+    const statusIcon = isCancelled ? 'fa-ban' : (isReturned ? 'fa-rotate-left' : (isDelivered ? 'fa-check' : 'fa-truck-fast'));
 
     body.innerHTML = `
     <div class="order-details-view" id="order-details-view" data-order-id="${ord.orderId}">
@@ -4673,6 +5392,16 @@ function openCheckout() {
           <button type="button" class="btn btn-primary btn-sm" id="btn-order-invoice" data-order-action="download-invoice" data-order-id="${ord.orderId}">
             <i class="fa-solid fa-file-arrow-down"></i> Download Invoice
           </button>
+          ${canCancel ? `
+            <button type="button" class="btn btn-outline btn-sm btn-order-cancel" id="btn-order-cancel" data-order-action="cancel-order" data-order-id="${ord.orderId}">
+              <i class="fa-solid fa-xmark"></i> Cancel Order
+            </button>
+          ` : ''}
+          ${canReturn ? `
+            <button type="button" class="btn btn-outline btn-sm btn-order-return" id="btn-order-return" data-order-action="request-return" data-order-id="${ord.orderId}">
+              <i class="fa-solid fa-rotate-left"></i> Request Return
+            </button>
+          ` : ''}
         </div>
       </div>
 
@@ -4684,8 +5413,8 @@ function openCheckout() {
             <span><i class="fa-solid fa-truck-fast"></i> ${ord.estimatedDelivery}</span>
           </div>
         </div>
-        <span class="order-status-pill ${isDelivered ? 'delivered' : 'active'}">
-          <i class="fa-solid ${isDelivered ? 'fa-check' : 'fa-truck-fast'}"></i> ${ord.status}
+        <span class="order-status-pill ${statusBadgeClass}">
+          <i class="fa-solid ${statusIcon}"></i> ${ord.status}
         </span>
       </div>
 
@@ -4714,7 +5443,7 @@ function openCheckout() {
         <div class="order-info-panel">
           <h5><i class="fa-solid fa-credit-card"></i> Payment Method</h5>
           <p><strong>${ord.payMethod}</strong></p>
-          <p class="order-info-sub">${ord.payMethod === 'COD' ? 'Pay upon doorstep delivery' : 'Payment verified & settled'}</p>
+          <p class="order-info-sub">${ord.payMethod === 'COD' ? 'Pay upon doorstep delivery' : 'Demo Checkout Simulator — recorded locally'}</p>
         </div>
       </div>
 
@@ -4869,6 +5598,14 @@ function openCheckout() {
     }
 
     const totals = calculateOrderTotals(cart, appliedCoupon);
+    if (!totals || totals.subtotal <= 0 || (totals.total <= 0 && totals.discount < totals.subtotal)) {
+      fireSwal({
+        icon: 'error',
+        title: 'Invalid Order Total',
+        text: 'Order amount cannot be ₹0 unless fully discounted by a valid promo code.'
+      }, 'Order amount cannot be zero.');
+      return null;
+    }
     const orderItems = cart.map(item => {
       const prod = PRODUCTS.find(p => p.id === item.id);
       const itemPrice = item.unitPrice || (prod ? prod.price : 0);
@@ -4955,15 +5692,15 @@ function openCheckout() {
       sections: [
         {
           heading: '1. Information We Store',
-          body: 'NexusStore stores shopping preferences locally inside your browser (localStorage) — including your Shopping Cart (`nexus_cart`), Wishlist (`nexus_wishlist`), Promo Coupon (`nexus_coupon`), Order History (`nexus_orders`), Newsletter email, and Account profile (`nexus_user`).'
+          body: 'NexusStore stores shopping preferences locally inside your browser (localStorage) and synced MongoDB collections where configured — including your Shopping Cart (`nexus_cart`), Wishlist (`nexus_wishlist`), Saved Addresses (`nexus_saved_addresses`), Order History (`nexus_orders`), and Account profile (`nexus_user`).'
         },
         {
           heading: '2. How Your Data Is Used',
-          body: 'Data is used solely to persist your bag across refreshes, pre-fill checkout shipping details, display order tracking timelines, and generate GST tax invoices. No personal contact details are sold or shared with third-party advertisers.'
+          body: 'Data is used solely to persist your bag across refreshes, pre-fill checkout shipping details, display order tracking timelines, and generate GST invoice breakdowns. No personal contact details are sold or shared with third parties.'
         },
         {
           heading: '3. Security & Privacy Controls',
-          body: 'You can edit or clear your account profile anytime on the My Profile page or clear browser storage to reset local session preferences.'
+          body: 'Do not enter real banking or card credentials into this demo storefront. You can edit or remove your account profile and saved addresses anytime on the My Profile page.'
         }
       ]
     },
@@ -4978,34 +5715,125 @@ function openCheckout() {
         },
         {
           heading: '2. GST Tax Rules',
-          body: 'Goods & Services Tax (GST) is applied per HSN category: Laptops, Smartphones, Headphones, Smartwatches, and Peripherals are taxed at 18% GST, while Gaming Consoles (HSN 9504) and Gaming Monitors above 32 inches (HSN 8528) are taxed at 28% GST.'
+          body: 'Goods & Services Tax (GST) is applied per HSN category: Smartphones, Laptops, Audio & Peripherals at 18% GST, Fashion at 12% GST, Food & Grocery at 5% GST, and Gaming Consoles (HSN 9504) & Monitors above 32" (HSN 8528) at 28% GST.'
         },
         {
-          heading: '3. Promotional Codes',
-          body: 'Active promotional codes created in the Store Admin Portal apply once per cart proportionally across line items before GST computation.'
+          heading: '3. Demonstration Storefront Notice',
+          body: 'Online payment steps use an interactive demo simulator without processing real financial charges.'
         }
       ]
     },
     refund: {
       title: 'Return & Refund Policy',
-      subtitle: '30-day hassle-free return window and instant refund guidelines',
+      subtitle: '30-day return window and refund request workflow',
       updated: 'Effective Date: May 2026',
       sections: [
         {
           heading: '1. 30-Day Return Window',
-          body: 'All smartphones, laptops, audio gear, gaming consoles, and accessories are eligible for a return or replacement within 30 calendar days of delivery.'
+          body: 'Eligible items may be returned or replaced within 30 calendar days of delivery directly from My Orders -> View Details -> Request Return.'
         },
         {
           heading: '2. Return Condition Checklist',
           bullets: [
             'Item must be unused and returned in original sealed or complete manufacturer packaging.',
             'All inbox accessories, charging cables, manuals, and warranty cards must be included.',
-            'Serial numbers / IMEI numbers must match the NexusStore tax invoice.'
+            'Serial numbers / IMEI numbers must match the downloadable NexusStore tax invoice.'
           ]
         },
         {
           heading: '3. Refund Processing Timeline',
-          body: 'Once picked up and verified, refunds are initiated back to your original UPI ID, Debit/Credit Card, or bank account within 3–5 business days.'
+          body: 'In this demo storefront, approved return requests immediately update order status to "Return Requested" and simulate refund settlement within 3–5 business days.'
+        }
+      ]
+    },
+    faqs: {
+      title: 'Frequently Asked Questions',
+      subtitle: 'Answers about variants, pricing, demo payments, cancellations, and tracking',
+      updated: 'Help Center • 2026',
+      sections: [
+        {
+          heading: '1. How do variants, colors, and pricing work?',
+          body: 'Selecting any color finish updates the displayed product image, and selecting storage or edition options dynamically recalculates the discounted price and variant availability before adding to your bag.'
+        },
+        {
+          heading: '2. Can I compare multiple products side-by-side?',
+          body: 'Yes! Click the Compare icon on up to 3 product cards (or inside Quick View / Product Details) and click Compare Now in the bottom tray to inspect specs, warranty, stock status, and prices side-by-side.'
+        },
+        {
+          heading: '3. How do I cancel an order or request a return?',
+          body: 'Open My Orders -> View Details on any order. Orders before shipment show a Cancel Order option; Delivered orders show a Request Return button and downloadable HTML Tax Invoice.'
+        },
+        {
+          heading: '4. Is real money charged at checkout?',
+          body: 'No. NexusStore uses an interactive Demo Checkout Simulator and Cash on Delivery (COD) flow for demonstration purposes.'
+        }
+      ]
+    },
+    shipping: {
+      title: 'Shipping Information',
+      subtitle: 'Delivery windows, express courier partners, and shipping thresholds',
+      updated: 'Shipping Guide • 2026',
+      sections: [
+        {
+          heading: '1. Free Express Shipping',
+          body: 'Orders of ₹999 or above automatically unlock free express shipping across serviceable Indian PIN codes. Orders under ₹999 incur a flat ₹99 standard delivery charge.'
+        },
+        {
+          heading: '2. Dispatch & Estimated Delivery Window',
+          body: 'In-stock products dispatch within 24 business hours with an estimated 2–3 business day delivery timeline visible in your Cart Drawer, Checkout Summary, and Order Details.'
+        }
+      ]
+    },
+    'payment-methods': {
+      title: 'Payment Methods',
+      subtitle: 'Supported simulated payment modes and Cash on Delivery options',
+      updated: 'Billing Guide • 2026',
+      sections: [
+        {
+          heading: '1. Interactive Demo Payment Simulator',
+          body: 'NexusStore provides a safe, simulated checkout flow supporting UPI IDs, Demo Card entry, Netbanking selection, and Digital Wallets without processing any real bank charges or external gateway transactions.'
+        },
+        {
+          heading: '2. Cash on Delivery (COD)',
+          body: 'You can select Cash on Delivery directly during Checkout and view the total payable amount dynamically inside your Order Receipt and downloadable Invoice.'
+        },
+        {
+          heading: '3. Coupons & Discounts',
+          body: 'Active promo coupons managed via the Store Admin Portal apply proportionally across cart line items before Indian GST calculation.'
+        }
+      ]
+    },
+    warranty: {
+      title: 'Warranty Information',
+      subtitle: 'Standard manufacturer & brand warranty coverage across categories',
+      updated: 'Warranty Coverage • 2026',
+      sections: [
+        {
+          heading: '1. Category Warranty Terms',
+          bullets: [
+            'Laptops & Gaming Consoles: 1-Year to 3-Year Manufacturer / Brand Warranty as displayed on each product page.',
+            'Smartphones, Audio & Wearables: 1-Year Official Brand Warranty covering hardware defects.',
+            'Accessories & Peripherals: 12-Month to 24-Month Manufacturer Replacement Warranty.'
+          ]
+        },
+        {
+          heading: '2. Claiming Support Using Invoices',
+          body: 'Keep your downloadable NexusStore HTML Invoice from My Orders as proof of order date, item variant, and GST billing.'
+        }
+      ]
+    },
+    'cancellation-policy': {
+      title: 'Cancellation Policy',
+      subtitle: 'When and how you can cancel an order directly from your account',
+      updated: 'Order Cancellation Policy • 2026',
+      sections: [
+        {
+          heading: '1. Pre-Shipment Cancellation Eligibility',
+          body: 'Orders in Placed, Confirmed, or Processing stages can be cancelled immediately with zero cancellation fee from My Orders -> View Details -> Cancel Order.'
+        },
+        {
+          heading: '2. Orders Already Shipped or Delivered',
+          body: 'Once an order enters Shipped or Out for Delivery status, online cancellation is locked. After delivery, use the 30-day Return & Refund request option instead.'
         }
       ]
     }
@@ -5028,6 +5856,7 @@ function openCheckout() {
 
   function renderProductDetailsPage(container, productId) {
     const prod = PRODUCTS.find(p => p.id === productId) || PRODUCTS[0];
+    trackRecentlyViewed(prod.id);
     const meta = getProductMeta(prod);
     let activeStorage = (cardSelectedStorages[prod.id] && prod.storages && prod.storages.includes(cardSelectedStorages[prod.id]))
       ? cardSelectedStorages[prod.id]
@@ -5039,13 +5868,14 @@ function openCheckout() {
       ? 'Out of Stock'
       : (activeStorageStock === 'low-stock' ? 'Limited Stock' : 'In Stock');
     const isWishlisted = wishlist.has(prod.id);
+    const isCompared = compareIds.includes(prod.id);
 
     const related = PRODUCTS.filter(p => p.id !== prod.id && (p.category === prod.category || p.tag === prod.tag)).slice(0, 4);
+    const fbtPartners = getFrequentlyBoughtTogether(prod);
+    const pdpReviews = getStoredReviewsList().filter(r => r.productId === prod.id);
 
     const computePdpPrices = () => {
-      const addPrice = (activeStorage && prod.storagePrices && prod.storagePrices[activeStorage]) || 0;
-      const price = prod.price + addPrice;
-      const oldPrice = prod.oldPrice && prod.oldPrice > prod.price ? prod.oldPrice + addPrice : null;
+      const { price, oldPrice } = getVariantAdjustedPrice(prod, activeColor, activeStorage);
       const discountPct = oldPrice ? Math.round(((oldPrice - price) / oldPrice) * 100) : 0;
       const img = resolveProductVariantImage(prod, activeColor, activeStorage);
       return { price, oldPrice, discountPct, img };
@@ -5116,7 +5946,7 @@ function openCheckout() {
 
           <div class="cart-delivery-bar" style="margin:0.75rem 0;">
             <i class="fa-solid fa-truck-fast"></i>
-            <span>Estimated Delivery: <strong>${getEstimatedDeliveryWindow()}</strong> • Applicable Tax: <strong>${gstRate}% GST</strong></span>
+            <span>Estimated Delivery: <strong>${getEstimatedDeliveryWindow()}</strong> • GST: <strong>${gstRate}%</strong> • <strong class="pdp-warranty-badge">${meta.warranty}</strong></span>
           </div>
 
           <div class="pdp-actions-row">
@@ -5125,6 +5955,9 @@ function openCheckout() {
             <button type="button" class="btn btn-outline ${isWishlisted ? 'active' : ''}" id="pdp-wishlist-btn">
               <i class="${isWishlisted ? 'fa-solid' : 'fa-regular'} fa-heart"></i> ${isWishlisted ? 'Wishlisted' : 'Save to Wishlist'}
             </button>
+            <button type="button" class="btn btn-outline btn-sm ${isCompared ? 'active' : ''}" id="pdp-compare-btn">
+              <i class="fa-solid fa-code-compare"></i> ${isCompared ? 'Comparing' : 'Compare'}
+            </button>
           </div>
 
           <div class="pdp-specs-grid">
@@ -5132,6 +5965,69 @@ function openCheckout() {
           </div>
         </div>
       </div>
+
+      ${fbtPartners.length > 0 ? `
+        <section class="fbt-box" id="pdp-fbt-box">
+          <div class="fbt-head">
+            <div>
+              <h3><i class="fa-solid fa-layer-group" style="color:#6545e8;"></i> Frequently Bought Together</h3>
+              <p style="font-size:0.84rem;color:var(--text-muted);margin:0;">Pair this item with compatible essentials</p>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" id="btn-pdp-add-bundle">
+              <i class="fa-solid fa-cart-plus"></i> Add Bundle (${formatINR(initial.price + fbtPartners.reduce((s, p) => s + p.price, 0))})
+            </button>
+          </div>
+          <div class="fbt-list">
+            <div class="fbt-item-card">
+              <input type="checkbox" checked disabled aria-label="${prod.name}">
+              <img src="${initial.img}" alt="${prod.name}">
+              <div class="fbt-item-info">
+                <strong>${prod.name} (Main Item)</strong>
+                <span>${formatINR(initial.price)}</span>
+              </div>
+            </div>
+            ${fbtPartners.map(partner => `
+              <label class="fbt-item-card" style="cursor:pointer;">
+                <input type="checkbox" class="fbt-partner-check" value="${partner.id}" checked>
+                <img src="${partner.image}" alt="${partner.name}">
+                <div class="fbt-item-info">
+                  <strong>${partner.name}</strong>
+                  <span>${formatINR(partner.price)}</span>
+                </div>
+              </label>
+            `).join('')}
+          </div>
+        </section>
+      ` : ''}
+
+      <section class="pdp-reviews-section" id="pdp-reviews-section">
+        <h3><i class="fa-solid fa-comments" style="color:#6545e8;"></i> Customer Reviews (${pdpReviews.length})</h3>
+        <div id="pdp-reviews-list" style="margin-top:0.85rem;">
+          ${pdpReviews.length === 0 ? `<p style="color:var(--text-muted);font-size:0.86rem;">No customer reviews submitted for this product yet. Share your experience below!</p>` : `
+            <div class="reviews-grid">
+              ${pdpReviews.map(r => `
+                <article class="review-card">
+                  <div class="review-stars">${'★'.repeat(r.rating)}${'☆'.repeat(5 - r.rating)} <span>${r.rating}.0</span></div>
+                  <p class="review-quote">"${String(r.comment || '').replace(/</g, '&lt;')}"</p>
+                  <div class="review-author"><div><strong>${String(r.reviewer || 'Customer').replace(/</g, '&lt;')}</strong><span>Submitted Review</span></div></div>
+                </article>
+              `).join('')}
+            </div>
+          `}
+        </div>
+        <form class="pdp-review-form" id="pdp-review-form">
+          <input type="text" id="pdp-rev-name" placeholder="Your Name" value="${currentUser?.loggedIn ? (currentUser.name || '') : ''}" required>
+          <select id="pdp-rev-rating" class="ob-select">
+            <option value="5">5 ★ Excellent</option>
+            <option value="4">4 ★ Very Good</option>
+            <option value="3">3 ★ Good</option>
+            <option value="2">2 ★ Fair</option>
+            <option value="1">1 ★ Poor</option>
+          </select>
+          <textarea id="pdp-rev-comment" rows="2" placeholder="Write your review for ${prod.name}..." required></textarea>
+          <button type="submit" class="btn btn-secondary btn-sm"><i class="fa-solid fa-paper-plane"></i> Post Review</button>
+        </form>
+      </section>
 
       <section class="pdp-related-section">
         <h2>Related Gear You May Like</h2>
@@ -5224,6 +6120,40 @@ function openCheckout() {
         wBtn.classList.toggle('active', saved);
         wBtn.innerHTML = `<i class="${saved ? 'fa-solid' : 'fa-regular'} fa-heart"></i> ${saved ? 'Wishlisted' : 'Save to Wishlist'}`;
       }
+    });
+    document.getElementById('pdp-compare-btn')?.addEventListener('click', () => {
+      toggleCompareProduct(prod.id);
+      const cBtn = document.getElementById('pdp-compare-btn');
+      const isCmp = compareIds.includes(prod.id);
+      if (cBtn) {
+        cBtn.classList.toggle('active', isCmp);
+        cBtn.innerHTML = `<i class="fa-solid fa-code-compare"></i> ${isCmp ? 'Comparing' : 'Compare'}`;
+      }
+    });
+    document.getElementById('btn-pdp-add-bundle')?.addEventListener('click', () => {
+      const checkedPartnerIds = Array.from(container.querySelectorAll('.fbt-partner-check:checked')).map(cb => cb.value);
+      let addedCount = 0;
+      if (addToCart(prod.id, 1, getOpts()) !== false) addedCount++;
+      checkedPartnerIds.forEach(pid => {
+        if (addToCart(pid, 1) !== false) addedCount++;
+      });
+      if (addedCount > 0) showToast(`Added ${addedCount} bundle item(s) to cart!`);
+    });
+    document.getElementById('pdp-review-form')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const reviewerName = document.getElementById('pdp-rev-name')?.value.trim() || 'Customer';
+      const ratingVal = document.getElementById('pdp-rev-rating')?.value || '5';
+      const commentText = document.getElementById('pdp-rev-comment')?.value.trim();
+      if (!commentText) return;
+      saveStoredReview({
+        productId: prod.id,
+        productName: prod.name,
+        reviewer: reviewerName,
+        rating: ratingVal,
+        comment: commentText
+      });
+      showToast('Thank you! Your review has been published.');
+      renderProductDetailsPage(container, prod.id);
     });
   }
 
@@ -5524,22 +6454,31 @@ function openCheckout() {
     }
 
     const totals = calculateOrderTotals(cart, appliedCoupon);
+    if (!totals || totals.subtotal <= 0 || (totals.total <= 0 && totals.discount < totals.subtotal)) {
+      fireSwal({
+        icon: 'error',
+        title: 'Invalid Order Total',
+        text: 'Order amount cannot be ₹0 unless fully discounted by a valid promo code.'
+      }, 'Order amount cannot be zero.');
+      return null;
+    }
     const gstLabel = totals.gstRatesUsed.length ? `Estimated GST (${totals.gstRatesUsed.map(r => r + '%').join(' & ')}):` : 'Estimated GST:';
     const accountNeedsOnboarding = !currentUser.onboardingCompleted;
+    const savedAddrs = typeof getUserSavedAddresses === 'function' ? getUserSavedAddresses() : [];
 
     container.innerHTML = `
     <div class="container">
-      ${renderPageBreadcrumb('Secure Checkout')}
+      ${renderPageBreadcrumb('Checkout Simulation')}
       <div class="page-title-block">
         <h1><i class="fa-solid fa-shield-check" style="color:var(--primary);"></i> Express Checkout</h1>
-        <p>Complete your delivery details and payment preference below.</p>
+        <p>Complete your delivery details and payment preference below (Interactive Demo Checkout).</p>
       </div>
 
       ${accountNeedsOnboarding ? `
         <div class="guest-checkout-lock-banner" id="guest-checkout-lock-banner">
           <div>
             <strong><i class="fa-solid fa-clipboard-check"></i> Complete Store &amp; Profile Setup</strong>
-            <p>Please finish filling your full store preferences, delivery address &amp; Razorpay setup form before placing your order.</p>
+            <p>Please finish filling your full store preferences, delivery address &amp; payment preference before placing your order.</p>
           </div>
           <button type="button" class="btn btn-primary btn-sm" id="btn-open-guest-onboarding">
             <i class="fa-solid fa-pen-to-square"></i> Complete Setup Form
@@ -5551,6 +6490,15 @@ function openCheckout() {
         <div class="page-card">
           <form id="page-checkout-form" autocomplete="off">
             <h4 class="form-section-title"><i class="fa-solid fa-truck"></i> 1. Shipping Address</h4>
+            ${savedAddrs.length > 0 ? `
+              <div class="checkout-saved-addresses" id="checkout-saved-addresses">
+                ${savedAddrs.map(a => `
+                  <button type="button" class="checkout-addr-chip ${a.isDefault ? 'active' : ''}" data-pick-addr="${a.id}">
+                    <i class="fa-solid fa-location-dot"></i> ${a.label || a.city} — ${a.address.slice(0, 22)}${a.address.length > 22 ? '...' : ''}
+                  </button>
+                `).join('')}
+              </div>
+            ` : ''}
             <div class="form-row">
               <div class="form-group">
                 <label>Full Name *</label>
@@ -5690,6 +6638,23 @@ function openCheckout() {
       renderCheckoutPage(container);
     });
 
+    document.getElementById('checkout-saved-addresses')?.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-pick-addr]');
+      if (!btn) return;
+      const addrId = btn.getAttribute('data-pick-addr');
+      const picked = getUserSavedAddresses().find(a => a.id === addrId);
+      if (!picked) return;
+      container.querySelectorAll('.checkout-addr-chip').forEach(c => c.classList.remove('active'));
+      btn.classList.add('active');
+      if (document.getElementById('p-ship-name')) document.getElementById('p-ship-name').value = picked.name || currentUser.name || '';
+      if (document.getElementById('p-ship-phone')) document.getElementById('p-ship-phone').value = picked.phone || currentUser.phone || '';
+      if (document.getElementById('p-ship-address')) document.getElementById('p-ship-address').value = picked.address || '';
+      if (document.getElementById('p-ship-city')) document.getElementById('p-ship-city').value = picked.city || '';
+      if (document.getElementById('p-ship-state')) document.getElementById('p-ship-state').value = picked.state || '';
+      if (document.getElementById('p-ship-pin')) document.getElementById('p-ship-pin').value = picked.pin || '';
+      showToast(`Loaded "${picked.label || 'Saved'}" delivery address.`);
+    });
+
     document.getElementById('btn-open-guest-onboarding')?.addEventListener('click', () => {
       pendingPostOnboardingCheckout = true;
       pendingBuyNowProductName = cart[0]?.name || '';
@@ -5747,13 +6712,13 @@ function renderPaymentSuccessPage(container, orderIdParam) {
       <div class="payment-success-card text-center">
         <div class="success-icon-wrap" style="margin:0 auto 1rem;"><i class="fa-solid fa-circle-check"></i></div>
         <h1 style="font-size:clamp(1.6rem,3vw,2.1rem);margin-bottom:0.4rem;">Payment &amp; Order Confirmed!</h1>
-        <p style="color:var(--text-muted);margin-bottom:1.5rem;">Thank you for shopping with NexusStore. Your order is confirmed and scheduled for dispatch.</p>
+        <p style="color:var(--text-muted);margin-bottom:1.5rem;">Your demo order confirmation &amp; GST receipt is saved below. (Simulated Demo Transaction)</p>
 
         <div class="order-receipt-box" style="text-align:left;">
           <div class="receipt-line"><span>Order ID:</span><strong>#${order.orderId}</strong></div>
-          <div class="receipt-line"><span>Transaction Ref:</span><strong>${order.transactionId || 'TXN-VERIFIED'}</strong></div>
+          <div class="receipt-line"><span>Reference ID:</span><strong>${order.transactionId || ('REF-' + order.orderId)}</strong></div>
           <div class="receipt-line"><span>Order Date &amp; Time:</span><strong>${formatOrderTimestamp(order)}</strong></div>
-          <div class="receipt-line"><span>Payment Method:</span><strong>${order.payMethod}</strong></div>
+          <div class="receipt-line"><span>Payment Mode:</span><strong>${order.payMethod} (${order.payMethod === 'COD' ? 'Pay on Delivery' : 'Demo Simulation'})</strong></div>
           <div class="receipt-line"><span>Deliver To:</span><strong>${order.name} — ${order.address}</strong></div>
           <div class="receipt-line"><span>Estimated Delivery:</span><strong>${order.estimatedDelivery}</strong></div>
           <div class="receipt-line"><span>Subtotal:</span><span>${formatINR(order.subtotal)}</span></div>
@@ -5779,9 +6744,102 @@ function renderPaymentSuccessPage(container, orderIdParam) {
   document.getElementById('btn-ps-invoice')?.addEventListener('click', () => downloadOrderInvoice(order.orderId));
 }
 
+const SAVED_ADDRESSES_KEY = 'nexus_saved_addresses';
+
+function getAddressOwnerKey() {
+  return (currentUser && currentUser.loggedIn && currentUser.email)
+    ? String(currentUser.email).trim().toLowerCase()
+    : 'guest';
+}
+
+function getAllSavedAddressesMap() {
+  try {
+    const raw = localStorage.getItem(SAVED_ADDRESSES_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      return (parsed && typeof parsed === 'object') ? parsed : {};
+    }
+  } catch (e) { }
+  return {};
+}
+
+function getUserSavedAddresses() {
+  const key = getAddressOwnerKey();
+  const map = getAllSavedAddressesMap();
+  let list = Array.isArray(map[key]) ? map[key] : [];
+  if (list.length === 0 && currentUser && currentUser.loggedIn && currentUser.address && currentUser.city) {
+    list = [{
+      id: 'addr-default',
+      label: 'Primary Home',
+      name: currentUser.name || '',
+      phone: currentUser.phone || '',
+      address: currentUser.address || '',
+      city: currentUser.city || '',
+      state: currentUser.state || '',
+      pin: currentUser.pin || '',
+      isDefault: true
+    }];
+    saveUserSavedAddresses(list);
+  }
+  return list;
+}
+
+function saveUserSavedAddresses(list) {
+  const map = getAllSavedAddressesMap();
+  map[getAddressOwnerKey()] = Array.isArray(list) ? list : [];
+  try { localStorage.setItem(SAVED_ADDRESSES_KEY, JSON.stringify(map)); } catch (e) { }
+}
+
+function addSavedDeliveryAddress(entry) {
+  const list = getUserSavedAddresses();
+  const id = 'addr-' + Date.now();
+  const makeDefault = list.length === 0 || Boolean(entry.isDefault);
+  const next = list.map(a => makeDefault ? { ...a, isDefault: false } : a);
+  next.push({
+    id,
+    label: String(entry.label || 'Saved Address').trim(),
+    name: String(entry.name || currentUser.name || '').trim(),
+    phone: String(entry.phone || currentUser.phone || '').trim(),
+    address: String(entry.address || '').trim(),
+    city: String(entry.city || '').trim(),
+    state: String(entry.state || '').trim(),
+    pin: String(entry.pin || '').trim(),
+    isDefault: makeDefault
+  });
+  saveUserSavedAddresses(next);
+  return next;
+}
+
+function setDefaultDeliveryAddress(addrId) {
+  const list = getUserSavedAddresses();
+  const target = list.find(a => a.id === addrId);
+  if (!target) return;
+  const next = list.map(a => ({ ...a, isDefault: a.id === addrId }));
+  saveUserSavedAddresses(next);
+  if (currentUser && currentUser.loggedIn) {
+    currentUser = {
+      ...currentUser,
+      address: target.address || currentUser.address,
+      city: target.city || currentUser.city,
+      state: target.state || currentUser.state,
+      pin: target.pin || currentUser.pin
+    };
+    saveUserSession();
+  }
+}
+
+function deleteSavedDeliveryAddress(addrId) {
+  let list = getUserSavedAddresses().filter(a => a.id !== addrId);
+  if (list.length > 0 && !list.some(a => a.isDefault)) {
+    list[0] = { ...list[0], isDefault: true };
+  }
+  saveUserSavedAddresses(list);
+}
+
 function renderProfilePage(container) {
   const orders = getCurrentUserOrders();
   const isLogged = Boolean(currentUser && currentUser.loggedIn);
+  const savedAddresses = isLogged ? getUserSavedAddresses() : [];
   container.innerHTML = `
     <div class="container">
       ${renderPageBreadcrumb('My Profile')}
@@ -5843,9 +6901,76 @@ function renderProfilePage(container) {
             <button type="button" class="btn btn-secondary btn-block" data-nav-route="login"><i class="fa-solid fa-right-to-bracket"></i> Account Switch / Sign Out</button>
           </div>
         </div>
+
+        <div class="page-card" style="margin-top:1.5rem;" id="profile-addresses-section">
+          <h3><i class="fa-solid fa-location-dot" style="color:var(--primary);"></i> Saved Delivery Addresses (${savedAddresses.length})</h3>
+          <div class="saved-addresses-grid" id="profile-addresses-list">
+            ${savedAddresses.length === 0 ? `<p style="color:var(--text-muted);font-size:0.86rem;">No saved addresses yet. Add one below.</p>` : savedAddresses.map(a => `
+              <div class="saved-address-card ${a.isDefault ? 'is-default' : ''}">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                  <strong>${a.label || 'Address'}</strong>
+                  ${a.isDefault ? '<span class="stock-pill in"><span class="stock-dot"></span>Default</span>' : ''}
+                </div>
+                <div style="font-size:0.84rem;color:var(--text-main);">${a.name} • ${a.phone}</div>
+                <div style="font-size:0.82rem;color:var(--text-muted);">${a.address}, ${a.city}, ${a.state} - ${a.pin}</div>
+                <div class="saved-address-actions">
+                  ${!a.isDefault ? `<button type="button" class="btn btn-outline btn-sm" data-addr-default="${a.id}">Set Default</button>` : ''}
+                  <button type="button" class="btn btn-outline btn-sm btn-order-cancel" data-addr-del="${a.id}">Delete</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+
+          <h4 style="margin-bottom:0.65rem;">Add New Delivery Address</h4>
+          <form id="profile-add-address-form" autocomplete="off">
+            <div class="form-row">
+              <div class="form-group"><label>Label (Home / Office) *</label><input type="text" id="new-addr-label" placeholder="e.g. Office" required></div>
+              <div class="form-group"><label>Recipient Name *</label><input type="text" id="new-addr-name" value="${currentUser.name || ''}" required></div>
+              <div class="form-group"><label>Phone *</label><input type="tel" id="new-addr-phone" value="${currentUser.phone || ''}" required></div>
+            </div>
+            <div class="form-group"><label>Street Address *</label><input type="text" id="new-addr-line" placeholder="House No., Street, Landmark" required></div>
+            <div class="form-row">
+              <div class="form-group"><label>City *</label><input type="text" id="new-addr-city" required></div>
+              <div class="form-group"><label>State *</label><input type="text" id="new-addr-state" required></div>
+              <div class="form-group"><label>PIN *</label><input type="text" id="new-addr-pin" maxlength="6" required></div>
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm"><i class="fa-solid fa-plus"></i> Save New Address</button>
+          </form>
+        </div>
       `}
     </div>
   `;
+
+  document.getElementById('profile-addresses-list')?.addEventListener('click', (e) => {
+    const defBtn = e.target.closest('[data-addr-default]');
+    if (defBtn) {
+      setDefaultDeliveryAddress(defBtn.getAttribute('data-addr-default'));
+      showToast('Default delivery address updated!');
+      renderProfilePage(container);
+      return;
+    }
+    const delBtn = e.target.closest('[data-addr-del]');
+    if (delBtn) {
+      deleteSavedDeliveryAddress(delBtn.getAttribute('data-addr-del'));
+      showToast('Address removed.');
+      renderProfilePage(container);
+    }
+  });
+
+  document.getElementById('profile-add-address-form')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    addSavedDeliveryAddress({
+      label: document.getElementById('new-addr-label')?.value,
+      name: document.getElementById('new-addr-name')?.value,
+      phone: document.getElementById('new-addr-phone')?.value,
+      address: document.getElementById('new-addr-line')?.value,
+      city: document.getElementById('new-addr-city')?.value,
+      state: document.getElementById('new-addr-state')?.value,
+      pin: document.getElementById('new-addr-pin')?.value
+    });
+    showToast('New delivery address added!');
+    renderProfilePage(container);
+  });
 
   document.getElementById('btn-prof-orders')?.addEventListener('click', openOrders);
   document.getElementById('profile-save-form')?.addEventListener('submit', (e) => {
@@ -6275,7 +7400,7 @@ function handleHashRoute() {
   }
   const clean = hash.replace(/^#/, '');
   const [route, ...rest] = clean.split('/');
-  const knownRoutes = ['product', 'login', 'register', 'checkout', 'payment-success', 'profile', 'wishlist', 'offers', 'track-order', 'contact', 'about', 'privacy', 'terms', 'refund'];
+  const knownRoutes = ['product', 'login', 'register', 'checkout', 'payment-success', 'profile', 'wishlist', 'offers', 'track-order', 'contact', 'about', 'privacy', 'terms', 'refund', 'faqs', 'shipping', 'payment-methods', 'warranty', 'cancellation-policy'];
   if (knownRoutes.includes(route)) {
     navigateToPage(route, { id: rest.join('/') || null });
   }
@@ -6326,8 +7451,8 @@ function addToCart(productId, qty = 1, variantOpts = null) {
   }
 
   const color = variantOpts?.color || (prod.colors ? prod.colors[0] : null);
-  const addPrice = (storage && prod.storagePrices && prod.storagePrices[storage]) || 0;
-  const unitPrice = variantOpts?.price || (prod.price + addPrice);
+  const { price: computedVariantPrice } = getVariantAdjustedPrice(prod, color, storage);
+  const unitPrice = (variantOpts && Number(variantOpts.price) > 0) ? Number(variantOpts.price) : computedVariantPrice;
   const cartKey = `${productId}_${storage || ''}_${color || ''}`;
 
   const existing = cart.find(item => (item.cartKey || item.id) === cartKey);
@@ -6372,11 +7497,13 @@ function buyProductNow(productId, variantOpts = null) {
   }
 
   const color = variantOpts?.color || (prod.colors ? prod.colors[0] : null);
+  const { price: computedVariantPrice } = getVariantAdjustedPrice(prod, color, storage);
+  const unitPrice = (variantOpts && Number(variantOpts.price) > 0) ? Number(variantOpts.price) : computedVariantPrice;
   const cartKey = `${productId}_${storage || ''}_${color || ''}`;
   const existing = cart.find(item => (item.cartKey || item.id) === cartKey);
 
   if (!existing) {
-    if (addToCart(productId, 1, { ...(variantOpts || {}), storage }) === false) return;
+    if (addToCart(productId, 1, { ...(variantOpts || {}), storage, color, price: unitPrice }) === false) return;
   }
 
   if (!requireLoggedInAccountForOrder(prod.name)) {
@@ -6552,6 +7679,11 @@ function buyProductNow(productId, variantOpts = null) {
           else if (action === 'wishlist') {
             toggleWishlist(id);
             if (currentPageState.route === 'wishlist') renderWishlistPage(pageViewEl);
+          }
+          else if (action === 'compare') {
+            toggleCompareProduct(id);
+            if (currentPageState.route === 'wishlist') renderWishlistPage(pageViewEl);
+            else if (currentPageState.route === 'product') renderProductDetailsPage(pageViewEl, currentPageState.param);
           }
           else if (action === 'quickview') openQuickView(id);
           else if (action === 'product-details') navigateToPage('product', { id });
@@ -7126,6 +8258,8 @@ function buyProductNow(productId, variantOpts = null) {
           buyProductNow(id, variantOverride);
         } else if (action === 'wishlist') {
           toggleWishlist(id);
+        } else if (action === 'compare') {
+          toggleCompareProduct(id);
         } else if (action === 'quickview') {
           openQuickView(id);
         } else if (action === 'product-details') {
@@ -7373,6 +8507,10 @@ function buyProductNow(productId, variantOpts = null) {
         } else if (action === 'track-order' && orderId) {
           closeOrders();
           navigateToPage('track-order', { id: orderId });
+        } else if (action === 'cancel-order' && orderId) {
+          cancelCustomerOrder(orderId);
+        } else if (action === 'request-return' && orderId) {
+          requestOrderReturn(orderId);
         }
       };
 
@@ -7449,6 +8587,39 @@ function buyProductNow(productId, variantOpts = null) {
         }
       });
     }
+
+    const qvCompareBtn = document.getElementById('qv-compare-btn');
+    if (qvCompareBtn) {
+      qvCompareBtn.addEventListener('click', () => {
+        if (!quickViewProduct) return;
+        toggleCompareProduct(quickViewProduct.id);
+        const isCmp = compareIds.includes(quickViewProduct.id);
+        qvCompareBtn.classList.toggle('active', isCmp);
+        qvCompareBtn.innerHTML = `<i class="fa-solid fa-code-compare"></i> ${isCmp ? 'Comparing' : 'Compare'}`;
+      });
+    }
+
+    // Comparison Tray & Modal & Recently Viewed Clear
+    document.getElementById('btn-clear-recently-viewed')?.addEventListener('click', clearRecentlyViewedHistory);
+    document.getElementById('btn-compare-clear')?.addEventListener('click', () => {
+      compareIds = [];
+      syncCompareTrayUI();
+      renderProducts();
+    });
+    document.getElementById('btn-compare-open')?.addEventListener('click', openCompareModal);
+    document.getElementById('compare-close-btn')?.addEventListener('click', closeCompareModal);
+    document.getElementById('compare-tray-items')?.addEventListener('click', (e) => {
+      const rmBtn = e.target.closest('[data-compare-remove]');
+      if (!rmBtn) return;
+      compareIds = compareIds.filter(cid => cid !== rmBtn.getAttribute('data-compare-remove'));
+      syncCompareTrayUI();
+      renderProducts();
+    });
+    document.getElementById('compare-modal-body')?.addEventListener('click', (e) => {
+      const addBtn = e.target.closest('[data-compare-add-cart]');
+      if (!addBtn) return;
+      addToCart(addBtn.getAttribute('data-compare-add-cart'), 1);
+    });
 
     const qvFullDetailsBtn = document.getElementById('qv-full-details-btn');
     if (qvFullDetailsBtn) {
@@ -7815,7 +8986,7 @@ document.querySelectorAll('.js-footer-info').forEach(link => {
   link.addEventListener('click', (e) => {
     e.preventDefault();
     const key = link.getAttribute('data-info');
-    const routedPages = ['about', 'contact', 'track-order', 'refund', 'privacy', 'terms'];
+    const routedPages = ['about', 'contact', 'track-order', 'refund', 'privacy', 'terms', 'faqs', 'shipping', 'payment-methods', 'warranty', 'cancellation-policy'];
     if (routedPages.includes(key)) {
       navigateToPage(key);
     } else {
@@ -7875,6 +9046,7 @@ document.addEventListener('keydown', (e) => {
     closeMenuDrawer();
     closeCart();
     closeQuickView();
+    closeCompareModal();
     closeCheckout();
     closeOrders();
     closeSuccessReceipt();
