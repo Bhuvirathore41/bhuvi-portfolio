@@ -1504,7 +1504,7 @@ const PRODUCTS = [
     name: 'PlayStation 5 Slim 1TB',
     category: 'gaming',
     categoryLabel: 'Gaming Consoles',
-    image: 'assets/products/ps5-slim-1tb.webp',
+    image: 'assets/products/ps5-slim-digital.jpg',
     price: 44990,
     oldPrice: 49990,
     tag: 'tag-deal',
@@ -1514,7 +1514,14 @@ const PRODUCTS = [
     reviews: 540,
     storages: ['1TB Slim Digital', '1TB Slim Disc Edition'],
     storagePrices: { '1TB Slim Digital': 0, '1TB Slim Disc Edition': 10000 },
+    storageImages: {
+      '1TB Slim Digital': 'assets/products/ps5-slim-digital.jpg',
+      '1TB Slim Disc Edition': 'assets/products/ps5-slim-1tb.webp'
+    },
     colors: ['Classic White'],
+    colorImages: {
+      'Classic White': 'assets/products/ps5-slim-digital.jpg'
+    },
     description: 'Harness the power of a custom AMD Zen 2 CPU, RDNA 2 GPU, and ultra-high speed 1TB SSD with Integrated I/O for lightning-fast loading.',
     specs: [
       'Custom 1TB Ultra-High Speed NVMe SSD',
@@ -1537,6 +1544,9 @@ const PRODUCTS = [
     rating: 4.7,
     reviews: 88,
     colors: ['Silver Metallic'],
+    colorImages: {
+      'Silver Metallic': 'assets/products/samsung-odyssey-oled-g8.jpg'
+    },
     description: 'Neo Quantum Processor with vibrant QD-OLED curved panel, blistering 0.03ms response time, 175Hz refresh rate, and CoreSync ambient lighting.',
     specs: [
       '34" Curved UWQHD (3440 x 1440) QD-OLED',
@@ -2936,6 +2946,22 @@ function resolveCardVariantOverride(id) {
   return override;
 }
 
+const recentlyAddedProductIds = new Set();
+
+function resolveProductVariantImage(product, color = null, storage = null) {
+  if (!product) return 'assets/products/iphone-16-pro-max.jpg';
+  if (color && storage && product.variantImages && product.variantImages[`${color}|${storage}`]) {
+    return product.variantImages[`${color}|${storage}`];
+  }
+  if (storage && product.storageImages && product.storageImages[storage]) {
+    return product.storageImages[storage];
+  }
+  if (color && product.colorImages && product.colorImages[color]) {
+    return product.colorImages[color];
+  }
+  return product.image;
+}
+
 // Build reusable HTML for a catalog or showcase product card
 function buildProductCardMarkup(product) {
   const isWishlisted = wishlist.has(product.id);
@@ -2944,7 +2970,8 @@ function buildProductCardMarkup(product) {
   const hasExplicitStorage = Boolean(cardSelectedStorages[product.id] && product.storages && product.storages.includes(cardSelectedStorages[product.id]));
   const activeStorage = hasExplicitStorage ? cardSelectedStorages[product.id] : getDefaultAvailableStorage(product);
   const inCartItem = cart.find(item => item.id === product.id && (!activeStorage || item.storage === activeStorage));
-  const displayImage = (activeColor && product.colorImages && product.colorImages[activeColor]) || product.image;
+  const justAdded = recentlyAddedProductIds.has(product.id);
+  const displayImage = resolveProductVariantImage(product, activeColor, activeStorage);
 
   const addPrice = (activeStorage && product.storagePrices && product.storagePrices[activeStorage]) || 0;
   const cardPrice = product.price + addPrice;
@@ -3025,20 +3052,23 @@ function buildProductCardMarkup(product) {
                           title="${colorName}"
                           aria-label="Select color ${colorName} for ${product.name}"></button>
                 `).join('')}
+                ${activeColor ? `<span class="card-selected-color-name">${activeColor}</span>` : ''}
               </div>
             ` : ''}
             ${product.storages && product.storages.length ? `
               <div class="card-storages-row">
                 <span class="card-variant-label">Storage:</span>
                 ${product.storages.map(s => {
-                  const sOut = getStorageStockStatus(product, s) === 'out-of-stock';
+                  const sStatus = getStorageStockStatus(product, s);
+                  const sOut = sStatus === 'out-of-stock';
+                  const sLow = sStatus === 'low-stock';
                   return `<button type="button"
-                                  class="card-storage-chip ${activeStorage === s ? 'active' : ''} ${sOut ? 'is-oos' : ''}"
+                                  class="card-storage-chip ${activeStorage === s ? 'active' : ''} ${sOut ? 'is-oos' : (sLow ? 'is-low' : '')}"
                                   data-action="card-storage"
                                   data-id="${product.id}"
                                   data-storage="${s}"
                                   aria-pressed="${activeStorage === s ? 'true' : 'false'}"
-                                  title="${s}${sOut ? ' — Out of Stock' : ''}">${s}</button>`;
+                                  title="${s}${sOut ? ' — Out of Stock' : (sLow ? ' — Limited Stock' : '')}">${s}</button>`;
                 }).join('')}
               </div>
             ` : ''}
@@ -3046,8 +3076,8 @@ function buildProductCardMarkup(product) {
         ` : ''}
 
         <div class="product-actions">
-          <button class="btn btn-secondary btn-add-cart" data-action="add-cart" data-id="${product.id}" ${isCardOut ? 'disabled aria-disabled="true"' : ''}>
-            <i class="fa-solid ${isCardOut ? 'fa-ban' : 'fa-cart-plus'}"></i> ${isCardOut ? 'Out of Stock' : (inCartItem ? `Added (${inCartItem.qty})` : 'Add to Cart')}
+          <button class="btn btn-secondary btn-add-cart ${justAdded ? 'added-confirm' : ''}" data-action="add-cart" data-id="${product.id}" ${isCardOut ? 'disabled aria-disabled="true"' : ''}>
+            <i class="fa-solid ${isCardOut ? 'fa-ban' : (justAdded ? 'fa-circle-check' : 'fa-cart-plus')}"></i> ${isCardOut ? 'Out of Stock' : (justAdded ? 'Added to Cart!' : (inCartItem ? `In Cart (${inCartItem.qty})` : 'Add to Cart'))}
           </button>
           <button class="btn-quick-view" data-action="quickview" data-id="${product.id}" title="Quick View & Customize Variants">
             <i class="fa-solid fa-eye"></i>
@@ -3465,7 +3495,7 @@ function renderCart() {
     const itemKey = item.cartKey || item.id;
     const gstRate = getProductGstRate(prod);
     const variantTag = [item.storage, item.color].filter(Boolean).join(' • ');
-    const itemImg = (item.color && prod.colorImages && prod.colorImages[item.color]) || prod.image;
+    const itemImg = resolveProductVariantImage(prod, item.color, item.storage);
     const isConfirming = pendingRemoveKey === itemKey;
 
     return `
@@ -3878,6 +3908,7 @@ function checkQuickViewVariantSelection(prod, storage, color) {
     return {
       ok: false,
       reason: 'storage-out-of-stock',
+      stockType: 'out-of-stock',
       validStorages: prod.storages.filter(s => getStorageStockStatus(prod, s) !== 'out-of-stock'),
       message: `${prod.name} (${storage}) is currently Out of Stock. Please choose another storage option.`
     };
@@ -3889,16 +3920,20 @@ function checkQuickViewVariantSelection(prod, storage, color) {
       return {
         ok: false,
         reason: 'color-unavailable',
+        stockType: 'out-of-stock',
         validStorages,
         message: `${color} is not available in ${storage}. Available in: ${validStorages.join(', ')}.`
       };
     }
   }
+  const activeStockType = storage ? getStorageStockStatus(prod, storage) : getProductMeta(prod).stockType;
+  const stockPhrase = activeStockType === 'low-stock' ? 'Limited Stock (Order soon)' : 'Available & In Stock';
   return {
     ok: true,
     reason: 'available',
+    stockType: activeStockType,
     validStorages: hasStorages ? getStoragesForColor(prod, color) : [],
-    message: `${color || 'Selected edition'}${storage ? ` in ${storage}` : ''} is Available & In Stock.`
+    message: `${color || 'Selected edition'}${storage ? ` in ${storage}` : ''} is ${stockPhrase}.`
   };
 }
 
@@ -3935,7 +3970,7 @@ function openQuickView(productId) {
     : (prod.colors ? prod.colors[0] : null);
 
   if (imgBox) {
-    const initialImg = (selectedColor && prod.colorImages && prod.colorImages[selectedColor]) || prod.image;
+    const initialImg = resolveProductVariantImage(prod, selectedColor, selectedStorage);
     const initialSwatch = (selectedColor && COLOR_HEX_MAP[selectedColor]) || '#cbd5e1';
     imgBox.innerHTML = `
       <img src="${initialImg}" alt="${prod.name}${selectedColor ? ` - ${selectedColor}` : ''}" class="qv-img" id="qv-active-img" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
@@ -3956,19 +3991,20 @@ function openQuickView(productId) {
   function updateQuickViewVisuals() {
     const activeImg = document.getElementById('qv-active-img');
     const colorBadge = document.getElementById('qv-color-badge');
-    const targetSrc = (selectedColor && prod.colorImages && prod.colorImages[selectedColor]) || prod.image;
+    const targetSrc = resolveProductVariantImage(prod, selectedColor, selectedStorage);
 
     if (activeImg && targetSrc) {
       activeImg.style.display = 'block';
       if (activeImg.nextElementSibling) activeImg.nextElementSibling.style.display = 'none';
       if (activeImg.getAttribute('src') !== targetSrc) {
         activeImg.setAttribute('src', targetSrc);
-        activeImg.setAttribute('alt', `${prod.name} - ${selectedColor}`);
+        activeImg.setAttribute('alt', `${prod.name}${selectedColor ? ` - ${selectedColor}` : ''}${selectedStorage ? ` (${selectedStorage})` : ''}`);
       }
     }
     if (colorBadge && selectedColor) {
       const hex = COLOR_HEX_MAP[selectedColor] || '#cbd5e1';
-      colorBadge.innerHTML = `<span class="color-swatch-dot" style="background: ${hex};"></span>${selectedColor}`;
+      const badgeLabel = selectedStorage && prod.storageImages?.[selectedStorage] ? `${selectedColor} • ${selectedStorage}` : selectedColor;
+      colorBadge.innerHTML = `<span class="color-swatch-dot" style="background: ${hex};"></span>${badgeLabel}`;
     }
   }
 
@@ -4026,6 +4062,9 @@ function openQuickView(productId) {
         if (status.reason === 'missing-storage') {
           availBanner.className = 'qv-variant-availability prompt';
           availBanner.innerHTML = `<i class="fa-solid fa-circle-info"></i> <span>Select a storage option above to check whether <strong>${selectedColor || 'this model'}</strong> is available.</span>`;
+        } else if (status.ok && status.stockType === 'low-stock') {
+          availBanner.className = 'qv-variant-availability low-stock';
+          availBanner.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i> <span>${status.message}</span>`;
         } else if (status.ok) {
           availBanner.className = 'qv-variant-availability in-stock';
           availBanner.innerHTML = `<i class="fa-solid fa-circle-check"></i> <span>${status.message}</span>`;
@@ -4076,8 +4115,10 @@ function openQuickView(productId) {
     if (prod.storages && prod.storages.length > 0) {
       vgStorage.style.display = 'flex';
       storagePillsWrap.innerHTML = prod.storages.map(s => {
-        const sOut = getStorageStockStatus(prod, s) === 'out-of-stock';
-        return `<button type="button" class="v-pill ${selectedStorage === s ? 'active' : ''} ${sOut ? 'is-unavailable' : ''}" data-storage="${s}">${s}${sOut ? ' <span class="v-pill-unavail-tag">(Out)</span>' : ''}</button>`;
+        const sStatus = getStorageStockStatus(prod, s);
+        const sOut = sStatus === 'out-of-stock';
+        const sLow = sStatus === 'low-stock';
+        return `<button type="button" class="v-pill ${selectedStorage === s ? 'active' : ''} ${sOut ? 'is-unavailable' : (sLow ? 'is-low' : '')}" data-storage="${s}">${s}${sOut ? ' <span class="v-pill-unavail-tag">(Out)</span>' : ''}</button>`;
       }).join('');
 
       storagePillsWrap.querySelectorAll('.v-pill').forEach(pill => {
@@ -4487,7 +4528,7 @@ function openCheckout() {
     if (!resolvedColor && it.name && prod.colors) {
       resolvedColor = prod.colors.find(c => it.name.includes(c)) || null;
     }
-    return (resolvedColor && prod.colorImages && prod.colorImages[resolvedColor]) || prod.image;
+    return resolveProductVariantImage(prod, resolvedColor, it.storage);
   }
 
   function buildOrderInvoiceHtml(order) {
@@ -5006,7 +5047,7 @@ function openCheckout() {
       const price = prod.price + addPrice;
       const oldPrice = prod.oldPrice && prod.oldPrice > prod.price ? prod.oldPrice + addPrice : null;
       const discountPct = oldPrice ? Math.round(((oldPrice - price) / oldPrice) * 100) : 0;
-      const img = (activeColor && prod.colorImages && prod.colorImages[activeColor]) || prod.image;
+      const img = resolveProductVariantImage(prod, activeColor, activeStorage);
       return { price, oldPrice, discountPct, img };
     };
 
@@ -5055,8 +5096,10 @@ function openCheckout() {
               <label class="variant-label"><i class="fa-solid fa-hard-drive"></i> Storage / Edition:</label>
               <div class="variant-pills" id="pdp-storage-pills">
                 ${prod.storages.map((s) => {
-                  const sOut = getStorageStockStatus(prod, s) === 'out-of-stock';
-                  return `<button type="button" class="v-pill ${s === activeStorage ? 'active' : ''} ${sOut ? 'is-unavailable' : ''}" data-pdp-storage="${s}">${s}${sOut ? ' <span class="v-pill-unavail-tag">(Out)</span>' : ''}</button>`;
+                  const sStatus = getStorageStockStatus(prod, s);
+                  const sOut = sStatus === 'out-of-stock';
+                  const sLow = sStatus === 'low-stock';
+                  return `<button type="button" class="v-pill ${s === activeStorage ? 'active' : ''} ${sOut ? 'is-unavailable' : (sLow ? 'is-low' : '')}" data-pdp-storage="${s}">${s}${sOut ? ' <span class="v-pill-unavail-tag">(Out)</span>' : ''}</button>`;
                 }).join('')}
               </div>
             </div>
@@ -5079,7 +5122,7 @@ function openCheckout() {
           <div class="pdp-actions-row">
             <button type="button" class="btn btn-secondary" id="pdp-add-cart-btn" ${isInitialOut ? 'disabled aria-disabled="true"' : ''}><i class="fa-solid ${isInitialOut ? 'fa-ban' : 'fa-cart-plus'}"></i> ${isInitialOut ? 'Out of Stock' : 'Add to Cart'}</button>
             <button type="button" class="btn btn-primary" id="pdp-buy-now-btn" ${isInitialOut ? 'disabled aria-disabled="true"' : ''}><i class="fa-solid ${isInitialOut ? 'fa-ban' : 'fa-bolt'}"></i> ${isInitialOut ? 'Unavailable' : 'Buy Now'}</button>
-            <button type="button" class="btn btn-outline" id="pdp-wishlist-btn">
+            <button type="button" class="btn btn-outline ${isWishlisted ? 'active' : ''}" id="pdp-wishlist-btn">
               <i class="${isWishlisted ? 'fa-solid' : 'fa-regular'} fa-heart"></i> ${isWishlisted ? 'Wishlisted' : 'Save to Wishlist'}
             </button>
           </div>
@@ -5158,13 +5201,29 @@ function openCheckout() {
     });
 
     const getOpts = () => ({ storage: activeStorage, color: activeColor, price: computePdpPrices().price });
-    document.getElementById('pdp-add-cart-btn')?.addEventListener('click', () => addToCart(prod.id, 1, getOpts()));
+    document.getElementById('pdp-add-cart-btn')?.addEventListener('click', (e) => {
+      const ok = addToCart(prod.id, 1, getOpts());
+      const addBtnEl = e.currentTarget;
+      if (ok !== false && addBtnEl) {
+        addBtnEl.classList.add('added-confirm');
+        addBtnEl.innerHTML = `<i class="fa-solid fa-circle-check"></i> Added to Cart!`;
+        setTimeout(() => {
+          const stNow = activeStorage ? getStorageStockStatus(prod, activeStorage) : meta.stockType;
+          const outNow = stNow === 'out-of-stock';
+          addBtnEl.classList.remove('added-confirm');
+          addBtnEl.innerHTML = `<i class="fa-solid ${outNow ? 'fa-ban' : 'fa-cart-plus'}"></i> ${outNow ? 'Out of Stock' : 'Add to Cart'}`;
+        }, 1600);
+      }
+    });
     document.getElementById('pdp-buy-now-btn')?.addEventListener('click', () => buyProductNow(prod.id, getOpts()));
     document.getElementById('pdp-wishlist-btn')?.addEventListener('click', () => {
       toggleWishlist(prod.id);
       const saved = wishlist.has(prod.id);
       const wBtn = document.getElementById('pdp-wishlist-btn');
-      if (wBtn) wBtn.innerHTML = `<i class="${saved ? 'fa-solid' : 'fa-regular'} fa-heart"></i> ${saved ? 'Wishlisted' : 'Save to Wishlist'}`;
+      if (wBtn) {
+        wBtn.classList.toggle('active', saved);
+        wBtn.innerHTML = `<i class="${saved ? 'fa-solid' : 'fa-regular'} fa-heart"></i> ${saved ? 'Wishlisted' : 'Save to Wishlist'}`;
+      }
     });
   }
 
@@ -5550,7 +5609,7 @@ function openCheckout() {
           <div class="checkout-items-list">
             ${cart.map(it => {
       const prod = PRODUCTS.find(p => p.id === it.id) || PRODUCTS[0];
-      const img = (it.color && prod.colorImages && prod.colorImages[it.color]) || prod.image;
+      const img = resolveProductVariantImage(prod, it.color, it.storage);
       return `
                 <div class="checkout-mini-item">
                   <img src="${img}" alt="${prod.name}" class="checkout-mini-thumb">
@@ -6287,11 +6346,18 @@ function addToCart(productId, qty = 1, variantOpts = null) {
   }
 
   saveCart();
+  recentlyAddedProductIds.add(productId);
   renderCart();
   renderProducts();
+  setTimeout(() => {
+    if (recentlyAddedProductIds.delete(productId)) {
+      renderProducts();
+    }
+  }, 1600);
 
   const variantLabel = [storage, color].filter(Boolean).join(' • ');
   showToast(`Added ${prod.name}${variantLabel ? ` (${variantLabel})` : ''} to cart!`);
+  return true;
 }
 
 // Buy product directly (adds default/chosen variant; guest shoppers are taken to Create Account before ordering)

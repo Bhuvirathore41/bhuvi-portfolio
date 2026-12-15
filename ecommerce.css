@@ -1528,6 +1528,12 @@ mark.search-sug-hl {
 .tag-new { background: #0284c7; }
 .tag-popular { background: #8b5cf6; }
 
+@keyframes heartPop {
+  0% { transform: scale(1); }
+  35% { transform: scale(1.42); }
+  68% { transform: scale(0.9); }
+  100% { transform: scale(1); }
+}
 .btn-wishlist-card {
   width: 34px;
   height: 34px;
@@ -1540,15 +1546,25 @@ mark.search-sug-hl {
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: all var(--transition);
+  transition: all 0.25s ease;
 }
-.btn-wishlist-card:hover, .btn-wishlist-card.active {
+.btn-wishlist-card:hover {
   color: #ef4444;
-  border-color: #ef4444;
-  transform: scale(1.1);
+  border-color: #fca5a5;
+  background: #fef2f2;
+  transform: translateY(-1px);
 }
-.btn-wishlist-card.active i {
+.btn-wishlist-card.active,
+#pdp-wishlist-btn.active {
+  color: #ef4444;
+  border-color: #fecaca;
+  background: #fef2f2;
+}
+.btn-wishlist-card.active i,
+#pdp-wishlist-btn.active i {
   font-weight: 900;
+  color: #ef4444;
+  animation: heartPop 0.42s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .product-img-box {
@@ -1597,8 +1613,9 @@ mark.search-sug-hl {
 .product-img {
   width: 100%;
   height: 100%;
+  max-height: 100%;
   object-fit: contain;
-  transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.2s ease;
 }
 .product-card:hover .product-img {
   transform: scale(1.08);
@@ -1651,6 +1668,7 @@ mark.search-sug-hl {
   font-weight: 700;
   margin-bottom: 0.4rem;
   line-height: 1.35;
+  min-height: 2.7em;
   cursor: pointer;
 }
 .product-title:hover {
@@ -1680,23 +1698,36 @@ mark.search-sug-hl {
 .stock-pill {
   display: inline-flex;
   align-items: center;
-  gap: 0.3rem;
+  gap: 0.34rem;
   font-size: 0.72rem;
   font-weight: 700;
-  padding: 0.14rem 0.5rem;
+  padding: 0.18rem 0.56rem;
   border-radius: var(--radius-pill);
+  border: 1px solid transparent;
 }
 .stock-pill.in {
   color: #047857;
   background: rgba(16, 185, 129, 0.12);
+  border-color: rgba(16, 185, 129, 0.28);
+}
+.stock-pill.in .stock-dot {
+  background: #10b981;
 }
 .stock-pill.low {
-  color: #b45309;
-  background: rgba(245, 158, 11, 0.16);
+  color: #c2410c;
+  background: rgba(249, 115, 22, 0.14);
+  border-color: rgba(249, 115, 22, 0.32);
+}
+.stock-pill.low .stock-dot {
+  background: #f97316;
 }
 .stock-pill.out {
   color: #b91c1c;
-  background: rgba(239, 68, 68, 0.14);
+  background: rgba(239, 68, 68, 0.12);
+  border-color: rgba(239, 68, 68, 0.3);
+}
+.stock-pill.out .stock-dot {
+  background: #ef4444;
 }
 .product-actions button:disabled,
 .pdp-actions-row button:disabled,
@@ -1722,21 +1753,23 @@ mark.search-sug-hl {
 }
 .price-current {
   font-family: 'Outfit', sans-serif;
-  font-size: 1.3rem;
+  font-size: 1.42rem;
   font-weight: 800;
   color: #0f172a;
+  letter-spacing: -0.02em;
 }
 .price-old {
-  font-size: 0.84rem;
-  color: var(--text-faint);
+  font-size: 0.86rem;
+  color: #94a3b8;
   text-decoration: line-through;
 }
 .price-discount-badge {
   font-size: 0.72rem;
   font-weight: 800;
-  color: #dc2626;
-  background: rgba(239, 68, 68, 0.1);
-  padding: 0.14rem 0.45rem;
+  color: #047857;
+  background: rgba(16, 185, 129, 0.14);
+  border: 1px solid rgba(16, 185, 129, 0.28);
+  padding: 0.16rem 0.5rem;
   border-radius: 6px;
 }
 
@@ -1760,9 +1793,19 @@ mark.search-sug-hl {
   color: var(--text-muted);
   margin-right: 0.15rem;
 }
+.card-selected-color-name {
+  font-size: 0.71rem;
+  font-weight: 700;
+  color: #6545e8;
+  margin-left: auto;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 118px;
+}
 .card-color-dot {
-  width: 16px;
-  height: 16px;
+  width: 17px;
+  height: 17px;
   border-radius: 50%;
   border: 1.5px solid rgba(15, 23, 42, 0.25);
   cursor: pointer;
@@ -1772,7 +1815,7 @@ mark.search-sug-hl {
 .card-color-dot:hover,
 .card-color-dot.active {
   transform: scale(1.18);
-  box-shadow: 0 0 0 2px #ffffff, 0 0 0 3.5px var(--primary);
+  box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px #6545e8;
 }
 .card-storages-row {
   display: flex;
@@ -1787,21 +1830,34 @@ mark.search-sug-hl {
   color: var(--text-muted);
   background: var(--bg-subtle);
   border: 1px solid var(--border-color);
-  padding: 0.14rem 0.48rem;
-  border-radius: 5px;
+  padding: 0.16rem 0.52rem;
+  border-radius: 6px;
   cursor: pointer;
   transition: border-color 0.16s ease, background 0.16s ease, color 0.16s ease, transform 0.16s ease, box-shadow 0.16s ease;
 }
 .card-storage-chip:hover {
-  border-color: var(--primary);
-  color: var(--primary);
+  border-color: #7653f5;
+  color: #6545e8;
+  background: #f0eaff;
   transform: translateY(-1px);
 }
 .card-storage-chip.active {
-  color: var(--primary);
-  background: rgba(99, 102, 241, 0.12);
-  border-color: var(--primary);
-  box-shadow: 0 0 0 1.5px rgba(99, 102, 241, 0.25);
+  color: #ffffff;
+  background: #6545e8;
+  border-color: #6545e8;
+  font-weight: 700;
+  box-shadow: 0 3px 10px rgba(101, 69, 232, 0.28);
+}
+.card-storage-chip.is-low {
+  color: #c2410c;
+  background: rgba(249, 115, 22, 0.12);
+  border-color: rgba(249, 115, 22, 0.34);
+}
+.card-storage-chip.is-low.active {
+  color: #ffffff;
+  background: #ea580c;
+  border-color: #ea580c;
+  box-shadow: 0 3px 10px rgba(234, 88, 12, 0.28);
 }
 .card-storage-chip.is-oos {
   color: #b91c1c;
@@ -1827,13 +1883,38 @@ mark.search-sug-hl {
 .btn-add-cart {
   padding: 0.6rem 0.9rem;
   font-size: 0.84rem;
+  transition: all 0.22s ease;
+}
+.btn-add-cart.added-confirm,
+#pdp-add-cart-btn.added-confirm,
+#qv-add-cart-btn.added-confirm {
+  background: #ecfdf5 !important;
+  border-color: #10b981 !important;
+  color: #047857 !important;
+  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.18);
 }
 
+.btn-buy-now,
+#qv-buy-now-btn,
+#pdp-buy-now-btn {
+  background: linear-gradient(135deg, #6f43e6 0%, #8b5cf6 100%);
+  border: none;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(111, 67, 230, 0.24);
+  transition: all 0.25s ease;
+}
 .btn-buy-now {
   grid-column: 1 / -1;
   padding: 0.68rem 1rem;
   font-size: 0.88rem;
   width: 100%;
+}
+.btn-buy-now:hover,
+#qv-buy-now-btn:hover,
+#pdp-buy-now-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 7px 18px rgba(111, 67, 230, 0.34);
+  filter: brightness(0.95);
 }
 .btn-quick-view {
   width: 40px;
@@ -2461,7 +2542,8 @@ mark.search-sug-hl {
   width: 100%;
   height: 100%;
   object-fit: contain;
-  transition: opacity 0.2s ease;
+  padding: 0.5rem;
+  transition: opacity 0.22s ease;
 }
 .qv-color-badge {
   position: absolute;
@@ -2500,19 +2582,21 @@ mark.search-sug-hl {
 }
 .qv-price {
   font-family: 'Outfit', sans-serif;
-  font-size: 1.6rem;
+  font-size: 1.78rem;
   font-weight: 800;
+  color: #0f172a;
 }
 .qv-old-price {
-  color: var(--text-faint);
+  color: #94a3b8;
   text-decoration: line-through;
 }
 .qv-discount-pill {
   font-size: 0.78rem;
-  font-weight: 700;
-  color: #10b981;
-  background: rgba(16, 185, 129, 0.12);
-  padding: 0.2rem 0.6rem;
+  font-weight: 800;
+  color: #047857;
+  background: rgba(16, 185, 129, 0.14);
+  border: 1px solid rgba(16, 185, 129, 0.28);
+  padding: 0.2rem 0.62rem;
   border-radius: var(--radius-pill);
 }
 .qv-description {
@@ -2580,12 +2664,25 @@ mark.search-sug-hl {
   border-color: rgba(255, 255, 255, 0.7);
 }
 .v-pill:hover {
-  border-color: var(--primary);
-  color: var(--primary);
+  border-color: #7653f5;
+  color: #6545e8;
+  background: #f0eaff;
 }
 .v-pill.active {
-  border-color: var(--primary);
-  background: var(--primary);
+  border-color: #6545e8;
+  background: linear-gradient(135deg, #6545e8 0%, #8b5cf6 100%);
+  color: #ffffff;
+  font-weight: 700;
+  box-shadow: 0 4px 12px rgba(101, 69, 232, 0.26);
+}
+.v-pill.is-low {
+  border-color: rgba(249, 115, 22, 0.4);
+  color: #c2410c;
+  background: rgba(249, 115, 22, 0.08);
+}
+.v-pill.is-low.active {
+  border-color: #ea580c;
+  background: linear-gradient(135deg, #ea580c 0%, #f97316 100%);
   color: #ffffff;
 }
 .v-pill.is-unavailable {
@@ -2656,6 +2753,11 @@ mark.search-sug-hl {
   background: #ecfdf5;
   border: 1px solid #a7f3d0;
   color: #047857;
+}
+.qv-variant-availability.low-stock {
+  background: #fff7ed;
+  border: 1px solid #fdba74;
+  color: #c2410c;
 }
 .qv-variant-availability.out-of-stock {
   background: #fef2f2;
@@ -3714,8 +3816,9 @@ mark.search-sug-hl {
 }
 .pdp-main-img {
   width: 100%;
-  max-height: 360px;
+  height: 340px;
   object-fit: contain;
+  transition: opacity 0.22s ease;
 }
 .pdp-info-card {
   background: #ffffff;
@@ -4232,6 +4335,9 @@ mark.search-sug-hl {
   }
   .qv-img-box {
     height: 220px;
+  }
+  .pdp-main-img {
+    height: 230px;
   }
   .page-card,
   .auth-card,
