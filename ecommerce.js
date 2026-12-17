@@ -2522,12 +2522,12 @@ function buildAvailableOffersMarkup(subtotal = 0) {
     </div>
     <div class="cart-offers-list">
       ${active.map(c => {
-        const minReq = Number(c.minOrder) || 0;
-        const isApplied = appliedCoupon && String(appliedCoupon).toUpperCase() === String(c.code).toUpperCase();
-        const minText = minReq > 0
-          ? (subtotal >= minReq ? `Min order ${formatINR(minReq)} (Unlocked)` : `Min order ${formatINR(minReq)}`)
-          : 'Valid on any order';
-        return `
+    const minReq = Number(c.minOrder) || 0;
+    const isApplied = appliedCoupon && String(appliedCoupon).toUpperCase() === String(c.code).toUpperCase();
+    const minText = minReq > 0
+      ? (subtotal >= minReq ? `Min order ${formatINR(minReq)} (Unlocked)` : `Min order ${formatINR(minReq)}`)
+      : 'Valid on any order';
+    return `
           <div class="offer-chip-row">
             <div class="offer-chip-meta">
               <div class="offer-chip-top">
@@ -2544,7 +2544,7 @@ function buildAvailableOffersMarkup(subtotal = 0) {
             </button>
           </div>
         `;
-      }).join('')}
+  }).join('')}
     </div>
   `;
 }
@@ -2752,6 +2752,31 @@ function resetCurrentUserToGuest() {
     guestProfileCompleted: false,
     role: STORE_ROLES.CUSTOMER
   };
+}
+
+function performCustomerLogout(useSwalAlert = true) {
+  resetCurrentUserToGuest();
+  try {
+    localStorage.removeItem('nexus_user');
+    localStorage.removeItem(GUEST_PROFILE_STORAGE_KEY);
+    localStorage.removeItem('nexus_admin_session');
+  } catch (err) { }
+  pendingPostOnboardingCheckout = false;
+  pendingBuyNowProductName = '';
+  if (typeof syncHeaderAccountUI === 'function') syncHeaderAccountUI();
+  if (typeof renderOrdersModal === 'function') renderOrdersModal();
+  if (typeof navigateToPage === 'function') navigateToPage('home');
+  if (useSwalAlert && typeof fireSwal === 'function') {
+    fireSwal({
+      icon: 'success',
+      title: 'Logged Out',
+      text: 'You have been signed out cleanly.',
+      timer: 1800,
+      showConfirmButton: false
+    }, 'You have been logged out cleanly.');
+  } else if (typeof showToast === 'function') {
+    showToast('Signed out of NexusStore.');
+  }
 }
 
 // Load persisted state from localStorage
@@ -3673,17 +3698,17 @@ function buildProductCardMarkup(product) {
               <div class="card-storages-row">
                 <span class="card-variant-label">Storage:</span>
                 ${product.storages.map(s => {
-                  const sStatus = getStorageStockStatus(product, s);
-                  const sOut = sStatus === 'out-of-stock';
-                  const sLow = sStatus === 'low-stock';
-                  return `<button type="button"
+    const sStatus = getStorageStockStatus(product, s);
+    const sOut = sStatus === 'out-of-stock';
+    const sLow = sStatus === 'low-stock';
+    return `<button type="button"
                                   class="card-storage-chip ${activeStorage === s ? 'active' : ''} ${sOut ? 'is-oos' : (sLow ? 'is-low' : '')}"
                                   data-action="card-storage"
                                   data-id="${product.id}"
                                   data-storage="${s}"
                                   aria-pressed="${activeStorage === s ? 'true' : 'false'}"
                                   title="${s}${sOut ? ' — Out of Stock' : (sLow ? ' — Limited Stock' : '')}">${s}</button>`;
-                }).join('')}
+  }).join('')}
               </div>
             ` : ''}
           </div>
@@ -4332,8 +4357,8 @@ function openFirstTimeOnboardingModal(options = {}) {
   }
   if (introEl) {
     introEl.innerHTML = isGuestOrderPrompt && pendingPostOnboardingCheckout
-        ? `Welcome${currentUser.name ? ` <strong>${currentUser.name}</strong>` : ''}! Complete all store &amp; delivery details${options.productName ? ` to continue ordering <strong>${options.productName}</strong>` : ' before placing your order'}.`
-        : 'Welcome! Complete all store sections once so your account contact, delivery address, store category preferences, promo code, and Razorpay checkout details stay ready.';
+      ? `Welcome${currentUser.name ? ` <strong>${currentUser.name}</strong>` : ''}! Complete all store &amp; delivery details${options.productName ? ` to continue ordering <strong>${options.productName}</strong>` : ' before placing your order'}.`
+      : 'Welcome! Complete all store sections once so your account contact, delivery address, store category preferences, promo code, and Razorpay checkout details stay ready.';
   }
   if (submitLabelEl) {
     submitLabelEl.textContent = pendingPostOnboardingCheckout
@@ -4835,207 +4860,207 @@ function openCheckout() {
   navigateToPage('checkout');
 }
 
-  function closeCheckout() {
-    const modal = document.getElementById('checkout-modal');
-    if (modal) {
-      modal.classList.add('hidden');
-      document.body.style.overflow = '';
+function closeCheckout() {
+  const modal = document.getElementById('checkout-modal');
+  if (modal) {
+    modal.classList.add('hidden');
+    document.body.style.overflow = '';
+  }
+}
+
+// Order Tracking Timeline Steps (6-Stage Lifecycle)
+const ORDER_TIMELINE_STEPS = [
+  { key: 'placed', label: 'Order Placed', icon: 'fa-receipt' },
+  { key: 'confirmed', label: 'Confirmed', icon: 'fa-clipboard-check' },
+  { key: 'processing', label: 'Processing', icon: 'fa-gears' },
+  { key: 'shipped', label: 'Shipped', icon: 'fa-box' },
+  { key: 'out-for-delivery', label: 'Out for Delivery', icon: 'fa-truck-fast' },
+  { key: 'delivered', label: 'Delivered', icon: 'fa-circle-check' }
+];
+
+function resolveOrderTrackingStep(statusText) {
+  const s = String(statusText || '').toLowerCase();
+  if (s.includes('cancel') || s.includes('return')) return -1;
+  if (s.includes('delivered')) return 5;
+  if (s.includes('out for delivery')) return 4;
+  if (s.includes('shipped')) return 3;
+  if (s.includes('processing')) return 2;
+  if (s.includes('confirmed')) return 1;
+  return 0;
+}
+
+function deriveOrderTime(raw) {
+  if (raw && raw.orderTime) return String(raw.orderTime).trim();
+  if (raw && raw.createdAt) {
+    const dt = new Date(raw.createdAt);
+    if (!Number.isNaN(dt.getTime())) {
+      return dt.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
     }
   }
+  return '';
+}
 
-  // Order Tracking Timeline Steps (6-Stage Lifecycle)
-  const ORDER_TIMELINE_STEPS = [
-    { key: 'placed', label: 'Order Placed', icon: 'fa-receipt' },
-    { key: 'confirmed', label: 'Confirmed', icon: 'fa-clipboard-check' },
-    { key: 'processing', label: 'Processing', icon: 'fa-gears' },
-    { key: 'shipped', label: 'Shipped', icon: 'fa-box' },
-    { key: 'out-for-delivery', label: 'Out for Delivery', icon: 'fa-truck-fast' },
-    { key: 'delivered', label: 'Delivered', icon: 'fa-circle-check' }
+function formatOrderTimestamp(ord) {
+  if (!ord) return '';
+  const t = deriveOrderTime(ord);
+  return t ? `${ord.date} • ${t}` : (ord.date || '');
+}
+
+function normalizeOrderRecord(raw) {
+  const items = Array.isArray(raw.items) ? raw.items : [];
+  const rawSubtotal = typeof raw.subtotal === 'number'
+    ? raw.subtotal
+    : items.reduce((acc, it) => acc + ((Number(it.price) || 0) * (Number(it.qty) || 1)), 0);
+  const discount = typeof raw.discount === 'number' ? raw.discount : 0;
+  const shipping = typeof raw.shipping === 'number' ? raw.shipping : 0;
+  const gst = typeof raw.gst === 'number'
+    ? raw.gst
+    : Math.max(0, (Number(raw.total) || 0) - Math.max(0, rawSubtotal - discount) - shipping);
+
+  const rawStatus = String(raw.status || '').trim();
+  const isReturned = /return/i.test(rawStatus);
+  const isCancelled = !isReturned && (raw.trackingStep === -1 || /cancel/i.test(rawStatus));
+  const placedBy = raw.placedBy === 'admin' || /placed\s*by\s*admin/i.test(rawStatus) ? 'admin' : 'user';
+  let cancelledBy = null;
+  if (isCancelled) {
+    if (raw.cancelledBy === 'admin' || /by\s*admin/i.test(rawStatus)) cancelledBy = 'admin';
+    else cancelledBy = 'user';
+  }
+  let normalizedStatus = rawStatus || (placedBy === 'admin' ? 'Order Placed by Admin' : 'Order Placed by User');
+  if (isCancelled) {
+    normalizedStatus = cancelledBy === 'admin' ? 'Cancelled by Admin' : 'Cancelled by User';
+  }
+  const updatedBy = raw.updatedBy || (cancelledBy || (/updated\s*by\s*admin/i.test(rawStatus) ? 'admin' : placedBy));
+
+  return {
+    ...raw,
+    status: normalizedStatus,
+    placedBy,
+    updatedBy,
+    cancelledBy,
+    orderTime: deriveOrderTime(raw),
+    name: raw.name || 'Bhuvi Rathore',
+    phone: raw.phone || '+91 7999510832',
+    address: raw.address || 'City Center, Gwalior, Madhya Pradesh - 474001',
+    payMethod: raw.payMethod || 'UPI / QR',
+    subtotal: rawSubtotal,
+    discount,
+    shipping,
+    gst,
+    total: typeof raw.total === 'number' ? raw.total : Math.max(0, rawSubtotal - discount) + shipping + gst,
+    estimatedDelivery: raw.estimatedDelivery || (/delivered/i.test(normalizedStatus) ? 'Delivered on Schedule' : '2–3 Business Days'),
+    trackingStep: (isCancelled || isReturned)
+      ? -1
+      : (typeof raw.trackingStep === 'number' ? raw.trackingStep : resolveOrderTrackingStep(normalizedStatus))
+  };
+}
+
+// My Orders Modal
+function getOrders() {
+  try {
+    const saved = localStorage.getItem('nexus_orders');
+    if (saved) return JSON.parse(saved).map(normalizeOrderRecord);
+  } catch (e) { }
+
+  return [
+    normalizeOrderRecord({
+      orderId: 'ORD-84920',
+      date: 'May 12, 2026',
+      orderTime: '10:30:00 AM',
+      estimatedDelivery: 'Delivered on May 15, 2026',
+      name: 'Bhuvi Rathore',
+      customerEmail: STORE_ADMIN_EMAIL,
+      phone: '+91 7999510832',
+      payMethod: 'UPI / QR',
+      items: [
+        { id: 'p2_16promax', name: 'iPhone 16 Pro Max (256GB • Desert Titanium)', qty: 1, price: 144900, gstRate: 18 }
+      ],
+      subtotal: 144900,
+      discount: 0,
+      shipping: 0,
+      gst: 26082,
+      total: 170982,
+      status: 'Delivered',
+      address: 'City Center, Gwalior, Madhya Pradesh - 474001'
+    })
   ];
+}
 
-  function resolveOrderTrackingStep(statusText) {
-    const s = String(statusText || '').toLowerCase();
-    if (s.includes('cancel') || s.includes('return')) return -1;
-    if (s.includes('delivered')) return 5;
-    if (s.includes('out for delivery')) return 4;
-    if (s.includes('shipped')) return 3;
-    if (s.includes('processing')) return 2;
-    if (s.includes('confirmed')) return 1;
-    return 0;
+function saveOrders(orders) {
+  try {
+    localStorage.setItem('nexus_orders', JSON.stringify(orders));
+  } catch (e) { }
+}
+
+// Strictly return ONLY orders booked by the currently signed-in account (never expose other users' orders)
+function getCurrentUserOrders() {
+  if (!currentUser || !currentUser.loggedIn || !currentUser.email) {
+    return [];
   }
+  const activeEmail = String(currentUser.email).trim().toLowerCase();
+  return getOrders().filter(o => String(o.customerEmail || '').trim().toLowerCase() === activeEmail);
+}
 
-  function deriveOrderTime(raw) {
-    if (raw && raw.orderTime) return String(raw.orderTime).trim();
-    if (raw && raw.createdAt) {
-      const dt = new Date(raw.createdAt);
-      if (!Number.isNaN(dt.getTime())) {
-        return dt.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
+function isCloudApiAvailable() {
+  return (
+    typeof fetch === 'function' &&
+    typeof window !== 'undefined' &&
+    window.location &&
+    /^https?:$/i.test(window.location.protocol)
+  );
+}
+
+async function cloudApiCall(path, options = {}) {
+  if (!isCloudApiAvailable()) return null;
+  try {
+    const res = await fetch(path, {
+      ...options,
+      headers: {
+        'Content-Type': 'application/json',
+        ...(options.headers || {})
+      }
+    });
+    const data = await res.json().catch(() => null);
+    return { status: res.status, ok: res.ok, data };
+  } catch (err) {
+    return null;
+  }
+}
+
+function mergeAccountCacheEntry(acct) {
+  if (!acct || !acct.email) return;
+  const cleanEmail = String(acct.email).trim().toLowerCase();
+  const list = getRegisteredAccounts();
+  const idx = list.findIndex(a => String(a.email || '').trim().toLowerCase() === cleanEmail);
+  const merged = idx >= 0 ? { ...list[idx], ...acct } : { ...acct };
+  if (idx >= 0) list[idx] = merged;
+  else list.push(merged);
+  saveRegisteredAccounts(list);
+}
+
+function applyWebsiteSettingsToStorefront() {
+  try {
+    const raw = localStorage.getItem('nexus_store_settings');
+    if (raw) {
+      const s = JSON.parse(raw);
+      if (s && typeof s.freeShippingThreshold === 'number' && s.freeShippingThreshold >= 0) {
+        FREE_SHIPPING_THRESHOLD = s.freeShippingThreshold;
+      }
+      const bar = document.querySelector('.top-bar-left');
+      if (bar && s) {
+        const spans = bar.querySelectorAll('span');
+        if (spans[0] && s.announcementText) spans[0].textContent = s.announcementText;
+        if (spans[2] && s.deliveryWindow) spans[2].innerHTML = `<i class="fa-solid fa-truck-fast"></i> ${s.deliveryWindow}`;
       }
     }
-    return '';
-  }
-
-  function formatOrderTimestamp(ord) {
-    if (!ord) return '';
-    const t = deriveOrderTime(ord);
-    return t ? `${ord.date} • ${t}` : (ord.date || '');
-  }
-
-  function normalizeOrderRecord(raw) {
-    const items = Array.isArray(raw.items) ? raw.items : [];
-    const rawSubtotal = typeof raw.subtotal === 'number'
-      ? raw.subtotal
-      : items.reduce((acc, it) => acc + ((Number(it.price) || 0) * (Number(it.qty) || 1)), 0);
-    const discount = typeof raw.discount === 'number' ? raw.discount : 0;
-    const shipping = typeof raw.shipping === 'number' ? raw.shipping : 0;
-    const gst = typeof raw.gst === 'number'
-      ? raw.gst
-      : Math.max(0, (Number(raw.total) || 0) - Math.max(0, rawSubtotal - discount) - shipping);
-
-    const rawStatus = String(raw.status || '').trim();
-    const isReturned = /return/i.test(rawStatus);
-    const isCancelled = !isReturned && (raw.trackingStep === -1 || /cancel/i.test(rawStatus));
-    const placedBy = raw.placedBy === 'admin' || /placed\s*by\s*admin/i.test(rawStatus) ? 'admin' : 'user';
-    let cancelledBy = null;
-    if (isCancelled) {
-      if (raw.cancelledBy === 'admin' || /by\s*admin/i.test(rawStatus)) cancelledBy = 'admin';
-      else cancelledBy = 'user';
-    }
-    let normalizedStatus = rawStatus || (placedBy === 'admin' ? 'Order Placed by Admin' : 'Order Placed by User');
-    if (isCancelled) {
-      normalizedStatus = cancelledBy === 'admin' ? 'Cancelled by Admin' : 'Cancelled by User';
-    }
-    const updatedBy = raw.updatedBy || (cancelledBy || (/updated\s*by\s*admin/i.test(rawStatus) ? 'admin' : placedBy));
-
-    return {
-      ...raw,
-      status: normalizedStatus,
-      placedBy,
-      updatedBy,
-      cancelledBy,
-      orderTime: deriveOrderTime(raw),
-      name: raw.name || 'Bhuvi Rathore',
-      phone: raw.phone || '+91 7999510832',
-      address: raw.address || 'City Center, Gwalior, Madhya Pradesh - 474001',
-      payMethod: raw.payMethod || 'UPI / QR',
-      subtotal: rawSubtotal,
-      discount,
-      shipping,
-      gst,
-      total: typeof raw.total === 'number' ? raw.total : Math.max(0, rawSubtotal - discount) + shipping + gst,
-      estimatedDelivery: raw.estimatedDelivery || (/delivered/i.test(normalizedStatus) ? 'Delivered on Schedule' : '2–3 Business Days'),
-      trackingStep: (isCancelled || isReturned)
-        ? -1
-        : (typeof raw.trackingStep === 'number' ? raw.trackingStep : resolveOrderTrackingStep(normalizedStatus))
-    };
-  }
-
-  // My Orders Modal
-  function getOrders() {
-    try {
-      const saved = localStorage.getItem('nexus_orders');
-      if (saved) return JSON.parse(saved).map(normalizeOrderRecord);
-    } catch (e) { }
-
-    return [
-      normalizeOrderRecord({
-        orderId: 'ORD-84920',
-        date: 'May 12, 2026',
-        orderTime: '10:30:00 AM',
-        estimatedDelivery: 'Delivered on May 15, 2026',
-        name: 'Bhuvi Rathore',
-        customerEmail: STORE_ADMIN_EMAIL,
-        phone: '+91 7999510832',
-        payMethod: 'UPI / QR',
-        items: [
-          { id: 'p2_16promax', name: 'iPhone 16 Pro Max (256GB • Desert Titanium)', qty: 1, price: 144900, gstRate: 18 }
-        ],
-        subtotal: 144900,
-        discount: 0,
-        shipping: 0,
-        gst: 26082,
-        total: 170982,
-        status: 'Delivered',
-        address: 'City Center, Gwalior, Madhya Pradesh - 474001'
-      })
-    ];
-  }
-
-  function saveOrders(orders) {
-    try {
-      localStorage.setItem('nexus_orders', JSON.stringify(orders));
-    } catch (e) { }
-  }
-
-  // Strictly return ONLY orders booked by the currently signed-in account (never expose other users' orders)
-  function getCurrentUserOrders() {
-    if (!currentUser || !currentUser.loggedIn || !currentUser.email) {
-      return [];
-    }
-    const activeEmail = String(currentUser.email).trim().toLowerCase();
-    return getOrders().filter(o => String(o.customerEmail || '').trim().toLowerCase() === activeEmail);
-  }
-
-  function isCloudApiAvailable() {
-    return (
-      typeof fetch === 'function' &&
-      typeof window !== 'undefined' &&
-      window.location &&
-      /^https?:$/i.test(window.location.protocol)
-    );
-  }
-
-  async function cloudApiCall(path, options = {}) {
-    if (!isCloudApiAvailable()) return null;
-    try {
-      const res = await fetch(path, {
-        ...options,
-        headers: {
-          'Content-Type': 'application/json',
-          ...(options.headers || {})
-        }
-      });
-      const data = await res.json().catch(() => null);
-      return { status: res.status, ok: res.ok, data };
-    } catch (err) {
-      return null;
-    }
-  }
-
-  function mergeAccountCacheEntry(acct) {
-    if (!acct || !acct.email) return;
-    const cleanEmail = String(acct.email).trim().toLowerCase();
-    const list = getRegisteredAccounts();
-    const idx = list.findIndex(a => String(a.email || '').trim().toLowerCase() === cleanEmail);
-    const merged = idx >= 0 ? { ...list[idx], ...acct } : { ...acct };
-    if (idx >= 0) list[idx] = merged;
-    else list.push(merged);
-    saveRegisteredAccounts(list);
-  }
-
-  function applyWebsiteSettingsToStorefront() {
-    try {
-      const raw = localStorage.getItem('nexus_store_settings');
-      if (raw) {
-        const s = JSON.parse(raw);
-        if (s && typeof s.freeShippingThreshold === 'number' && s.freeShippingThreshold >= 0) {
-          FREE_SHIPPING_THRESHOLD = s.freeShippingThreshold;
-        }
-        const bar = document.querySelector('.top-bar-left');
-        if (bar && s) {
-          const spans = bar.querySelectorAll('span');
-          if (spans[0] && s.announcementText) spans[0].textContent = s.announcementText;
-          if (spans[2] && s.deliveryWindow) spans[2].innerHTML = `<i class="fa-solid fa-truck-fast"></i> ${s.deliveryWindow}`;
-        }
-      }
-      const rawRev = localStorage.getItem('nexus_admin_reviews');
-      const revGrid = document.querySelector('.reviews-grid');
-      if (rawRev && revGrid) {
-        const reviews = JSON.parse(rawRev).filter(r => r && r.visible !== false);
-        if (reviews.length > 0) {
-          revGrid.innerHTML = reviews.map(r => {
-            const initials = String(r.author || 'U').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('') || 'U';
-            return `
+    const rawRev = localStorage.getItem('nexus_admin_reviews');
+    const revGrid = document.querySelector('.reviews-grid');
+    if (rawRev && revGrid) {
+      const reviews = JSON.parse(rawRev).filter(r => r && r.visible !== false);
+      if (reviews.length > 0) {
+        revGrid.innerHTML = reviews.map(r => {
+          const initials = String(r.author || 'U').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('') || 'U';
+          return `
               <article class="review-card">
                 <div class="review-stars">★★★★★ <span>${Number(r.rating || 5).toFixed(1)}</span></div>
                 <p class="review-quote">"${r.quote}"</p>
@@ -5048,148 +5073,148 @@ function openCheckout() {
                 </div>
               </article>
             `;
-          }).join('');
-        }
+        }).join('');
       }
+    }
+  } catch (e) { }
+}
+
+async function syncStoreConfigFromCloud() {
+  const res = await cloudApiCall('/api/store-config', { method: 'GET' });
+  if (!res || !res.data || !res.data.configured || !res.data.ok) return false;
+  let changed = false;
+  if (res.data.catalog) {
+    try {
+      localStorage.setItem('nexus_admin_products', JSON.stringify(res.data.catalog));
+      changed = true;
     } catch (e) { }
   }
-
-  async function syncStoreConfigFromCloud() {
-    const res = await cloudApiCall('/api/store-config', { method: 'GET' });
-    if (!res || !res.data || !res.data.configured || !res.data.ok) return false;
-    let changed = false;
-    if (res.data.catalog) {
-      try {
-        localStorage.setItem('nexus_admin_products', JSON.stringify(res.data.catalog));
-        changed = true;
-      } catch (e) { }
-    }
-    if (Array.isArray(res.data.coupons)) {
-      try {
-        localStorage.setItem('nexus_coupons', JSON.stringify(res.data.coupons));
-        changed = true;
-      } catch (e) { }
-    }
-    if (Array.isArray(res.data.categories)) {
-      try {
-        localStorage.setItem('nexus_admin_categories', JSON.stringify(res.data.categories));
-        changed = true;
-      } catch (e) { }
-    }
-    if (Array.isArray(res.data.reviews)) {
-      try {
-        localStorage.setItem('nexus_admin_reviews', JSON.stringify(res.data.reviews));
-        changed = true;
-      } catch (e) { }
-    }
-    if (res.data.settings && typeof res.data.settings === 'object') {
-      try {
-        localStorage.setItem('nexus_store_settings', JSON.stringify(res.data.settings));
-        changed = true;
-      } catch (e) { }
-    }
-    if (changed) {
-      applyAdminProductState();
-      applyWebsiteSettingsToStorefront();
-      renderProducts();
-      renderCart();
-      if (['checkout', 'offers', 'profile'].includes(currentPageState.route)) {
-        handleHashRoute();
-      }
-    }
-    return true;
+  if (Array.isArray(res.data.coupons)) {
+    try {
+      localStorage.setItem('nexus_coupons', JSON.stringify(res.data.coupons));
+      changed = true;
+    } catch (e) { }
   }
-
-  async function syncCurrentUserAccountStatusFromCloud() {
-    if (!currentUser || !currentUser.loggedIn || !currentUser.email) return true;
-    const email = String(currentUser.email).trim().toLowerCase();
-    if (isAccountSuspendedLocal(email)) {
-      handleSuspendedAccountLock(email);
-      return false;
-    }
-    const res = await cloudApiCall(`/api/accounts?statusEmail=${encodeURIComponent(email)}`, { method: 'GET' });
-    if (res && res.data && res.data.configured && res.data.ok && res.data.blocked === true) {
-      handleSuspendedAccountLock(email);
-      return false;
-    }
-    return true;
+  if (Array.isArray(res.data.categories)) {
+    try {
+      localStorage.setItem('nexus_admin_categories', JSON.stringify(res.data.categories));
+      changed = true;
+    } catch (e) { }
   }
-
-  async function syncCurrentUserOrdersFromCloud() {
-    if (!currentUser || !currentUser.loggedIn || !currentUser.email) return false;
-    const email = String(currentUser.email).trim().toLowerCase();
-    const res = await cloudApiCall(`/api/orders?email=${encodeURIComponent(email)}`, { method: 'GET' });
-    if (!res || !res.data || !res.data.configured || !res.data.ok || !Array.isArray(res.data.orders)) {
-      return false;
-    }
-    const cloudOrders = res.data.orders.map(normalizeOrderRecord);
-    const otherOrders = getOrders().filter(o => String(o.customerEmail || '').trim().toLowerCase() !== email);
-    const mergedMap = new Map();
-    for (const co of cloudOrders) mergedMap.set(co.orderId, co);
-    saveOrders([...Array.from(mergedMap.values()), ...otherOrders]);
-    if (currentPageState.route === 'profile' || currentPageState.route === 'track-order') {
+  if (Array.isArray(res.data.reviews)) {
+    try {
+      localStorage.setItem('nexus_admin_reviews', JSON.stringify(res.data.reviews));
+      changed = true;
+    } catch (e) { }
+  }
+  if (res.data.settings && typeof res.data.settings === 'object') {
+    try {
+      localStorage.setItem('nexus_store_settings', JSON.stringify(res.data.settings));
+      changed = true;
+    } catch (e) { }
+  }
+  if (changed) {
+    applyAdminProductState();
+    applyWebsiteSettingsToStorefront();
+    renderProducts();
+    renderCart();
+    if (['checkout', 'offers', 'profile'].includes(currentPageState.route)) {
       handleHashRoute();
     }
-    return true;
   }
+  return true;
+}
 
-  function pushOrderToCloud(orderObj) {
-    if (!orderObj) return Promise.resolve({ ok: false, configured: false });
-    return cloudApiCall('/api/orders', {
-      method: 'POST',
-      body: JSON.stringify(orderObj)
-    });
+async function syncCurrentUserAccountStatusFromCloud() {
+  if (!currentUser || !currentUser.loggedIn || !currentUser.email) return true;
+  const email = String(currentUser.email).trim().toLowerCase();
+  if (isAccountSuspendedLocal(email)) {
+    handleSuspendedAccountLock(email);
+    return false;
   }
-
-  function pushAccountProfileToCloud(acctObj) {
-    if (!acctObj || !acctObj.email) return Promise.resolve(false);
-    return cloudApiCall('/api/accounts', {
-      method: 'POST',
-      body: JSON.stringify({
-        action: 'updateProfile',
-        email: acctObj.email,
-        name: acctObj.name,
-        phone: acctObj.phone,
-        address: acctObj.address,
-        city: acctObj.city,
-        state: acctObj.state,
-        pin: acctObj.pin,
-        preferredCategories: acctObj.preferredCategories,
-        preferredPayment: acctObj.preferredPayment,
-        deliveryPreference: acctObj.deliveryPreference,
-        onboardingCompleted: Boolean(acctObj.onboardingCompleted)
-      })
-    });
+  const res = await cloudApiCall(`/api/accounts?statusEmail=${encodeURIComponent(email)}`, { method: 'GET' });
+  if (res && res.data && res.data.configured && res.data.ok && res.data.blocked === true) {
+    handleSuspendedAccountLock(email);
+    return false;
   }
+  return true;
+}
 
-  function findProductImageForOrderItem(it) {
-    let prod = it.id ? PRODUCTS.find(p => p.id === it.id) : null;
-    if (!prod && it.name) {
-      const lowerName = it.name.toLowerCase();
-      prod = PRODUCTS.find(p => lowerName.startsWith(p.name.toLowerCase()));
-    }
-    if (!prod) return 'assets/products/iphone-16-pro-max.jpg';
-
-    let resolvedColor = it.color || null;
-    if (!resolvedColor && it.name && prod.colors) {
-      resolvedColor = prod.colors.find(c => it.name.includes(c)) || null;
-    }
-    return resolveProductVariantImage(prod, resolvedColor, it.storage);
+async function syncCurrentUserOrdersFromCloud() {
+  if (!currentUser || !currentUser.loggedIn || !currentUser.email) return false;
+  const email = String(currentUser.email).trim().toLowerCase();
+  const res = await cloudApiCall(`/api/orders?email=${encodeURIComponent(email)}`, { method: 'GET' });
+  if (!res || !res.data || !res.data.configured || !res.data.ok || !Array.isArray(res.data.orders)) {
+    return false;
   }
+  const cloudOrders = res.data.orders.map(normalizeOrderRecord);
+  const otherOrders = getOrders().filter(o => String(o.customerEmail || '').trim().toLowerCase() !== email);
+  const mergedMap = new Map();
+  for (const co of cloudOrders) mergedMap.set(co.orderId, co);
+  saveOrders([...Array.from(mergedMap.values()), ...otherOrders]);
+  if (currentPageState.route === 'profile' || currentPageState.route === 'track-order') {
+    handleHashRoute();
+  }
+  return true;
+}
 
-  function buildOrderInvoiceHtml(order) {
-    const rowsHtml = order.items.map(it => {
-      const lineTotal = (Number(it.price) || 0) * (Number(it.qty) || 1);
-      return `<tr>
+function pushOrderToCloud(orderObj) {
+  if (!orderObj) return Promise.resolve({ ok: false, configured: false });
+  return cloudApiCall('/api/orders', {
+    method: 'POST',
+    body: JSON.stringify(orderObj)
+  });
+}
+
+function pushAccountProfileToCloud(acctObj) {
+  if (!acctObj || !acctObj.email) return Promise.resolve(false);
+  return cloudApiCall('/api/accounts', {
+    method: 'POST',
+    body: JSON.stringify({
+      action: 'updateProfile',
+      email: acctObj.email,
+      name: acctObj.name,
+      phone: acctObj.phone,
+      address: acctObj.address,
+      city: acctObj.city,
+      state: acctObj.state,
+      pin: acctObj.pin,
+      preferredCategories: acctObj.preferredCategories,
+      preferredPayment: acctObj.preferredPayment,
+      deliveryPreference: acctObj.deliveryPreference,
+      onboardingCompleted: Boolean(acctObj.onboardingCompleted)
+    })
+  });
+}
+
+function findProductImageForOrderItem(it) {
+  let prod = it.id ? PRODUCTS.find(p => p.id === it.id) : null;
+  if (!prod && it.name) {
+    const lowerName = it.name.toLowerCase();
+    prod = PRODUCTS.find(p => lowerName.startsWith(p.name.toLowerCase()));
+  }
+  if (!prod) return 'assets/products/iphone-16-pro-max.jpg';
+
+  let resolvedColor = it.color || null;
+  if (!resolvedColor && it.name && prod.colors) {
+    resolvedColor = prod.colors.find(c => it.name.includes(c)) || null;
+  }
+  return resolveProductVariantImage(prod, resolvedColor, it.storage);
+}
+
+function buildOrderInvoiceHtml(order) {
+  const rowsHtml = order.items.map(it => {
+    const lineTotal = (Number(it.price) || 0) * (Number(it.qty) || 1);
+    return `<tr>
       <td style="padding:10px;border-bottom:1px solid #e2e8f0;">${it.name}</td>
       <td style="padding:10px;border-bottom:1px solid #e2e8f0;text-align:center;">${it.qty}</td>
       <td style="padding:10px;border-bottom:1px solid #e2e8f0;text-align:right;">${formatINR(it.price)}</td>
       <td style="padding:10px;border-bottom:1px solid #e2e8f0;text-align:center;">${it.gstRate || 18}%</td>
       <td style="padding:10px;border-bottom:1px solid #e2e8f0;text-align:right;"><strong>${formatINR(lineTotal)}</strong></td>
     </tr>`;
-    }).join('');
+  }).join('');
 
-    return `<!DOCTYPE html>
+  return `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -5241,153 +5266,153 @@ function openCheckout() {
   </div>
 </body>
 </html>`;
+}
+
+function downloadOrderInvoice(orderId) {
+  const order = getCurrentUserOrders().find(o => o.orderId === orderId);
+  if (!order) return;
+
+  const htmlContent = buildOrderInvoiceHtml(order);
+  try {
+    const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `NexusStore_Invoice_${order.orderId}.html`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  } catch (e) { }
+
+  showToast(`Invoice #${order.orderId} downloaded!`);
+}
+
+function updateCustomerOrderStatus(orderId, nextStatus, extraFields = {}) {
+  const all = getOrders();
+  const target = all.find(o => o.orderId === orderId);
+  if (!target) return null;
+  target.status = nextStatus;
+  Object.assign(target, extraFields);
+  const lowerStatus = String(nextStatus).toLowerCase();
+  if (lowerStatus.includes('cancel') || lowerStatus.includes('return')) {
+    target.trackingStep = -1;
+  }
+  saveOrders(all);
+  pushOrderToCloud(target);
+  if (typeof renderNotificationsDropdown === 'function') renderNotificationsDropdown();
+  return target;
+}
+
+function cancelCustomerOrder(orderId) {
+  const ord = getCurrentUserOrders().find(o => o.orderId === orderId);
+  if (!ord) return;
+  const statusLower = String(ord.status || '').toLowerCase();
+  if (statusLower.includes('delivered') || statusLower.includes('shipped') || statusLower.includes('cancel') || statusLower.includes('return')) {
+    showToast('This order cannot be cancelled at its current stage.', false);
+    return;
+  }
+  const doCancel = (reason = 'Cancelled by customer') => {
+    updateCustomerOrderStatus(orderId, 'Cancelled by User', {
+      cancelledBy: 'user',
+      updatedBy: 'user',
+      cancelReason: reason,
+      cancelledAt: new Date().toISOString()
+    });
+    showToast(`Order #${orderId} has been cancelled by User.`);
+    renderOrderDetailsView(orderId);
+    if (currentPageState.route === 'track-order') navigateToPage('track-order', { id: orderId });
+  };
+  if (typeof Swal !== 'undefined') {
+    Swal.fire({
+      icon: 'warning',
+      title: `Cancel Order #${orderId}?`,
+      input: 'select',
+      inputOptions: {
+        'Ordered by mistake': 'Ordered by mistake',
+        'Found better price / variant': 'Found better price / variant',
+        'Delivery timeline too long': 'Delivery timeline too long',
+        'Changed delivery address': 'Need to change delivery address'
+      },
+      inputPlaceholder: 'Select cancellation reason',
+      showCancelButton: true,
+      confirmButtonColor: '#dc2626',
+      confirmButtonText: 'Yes, Cancel Order'
+    }).then(res => {
+      if (res.isConfirmed) doCancel(res.value || 'Cancelled by customer');
+    });
+  } else {
+    doCancel('Cancelled by customer');
+  }
+}
+
+function requestOrderReturn(orderId) {
+  const ord = getCurrentUserOrders().find(o => o.orderId === orderId);
+  if (!ord) return;
+  const statusLower = String(ord.status || '').toLowerCase();
+  if (!statusLower.includes('delivered')) {
+    showToast('Returns can only be requested after an order is delivered.', false);
+    return;
+  }
+  const doReturn = (reason = 'Product not as expected') => {
+    updateCustomerOrderStatus(orderId, 'Return Requested', { returnReason: reason, returnRequestedAt: new Date().toISOString() });
+    showToast(`Return request submitted for Order #${orderId}.`);
+    renderOrderDetailsView(orderId);
+    if (currentPageState.route === 'track-order') navigateToPage('track-order', { id: orderId });
+  };
+  if (typeof Swal !== 'undefined') {
+    Swal.fire({
+      icon: 'question',
+      title: `Return / Refund Order #${orderId}?`,
+      input: 'select',
+      inputOptions: {
+        'Defective / Damaged item': 'Defective / Damaged item',
+        'Wrong variant or color received': 'Wrong variant or color received',
+        'Missing accessories in box': 'Missing accessories in box',
+        'No longer needed (30-day window)': 'No longer needed (30-day window)'
+      },
+      inputPlaceholder: 'Select return reason',
+      showCancelButton: true,
+      confirmButtonColor: '#d97706',
+      confirmButtonText: 'Submit Return Request'
+    }).then(res => {
+      if (res.isConfirmed) doReturn(res.value || 'Return requested by customer');
+    });
+  } else {
+    doReturn('Return requested by customer');
+  }
+}
+
+function renderOrderDetailsView(orderId, showTrackingLog = false) {
+  const modal = document.getElementById('orders-modal');
+  const titleEl = document.getElementById('orders-modal-title');
+  const body = document.getElementById('orders-list-body');
+  if (!modal || !body) return;
+
+  const ord = getCurrentUserOrders().find(o => o.orderId === orderId);
+  if (!ord) {
+    openOrders();
+    return;
   }
 
-  function downloadOrderInvoice(orderId) {
-    const order = getCurrentUserOrders().find(o => o.orderId === orderId);
-    if (!order) return;
-
-    const htmlContent = buildOrderInvoiceHtml(order);
-    try {
-      const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = `NexusStore_Invoice_${order.orderId}.html`;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-    } catch (e) { }
-
-    showToast(`Invoice #${order.orderId} downloaded!`);
+  if (titleEl) {
+    titleEl.innerHTML = `<i class="fa-solid fa-file-invoice"></i> Order Details #${ord.orderId}`;
   }
 
-  function updateCustomerOrderStatus(orderId, nextStatus, extraFields = {}) {
-    const all = getOrders();
-    const target = all.find(o => o.orderId === orderId);
-    if (!target) return null;
-    target.status = nextStatus;
-    Object.assign(target, extraFields);
-    const lowerStatus = String(nextStatus).toLowerCase();
-    if (lowerStatus.includes('cancel') || lowerStatus.includes('return')) {
-      target.trackingStep = -1;
-    }
-    saveOrders(all);
-    pushOrderToCloud(target);
-    if (typeof renderNotificationsDropdown === 'function') renderNotificationsDropdown();
-    return target;
-  }
+  const activeIdx = Math.min(ORDER_TIMELINE_STEPS.length - 1, Math.max(0, ord.trackingStep));
+  const awbCode = `NXS-${ord.orderId.replace(/\D/g, '') || '84920'}IN`;
+  const statusLower = String(ord.status || '').toLowerCase();
+  const isCancelled = statusLower.includes('cancel');
+  const isReturned = statusLower.includes('return');
+  const isDelivered = !isCancelled && !isReturned && activeIdx === ORDER_TIMELINE_STEPS.length - 1;
+  const canCancel = !isCancelled && !isReturned && activeIdx < 3;
+  const canReturn = isDelivered && !isReturned;
 
-  function cancelCustomerOrder(orderId) {
-    const ord = getCurrentUserOrders().find(o => o.orderId === orderId);
-    if (!ord) return;
-    const statusLower = String(ord.status || '').toLowerCase();
-    if (statusLower.includes('delivered') || statusLower.includes('shipped') || statusLower.includes('cancel') || statusLower.includes('return')) {
-      showToast('This order cannot be cancelled at its current stage.', false);
-      return;
-    }
-    const doCancel = (reason = 'Cancelled by customer') => {
-      updateCustomerOrderStatus(orderId, 'Cancelled by User', {
-        cancelledBy: 'user',
-        updatedBy: 'user',
-        cancelReason: reason,
-        cancelledAt: new Date().toISOString()
-      });
-      showToast(`Order #${orderId} has been cancelled by User.`);
-      renderOrderDetailsView(orderId);
-      if (currentPageState.route === 'track-order') navigateToPage('track-order', { id: orderId });
-    };
-    if (typeof Swal !== 'undefined') {
-      Swal.fire({
-        icon: 'warning',
-        title: `Cancel Order #${orderId}?`,
-        input: 'select',
-        inputOptions: {
-          'Ordered by mistake': 'Ordered by mistake',
-          'Found better price / variant': 'Found better price / variant',
-          'Delivery timeline too long': 'Delivery timeline too long',
-          'Changed delivery address': 'Need to change delivery address'
-        },
-        inputPlaceholder: 'Select cancellation reason',
-        showCancelButton: true,
-        confirmButtonColor: '#dc2626',
-        confirmButtonText: 'Yes, Cancel Order'
-      }).then(res => {
-        if (res.isConfirmed) doCancel(res.value || 'Cancelled by customer');
-      });
-    } else {
-      doCancel('Cancelled by customer');
-    }
-  }
-
-  function requestOrderReturn(orderId) {
-    const ord = getCurrentUserOrders().find(o => o.orderId === orderId);
-    if (!ord) return;
-    const statusLower = String(ord.status || '').toLowerCase();
-    if (!statusLower.includes('delivered')) {
-      showToast('Returns can only be requested after an order is delivered.', false);
-      return;
-    }
-    const doReturn = (reason = 'Product not as expected') => {
-      updateCustomerOrderStatus(orderId, 'Return Requested', { returnReason: reason, returnRequestedAt: new Date().toISOString() });
-      showToast(`Return request submitted for Order #${orderId}.`);
-      renderOrderDetailsView(orderId);
-      if (currentPageState.route === 'track-order') navigateToPage('track-order', { id: orderId });
-    };
-    if (typeof Swal !== 'undefined') {
-      Swal.fire({
-        icon: 'question',
-        title: `Return / Refund Order #${orderId}?`,
-        input: 'select',
-        inputOptions: {
-          'Defective / Damaged item': 'Defective / Damaged item',
-          'Wrong variant or color received': 'Wrong variant or color received',
-          'Missing accessories in box': 'Missing accessories in box',
-          'No longer needed (30-day window)': 'No longer needed (30-day window)'
-        },
-        inputPlaceholder: 'Select return reason',
-        showCancelButton: true,
-        confirmButtonColor: '#d97706',
-        confirmButtonText: 'Submit Return Request'
-      }).then(res => {
-        if (res.isConfirmed) doReturn(res.value || 'Return requested by customer');
-      });
-    } else {
-      doReturn('Return requested by customer');
-    }
-  }
-
-  function renderOrderDetailsView(orderId, showTrackingLog = false) {
-    const modal = document.getElementById('orders-modal');
-    const titleEl = document.getElementById('orders-modal-title');
-    const body = document.getElementById('orders-list-body');
-    if (!modal || !body) return;
-
-    const ord = getCurrentUserOrders().find(o => o.orderId === orderId);
-    if (!ord) {
-      openOrders();
-      return;
-    }
-
-    if (titleEl) {
-      titleEl.innerHTML = `<i class="fa-solid fa-file-invoice"></i> Order Details #${ord.orderId}`;
-    }
-
-    const activeIdx = Math.min(ORDER_TIMELINE_STEPS.length - 1, Math.max(0, ord.trackingStep));
-    const awbCode = `NXS-${ord.orderId.replace(/\D/g, '') || '84920'}IN`;
-    const statusLower = String(ord.status || '').toLowerCase();
-    const isCancelled = statusLower.includes('cancel');
-    const isReturned = statusLower.includes('return');
-    const isDelivered = !isCancelled && !isReturned && activeIdx === ORDER_TIMELINE_STEPS.length - 1;
-    const canCancel = !isCancelled && !isReturned && activeIdx < 3;
-    const canReturn = isDelivered && !isReturned;
-
-    const timelineHtml = ORDER_TIMELINE_STEPS.map((step, idx) => {
-      const cls = isCancelled
-        ? ''
-        : (idx < activeIdx || (isDelivered && idx === activeIdx) ? 'completed' : idx === activeIdx ? 'active' : '');
-      return `
+  const timelineHtml = ORDER_TIMELINE_STEPS.map((step, idx) => {
+    const cls = isCancelled
+      ? ''
+      : (idx < activeIdx || (isDelivered && idx === activeIdx) ? 'completed' : idx === activeIdx ? 'active' : '');
+    return `
       <div class="timeline-step ${cls}" data-step="${step.key}">
         <div class="timeline-dot">
           <i class="fa-solid ${cls === 'completed' ? 'fa-check' : step.icon}"></i>
@@ -5395,9 +5420,9 @@ function openCheckout() {
         <span class="timeline-label">${step.label}</span>
       </div>
     `;
-    }).join('');
+  }).join('');
 
-    const completedCheckpoints = ORDER_TIMELINE_STEPS.slice(0, activeIdx + 1).map((step, idx) => `
+  const completedCheckpoints = ORDER_TIMELINE_STEPS.slice(0, activeIdx + 1).map((step, idx) => `
     <div class="tracking-log-row">
       <span><i class="fa-solid fa-circle-check" style="color: #10b981;"></i> <strong>${step.label}</strong></span>
       <span>${idx === 0 ? formatOrderTimestamp(ord) : (idx === activeIdx && isDelivered ? ord.estimatedDelivery : 'Updated by NexusStore Order Desk')}</span>
@@ -5409,12 +5434,12 @@ function openCheckout() {
     </div>
   ` : '');
 
-    const statusBadgeClass = isCancelled ? 'cancelled' : (isReturned ? 'returned' : (isDelivered ? 'delivered' : 'active'));
-    const statusIcon = isCancelled ? 'fa-ban' : (isReturned ? 'fa-rotate-left' : (isDelivered ? 'fa-check' : 'fa-truck-fast'));
-    const sourceBadgeHtml = ord.placedBy === 'admin'
-      ? '<span class="order-actor-tag admin"><i class="fa-solid fa-user-shield"></i> Order by Admin</span>'
-      : '<span class="order-actor-tag user"><i class="fa-regular fa-user"></i> Order by User</span>';
-    const cancelNoticeHtml = isCancelled ? `
+  const statusBadgeClass = isCancelled ? 'cancelled' : (isReturned ? 'returned' : (isDelivered ? 'delivered' : 'active'));
+  const statusIcon = isCancelled ? 'fa-ban' : (isReturned ? 'fa-rotate-left' : (isDelivered ? 'fa-check' : 'fa-truck-fast'));
+  const sourceBadgeHtml = ord.placedBy === 'admin'
+    ? '<span class="order-actor-tag admin"><i class="fa-solid fa-user-shield"></i> Order by Admin</span>'
+    : '<span class="order-actor-tag user"><i class="fa-regular fa-user"></i> Order by User</span>';
+  const cancelNoticeHtml = isCancelled ? `
       <div class="order-cancel-banner">
         <i class="fa-solid fa-circle-exclamation"></i>
         <div>
@@ -5424,7 +5449,7 @@ function openCheckout() {
       </div>
     ` : '';
 
-    body.innerHTML = `
+  body.innerHTML = `
     <div class="order-details-view" id="order-details-view" data-order-id="${ord.orderId}">
       <div class="order-details-topbar">
         <button type="button" class="order-back-btn" data-order-action="back-to-orders">
@@ -5523,25 +5548,25 @@ function openCheckout() {
     </div>
   `;
 
-    modal.classList.remove('hidden');
-    document.body.style.overflow = 'hidden';
+  modal.classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+}
+
+function openOrders() {
+  const modal = document.getElementById('orders-modal');
+  const titleEl = document.getElementById('orders-modal-title');
+  const body = document.getElementById('orders-list-body');
+  if (!modal || !body) return;
+
+  if (titleEl) {
+    titleEl.innerHTML = '<i class="fa-solid fa-box-archive"></i> My Order History';
   }
 
-  function openOrders() {
-    const modal = document.getElementById('orders-modal');
-    const titleEl = document.getElementById('orders-modal-title');
-    const body = document.getElementById('orders-list-body');
-    if (!modal || !body) return;
+  const orders = getCurrentUserOrders();
+  const isLoggedInUser = Boolean(currentUser && currentUser.loggedIn && currentUser.email);
 
-    if (titleEl) {
-      titleEl.innerHTML = '<i class="fa-solid fa-box-archive"></i> My Order History';
-    }
-
-    const orders = getCurrentUserOrders();
-    const isLoggedInUser = Boolean(currentUser && currentUser.loggedIn && currentUser.email);
-
-    if (!isLoggedInUser) {
-      body.innerHTML = `
+  if (!isLoggedInUser) {
+    body.innerHTML = `
       <div style="text-align: center; padding: 3rem 1rem;">
         <i class="fa-solid fa-user-lock" style="font-size: 3rem; color: #4f46e5; margin-bottom: 0.85rem;"></i>
         <h4>Sign In to View Your Orders</h4>
@@ -5551,32 +5576,32 @@ function openCheckout() {
         </button>
       </div>
     `;
-      document.getElementById('btn-orders-signin')?.addEventListener('click', () => {
-        closeOrders();
-        navigateToPage('login');
-      });
-    } else if (orders.length === 0) {
-      body.innerHTML = `
+    document.getElementById('btn-orders-signin')?.addEventListener('click', () => {
+      closeOrders();
+      navigateToPage('login');
+    });
+  } else if (orders.length === 0) {
+    body.innerHTML = `
       <div style="text-align: center; padding: 3rem 1rem;">
         <i class="fa-solid fa-box-open" style="font-size: 3rem; color: #94a3b8; margin-bottom: 0.85rem;"></i>
         <h4>No past orders found for ${currentUser.email}</h4>
         <p style="color: #64748b;">Once you book an item in this account, your order status and receipts will appear here.</p>
       </div>
     `;
-    } else {
-      body.innerHTML = `
+  } else {
+    body.innerHTML = `
       <div class="orders-list-stack">
         ${orders.map(ord => {
-        const lowerSt = String(ord.status || '').toLowerCase();
-        const isCancelled = lowerSt.includes('cancel');
-        const isReturned = lowerSt.includes('return');
-        const isDelivered = !isCancelled && !isReturned && (ord.trackingStep === 5 || lowerSt.includes('delivered'));
-        const pillCls = isCancelled ? 'cancelled' : (isReturned ? 'returned' : (isDelivered ? 'delivered' : 'active'));
-        const pillIcon = isCancelled ? 'fa-ban' : (isReturned ? 'fa-rotate-left' : (isDelivered ? 'fa-check' : 'fa-truck-fast'));
-        const actorBadge = ord.placedBy === 'admin'
-          ? '<span class="order-actor-tag admin"><i class="fa-solid fa-user-shield"></i> Order by Admin</span>'
-          : '<span class="order-actor-tag user"><i class="fa-regular fa-user"></i> Order by User</span>';
-        return `
+      const lowerSt = String(ord.status || '').toLowerCase();
+      const isCancelled = lowerSt.includes('cancel');
+      const isReturned = lowerSt.includes('return');
+      const isDelivered = !isCancelled && !isReturned && (ord.trackingStep === 5 || lowerSt.includes('delivered'));
+      const pillCls = isCancelled ? 'cancelled' : (isReturned ? 'returned' : (isDelivered ? 'delivered' : 'active'));
+      const pillIcon = isCancelled ? 'fa-ban' : (isReturned ? 'fa-rotate-left' : (isDelivered ? 'fa-check' : 'fa-truck-fast'));
+      const actorBadge = ord.placedBy === 'admin'
+        ? '<span class="order-actor-tag admin"><i class="fa-solid fa-user-shield"></i> Order by Admin</span>'
+        : '<span class="order-actor-tag user"><i class="fa-regular fa-user"></i> Order by User</span>';
+      return `
             <div class="order-summary-card" data-order-action="view-details" data-order-id="${ord.orderId}" role="button" tabindex="0" aria-label="View order #${ord.orderId} details">
               <div class="order-card-top">
                 <div>
@@ -5604,303 +5629,303 @@ function openCheckout() {
               </div>
             </div>
           `;
-      }).join('')}
+    }).join('')}
       </div>
     `;
-    }
-
-    modal.classList.remove('hidden');
-    document.body.style.overflow = 'hidden';
   }
 
-  function closeOrders() {
-    const modal = document.getElementById('orders-modal');
-    if (modal) {
-      modal.classList.add('hidden');
-      document.body.style.overflow = '';
-    }
+  modal.classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeOrders() {
+  const modal = document.getElementById('orders-modal');
+  if (modal) {
+    modal.classList.add('hidden');
+    document.body.style.overflow = '';
+  }
+}
+
+// Unified order placement helper used by dedicated Checkout Page & fallback Checkout Modal
+function completeOrderSubmission({ name, phone, address, city, state, pin, payMethod, transactionId }) {
+  if (cart.length === 0) {
+    showToast('Cart is empty!', false);
+    return null;
   }
 
-  // Unified order placement helper used by dedicated Checkout Page & fallback Checkout Modal
-  function completeOrderSubmission({ name, phone, address, city, state, pin, payMethod, transactionId }) {
-    if (cart.length === 0) {
-      showToast('Cart is empty!', false);
-      return null;
-    }
+  const oosItems = getCartOutOfStockItems();
+  if (oosItems.length > 0) {
+    showOutOfStockAlert(oosItems.map(i => i.name).join(', '), 'cannot be ordered. Remove out-of-stock items from your cart');
+    return null;
+  }
 
-    const oosItems = getCartOutOfStockItems();
-    if (oosItems.length > 0) {
-      showOutOfStockAlert(oosItems.map(i => i.name).join(', '), 'cannot be ordered. Remove out-of-stock items from your cart');
-      return null;
-    }
+  if (!requireLoggedInAccountForOrder(cart[0]?.name || '')) {
+    fireSwal({
+      icon: 'warning',
+      title: 'Account Required to Order',
+      text: 'Without creating and logging into an account, you cannot buy any item on NexusStore.'
+    }, 'Please create an account or sign in before placing an order.');
+    return null;
+  }
 
-    if (!requireLoggedInAccountForOrder(cart[0]?.name || '')) {
-      fireSwal({
-        icon: 'warning',
-        title: 'Account Required to Order',
-        text: 'Without creating and logging into an account, you cannot buy any item on NexusStore.'
-      }, 'Please create an account or sign in before placing an order.');
-      return null;
-    }
+  const fieldCheck = validateOrderShippingPayload({ name, phone, address, city, state, pin });
+  if (!fieldCheck.ok) {
+    fireSwal({
+      icon: 'warning',
+      title: 'Incomplete Order Details',
+      text: fieldCheck.message
+    }, fieldCheck.message);
+    return null;
+  }
 
-    const fieldCheck = validateOrderShippingPayload({ name, phone, address, city, state, pin });
-    if (!fieldCheck.ok) {
-      fireSwal({
-        icon: 'warning',
-        title: 'Incomplete Order Details',
-        text: fieldCheck.message
-      }, fieldCheck.message);
-      return null;
-    }
-
-    const totals = calculateOrderTotals(cart, appliedCoupon);
-    if (!totals || totals.subtotal <= 0 || (totals.total <= 0 && totals.discount < totals.subtotal)) {
-      fireSwal({
-        icon: 'error',
-        title: 'Invalid Order Total',
-        text: 'Order amount cannot be ₹0 unless fully discounted by a valid promo code.'
-      }, 'Order amount cannot be zero.');
-      return null;
-    }
-    const orderItems = cart.map(item => {
-      const prod = PRODUCTS.find(p => p.id === item.id);
-      const itemPrice = item.unitPrice || (prod ? prod.price : 0);
-      const variantTag = [item.storage, item.color].filter(Boolean).join(' • ');
-      return {
-        id: item.id,
-        name: prod ? (prod.name + (variantTag ? ` (${variantTag})` : '')) : 'Tech Item',
-        storage: item.storage || null,
-        color: item.color || null,
-        qty: item.qty,
-        price: itemPrice,
-        gstRate: getProductGstRate(prod)
-      };
-    });
-
-    const now = new Date();
-    const randomOrderId = 'ORD-' + Math.floor(10000 + Math.random() * 90000);
-    const newOrder = {
-      orderId: randomOrderId,
-      transactionId: transactionId || ('TXN-' + Math.floor(100000 + Math.random() * 900000)),
-      date: now.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
-      orderTime: now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true }),
-      createdAt: now.toISOString(),
-      estimatedDelivery: getEstimatedDeliveryWindow(),
-      items: orderItems,
-      subtotal: totals.subtotal,
-      discount: totals.discount,
-      couponCode: appliedCoupon || null,
-      shipping: totals.shipping,
-      gst: totals.gst,
-      gstByRate: totals.gstByRate,
-      savings: totals.totalSavings,
-      total: totals.total,
-      status: 'Order Placed by User',
-      trackingStep: 0,
-      placedBy: 'user',
-      updatedBy: 'user',
-      cancelledBy: null,
-      name: name,
-      customerEmail: (currentUser && currentUser.email) ? currentUser.email : 'guest@nexusstore.in',
-      city: city,
-      state: state,
-      address: `${address}, ${city}, ${state} - ${pin}`,
-      phone: phone,
-      payMethod: payMethod
+  const totals = calculateOrderTotals(cart, appliedCoupon);
+  if (!totals || totals.subtotal <= 0 || (totals.total <= 0 && totals.discount < totals.subtotal)) {
+    fireSwal({
+      icon: 'error',
+      title: 'Invalid Order Total',
+      text: 'Order amount cannot be ₹0 unless fully discounted by a valid promo code.'
+    }, 'Order amount cannot be zero.');
+    return null;
+  }
+  const orderItems = cart.map(item => {
+    const prod = PRODUCTS.find(p => p.id === item.id);
+    const itemPrice = item.unitPrice || (prod ? prod.price : 0);
+    const variantTag = [item.storage, item.color].filter(Boolean).join(' • ');
+    return {
+      id: item.id,
+      name: prod ? (prod.name + (variantTag ? ` (${variantTag})` : '')) : 'Tech Item',
+      storage: item.storage || null,
+      color: item.color || null,
+      qty: item.qty,
+      price: itemPrice,
+      gstRate: getProductGstRate(prod)
     };
+  });
 
-    const currentOrders = getOrders();
-    currentOrders.unshift(newOrder);
-    saveOrders(currentOrders);
-
-    lastPlacedOrderId = newOrder.orderId;
-    cart = [];
-    appliedCoupon = null;
-    saveCart();
-    try { localStorage.removeItem('nexus_coupon'); } catch (e) { }
-    renderCart();
-    renderProducts();
-    closeCheckout();
-
-    navigateToPage('payment-success', { id: newOrder.orderId });
-
-    pushOrderToCloud(newOrder).then((res) => {
-      if (res && res.data && res.data.configured && (!res.ok || !res.data.ok)) {
-        // Roll back local optimistic order when backend rejects (e.g. suspended account or out-of-stock)
-        saveOrders(getOrders().filter(o => o.orderId !== newOrder.orderId));
-        if (lastPlacedOrderId === newOrder.orderId) lastPlacedOrderId = null;
-        if (res.status === 403 || res.data.blocked || res.data.reason === 'blocked') {
-          handleSuspendedAccountLock(newOrder.customerEmail, res.data.message);
-        } else {
-          if (currentPageState.route === 'payment-success') navigateToPage('home');
-          const errMsg = res.data.message || res.data.error || 'Order could not be placed.';
-          fireSwal({ icon: 'error', title: 'Order Rejected', text: errMsg }, errMsg);
-        }
-      }
-    });
-    return newOrder;
-  }
-
-  // ==========================================
-  // 4B. DEDICATED STORE PAGES & HASH ROUTER
-  // ==========================================
-  const POLICY_PAGE_DATA = {
-    privacy: {
-      title: 'Privacy Policy',
-      subtitle: 'How NexusStore collects, stores, and protects your shopping information',
-      updated: 'Last Updated: May 2026',
-      sections: [
-        {
-          heading: '1. Information We Store',
-          body: 'NexusStore stores shopping preferences locally inside your browser (localStorage) and synced MongoDB collections where configured — including your Shopping Cart (`nexus_cart`), Wishlist (`nexus_wishlist`), Saved Addresses (`nexus_saved_addresses`), Order History (`nexus_orders`), and Account profile (`nexus_user`).'
-        },
-        {
-          heading: '2. How Your Data Is Used',
-          body: 'Data is used solely to persist your bag across refreshes, pre-fill checkout shipping details, display order tracking timelines, and generate GST invoice breakdowns. No personal contact details are sold or shared with third parties.'
-        },
-        {
-          heading: '3. Security & Privacy Controls',
-          body: 'Do not enter real banking or card credentials into this demo storefront. You can edit or remove your account profile and saved addresses anytime on the My Profile page.'
-        }
-      ]
-    },
-    terms: {
-      title: 'Terms & Conditions',
-      subtitle: 'Terms governing orders, pricing, promotional coupons, and GST billing on NexusStore',
-      updated: 'Effective Date: May 2026',
-      sections: [
-        {
-          heading: '1. Pricing & Currency',
-          body: 'All product prices listed across NexusStore are displayed in Indian Rupees (INR). Storage upgrades and color finishes dynamically adjust unit pricing prior to checkout.'
-        },
-        {
-          heading: '2. GST Tax Rules',
-          body: 'Goods & Services Tax (GST) is applied per HSN category: Smartphones, Laptops, Audio & Peripherals at 18% GST, Fashion at 12% GST, Food & Grocery at 5% GST, and Gaming Consoles (HSN 9504) & Monitors above 32" (HSN 8528) at 28% GST.'
-        },
-        {
-          heading: '3. Demonstration Storefront Notice',
-          body: 'Online payment steps use an interactive demo simulator without processing real financial charges.'
-        }
-      ]
-    },
-    refund: {
-      title: 'Return & Refund Policy',
-      subtitle: '30-day return window and refund request workflow',
-      updated: 'Effective Date: May 2026',
-      sections: [
-        {
-          heading: '1. 30-Day Return Window',
-          body: 'Eligible items may be returned or replaced within 30 calendar days of delivery directly from My Orders -> View Details -> Request Return.'
-        },
-        {
-          heading: '2. Return Condition Checklist',
-          bullets: [
-            'Item must be unused and returned in original sealed or complete manufacturer packaging.',
-            'All inbox accessories, charging cables, manuals, and warranty cards must be included.',
-            'Serial numbers / IMEI numbers must match the downloadable NexusStore tax invoice.'
-          ]
-        },
-        {
-          heading: '3. Refund Processing Timeline',
-          body: 'In this demo storefront, approved return requests immediately update order status to "Return Requested" and simulate refund settlement within 3–5 business days.'
-        }
-      ]
-    },
-    faqs: {
-      title: 'Frequently Asked Questions',
-      subtitle: 'Answers about variants, pricing, demo payments, cancellations, and tracking',
-      updated: 'Help Center • 2026',
-      sections: [
-        {
-          heading: '1. How do variants, colors, and pricing work?',
-          body: 'Selecting any color finish updates the displayed product image, and selecting storage or edition options dynamically recalculates the discounted price and variant availability before adding to your bag.'
-        },
-        {
-          heading: '2. Can I compare multiple products side-by-side?',
-          body: 'Yes! Click the Compare icon on up to 3 product cards (or inside Quick View / Product Details) and click Compare Now in the bottom tray to inspect specs, warranty, stock status, and prices side-by-side.'
-        },
-        {
-          heading: '3. How do I cancel an order or request a return?',
-          body: 'Open My Orders -> View Details on any order. Orders before shipment show a Cancel Order option; Delivered orders show a Request Return button and downloadable HTML Tax Invoice.'
-        },
-        {
-          heading: '4. Is real money charged at checkout?',
-          body: 'No. NexusStore uses an interactive Demo Checkout Simulator and Cash on Delivery (COD) flow for demonstration purposes.'
-        }
-      ]
-    },
-    shipping: {
-      title: 'Shipping Information',
-      subtitle: 'Delivery windows, express courier partners, and shipping thresholds',
-      updated: 'Shipping Guide • 2026',
-      sections: [
-        {
-          heading: '1. Free Express Shipping',
-          body: 'Orders of ₹999 or above automatically unlock free express shipping across serviceable Indian PIN codes. Orders under ₹999 incur a flat ₹99 standard delivery charge.'
-        },
-        {
-          heading: '2. Dispatch & Estimated Delivery Window',
-          body: 'In-stock products dispatch within 24 business hours with an estimated 2–3 business day delivery timeline visible in your Cart Drawer, Checkout Summary, and Order Details.'
-        }
-      ]
-    },
-    'payment-methods': {
-      title: 'Payment Methods',
-      subtitle: 'Supported simulated payment modes and Cash on Delivery options',
-      updated: 'Billing Guide • 2026',
-      sections: [
-        {
-          heading: '1. Interactive Demo Payment Simulator',
-          body: 'NexusStore provides a safe, simulated checkout flow supporting UPI IDs, Demo Card entry, Netbanking selection, and Digital Wallets without processing any real bank charges or external gateway transactions.'
-        },
-        {
-          heading: '2. Cash on Delivery (COD)',
-          body: 'You can select Cash on Delivery directly during Checkout and view the total payable amount dynamically inside your Order Receipt and downloadable Invoice.'
-        },
-        {
-          heading: '3. Coupons & Discounts',
-          body: 'Active promo coupons managed via the Store Admin Portal apply proportionally across cart line items before Indian GST calculation.'
-        }
-      ]
-    },
-    warranty: {
-      title: 'Warranty Information',
-      subtitle: 'Standard manufacturer & brand warranty coverage across categories',
-      updated: 'Warranty Coverage • 2026',
-      sections: [
-        {
-          heading: '1. Category Warranty Terms',
-          bullets: [
-            'Laptops & Gaming Consoles: 1-Year to 3-Year Manufacturer / Brand Warranty as displayed on each product page.',
-            'Smartphones, Audio & Wearables: 1-Year Official Brand Warranty covering hardware defects.',
-            'Accessories & Peripherals: 12-Month to 24-Month Manufacturer Replacement Warranty.'
-          ]
-        },
-        {
-          heading: '2. Claiming Support Using Invoices',
-          body: 'Keep your downloadable NexusStore HTML Invoice from My Orders as proof of order date, item variant, and GST billing.'
-        }
-      ]
-    },
-    'cancellation-policy': {
-      title: 'Cancellation Policy',
-      subtitle: 'When and how you can cancel an order directly from your account',
-      updated: 'Order Cancellation Policy • 2026',
-      sections: [
-        {
-          heading: '1. Pre-Shipment Cancellation Eligibility',
-          body: 'Orders in Placed, Confirmed, or Processing stages can be cancelled immediately with zero cancellation fee from My Orders -> View Details -> Cancel Order.'
-        },
-        {
-          heading: '2. Orders Already Shipped or Delivered',
-          body: 'Once an order enters Shipped or Out for Delivery status, online cancellation is locked. After delivery, use the 30-day Return & Refund request option instead.'
-        }
-      ]
-    }
+  const now = new Date();
+  const randomOrderId = 'ORD-' + Math.floor(10000 + Math.random() * 90000);
+  const newOrder = {
+    orderId: randomOrderId,
+    transactionId: transactionId || ('TXN-' + Math.floor(100000 + Math.random() * 900000)),
+    date: now.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+    orderTime: now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true }),
+    createdAt: now.toISOString(),
+    estimatedDelivery: getEstimatedDeliveryWindow(),
+    items: orderItems,
+    subtotal: totals.subtotal,
+    discount: totals.discount,
+    couponCode: appliedCoupon || null,
+    shipping: totals.shipping,
+    gst: totals.gst,
+    gstByRate: totals.gstByRate,
+    savings: totals.totalSavings,
+    total: totals.total,
+    status: 'Order Placed by User',
+    trackingStep: 0,
+    placedBy: 'user',
+    updatedBy: 'user',
+    cancelledBy: null,
+    name: name,
+    customerEmail: (currentUser && currentUser.email) ? currentUser.email : 'guest@nexusstore.in',
+    city: city,
+    state: state,
+    address: `${address}, ${city}, ${state} - ${pin}`,
+    phone: phone,
+    payMethod: payMethod
   };
 
-  function renderPageBreadcrumb(trailLabel) {
-    return `
+  const currentOrders = getOrders();
+  currentOrders.unshift(newOrder);
+  saveOrders(currentOrders);
+
+  lastPlacedOrderId = newOrder.orderId;
+  cart = [];
+  appliedCoupon = null;
+  saveCart();
+  try { localStorage.removeItem('nexus_coupon'); } catch (e) { }
+  renderCart();
+  renderProducts();
+  closeCheckout();
+
+  navigateToPage('payment-success', { id: newOrder.orderId });
+
+  pushOrderToCloud(newOrder).then((res) => {
+    if (res && res.data && res.data.configured && (!res.ok || !res.data.ok)) {
+      // Roll back local optimistic order when backend rejects (e.g. suspended account or out-of-stock)
+      saveOrders(getOrders().filter(o => o.orderId !== newOrder.orderId));
+      if (lastPlacedOrderId === newOrder.orderId) lastPlacedOrderId = null;
+      if (res.status === 403 || res.data.blocked || res.data.reason === 'blocked') {
+        handleSuspendedAccountLock(newOrder.customerEmail, res.data.message);
+      } else {
+        if (currentPageState.route === 'payment-success') navigateToPage('home');
+        const errMsg = res.data.message || res.data.error || 'Order could not be placed.';
+        fireSwal({ icon: 'error', title: 'Order Rejected', text: errMsg }, errMsg);
+      }
+    }
+  });
+  return newOrder;
+}
+
+// ==========================================
+// 4B. DEDICATED STORE PAGES & HASH ROUTER
+// ==========================================
+const POLICY_PAGE_DATA = {
+  privacy: {
+    title: 'Privacy Policy',
+    subtitle: 'How NexusStore collects, stores, and protects your shopping information',
+    updated: 'Last Updated: May 2026',
+    sections: [
+      {
+        heading: '1. Information We Store',
+        body: 'NexusStore stores shopping preferences locally inside your browser (localStorage) and synced MongoDB collections where configured — including your Shopping Cart (`nexus_cart`), Wishlist (`nexus_wishlist`), Saved Addresses (`nexus_saved_addresses`), Order History (`nexus_orders`), and Account profile (`nexus_user`).'
+      },
+      {
+        heading: '2. How Your Data Is Used',
+        body: 'Data is used solely to persist your bag across refreshes, pre-fill checkout shipping details, display order tracking timelines, and generate GST invoice breakdowns. No personal contact details are sold or shared with third parties.'
+      },
+      {
+        heading: '3. Security & Privacy Controls',
+        body: 'Do not enter real banking or card credentials into this demo storefront. You can edit or remove your account profile and saved addresses anytime on the My Profile page.'
+      }
+    ]
+  },
+  terms: {
+    title: 'Terms & Conditions',
+    subtitle: 'Terms governing orders, pricing, promotional coupons, and GST billing on NexusStore',
+    updated: 'Effective Date: May 2026',
+    sections: [
+      {
+        heading: '1. Pricing & Currency',
+        body: 'All product prices listed across NexusStore are displayed in Indian Rupees (INR). Storage upgrades and color finishes dynamically adjust unit pricing prior to checkout.'
+      },
+      {
+        heading: '2. GST Tax Rules',
+        body: 'Goods & Services Tax (GST) is applied per HSN category: Smartphones, Laptops, Audio & Peripherals at 18% GST, Fashion at 12% GST, Food & Grocery at 5% GST, and Gaming Consoles (HSN 9504) & Monitors above 32" (HSN 8528) at 28% GST.'
+      },
+      {
+        heading: '3. Demonstration Storefront Notice',
+        body: 'Online payment steps use an interactive demo simulator without processing real financial charges.'
+      }
+    ]
+  },
+  refund: {
+    title: 'Return & Refund Policy',
+    subtitle: '30-day return window and refund request workflow',
+    updated: 'Effective Date: May 2026',
+    sections: [
+      {
+        heading: '1. 30-Day Return Window',
+        body: 'Eligible items may be returned or replaced within 30 calendar days of delivery directly from My Orders -> View Details -> Request Return.'
+      },
+      {
+        heading: '2. Return Condition Checklist',
+        bullets: [
+          'Item must be unused and returned in original sealed or complete manufacturer packaging.',
+          'All inbox accessories, charging cables, manuals, and warranty cards must be included.',
+          'Serial numbers / IMEI numbers must match the downloadable NexusStore tax invoice.'
+        ]
+      },
+      {
+        heading: '3. Refund Processing Timeline',
+        body: 'In this demo storefront, approved return requests immediately update order status to "Return Requested" and simulate refund settlement within 3–5 business days.'
+      }
+    ]
+  },
+  faqs: {
+    title: 'Frequently Asked Questions',
+    subtitle: 'Answers about variants, pricing, demo payments, cancellations, and tracking',
+    updated: 'Help Center • 2026',
+    sections: [
+      {
+        heading: '1. How do variants, colors, and pricing work?',
+        body: 'Selecting any color finish updates the displayed product image, and selecting storage or edition options dynamically recalculates the discounted price and variant availability before adding to your bag.'
+      },
+      {
+        heading: '2. Can I compare multiple products side-by-side?',
+        body: 'Yes! Click the Compare icon on up to 3 product cards (or inside Quick View / Product Details) and click Compare Now in the bottom tray to inspect specs, warranty, stock status, and prices side-by-side.'
+      },
+      {
+        heading: '3. How do I cancel an order or request a return?',
+        body: 'Open My Orders -> View Details on any order. Orders before shipment show a Cancel Order option; Delivered orders show a Request Return button and downloadable HTML Tax Invoice.'
+      },
+      {
+        heading: '4. Is real money charged at checkout?',
+        body: 'No. NexusStore uses an interactive Demo Checkout Simulator and Cash on Delivery (COD) flow for demonstration purposes.'
+      }
+    ]
+  },
+  shipping: {
+    title: 'Shipping Information',
+    subtitle: 'Delivery windows, express courier partners, and shipping thresholds',
+    updated: 'Shipping Guide • 2026',
+    sections: [
+      {
+        heading: '1. Free Express Shipping',
+        body: 'Orders of ₹999 or above automatically unlock free express shipping across serviceable Indian PIN codes. Orders under ₹999 incur a flat ₹99 standard delivery charge.'
+      },
+      {
+        heading: '2. Dispatch & Estimated Delivery Window',
+        body: 'In-stock products dispatch within 24 business hours with an estimated 2–3 business day delivery timeline visible in your Cart Drawer, Checkout Summary, and Order Details.'
+      }
+    ]
+  },
+  'payment-methods': {
+    title: 'Payment Methods',
+    subtitle: 'Supported simulated payment modes and Cash on Delivery options',
+    updated: 'Billing Guide • 2026',
+    sections: [
+      {
+        heading: '1. Interactive Demo Payment Simulator',
+        body: 'NexusStore provides a safe, simulated checkout flow supporting UPI IDs, Demo Card entry, Netbanking selection, and Digital Wallets without processing any real bank charges or external gateway transactions.'
+      },
+      {
+        heading: '2. Cash on Delivery (COD)',
+        body: 'You can select Cash on Delivery directly during Checkout and view the total payable amount dynamically inside your Order Receipt and downloadable Invoice.'
+      },
+      {
+        heading: '3. Coupons & Discounts',
+        body: 'Active promo coupons managed via the Store Admin Portal apply proportionally across cart line items before Indian GST calculation.'
+      }
+    ]
+  },
+  warranty: {
+    title: 'Warranty Information',
+    subtitle: 'Standard manufacturer & brand warranty coverage across categories',
+    updated: 'Warranty Coverage • 2026',
+    sections: [
+      {
+        heading: '1. Category Warranty Terms',
+        bullets: [
+          'Laptops & Gaming Consoles: 1-Year to 3-Year Manufacturer / Brand Warranty as displayed on each product page.',
+          'Smartphones, Audio & Wearables: 1-Year Official Brand Warranty covering hardware defects.',
+          'Accessories & Peripherals: 12-Month to 24-Month Manufacturer Replacement Warranty.'
+        ]
+      },
+      {
+        heading: '2. Claiming Support Using Invoices',
+        body: 'Keep your downloadable NexusStore HTML Invoice from My Orders as proof of order date, item variant, and GST billing.'
+      }
+    ]
+  },
+  'cancellation-policy': {
+    title: 'Cancellation Policy',
+    subtitle: 'When and how you can cancel an order directly from your account',
+    updated: 'Order Cancellation Policy • 2026',
+    sections: [
+      {
+        heading: '1. Pre-Shipment Cancellation Eligibility',
+        body: 'Orders in Placed, Confirmed, or Processing stages can be cancelled immediately with zero cancellation fee from My Orders -> View Details -> Cancel Order.'
+      },
+      {
+        heading: '2. Orders Already Shipped or Delivered',
+        body: 'Once an order enters Shipped or Out for Delivery status, online cancellation is locked. After delivery, use the 30-day Return & Refund request option instead.'
+      }
+    ]
+  }
+};
+
+function renderPageBreadcrumb(trailLabel) {
+  return `
     <div class="page-breadcrumb-bar">
       <div class="page-breadcrumb">
         <button type="button" data-nav-route="home"><i class="fa-solid fa-house"></i> Home</button>
@@ -5912,39 +5937,39 @@ function openCheckout() {
       </button>
     </div>
   `;
-  }
+}
 
-  function renderProductDetailsPage(container, productId) {
-    const prod = PRODUCTS.find(p => p.id === productId) || PRODUCTS[0];
-    trackRecentlyViewed(prod.id);
-    const meta = getProductMeta(prod);
-    let activeStorage = (cardSelectedStorages[prod.id] && prod.storages && prod.storages.includes(cardSelectedStorages[prod.id]))
-      ? cardSelectedStorages[prod.id]
-      : getDefaultAvailableStorage(prod);
-    let activeColor = cardSelectedColors[prod.id] || (prod.colors ? prod.colors[0] : null);
-    const activeStorageStock = activeStorage ? getStorageStockStatus(prod, activeStorage) : meta.stockType;
-    const isInitialOut = isProductOutOfStock(prod, activeStorage);
-    const activeStockLabel = activeStorageStock === 'out-of-stock'
-      ? 'Out of Stock'
-      : (activeStorageStock === 'low-stock' ? 'Limited Stock' : 'In Stock');
-    const isWishlisted = wishlist.has(prod.id);
-    const isCompared = compareIds.includes(prod.id);
+function renderProductDetailsPage(container, productId) {
+  const prod = PRODUCTS.find(p => p.id === productId) || PRODUCTS[0];
+  trackRecentlyViewed(prod.id);
+  const meta = getProductMeta(prod);
+  let activeStorage = (cardSelectedStorages[prod.id] && prod.storages && prod.storages.includes(cardSelectedStorages[prod.id]))
+    ? cardSelectedStorages[prod.id]
+    : getDefaultAvailableStorage(prod);
+  let activeColor = cardSelectedColors[prod.id] || (prod.colors ? prod.colors[0] : null);
+  const activeStorageStock = activeStorage ? getStorageStockStatus(prod, activeStorage) : meta.stockType;
+  const isInitialOut = isProductOutOfStock(prod, activeStorage);
+  const activeStockLabel = activeStorageStock === 'out-of-stock'
+    ? 'Out of Stock'
+    : (activeStorageStock === 'low-stock' ? 'Limited Stock' : 'In Stock');
+  const isWishlisted = wishlist.has(prod.id);
+  const isCompared = compareIds.includes(prod.id);
 
-    const related = PRODUCTS.filter(p => p.id !== prod.id && (p.category === prod.category || p.tag === prod.tag)).slice(0, 4);
-    const fbtPartners = getFrequentlyBoughtTogether(prod);
-    const pdpReviews = getStoredReviewsList().filter(r => r.productId === prod.id);
+  const related = PRODUCTS.filter(p => p.id !== prod.id && (p.category === prod.category || p.tag === prod.tag)).slice(0, 4);
+  const fbtPartners = getFrequentlyBoughtTogether(prod);
+  const pdpReviews = getStoredReviewsList().filter(r => r.productId === prod.id);
 
-    const computePdpPrices = () => {
-      const { price, oldPrice } = getVariantAdjustedPrice(prod, activeColor, activeStorage);
-      const discountPct = oldPrice ? Math.round(((oldPrice - price) / oldPrice) * 100) : 0;
-      const img = resolveProductVariantImage(prod, activeColor, activeStorage);
-      return { price, oldPrice, discountPct, img };
-    };
+  const computePdpPrices = () => {
+    const { price, oldPrice } = getVariantAdjustedPrice(prod, activeColor, activeStorage);
+    const discountPct = oldPrice ? Math.round(((oldPrice - price) / oldPrice) * 100) : 0;
+    const img = resolveProductVariantImage(prod, activeColor, activeStorage);
+    return { price, oldPrice, discountPct, img };
+  };
 
-    const initial = computePdpPrices();
-    const gstRate = getProductGstRate(prod);
+  const initial = computePdpPrices();
+  const gstRate = getProductGstRate(prod);
 
-    container.innerHTML = `
+  container.innerHTML = `
     <div class="container">
       ${renderPageBreadcrumb(`${prod.categoryLabel} / ${prod.name}`)}
       <div class="pdp-grid">
@@ -5986,11 +6011,11 @@ function openCheckout() {
               <label class="variant-label"><i class="fa-solid fa-hard-drive"></i> Storage / Edition:</label>
               <div class="variant-pills" id="pdp-storage-pills">
                 ${prod.storages.map((s) => {
-                  const sStatus = getStorageStockStatus(prod, s);
-                  const sOut = sStatus === 'out-of-stock';
-                  const sLow = sStatus === 'low-stock';
-                  return `<button type="button" class="v-pill ${s === activeStorage ? 'active' : ''} ${sOut ? 'is-unavailable' : (sLow ? 'is-low' : '')}" data-pdp-storage="${s}">${s}${sOut ? ' <span class="v-pill-unavail-tag">(Out)</span>' : ''}</button>`;
-                }).join('')}
+    const sStatus = getStorageStockStatus(prod, s);
+    const sOut = sStatus === 'out-of-stock';
+    const sLow = sStatus === 'low-stock';
+    return `<button type="button" class="v-pill ${s === activeStorage ? 'active' : ''} ${sOut ? 'is-unavailable' : (sLow ? 'is-low' : '')}" data-pdp-storage="${s}">${s}${sOut ? ' <span class="v-pill-unavail-tag">(Out)</span>' : ''}</button>`;
+  }).join('')}
               </div>
             </div>
           ` : ''}
@@ -6098,128 +6123,128 @@ function openCheckout() {
     </div>
   `;
 
-    const syncPdpDynamicUI = () => {
-      const next = computePdpPrices();
-      const imgEl = document.getElementById('pdp-main-img');
-      const colorLbl = document.getElementById('pdp-color-label');
-      const priceEl = document.getElementById('pdp-price');
-      const oldEl = document.getElementById('pdp-old-price');
-      const discEl = document.getElementById('pdp-discount');
-      if (imgEl) imgEl.src = next.img;
-      if (colorLbl && activeColor) colorLbl.textContent = `Finish: ${activeColor}`;
-      if (priceEl) priceEl.textContent = formatINR(next.price);
-      if (oldEl) {
-        oldEl.textContent = next.oldPrice ? formatINR(next.oldPrice) : '';
-        oldEl.classList.toggle('hidden', !next.oldPrice);
-      }
-      if (discEl) {
-        discEl.textContent = `${next.discountPct}% OFF`;
-        discEl.classList.toggle('hidden', next.discountPct <= 0);
-      }
-      const st = activeStorage ? getStorageStockStatus(prod, activeStorage) : meta.stockType;
-      const stLabel = st === 'out-of-stock' ? 'Out of Stock' : (st === 'low-stock' ? 'Limited Stock' : 'In Stock');
-      const stOut = st === 'out-of-stock';
-      const stockPillEl = document.getElementById('pdp-stock-pill');
-      if (stockPillEl) {
-        stockPillEl.className = `stock-pill ${stOut ? 'out' : (st === 'low-stock' ? 'low' : 'in')}`;
-        stockPillEl.innerHTML = `<span class="stock-dot"></span>${stLabel}`;
-      }
-      const pdpAdd = document.getElementById('pdp-add-cart-btn');
-      const pdpBuy = document.getElementById('pdp-buy-now-btn');
-      if (pdpAdd) {
-        pdpAdd.disabled = stOut;
-        pdpAdd.innerHTML = `<i class="fa-solid ${stOut ? 'fa-ban' : 'fa-cart-plus'}"></i> ${stOut ? 'Out of Stock' : 'Add to Cart'}`;
-      }
-      if (pdpBuy) {
-        pdpBuy.disabled = stOut;
-        pdpBuy.innerHTML = `<i class="fa-solid ${stOut ? 'fa-ban' : 'fa-bolt'}"></i> ${stOut ? 'Unavailable' : 'Buy Now'}`;
-      }
-    };
+  const syncPdpDynamicUI = () => {
+    const next = computePdpPrices();
+    const imgEl = document.getElementById('pdp-main-img');
+    const colorLbl = document.getElementById('pdp-color-label');
+    const priceEl = document.getElementById('pdp-price');
+    const oldEl = document.getElementById('pdp-old-price');
+    const discEl = document.getElementById('pdp-discount');
+    if (imgEl) imgEl.src = next.img;
+    if (colorLbl && activeColor) colorLbl.textContent = `Finish: ${activeColor}`;
+    if (priceEl) priceEl.textContent = formatINR(next.price);
+    if (oldEl) {
+      oldEl.textContent = next.oldPrice ? formatINR(next.oldPrice) : '';
+      oldEl.classList.toggle('hidden', !next.oldPrice);
+    }
+    if (discEl) {
+      discEl.textContent = `${next.discountPct}% OFF`;
+      discEl.classList.toggle('hidden', next.discountPct <= 0);
+    }
+    const st = activeStorage ? getStorageStockStatus(prod, activeStorage) : meta.stockType;
+    const stLabel = st === 'out-of-stock' ? 'Out of Stock' : (st === 'low-stock' ? 'Limited Stock' : 'In Stock');
+    const stOut = st === 'out-of-stock';
+    const stockPillEl = document.getElementById('pdp-stock-pill');
+    if (stockPillEl) {
+      stockPillEl.className = `stock-pill ${stOut ? 'out' : (st === 'low-stock' ? 'low' : 'in')}`;
+      stockPillEl.innerHTML = `<span class="stock-dot"></span>${stLabel}`;
+    }
+    const pdpAdd = document.getElementById('pdp-add-cart-btn');
+    const pdpBuy = document.getElementById('pdp-buy-now-btn');
+    if (pdpAdd) {
+      pdpAdd.disabled = stOut;
+      pdpAdd.innerHTML = `<i class="fa-solid ${stOut ? 'fa-ban' : 'fa-cart-plus'}"></i> ${stOut ? 'Out of Stock' : 'Add to Cart'}`;
+    }
+    if (pdpBuy) {
+      pdpBuy.disabled = stOut;
+      pdpBuy.innerHTML = `<i class="fa-solid ${stOut ? 'fa-ban' : 'fa-bolt'}"></i> ${stOut ? 'Unavailable' : 'Buy Now'}`;
+    }
+  };
 
-    container.querySelectorAll('[data-pdp-storage]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        container.querySelectorAll('[data-pdp-storage]').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        activeStorage = btn.getAttribute('data-pdp-storage');
-        cardSelectedStorages[prod.id] = activeStorage;
-        syncPdpDynamicUI();
-      });
+  container.querySelectorAll('[data-pdp-storage]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      container.querySelectorAll('[data-pdp-storage]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      activeStorage = btn.getAttribute('data-pdp-storage');
+      cardSelectedStorages[prod.id] = activeStorage;
+      syncPdpDynamicUI();
     });
+  });
 
-    container.querySelectorAll('[data-pdp-color]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        container.querySelectorAll('[data-pdp-color]').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        activeColor = btn.getAttribute('data-pdp-color');
-        cardSelectedColors[prod.id] = activeColor;
-        syncPdpDynamicUI();
-      });
+  container.querySelectorAll('[data-pdp-color]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      container.querySelectorAll('[data-pdp-color]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      activeColor = btn.getAttribute('data-pdp-color');
+      cardSelectedColors[prod.id] = activeColor;
+      syncPdpDynamicUI();
     });
+  });
 
-    const getOpts = () => ({ storage: activeStorage, color: activeColor, price: computePdpPrices().price });
-    document.getElementById('pdp-add-cart-btn')?.addEventListener('click', (e) => {
-      const ok = addToCart(prod.id, 1, getOpts());
-      const addBtnEl = e.currentTarget;
-      if (ok !== false && addBtnEl) {
-        addBtnEl.classList.add('added-confirm');
-        addBtnEl.innerHTML = `<i class="fa-solid fa-circle-check"></i> Added to Cart!`;
-        setTimeout(() => {
-          const stNow = activeStorage ? getStorageStockStatus(prod, activeStorage) : meta.stockType;
-          const outNow = stNow === 'out-of-stock';
-          addBtnEl.classList.remove('added-confirm');
-          addBtnEl.innerHTML = `<i class="fa-solid ${outNow ? 'fa-ban' : 'fa-cart-plus'}"></i> ${outNow ? 'Out of Stock' : 'Add to Cart'}`;
-        }, 1600);
-      }
+  const getOpts = () => ({ storage: activeStorage, color: activeColor, price: computePdpPrices().price });
+  document.getElementById('pdp-add-cart-btn')?.addEventListener('click', (e) => {
+    const ok = addToCart(prod.id, 1, getOpts());
+    const addBtnEl = e.currentTarget;
+    if (ok !== false && addBtnEl) {
+      addBtnEl.classList.add('added-confirm');
+      addBtnEl.innerHTML = `<i class="fa-solid fa-circle-check"></i> Added to Cart!`;
+      setTimeout(() => {
+        const stNow = activeStorage ? getStorageStockStatus(prod, activeStorage) : meta.stockType;
+        const outNow = stNow === 'out-of-stock';
+        addBtnEl.classList.remove('added-confirm');
+        addBtnEl.innerHTML = `<i class="fa-solid ${outNow ? 'fa-ban' : 'fa-cart-plus'}"></i> ${outNow ? 'Out of Stock' : 'Add to Cart'}`;
+      }, 1600);
+    }
+  });
+  document.getElementById('pdp-buy-now-btn')?.addEventListener('click', () => buyProductNow(prod.id, getOpts()));
+  document.getElementById('pdp-wishlist-btn')?.addEventListener('click', () => {
+    toggleWishlist(prod.id);
+    const saved = wishlist.has(prod.id);
+    const wBtn = document.getElementById('pdp-wishlist-btn');
+    if (wBtn) {
+      wBtn.classList.toggle('active', saved);
+      wBtn.innerHTML = `<i class="${saved ? 'fa-solid' : 'fa-regular'} fa-heart"></i> ${saved ? 'Wishlisted' : 'Save to Wishlist'}`;
+    }
+  });
+  document.getElementById('pdp-compare-btn')?.addEventListener('click', () => {
+    toggleCompareProduct(prod.id);
+    const cBtn = document.getElementById('pdp-compare-btn');
+    const isCmp = compareIds.includes(prod.id);
+    if (cBtn) {
+      cBtn.classList.toggle('active', isCmp);
+      cBtn.innerHTML = `<i class="fa-solid fa-code-compare"></i> ${isCmp ? 'Comparing' : 'Compare'}`;
+    }
+  });
+  document.getElementById('btn-pdp-add-bundle')?.addEventListener('click', () => {
+    const checkedPartnerIds = Array.from(container.querySelectorAll('.fbt-partner-check:checked')).map(cb => cb.value);
+    let addedCount = 0;
+    if (addToCart(prod.id, 1, getOpts()) !== false) addedCount++;
+    checkedPartnerIds.forEach(pid => {
+      if (addToCart(pid, 1) !== false) addedCount++;
     });
-    document.getElementById('pdp-buy-now-btn')?.addEventListener('click', () => buyProductNow(prod.id, getOpts()));
-    document.getElementById('pdp-wishlist-btn')?.addEventListener('click', () => {
-      toggleWishlist(prod.id);
-      const saved = wishlist.has(prod.id);
-      const wBtn = document.getElementById('pdp-wishlist-btn');
-      if (wBtn) {
-        wBtn.classList.toggle('active', saved);
-        wBtn.innerHTML = `<i class="${saved ? 'fa-solid' : 'fa-regular'} fa-heart"></i> ${saved ? 'Wishlisted' : 'Save to Wishlist'}`;
-      }
+    if (addedCount > 0) showToast(`Added ${addedCount} bundle item(s) to cart!`);
+  });
+  document.getElementById('pdp-review-form')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const reviewerName = document.getElementById('pdp-rev-name')?.value.trim() || 'Customer';
+    const ratingVal = document.getElementById('pdp-rev-rating')?.value || '5';
+    const commentText = document.getElementById('pdp-rev-comment')?.value.trim();
+    if (!commentText) return;
+    saveStoredReview({
+      productId: prod.id,
+      productName: prod.name,
+      reviewer: reviewerName,
+      rating: ratingVal,
+      comment: commentText
     });
-    document.getElementById('pdp-compare-btn')?.addEventListener('click', () => {
-      toggleCompareProduct(prod.id);
-      const cBtn = document.getElementById('pdp-compare-btn');
-      const isCmp = compareIds.includes(prod.id);
-      if (cBtn) {
-        cBtn.classList.toggle('active', isCmp);
-        cBtn.innerHTML = `<i class="fa-solid fa-code-compare"></i> ${isCmp ? 'Comparing' : 'Compare'}`;
-      }
-    });
-    document.getElementById('btn-pdp-add-bundle')?.addEventListener('click', () => {
-      const checkedPartnerIds = Array.from(container.querySelectorAll('.fbt-partner-check:checked')).map(cb => cb.value);
-      let addedCount = 0;
-      if (addToCart(prod.id, 1, getOpts()) !== false) addedCount++;
-      checkedPartnerIds.forEach(pid => {
-        if (addToCart(pid, 1) !== false) addedCount++;
-      });
-      if (addedCount > 0) showToast(`Added ${addedCount} bundle item(s) to cart!`);
-    });
-    document.getElementById('pdp-review-form')?.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const reviewerName = document.getElementById('pdp-rev-name')?.value.trim() || 'Customer';
-      const ratingVal = document.getElementById('pdp-rev-rating')?.value || '5';
-      const commentText = document.getElementById('pdp-rev-comment')?.value.trim();
-      if (!commentText) return;
-      saveStoredReview({
-        productId: prod.id,
-        productName: prod.name,
-        reviewer: reviewerName,
-        rating: ratingVal,
-        comment: commentText
-      });
-      showToast('Thank you! Your review has been published.');
-      renderProductDetailsPage(container, prod.id);
-    });
-  }
+    showToast('Thank you! Your review has been published.');
+    renderProductDetailsPage(container, prod.id);
+  });
+}
 
-  function renderAuthPage(container, initialTab = 'login') {
-    const isLogged = Boolean(currentUser && currentUser.loggedIn);
-    container.innerHTML = `
+function renderAuthPage(container, initialTab = 'login') {
+  const isLogged = Boolean(currentUser && currentUser.loggedIn);
+  container.innerHTML = `
     <div class="container">
       ${renderPageBreadcrumb('Account Login & Registration')}
       <div class="auth-page-wrap">
@@ -6284,198 +6309,190 @@ function openCheckout() {
     </div>
   `;
 
-    document.getElementById('btn-auth-signout')?.addEventListener('click', () => {
-      resetCurrentUserToGuest();
-      try {
-        localStorage.removeItem('nexus_user');
-        localStorage.removeItem(GUEST_PROFILE_STORAGE_KEY);
-        localStorage.removeItem('nexus_admin_session');
-      } catch (err) { }
-      syncHeaderAccountUI();
-      showToast('Signed out of NexusStore.');
-      renderAuthPage(container, 'login');
-    });
+  document.getElementById('btn-auth-signout')?.addEventListener('click', () => {
+    performCustomerLogout(false);
+  });
 
-    const authErrBanner = document.getElementById('auth-error-banner');
-    const setAuthError = (msg) => {
-      if (!authErrBanner) return;
-      if (msg) {
-        authErrBanner.textContent = msg;
-        authErrBanner.classList.remove('hidden');
+  const authErrBanner = document.getElementById('auth-error-banner');
+  const setAuthError = (msg) => {
+    if (!authErrBanner) return;
+    if (msg) {
+      authErrBanner.textContent = msg;
+      authErrBanner.classList.remove('hidden');
+    } else {
+      authErrBanner.textContent = '';
+      authErrBanner.classList.add('hidden');
+    }
+  };
+
+  container.querySelectorAll('[data-auth-tab]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const tab = btn.getAttribute('data-auth-tab');
+      setAuthError('');
+      container.querySelectorAll('[data-auth-tab]').forEach(b => b.classList.toggle('active', b.getAttribute('data-auth-tab') === tab));
+      document.getElementById('auth-login-form')?.classList.toggle('hidden', tab !== 'login');
+      document.getElementById('auth-register-form')?.classList.toggle('hidden', tab !== 'register');
+    });
+  });
+
+  document.getElementById('auth-login-form')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const email = document.getElementById('login-email').value.trim();
+    const pwd = document.getElementById('login-password').value;
+
+    let result = null;
+    const cloudRes = await cloudApiCall('/api/accounts', {
+      method: 'POST',
+      body: JSON.stringify({ action: 'login', email, password: pwd })
+    });
+    if (cloudRes && cloudRes.data && cloudRes.data.configured) {
+      if (!cloudRes.ok || !cloudRes.data.ok) {
+        result = {
+          ok: false,
+          reason: cloudRes.data.reason,
+          message: cloudRes.data.message || cloudRes.data.error || 'Sign in failed.'
+        };
       } else {
-        authErrBanner.textContent = '';
-        authErrBanner.classList.add('hidden');
+        result = { ok: true, account: cloudRes.data.account };
+        mergeAccountCacheEntry(result.account);
       }
+    } else {
+      result = authenticateNexusAccount(email, pwd);
+    }
+
+    if (!result.ok) {
+      setAuthError(result.message);
+      showToast(result.message, false);
+      return;
+    }
+
+    setAuthError('');
+    const acct = result.account;
+    currentUser = {
+      loggedIn: true,
+      name: acct.name,
+      email: acct.email,
+      phone: acct.phone || '',
+      address: acct.address || '',
+      city: acct.city || '',
+      state: acct.state || '',
+      pin: acct.pin || '',
+      role: acct.role,
+      onboardingCompleted: Boolean(acct.onboardingCompleted),
+      preferredCategories: acct.preferredCategories || ['phones'],
+      preferredPayment: acct.preferredPayment || 'Razorpay',
+      deliveryPreference: acct.deliveryPreference || 'Standard Free Delivery'
     };
+    saveUserSession();
+    if (isStoreAdminUser()) {
+      try {
+        localStorage.setItem('nexus_admin_session', JSON.stringify({
+          authenticated: true,
+          email: STORE_ADMIN_EMAIL,
+          pin: ['admin123', '2026', 'bhuvi2026'].includes(pwd) ? pwd : 'admin123',
+          loginAt: new Date().toISOString()
+        }));
+      } catch (err) { }
+    }
+    syncHeaderAccountUI();
+    syncCurrentUserOrdersFromCloud();
 
-    container.querySelectorAll('[data-auth-tab]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const tab = btn.getAttribute('data-auth-tab');
-        setAuthError('');
-        container.querySelectorAll('[data-auth-tab]').forEach(b => b.classList.toggle('active', b.getAttribute('data-auth-tab') === tab));
-        document.getElementById('auth-login-form')?.classList.toggle('hidden', tab !== 'login');
-        document.getElementById('auth-register-form')?.classList.toggle('hidden', tab !== 'register');
-      });
-    });
-
-    document.getElementById('auth-login-form')?.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const email = document.getElementById('login-email').value.trim();
-      const pwd = document.getElementById('login-password').value;
-
-      let result = null;
-      const cloudRes = await cloudApiCall('/api/accounts', {
-        method: 'POST',
-        body: JSON.stringify({ action: 'login', email, password: pwd })
-      });
-      if (cloudRes && cloudRes.data && cloudRes.data.configured) {
-        if (!cloudRes.ok || !cloudRes.data.ok) {
-          result = {
-            ok: false,
-            reason: cloudRes.data.reason,
-            message: cloudRes.data.message || cloudRes.data.error || 'Sign in failed.'
-          };
-        } else {
-          result = { ok: true, account: cloudRes.data.account };
-          mergeAccountCacheEntry(result.account);
-        }
-      } else {
-        result = authenticateNexusAccount(email, pwd);
-      }
-
-      if (!result.ok) {
-        setAuthError(result.message);
-        showToast(result.message, false);
-        return;
-      }
-
-      setAuthError('');
-      const acct = result.account;
-      currentUser = {
-        loggedIn: true,
-        name: acct.name,
-        email: acct.email,
-        phone: acct.phone || '',
-        address: acct.address || '',
-        city: acct.city || '',
-        state: acct.state || '',
-        pin: acct.pin || '',
-        role: acct.role,
-        onboardingCompleted: Boolean(acct.onboardingCompleted),
-        preferredCategories: acct.preferredCategories || ['phones'],
-        preferredPayment: acct.preferredPayment || 'Razorpay',
-        deliveryPreference: acct.deliveryPreference || 'Standard Free Delivery'
-      };
-      saveUserSession();
-      if (isStoreAdminUser()) {
-        try {
-          localStorage.setItem('nexus_admin_session', JSON.stringify({
-            authenticated: true,
-            email: STORE_ADMIN_EMAIL,
-            pin: ['admin123', '2026', 'bhuvi2026'].includes(pwd) ? pwd : 'admin123',
-            loginAt: new Date().toISOString()
-          }));
-        } catch (err) { }
-      }
-      syncHeaderAccountUI();
-      syncCurrentUserOrdersFromCloud();
-
-      if (!acct.onboardingCompleted) {
-        navigateToPage('home');
-        openFirstTimeOnboardingModal({
-          reason: pendingPostOnboardingCheckout ? 'buy-now' : 'onboarding',
-          productName: pendingBuyNowProductName
-        });
-        fireSwal({
-          icon: 'info',
-          title: `Welcome, ${currentUser.name}!`,
-          text: 'Please complete your profile, delivery address, and shopping preferences to finish first-time setup.'
-        }, `Welcome ${currentUser.name}! Complete your first-time setup form.`);
-      } else if (pendingPostOnboardingCheckout && cart.length > 0) {
-        pendingPostOnboardingCheckout = false;
-        pendingBuyNowProductName = '';
-        fireSwal({
-          icon: 'success',
-          title: `Welcome back, ${currentUser.name}!`,
-          text: 'Proceeding to Express Checkout with your saved details.',
-          timer: 1600,
-          showConfirmButton: false
-        }, `Welcome back, ${currentUser.name}! Proceeding to Checkout.`);
-        navigateToPage('checkout');
-      } else {
-        fireSwal({
-          icon: 'success',
-          title: `Welcome back, ${currentUser.name}!`,
-          timer: 1800,
-          showConfirmButton: false
-        }, `Welcome back, ${currentUser.name}!`);
-        navigateToPage('profile');
-      }
-    });
-
-    document.getElementById('auth-register-form')?.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const name = document.getElementById('reg-name').value.trim();
-      const email = document.getElementById('reg-email').value.trim();
-      const phone = document.getElementById('reg-phone').value.trim();
-      const pwd = document.getElementById('reg-password').value;
-
-      let result = null;
-      const cloudRes = await cloudApiCall('/api/accounts', {
-        method: 'POST',
-        body: JSON.stringify({ action: 'register', name, email, phone, password: pwd })
-      });
-      if (cloudRes && cloudRes.data && cloudRes.data.configured) {
-        if (!cloudRes.ok || !cloudRes.data.ok) {
-          result = { ok: false, message: cloudRes.data.message || cloudRes.data.error || 'Registration failed.' };
-        } else {
-          result = { ok: true, account: cloudRes.data.account };
-          mergeAccountCacheEntry(result.account);
-        }
-      } else {
-        result = registerNexusAccount({ name, email, phone, password: pwd });
-      }
-
-      if (!result.ok) {
-        setAuthError(result.message);
-        fireSwal({ icon: 'error', title: 'Registration Failed', text: result.message }, result.message);
-        return;
-      }
-
-      setAuthError('');
-      const acct = result.account;
-      currentUser = {
-        loggedIn: true,
-        name: acct.name,
-        email: acct.email,
-        phone: acct.phone,
-        address: acct.address || '',
-        city: acct.city || '',
-        state: acct.state || '',
-        pin: acct.pin || '',
-        role: acct.role,
-        onboardingCompleted: false,
-        preferredCategories: acct.preferredCategories || ['phones'],
-        preferredPayment: acct.preferredPayment || 'Razorpay'
-      };
-      saveUserSession();
-      syncHeaderAccountUI();
+    if (!acct.onboardingCompleted) {
       navigateToPage('home');
       openFirstTimeOnboardingModal({
         reason: pendingPostOnboardingCheckout ? 'buy-now' : 'onboarding',
         productName: pendingBuyNowProductName
       });
       fireSwal({
+        icon: 'info',
+        title: `Welcome, ${currentUser.name}!`,
+        text: 'Please complete your profile, delivery address, and shopping preferences to finish first-time setup.'
+      }, `Welcome ${currentUser.name}! Complete your first-time setup form.`);
+    } else if (pendingPostOnboardingCheckout && cart.length > 0) {
+      pendingPostOnboardingCheckout = false;
+      pendingBuyNowProductName = '';
+      fireSwal({
         icon: 'success',
-        title: 'Account Created!',
-        text: 'Complete your shipping address and store preferences below to finish setup.'
-      }, `Account created for ${acct.name}! Please complete your store setup.`);
-    });
-  }
+        title: `Welcome back, ${currentUser.name}!`,
+        text: 'Proceeding to Express Checkout with your saved details.',
+        timer: 1600,
+        showConfirmButton: false
+      }, `Welcome back, ${currentUser.name}! Proceeding to Checkout.`);
+      navigateToPage('checkout');
+    } else {
+      fireSwal({
+        icon: 'success',
+        title: `Welcome back, ${currentUser.name}!`,
+        timer: 1800,
+        showConfirmButton: false
+      }, `Welcome back, ${currentUser.name}!`);
+      navigateToPage('home');
+    }
+  });
 
-  function renderCheckoutPage(container) {
-    if (cart.length === 0) {
-      container.innerHTML = `
+  document.getElementById('auth-register-form')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const name = document.getElementById('reg-name').value.trim();
+    const email = document.getElementById('reg-email').value.trim();
+    const phone = document.getElementById('reg-phone').value.trim();
+    const pwd = document.getElementById('reg-password').value;
+
+    let result = null;
+    const cloudRes = await cloudApiCall('/api/accounts', {
+      method: 'POST',
+      body: JSON.stringify({ action: 'register', name, email, phone, password: pwd })
+    });
+    if (cloudRes && cloudRes.data && cloudRes.data.configured) {
+      if (!cloudRes.ok || !cloudRes.data.ok) {
+        result = { ok: false, message: cloudRes.data.message || cloudRes.data.error || 'Registration failed.' };
+      } else {
+        result = { ok: true, account: cloudRes.data.account };
+        mergeAccountCacheEntry(result.account);
+      }
+    } else {
+      result = registerNexusAccount({ name, email, phone, password: pwd });
+    }
+
+    if (!result.ok) {
+      setAuthError(result.message);
+      fireSwal({ icon: 'error', title: 'Registration Failed', text: result.message }, result.message);
+      return;
+    }
+
+    setAuthError('');
+    const acct = result.account;
+    currentUser = {
+      loggedIn: true,
+      name: acct.name,
+      email: acct.email,
+      phone: acct.phone,
+      address: acct.address || '',
+      city: acct.city || '',
+      state: acct.state || '',
+      pin: acct.pin || '',
+      role: acct.role,
+      onboardingCompleted: false,
+      preferredCategories: acct.preferredCategories || ['phones'],
+      preferredPayment: acct.preferredPayment || 'Razorpay'
+    };
+    saveUserSession();
+    syncHeaderAccountUI();
+    navigateToPage('home');
+    openFirstTimeOnboardingModal({
+      reason: pendingPostOnboardingCheckout ? 'buy-now' : 'onboarding',
+      productName: pendingBuyNowProductName
+    });
+    fireSwal({
+      icon: 'success',
+      title: 'Account Created!',
+      text: 'Complete your shipping address and store preferences below to finish setup.'
+    }, `Account created for ${acct.name}! Please complete your store setup.`);
+  });
+}
+
+function renderCheckoutPage(container) {
+  if (cart.length === 0) {
+    container.innerHTML = `
       <div class="container">
         ${renderPageBreadcrumb('Checkout')}
         <div class="page-card text-center" style="padding:3rem 1.5rem;">
@@ -6486,13 +6503,13 @@ function openCheckout() {
         </div>
       </div>
     `;
-      return;
-    }
+    return;
+  }
 
-    if (!currentUser || !currentUser.loggedIn) {
-      pendingPostOnboardingCheckout = true;
-      pendingBuyNowProductName = cart[0]?.name || '';
-      container.innerHTML = `
+  if (!currentUser || !currentUser.loggedIn) {
+    pendingPostOnboardingCheckout = true;
+    pendingBuyNowProductName = cart[0]?.name || '';
+    container.innerHTML = `
       <div class="container">
         ${renderPageBreadcrumb('Secure Checkout')}
         <div class="page-title-block">
@@ -6510,23 +6527,23 @@ function openCheckout() {
         </div>
       </div>
     `;
-      return;
-    }
+    return;
+  }
 
-    const totals = calculateOrderTotals(cart, appliedCoupon);
-    if (!totals || totals.subtotal <= 0 || (totals.total <= 0 && totals.discount < totals.subtotal)) {
-      fireSwal({
-        icon: 'error',
-        title: 'Invalid Order Total',
-        text: 'Order amount cannot be ₹0 unless fully discounted by a valid promo code.'
-      }, 'Order amount cannot be zero.');
-      return null;
-    }
-    const gstLabel = totals.gstRatesUsed.length ? `Estimated GST (${totals.gstRatesUsed.map(r => r + '%').join(' & ')}):` : 'Estimated GST:';
-    const accountNeedsOnboarding = !currentUser.onboardingCompleted;
-    const savedAddrs = typeof getUserSavedAddresses === 'function' ? getUserSavedAddresses() : [];
+  const totals = calculateOrderTotals(cart, appliedCoupon);
+  if (!totals || totals.subtotal <= 0 || (totals.total <= 0 && totals.discount < totals.subtotal)) {
+    fireSwal({
+      icon: 'error',
+      title: 'Invalid Order Total',
+      text: 'Order amount cannot be ₹0 unless fully discounted by a valid promo code.'
+    }, 'Order amount cannot be zero.');
+    return null;
+  }
+  const gstLabel = totals.gstRatesUsed.length ? `Estimated GST (${totals.gstRatesUsed.map(r => r + '%').join(' & ')}):` : 'Estimated GST:';
+  const accountNeedsOnboarding = !currentUser.onboardingCompleted;
+  const savedAddrs = typeof getUserSavedAddresses === 'function' ? getUserSavedAddresses() : [];
 
-    container.innerHTML = `
+  container.innerHTML = `
     <div class="container">
       ${renderPageBreadcrumb('Checkout Simulation')}
       <div class="page-title-block">
@@ -6616,9 +6633,9 @@ function openCheckout() {
           <h3>Order Summary (${cart.reduce((a, i) => a + i.qty, 0)} Items)</h3>
           <div class="checkout-items-list">
             ${cart.map(it => {
-      const prod = PRODUCTS.find(p => p.id === it.id) || PRODUCTS[0];
-      const img = resolveProductVariantImage(prod, it.color, it.storage);
-      return `
+    const prod = PRODUCTS.find(p => p.id === it.id) || PRODUCTS[0];
+    const img = resolveProductVariantImage(prod, it.color, it.storage);
+    return `
                 <div class="checkout-mini-item">
                   <img src="${img}" alt="${prod.name}" class="checkout-mini-thumb">
                   <div style="flex:1;min-width:0;">
@@ -6628,7 +6645,7 @@ function openCheckout() {
                   <strong style="font-size:0.88rem;">${formatINR((it.unitPrice || prod.price) * it.qty)}</strong>
                 </div>
               `;
-    }).join('')}
+  }).join('')}
           </div>
 
           <div class="cart-delivery-bar" style="margin-bottom:0.75rem;">
@@ -6669,93 +6686,93 @@ function openCheckout() {
     </div>
   `;
 
-    container.querySelectorAll('#page-payment-options .pay-option').forEach(opt => {
-      opt.addEventListener('click', () => {
-        container.querySelectorAll('#page-payment-options .pay-option').forEach(o => o.classList.remove('active'));
-        opt.classList.add('active');
-      });
+  container.querySelectorAll('#page-payment-options .pay-option').forEach(opt => {
+    opt.addEventListener('click', () => {
+      container.querySelectorAll('#page-payment-options .pay-option').forEach(o => o.classList.remove('active'));
+      opt.classList.add('active');
     });
+  });
 
-    document.getElementById('btn-page-apply-coupon')?.addEventListener('click', () => {
-      const pInput = document.getElementById('page-coupon-input');
-      const drawerInput = document.getElementById('coupon-input');
-      if (pInput && drawerInput) {
-        drawerInput.value = pInput.value;
-        applyCouponCode();
-        renderCheckoutPage(container);
-      }
-    });
-
-    document.getElementById('btn-page-remove-coupon')?.addEventListener('click', () => {
-      removeCouponCode();
+  document.getElementById('btn-page-apply-coupon')?.addEventListener('click', () => {
+    const pInput = document.getElementById('page-coupon-input');
+    const drawerInput = document.getElementById('coupon-input');
+    if (pInput && drawerInput) {
+      drawerInput.value = pInput.value;
+      applyCouponCode();
       renderCheckoutPage(container);
-    });
-
-    document.getElementById('checkout-offers-box')?.addEventListener('click', (e) => {
-      const btn = e.target.closest('[data-quick-apply-coupon]');
-      if (!btn) return;
-      quickApplyCouponCode(btn.getAttribute('data-quick-apply-coupon'));
-      renderCheckoutPage(container);
-    });
-
-    document.getElementById('checkout-saved-addresses')?.addEventListener('click', (e) => {
-      const btn = e.target.closest('[data-pick-addr]');
-      if (!btn) return;
-      const addrId = btn.getAttribute('data-pick-addr');
-      const picked = getUserSavedAddresses().find(a => a.id === addrId);
-      if (!picked) return;
-      container.querySelectorAll('.checkout-addr-chip').forEach(c => c.classList.remove('active'));
-      btn.classList.add('active');
-      if (document.getElementById('p-ship-name')) document.getElementById('p-ship-name').value = picked.name || currentUser.name || '';
-      if (document.getElementById('p-ship-phone')) document.getElementById('p-ship-phone').value = picked.phone || currentUser.phone || '';
-      if (document.getElementById('p-ship-address')) document.getElementById('p-ship-address').value = picked.address || '';
-      if (document.getElementById('p-ship-city')) document.getElementById('p-ship-city').value = picked.city || '';
-      if (document.getElementById('p-ship-state')) document.getElementById('p-ship-state').value = picked.state || '';
-      if (document.getElementById('p-ship-pin')) document.getElementById('p-ship-pin').value = picked.pin || '';
-      showToast(`Loaded "${picked.label || 'Saved'}" delivery address.`);
-    });
-
-    document.getElementById('btn-open-guest-onboarding')?.addEventListener('click', () => {
-      pendingPostOnboardingCheckout = true;
-      pendingBuyNowProductName = cart[0]?.name || '';
-      openFirstTimeOnboardingModal({ reason: 'checkout', productName: pendingBuyNowProductName });
-    });
-
-    document.getElementById('page-checkout-form')?.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      if (!requireLoggedInAccountForOrder(cart[0]?.name || '')) {
-        fireSwal({
-          icon: 'warning',
-          title: 'Create Account or Sign In Required',
-          text: 'Without creating and logging into an account, you cannot buy any item on NexusStore.'
-        }, 'Please create an account or sign in before ordering.');
-        return;
-      }
-      const acctActive = await syncCurrentUserAccountStatusFromCloud();
-      if (!acctActive) return;
-  const payload = {
-    name: document.getElementById('p-ship-name').value,
-    phone: document.getElementById('p-ship-phone').value,
-    address: document.getElementById('p-ship-address').value,
-    city: document.getElementById('p-ship-city').value,
-    state: document.getElementById('p-ship-state').value,
-    pin: document.getElementById('p-ship-pin').value,
-    payMethod: document.querySelector('input[name="page-pay-method"]:checked')?.value || 'Razorpay'
-  };
-
-  if (payload.payMethod === 'Razorpay') {
-    initiateRazorpayCheckout(payload);
-  } else {
-    const ord = completeOrderSubmission(payload);
-    if (ord) {
-      fireSwal({
-        icon: 'success',
-        title: 'Order Confirmed (COD)!',
-        html: `Order <strong>#${ord.orderId}</strong> has been placed cleanly. Payable on delivery: <strong>${formatINR(ord.total)}</strong>.`
-      }, `Order #${ord.orderId} placed successfully!`);
     }
-  }
-});
+  });
+
+  document.getElementById('btn-page-remove-coupon')?.addEventListener('click', () => {
+    removeCouponCode();
+    renderCheckoutPage(container);
+  });
+
+  document.getElementById('checkout-offers-box')?.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-quick-apply-coupon]');
+    if (!btn) return;
+    quickApplyCouponCode(btn.getAttribute('data-quick-apply-coupon'));
+    renderCheckoutPage(container);
+  });
+
+  document.getElementById('checkout-saved-addresses')?.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-pick-addr]');
+    if (!btn) return;
+    const addrId = btn.getAttribute('data-pick-addr');
+    const picked = getUserSavedAddresses().find(a => a.id === addrId);
+    if (!picked) return;
+    container.querySelectorAll('.checkout-addr-chip').forEach(c => c.classList.remove('active'));
+    btn.classList.add('active');
+    if (document.getElementById('p-ship-name')) document.getElementById('p-ship-name').value = picked.name || currentUser.name || '';
+    if (document.getElementById('p-ship-phone')) document.getElementById('p-ship-phone').value = picked.phone || currentUser.phone || '';
+    if (document.getElementById('p-ship-address')) document.getElementById('p-ship-address').value = picked.address || '';
+    if (document.getElementById('p-ship-city')) document.getElementById('p-ship-city').value = picked.city || '';
+    if (document.getElementById('p-ship-state')) document.getElementById('p-ship-state').value = picked.state || '';
+    if (document.getElementById('p-ship-pin')) document.getElementById('p-ship-pin').value = picked.pin || '';
+    showToast(`Loaded "${picked.label || 'Saved'}" delivery address.`);
+  });
+
+  document.getElementById('btn-open-guest-onboarding')?.addEventListener('click', () => {
+    pendingPostOnboardingCheckout = true;
+    pendingBuyNowProductName = cart[0]?.name || '';
+    openFirstTimeOnboardingModal({ reason: 'checkout', productName: pendingBuyNowProductName });
+  });
+
+  document.getElementById('page-checkout-form')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!requireLoggedInAccountForOrder(cart[0]?.name || '')) {
+      fireSwal({
+        icon: 'warning',
+        title: 'Create Account or Sign In Required',
+        text: 'Without creating and logging into an account, you cannot buy any item on NexusStore.'
+      }, 'Please create an account or sign in before ordering.');
+      return;
+    }
+    const acctActive = await syncCurrentUserAccountStatusFromCloud();
+    if (!acctActive) return;
+    const payload = {
+      name: document.getElementById('p-ship-name').value,
+      phone: document.getElementById('p-ship-phone').value,
+      address: document.getElementById('p-ship-address').value,
+      city: document.getElementById('p-ship-city').value,
+      state: document.getElementById('p-ship-state').value,
+      pin: document.getElementById('p-ship-pin').value,
+      payMethod: document.querySelector('input[name="page-pay-method"]:checked')?.value || 'Razorpay'
+    };
+
+    if (payload.payMethod === 'Razorpay') {
+      initiateRazorpayCheckout(payload);
+    } else {
+      const ord = completeOrderSubmission(payload);
+      if (ord) {
+        fireSwal({
+          icon: 'success',
+          title: 'Order Confirmed (COD)!',
+          html: `Order <strong>#${ord.orderId}</strong> has been placed cleanly. Payable on delivery: <strong>${formatINR(ord.total)}</strong>.`
+        }, `Order #${ord.orderId} placed successfully!`);
+      }
+    }
+  });
 }
 
 function renderPaymentSuccessPage(container, orderIdParam) {
@@ -6958,7 +6975,7 @@ function renderProfilePage(container) {
             <button type="button" class="btn btn-outline btn-block" id="btn-prof-orders"><i class="fa-solid fa-box-open"></i> View Order History (${orders.length})</button>
             <button type="button" class="btn btn-outline btn-block" data-nav-route="track-order"><i class="fa-solid fa-route"></i> Track an Order</button>
             <button type="button" class="btn btn-outline btn-block" data-nav-route="wishlist"><i class="fa-regular fa-heart"></i> View Saved Wishlist (${wishlist.size})</button>
-            <button type="button" class="btn btn-secondary btn-block" data-nav-route="login"><i class="fa-solid fa-right-to-bracket"></i> Account Switch / Sign Out</button>
+            <button type="button" class="btn btn-secondary btn-block" id="btn-profile-signout"><i class="fa-solid fa-right-from-bracket"></i> Sign Out</button>
           </div>
         </div>
 
@@ -7033,6 +7050,9 @@ function renderProfilePage(container) {
   });
 
   document.getElementById('btn-prof-orders')?.addEventListener('click', openOrders);
+  document.getElementById('btn-profile-signout')?.addEventListener('click', () => {
+    performCustomerLogout(true);
+  });
   document.getElementById('profile-save-form')?.addEventListener('submit', (e) => {
     e.preventDefault();
     if (!currentUser || !currentUser.loggedIn) {
@@ -7364,9 +7384,9 @@ function renderOffersPage(container) {
         ` : `
           <div class="offers-page-grid" id="offers-page-cards">
             ${activeCoupons.map(c => {
-              const isApplied = appliedCoupon && String(appliedCoupon).toUpperCase() === String(c.code).toUpperCase();
-              const minReq = Number(c.minOrder) || 0;
-              return `
+    const isApplied = appliedCoupon && String(appliedCoupon).toUpperCase() === String(c.code).toUpperCase();
+    const minReq = Number(c.minOrder) || 0;
+    return `
                 <article class="offer-ticket-card">
                   <div class="offer-chip-top" style="justify-content:space-between;">
                     <span class="offer-chip-code" style="font-size:0.9rem;padding:0.22rem 0.65rem;">${c.code}</span>
@@ -7386,7 +7406,7 @@ function renderOffersPage(container) {
                   </div>
                 </article>
               `;
-            }).join('')}
+  }).join('')}
           </div>
         `}
 
@@ -7598,215 +7618,215 @@ function buyProductNow(productId, variantOpts = null) {
   openCheckout();
 }
 
-  // Remove from cart by cartKey or id
-  function removeFromCart(cartKey) {
-    pendingRemoveKey = null;
-    cart = cart.filter(item => (item.cartKey || item.id) !== cartKey);
-    saveCart();
+// Remove from cart by cartKey or id
+function removeFromCart(cartKey) {
+  pendingRemoveKey = null;
+  cart = cart.filter(item => (item.cartKey || item.id) !== cartKey);
+  saveCart();
+  renderCart();
+  renderProducts();
+  showToast('Item removed from cart.');
+}
+
+// Modify cart quantity by cartKey (asks inline confirmation before removing on 0 qty)
+function updateCartQty(cartKey, delta) {
+  const item = cart.find(i => (i.cartKey || i.id) === cartKey);
+  if (!item) return;
+
+  if (item.qty + delta <= 0) {
+    pendingRemoveKey = cartKey;
     renderCart();
-    renderProducts();
-    showToast('Item removed from cart.');
+    return;
   }
 
-  // Modify cart quantity by cartKey (asks inline confirmation before removing on 0 qty)
-  function updateCartQty(cartKey, delta) {
-    const item = cart.find(i => (i.cartKey || i.id) === cartKey);
-    if (!item) return;
+  pendingRemoveKey = null;
+  item.qty += delta;
+  saveCart();
+  renderCart();
+  renderProducts();
+}
 
-    if (item.qty + delta <= 0) {
-      pendingRemoveKey = cartKey;
-      renderCart();
-      return;
-    }
-
-    pendingRemoveKey = null;
-    item.qty += delta;
-    saveCart();
-    renderCart();
-    renderProducts();
+// Toggle Wishlist
+function toggleWishlist(productId) {
+  const prod = PRODUCTS.find(p => p.id === productId);
+  if (wishlist.has(productId)) {
+    wishlist.delete(productId);
+    showToast(`Removed from wishlist.`);
+  } else {
+    wishlist.add(productId);
+    showToast(`Saved to your wishlist! ❤️`);
   }
 
-  // Toggle Wishlist
-  function toggleWishlist(productId) {
-    const prod = PRODUCTS.find(p => p.id === productId);
-    if (wishlist.has(productId)) {
-      wishlist.delete(productId);
-      showToast(`Removed from wishlist.`);
+  saveWishlist();
+  updateWishlistBadge();
+  renderProducts();
+}
+
+// Apply Coupon Engine
+function quickApplyCouponCode(rawCode) {
+  const code = String(rawCode || '').trim().toUpperCase();
+  if (!code) return false;
+  if (appliedCoupon) {
+    if (code === appliedCoupon) {
+      showToast(`Promo code ${appliedCoupon} is already applied.`, false);
     } else {
-      wishlist.add(productId);
-      showToast(`Saved to your wishlist! ❤️`);
+      showToast(`Promo code ${appliedCoupon} is already applied. Remove it before applying "${code}".`, false);
     }
+    return false;
+  }
+  const matchedCoupon = resolveActiveCoupon(code);
+  if (!matchedCoupon) {
+    showToast(`Code "${code}" is invalid or inactive.`, false);
+    return false;
+  }
+  const subtotalNow = calculateOrderTotals(cart, null).subtotal;
+  const minReq = Number(matchedCoupon.minOrder) || 0;
+  if (subtotalNow < minReq) {
+    showToast(`Code ${matchedCoupon.code} requires minimum order of ${formatINR(minReq)}.`, false);
+    return false;
+  }
+  appliedCoupon = matchedCoupon.code;
+  try { localStorage.setItem('nexus_coupon', matchedCoupon.code); } catch (e) { }
+  renderCart();
+  showToast(`Promo code ${matchedCoupon.code} applied! ${matchedCoupon.discountPct}% discount added.`);
+  return true;
+}
 
-    saveWishlist();
-    updateWishlistBadge();
-    renderProducts();
+function applyCouponCode() {
+  const input = document.getElementById('coupon-input');
+  if (!input) return;
+
+  const code = input.value.trim().toUpperCase();
+  if (appliedCoupon) {
+    if (code === '' || code === appliedCoupon) {
+      showToast(`Promo code ${appliedCoupon} is already applied.`, false);
+    } else {
+      showToast(`Promo code ${appliedCoupon} is already applied. Remove it before applying "${code}".`, false);
+    }
+    input.value = '';
+    return;
   }
 
-  // Apply Coupon Engine
-  function quickApplyCouponCode(rawCode) {
-    const code = String(rawCode || '').trim().toUpperCase();
-    if (!code) return false;
-    if (appliedCoupon) {
-      if (code === appliedCoupon) {
-        showToast(`Promo code ${appliedCoupon} is already applied.`, false);
-      } else {
-        showToast(`Promo code ${appliedCoupon} is already applied. Remove it before applying "${code}".`, false);
+  if (code === '') {
+    showToast('Please enter a promo code.', false);
+    return;
+  }
+  if (quickApplyCouponCode(code)) {
+    input.value = '';
+  }
+}
+
+function removeCouponCode() {
+  appliedCoupon = null;
+  try { localStorage.removeItem('nexus_coupon'); } catch (e) { }
+  renderCart();
+  showToast('Coupon code removed.');
+}
+
+// ==========================================
+// 6. DOM SETUP & LISTENER ATTACHMENT
+// ==========================================
+document.addEventListener('DOMContentLoaded', () => {
+  loadState();
+  applyWebsiteSettingsToStorefront();
+  syncHeaderAccountUI();
+  renderProducts();
+  renderCart();
+  updateWishlistBadge();
+  handleHashRoute();
+  syncStoreConfigFromCloud();
+  syncCurrentUserAccountStatusFromCloud();
+  syncCurrentUserOrdersFromCloud();
+
+  window.addEventListener('hashchange', handleHashRoute);
+
+  // Delegated router links & product grid card clicks inside dedicated page views
+  const pageViewEl = document.getElementById('store-page-view');
+  if (pageViewEl) {
+    pageViewEl.addEventListener('click', (e) => {
+      const navEl = e.target.closest('[data-nav-route]');
+      if (navEl) {
+        navigateToPage(navEl.getAttribute('data-nav-route'), { id: navEl.getAttribute('data-nav-id') });
+        return;
       }
-      return false;
-    }
-    const matchedCoupon = resolveActiveCoupon(code);
-    if (!matchedCoupon) {
-      showToast(`Code "${code}" is invalid or inactive.`, false);
-      return false;
-    }
-    const subtotalNow = calculateOrderTotals(cart, null).subtotal;
-    const minReq = Number(matchedCoupon.minOrder) || 0;
-    if (subtotalNow < minReq) {
-      showToast(`Code ${matchedCoupon.code} requires minimum order of ${formatINR(minReq)}.`, false);
-      return false;
-    }
-    appliedCoupon = matchedCoupon.code;
-    try { localStorage.setItem('nexus_coupon', matchedCoupon.code); } catch (e) { }
-    renderCart();
-    showToast(`Promo code ${matchedCoupon.code} applied! ${matchedCoupon.discountPct}% discount added.`);
-    return true;
-  }
-
-  function applyCouponCode() {
-    const input = document.getElementById('coupon-input');
-    if (!input) return;
-
-    const code = input.value.trim().toUpperCase();
-    if (appliedCoupon) {
-      if (code === '' || code === appliedCoupon) {
-        showToast(`Promo code ${appliedCoupon} is already applied.`, false);
-      } else {
-        showToast(`Promo code ${appliedCoupon} is already applied. Remove it before applying "${code}".`, false);
-      }
-      input.value = '';
-      return;
-    }
-
-    if (code === '') {
-      showToast('Please enter a promo code.', false);
-      return;
-    }
-    if (quickApplyCouponCode(code)) {
-      input.value = '';
-    }
-  }
-
-  function removeCouponCode() {
-    appliedCoupon = null;
-    try { localStorage.removeItem('nexus_coupon'); } catch (e) { }
-    renderCart();
-    showToast('Coupon code removed.');
-  }
-
-  // ==========================================
-  // 6. DOM SETUP & LISTENER ATTACHMENT
-  // ==========================================
-  document.addEventListener('DOMContentLoaded', () => {
-    loadState();
-    applyWebsiteSettingsToStorefront();
-    syncHeaderAccountUI();
-    renderProducts();
-    renderCart();
-    updateWishlistBadge();
-    handleHashRoute();
-    syncStoreConfigFromCloud();
-    syncCurrentUserAccountStatusFromCloud();
-    syncCurrentUserOrdersFromCloud();
-
-    window.addEventListener('hashchange', handleHashRoute);
-
-    // Delegated router links & product grid card clicks inside dedicated page views
-    const pageViewEl = document.getElementById('store-page-view');
-    if (pageViewEl) {
-      pageViewEl.addEventListener('click', (e) => {
-        const navEl = e.target.closest('[data-nav-route]');
-        if (navEl) {
-          navigateToPage(navEl.getAttribute('data-nav-route'), { id: navEl.getAttribute('data-nav-id') });
+      const actionTarget = e.target.closest('[data-action]');
+      if (actionTarget) {
+        const action = actionTarget.getAttribute('data-action');
+        const id = actionTarget.getAttribute('data-id');
+        if (action === 'card-color') {
+          cardSelectedColors[id] = actionTarget.getAttribute('data-color');
+          if (currentPageState.route === 'wishlist') renderWishlistPage(pageViewEl);
+          else if (currentPageState.route === 'product') renderProductDetailsPage(pageViewEl, currentPageState.param);
           return;
         }
-        const actionTarget = e.target.closest('[data-action]');
-        if (actionTarget) {
-          const action = actionTarget.getAttribute('data-action');
-          const id = actionTarget.getAttribute('data-id');
-          if (action === 'card-color') {
-            cardSelectedColors[id] = actionTarget.getAttribute('data-color');
-            if (currentPageState.route === 'wishlist') renderWishlistPage(pageViewEl);
-            else if (currentPageState.route === 'product') renderProductDetailsPage(pageViewEl, currentPageState.param);
-            return;
-          }
-          if (action === 'card-storage') {
-            const pickedStorage = actionTarget.getAttribute('data-storage');
-            if (pickedStorage) {
-              cardSelectedStorages[id] = pickedStorage;
-              if (currentPageState.route === 'wishlist') renderWishlistPage(pageViewEl);
-              else if (currentPageState.route === 'product') renderProductDetailsPage(pageViewEl, currentPageState.param);
-            }
-            return;
-          }
-          const variantOverride = resolveCardVariantOverride(id);
-          if (action === 'add-cart') addToCart(id, 1, variantOverride);
-          else if (action === 'buy-now') buyProductNow(id, variantOverride);
-          else if (action === 'wishlist') {
-            toggleWishlist(id);
-            if (currentPageState.route === 'wishlist') renderWishlistPage(pageViewEl);
-          }
-          else if (action === 'compare') {
-            toggleCompareProduct(id);
+        if (action === 'card-storage') {
+          const pickedStorage = actionTarget.getAttribute('data-storage');
+          if (pickedStorage) {
+            cardSelectedStorages[id] = pickedStorage;
             if (currentPageState.route === 'wishlist') renderWishlistPage(pageViewEl);
             else if (currentPageState.route === 'product') renderProductDetailsPage(pageViewEl, currentPageState.param);
           }
-          else if (action === 'quickview') openQuickView(id);
-          else if (action === 'product-details') navigateToPage('product', { id });
+          return;
         }
-      });
-    }
-
-    // Navbar brand link & Home returns to main storefront
-    document.querySelector('.navbar .brand')?.addEventListener('click', (e) => {
-      if (currentPageState.route !== 'home') {
-        e.preventDefault();
-        navigateToPage('home');
+        const variantOverride = resolveCardVariantOverride(id);
+        if (action === 'add-cart') addToCart(id, 1, variantOverride);
+        else if (action === 'buy-now') buyProductNow(id, variantOverride);
+        else if (action === 'wishlist') {
+          toggleWishlist(id);
+          if (currentPageState.route === 'wishlist') renderWishlistPage(pageViewEl);
+        }
+        else if (action === 'compare') {
+          toggleCompareProduct(id);
+          if (currentPageState.route === 'wishlist') renderWishlistPage(pageViewEl);
+          else if (currentPageState.route === 'product') renderProductDetailsPage(pageViewEl, currentPageState.param);
+        }
+        else if (action === 'quickview') openQuickView(id);
+        else if (action === 'product-details') navigateToPage('product', { id });
       }
     });
+  }
 
-    // Search input live filtering & suggestion dropdown
-    const navSearchBox = document.getElementById('nav-search-box');
-    const searchInput = document.getElementById('search-input');
-    const searchClear = document.getElementById('search-clear-btn');
-    const searchSuggestions = document.getElementById('search-suggestions');
-    let activeSugIndex = -1;
-
-    function hideSearchSuggestions() {
-      activeSugIndex = -1;
-      if (searchSuggestions) searchSuggestions.classList.add('hidden');
+  // Navbar brand link & Home returns to main storefront
+  document.querySelector('.navbar .brand')?.addEventListener('click', (e) => {
+    if (currentPageState.route !== 'home') {
+      e.preventDefault();
+      navigateToPage('home');
     }
+  });
 
-    function escapeHtmlInline(str) {
-      return String(str || '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
-    }
+  // Search input live filtering & suggestion dropdown
+  const navSearchBox = document.getElementById('nav-search-box');
+  const searchInput = document.getElementById('search-input');
+  const searchClear = document.getElementById('search-clear-btn');
+  const searchSuggestions = document.getElementById('search-suggestions');
+  let activeSugIndex = -1;
 
-    function highlightSearchMatch(label, query) {
-      const safe = escapeHtmlInline(label);
-      const q = String(query || '').trim();
-      if (!q) return safe;
-      const escaped = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      return safe.replace(new RegExp(`(${escaped})`, 'gi'), '<mark class="search-sug-hl">$1</mark>');
-    }
+  function hideSearchSuggestions() {
+    activeSugIndex = -1;
+    if (searchSuggestions) searchSuggestions.classList.add('hidden');
+  }
 
-    function renderSearchSuggestions(rawQuery) {
-      if (!searchSuggestions) return;
-      activeSugIndex = -1;
-      const trimmed = rawQuery.trim();
-      const matches = trimmed
-        ? PRODUCTS.filter(p => matchesSearchProduct(p, trimmed)).slice(0, 6)
-        : PRODUCTS.filter(p => p.tag === 'tag-popular' || p.tag === 'tag-new').slice(0, 5);
+  function escapeHtmlInline(str) {
+    return String(str || '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+  }
 
-      const quickChipsMarkup = !trimmed ? `
+  function highlightSearchMatch(label, query) {
+    const safe = escapeHtmlInline(label);
+    const q = String(query || '').trim();
+    if (!q) return safe;
+    const escaped = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return safe.replace(new RegExp(`(${escaped})`, 'gi'), '<mark class="search-sug-hl">$1</mark>');
+  }
+
+  function renderSearchSuggestions(rawQuery) {
+    if (!searchSuggestions) return;
+    activeSugIndex = -1;
+    const trimmed = rawQuery.trim();
+    const matches = trimmed
+      ? PRODUCTS.filter(p => matchesSearchProduct(p, trimmed)).slice(0, 6)
+      : PRODUCTS.filter(p => p.tag === 'tag-popular' || p.tag === 'tag-new').slice(0, 5);
+
+    const quickChipsMarkup = !trimmed ? `
         <div class="search-sug-quick-chips">
           <button type="button" class="search-sug-chip" data-sug-cat="phones">Smartphones</button>
           <button type="button" class="search-sug-chip" data-sug-cat="laptops">Laptops</button>
@@ -7816,16 +7836,16 @@ function buyProductNow(productId, variantOpts = null) {
         </div>
       ` : '';
 
-      if (matches.length === 0) {
-        searchSuggestions.innerHTML = `
+    if (matches.length === 0) {
+      searchSuggestions.innerHTML = `
         <div class="search-sug-header">No matches for "${escapeHtmlInline(trimmed)}"</div>
         <button type="button" class="search-sug-footer" data-sug-action="reset">
           <i class="fa-solid fa-rotate-left"></i> Reset Search Filters
         </button>
       `;
-      } else {
-        const heading = trimmed ? `Matching Products (${matches.length})` : 'Popular Searches & Quick Categories';
-        searchSuggestions.innerHTML = `
+    } else {
+      const heading = trimmed ? `Matching Products (${matches.length})` : 'Popular Searches & Quick Categories';
+      searchSuggestions.innerHTML = `
         <div class="search-sug-header"><span>${heading}</span></div>
         ${quickChipsMarkup}
         ${matches.map(p => `
@@ -7844,1192 +7864,1177 @@ function buyProductNow(productId, variantOpts = null) {
           </button>
         ` : ''}
       `;
+    }
+
+    searchSuggestions.classList.remove('hidden');
+  }
+
+  if (searchInput) {
+    searchInput.addEventListener('focus', () => {
+      renderSearchSuggestions(searchInput.value);
+    });
+    searchInput.addEventListener('input', (e) => {
+      specialTagFilter = null;
+      searchQuery = e.target.value;
+      if (searchClear) {
+        searchClear.classList.toggle('hidden', searchQuery.length === 0);
       }
-
-      searchSuggestions.classList.remove('hidden');
-    }
-
-    if (searchInput) {
-      searchInput.addEventListener('focus', () => {
-        renderSearchSuggestions(searchInput.value);
-      });
-      searchInput.addEventListener('input', (e) => {
-        specialTagFilter = null;
-        searchQuery = e.target.value;
-        if (searchClear) {
-          searchClear.classList.toggle('hidden', searchQuery.length === 0);
-        }
-        renderProducts();
-        renderSearchSuggestions(searchQuery);
-      });
-      searchInput.addEventListener('keydown', (e) => {
-        if (!searchSuggestions || searchSuggestions.classList.contains('hidden')) return;
-        const items = Array.from(searchSuggestions.querySelectorAll('.search-sug-item'));
-        if (e.key === 'ArrowDown' && items.length > 0) {
-          e.preventDefault();
-          activeSugIndex = (activeSugIndex + 1) % items.length;
-          items.forEach((el, idx) => el.classList.toggle('active-sug', idx === activeSugIndex));
-        } else if (e.key === 'ArrowUp' && items.length > 0) {
-          e.preventDefault();
-          activeSugIndex = (activeSugIndex - 1 + items.length) % items.length;
-          items.forEach((el, idx) => el.classList.toggle('active-sug', idx === activeSugIndex));
-        } else if (e.key === 'Enter') {
-          if (activeSugIndex >= 0 && items[activeSugIndex]) {
-            e.preventDefault();
-            items[activeSugIndex].click();
-          } else {
-            hideSearchSuggestions();
-            if (typeof closeMobileSearchBar === 'function') closeMobileSearchBar();
-            document.getElementById('product-section')?.scrollIntoView({ behavior: 'smooth' });
-          }
-        }
-      });
-    }
-
-    if (searchSuggestions) {
-      searchSuggestions.addEventListener('click', (e) => {
-        const chipBtn = e.target.closest('[data-sug-cat]');
-        if (chipBtn) {
-          const cat = chipBtn.getAttribute('data-sug-cat') || 'all';
-          hideSearchSuggestions();
-          if (typeof closeMobileSearchBar === 'function') closeMobileSearchBar();
-          applyCatalogDiscoveryFilter(cat);
-          return;
-        }
-        const itemBtn = e.target.closest('[data-sug-id]');
-        if (itemBtn) {
-          const id = itemBtn.getAttribute('data-sug-id');
-          hideSearchSuggestions();
-          if (typeof closeMobileSearchBar === 'function') closeMobileSearchBar();
-          openQuickView(id);
-          return;
-        }
-        const actionBtn = e.target.closest('[data-sug-action]');
-        if (actionBtn) {
-          const act = actionBtn.getAttribute('data-sug-action');
-          hideSearchSuggestions();
-          if (typeof closeMobileSearchBar === 'function') closeMobileSearchBar();
-          if (act === 'reset') {
-            resetFilters();
-          } else if (act === 'catalog') {
-            if (currentPageState.route !== 'home') navigateToPage('home');
-            const prodSec = document.getElementById('product-section');
-            if (prodSec) prodSec.scrollIntoView({ behavior: 'smooth' });
-          }
-        }
-      });
-    }
-
-    if (searchClear) {
-      searchClear.addEventListener('click', () => {
-        searchQuery = '';
-        if (searchInput) searchInput.value = '';
-        searchClear.classList.add('hidden');
-        renderProducts();
-        hideSearchSuggestions();
-      });
-    }
-
-    // Sticky navbar elevation shadow while scrolling
-    const navbarEl = document.querySelector('.navbar');
-    if (navbarEl) {
-      const syncStickyState = () => {
-        navbarEl.classList.toggle('scrolled', window.scrollY > 12);
-      };
-      syncStickyState();
-      window.addEventListener('scroll', syncStickyState, { passive: true });
-    }
-
-    // Hamburger Category Menu Drawer
-    const btnMenuToggle = document.getElementById('btn-menu-toggle');
-    const menuDrawer = document.getElementById('menu-drawer');
-    const menuOverlay = document.getElementById('menu-drawer-overlay');
-    const menuCloseBtn = document.getElementById('menu-close-btn');
-    const drawerSearchInput = document.getElementById('drawer-search-input');
-
-    function openMenuDrawer() {
-      if (menuDrawer && menuOverlay) {
-        menuDrawer.classList.add('open');
-        menuDrawer.setAttribute('aria-hidden', 'false');
-        menuOverlay.classList.remove('hidden');
-        if (btnMenuToggle) btnMenuToggle.setAttribute('aria-expanded', 'true');
-        document.body.style.overflow = 'hidden';
-      }
-    }
-
-    function closeMenuDrawer() {
-      if (menuDrawer && menuOverlay) {
-        menuDrawer.classList.remove('open');
-        menuDrawer.setAttribute('aria-hidden', 'true');
-        menuOverlay.classList.add('hidden');
-        if (btnMenuToggle) btnMenuToggle.setAttribute('aria-expanded', 'false');
-        document.body.style.overflow = '';
-      }
-    }
-
-    if (btnMenuToggle) {
-      btnMenuToggle.addEventListener('click', () => {
-        if (menuDrawer && menuDrawer.classList.contains('open')) {
-          closeMenuDrawer();
-        } else {
-          openMenuDrawer();
-        }
-      });
-    }
-    if (menuCloseBtn) menuCloseBtn.addEventListener('click', closeMenuDrawer);
-    if (menuOverlay) menuOverlay.addEventListener('click', closeMenuDrawer);
-
-    if (drawerSearchInput) {
-      drawerSearchInput.addEventListener('input', (e) => {
-        specialTagFilter = null;
-        searchQuery = e.target.value;
-        if (searchInput) searchInput.value = searchQuery;
-        if (searchClear) searchClear.classList.toggle('hidden', searchQuery.length === 0);
-        renderProducts();
-      });
-    }
-
-    // Sidebar collapsible accordion toggles & My Account / Support actions
-    if (menuDrawer) {
-      menuDrawer.addEventListener('click', (e) => {
-        const trigger = e.target.closest('.menu-accordion-trigger');
-        if (trigger) {
-          const group = trigger.closest('.menu-accordion-group');
-          const panel = group?.querySelector('.menu-accordion-panel');
-          if (group && panel) {
-            const isOpen = group.classList.toggle('open');
-            panel.classList.toggle('hidden', !isOpen);
-            trigger.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
-          }
-          return;
-        }
-
-        const drawerCatBtn = e.target.closest('[data-drawer-cat]');
-        if (drawerCatBtn) {
-          const cat = drawerCatBtn.getAttribute('data-drawer-cat') || 'all';
-          closeMenuDrawer();
-          activeSubnavKey = cat;
-          applyCatalogDiscoveryFilter(cat);
-          return;
-        }
-
-        const drawerBtn = e.target.closest('[data-drawer-action]');
-        if (!drawerBtn) return;
-
-        const action = drawerBtn.getAttribute('data-drawer-action');
-        closeMenuDrawer();
-
-        if (action === 'home') {
-          activeSubnavKey = 'home';
-          searchQuery = '';
-          specialTagFilter = null;
-          currentCategory = 'all';
-          if (searchInput) searchInput.value = '';
-          if (searchClear) searchClear.classList.add('hidden');
-          navigateToPage('home');
-          syncCategoryActiveStates('all');
-        } else if (action === 'shop-all') {
-          activeSubnavKey = 'shop-all';
-          searchQuery = '';
-          if (searchInput) searchInput.value = '';
-          if (searchClear) searchClear.classList.add('hidden');
-          applyCatalogDiscoveryFilter('all');
-        } else if (action === 'orders') {
-          openOrders();
-        } else if (action === 'wishlist') {
-          clearNavUpdateIndicator('wishlist');
-          navigateToPage('wishlist');
-        } else if (action === 'notifications') {
-          e.stopPropagation();
-          renderNotificationsDropdown();
-          const wrap = document.getElementById('nav-notify-wrap');
-          const dd = document.getElementById('notify-dropdown');
-          if (wrap && dd) {
-            wrap.classList.add('mobile-notify-open');
-            dd.classList.remove('hidden');
-          }
-        } else if (action === 'offers') {
-          navigateToPage('offers');
-        } else if (action === 'profile') {
-          navigateToPage('profile');
-        } else if (action === 'account') {
-          navigateToPage(currentUser?.loggedIn ? 'profile' : 'login');
-        } else if (action === 'addresses') {
-          if (currentUser?.loggedIn) {
-            navigateToPage('profile');
-            setTimeout(() => document.getElementById('prof-address')?.focus(), 120);
-          } else {
-            showToast('Sign in to manage your saved addresses.', false);
-            navigateToPage('login');
-          }
-        } else if (action === 'contact') {
-          navigateToPage('contact');
-        } else if (action === 'about') {
-          navigateToPage('about');
-        } else if (action === 'help') {
-          openStoreInfoModal('faqs');
-        } else if (action === 'return-policy') {
-          navigateToPage('refund');
-        }
-      });
-    }
-
-    // Category navigation tabs inside Hamburger Drawer & Shop by Category cards
-    function applyCatalogDiscoveryFilter(cat, tagFilter = null, sortBy = null) {
-      if (currentPageState.route !== 'home') {
-        navigateToPage('home');
-      }
-      currentCategory = cat || 'all';
-      specialTagFilter = tagFilter;
-      if (sortBy) {
-        currentSort = sortBy;
-        const sortSelectEl = document.getElementById('sort-select');
-        if (sortSelectEl) sortSelectEl.value = sortBy;
-      }
-      syncCategoryActiveStates(currentCategory);
       renderProducts();
-      const prodSec = document.getElementById('product-section');
-      if (prodSec) prodSec.scrollIntoView({ behavior: 'smooth' });
+      renderSearchSuggestions(searchQuery);
+    });
+    searchInput.addEventListener('keydown', (e) => {
+      if (!searchSuggestions || searchSuggestions.classList.contains('hidden')) return;
+      const items = Array.from(searchSuggestions.querySelectorAll('.search-sug-item'));
+      if (e.key === 'ArrowDown' && items.length > 0) {
+        e.preventDefault();
+        activeSugIndex = (activeSugIndex + 1) % items.length;
+        items.forEach((el, idx) => el.classList.toggle('active-sug', idx === activeSugIndex));
+      } else if (e.key === 'ArrowUp' && items.length > 0) {
+        e.preventDefault();
+        activeSugIndex = (activeSugIndex - 1 + items.length) % items.length;
+        items.forEach((el, idx) => el.classList.toggle('active-sug', idx === activeSugIndex));
+      } else if (e.key === 'Enter') {
+        if (activeSugIndex >= 0 && items[activeSugIndex]) {
+          e.preventDefault();
+          items[activeSugIndex].click();
+        } else {
+          hideSearchSuggestions();
+          if (typeof closeMobileSearchBar === 'function') closeMobileSearchBar();
+          document.getElementById('product-section')?.scrollIntoView({ behavior: 'smooth' });
+        }
+      }
+    });
+  }
+
+  if (searchSuggestions) {
+    searchSuggestions.addEventListener('click', (e) => {
+      const chipBtn = e.target.closest('[data-sug-cat]');
+      if (chipBtn) {
+        const cat = chipBtn.getAttribute('data-sug-cat') || 'all';
+        hideSearchSuggestions();
+        if (typeof closeMobileSearchBar === 'function') closeMobileSearchBar();
+        applyCatalogDiscoveryFilter(cat);
+        return;
+      }
+      const itemBtn = e.target.closest('[data-sug-id]');
+      if (itemBtn) {
+        const id = itemBtn.getAttribute('data-sug-id');
+        hideSearchSuggestions();
+        if (typeof closeMobileSearchBar === 'function') closeMobileSearchBar();
+        openQuickView(id);
+        return;
+      }
+      const actionBtn = e.target.closest('[data-sug-action]');
+      if (actionBtn) {
+        const act = actionBtn.getAttribute('data-sug-action');
+        hideSearchSuggestions();
+        if (typeof closeMobileSearchBar === 'function') closeMobileSearchBar();
+        if (act === 'reset') {
+          resetFilters();
+        } else if (act === 'catalog') {
+          if (currentPageState.route !== 'home') navigateToPage('home');
+          const prodSec = document.getElementById('product-section');
+          if (prodSec) prodSec.scrollIntoView({ behavior: 'smooth' });
+        }
+      }
+    });
+  }
+
+  if (searchClear) {
+    searchClear.addEventListener('click', () => {
+      searchQuery = '';
+      if (searchInput) searchInput.value = '';
+      searchClear.classList.add('hidden');
+      renderProducts();
+      hideSearchSuggestions();
+    });
+  }
+
+  // Sticky navbar elevation shadow while scrolling
+  const navbarEl = document.querySelector('.navbar');
+  if (navbarEl) {
+    const syncStickyState = () => {
+      navbarEl.classList.toggle('scrolled', window.scrollY > 12);
+    };
+    syncStickyState();
+    window.addEventListener('scroll', syncStickyState, { passive: true });
+  }
+
+  // Hamburger Category Menu Drawer
+  const btnMenuToggle = document.getElementById('btn-menu-toggle');
+  const menuDrawer = document.getElementById('menu-drawer');
+  const menuOverlay = document.getElementById('menu-drawer-overlay');
+  const menuCloseBtn = document.getElementById('menu-close-btn');
+  const drawerSearchInput = document.getElementById('drawer-search-input');
+
+  function openMenuDrawer() {
+    if (menuDrawer && menuOverlay) {
+      menuDrawer.classList.add('open');
+      menuDrawer.setAttribute('aria-hidden', 'false');
+      menuOverlay.classList.remove('hidden');
+      if (btnMenuToggle) btnMenuToggle.setAttribute('aria-expanded', 'true');
+      document.body.style.overflow = 'hidden';
     }
+  }
 
-    const categoryContainer = document.querySelector('.category-container');
-    if (categoryContainer) {
-      categoryContainer.addEventListener('click', (e) => {
-        const btn = e.target.closest('.cat-pill');
-        if (!btn) return;
+  function closeMenuDrawer() {
+    if (menuDrawer && menuOverlay) {
+      menuDrawer.classList.remove('open');
+      menuDrawer.setAttribute('aria-hidden', 'true');
+      menuOverlay.classList.add('hidden');
+      if (btnMenuToggle) btnMenuToggle.setAttribute('aria-expanded', 'false');
+      document.body.style.overflow = '';
+    }
+  }
 
+  if (btnMenuToggle) {
+    btnMenuToggle.addEventListener('click', () => {
+      if (menuDrawer && menuDrawer.classList.contains('open')) {
         closeMenuDrawer();
-        applyCatalogDiscoveryFilter(btn.getAttribute('data-cat') || 'all');
-      });
-    }
+      } else {
+        openMenuDrawer();
+      }
+    });
+  }
+  if (menuCloseBtn) menuCloseBtn.addEventListener('click', closeMenuDrawer);
+  if (menuOverlay) menuOverlay.addEventListener('click', closeMenuDrawer);
 
-    const categoryShowcaseGrid = document.getElementById('category-showcase-grid');
-    if (categoryShowcaseGrid) {
-      categoryShowcaseGrid.addEventListener('click', (e) => {
-        const card = e.target.closest('.category-card');
-        if (!card) return;
+  if (drawerSearchInput) {
+    drawerSearchInput.addEventListener('input', (e) => {
+      specialTagFilter = null;
+      searchQuery = e.target.value;
+      if (searchInput) searchInput.value = searchQuery;
+      if (searchClear) searchClear.classList.toggle('hidden', searchQuery.length === 0);
+      renderProducts();
+    });
+  }
 
-        const selectedCat = card.getAttribute('data-cat') || 'all';
+  // Sidebar collapsible accordion toggles & My Account / Support actions
+  if (menuDrawer) {
+    menuDrawer.addEventListener('click', (e) => {
+      const trigger = e.target.closest('.menu-accordion-trigger');
+      if (trigger) {
+        const group = trigger.closest('.menu-accordion-group');
+        const panel = group?.querySelector('.menu-accordion-panel');
+        if (group && panel) {
+          const isOpen = group.classList.toggle('open');
+          panel.classList.toggle('hidden', !isOpen);
+          trigger.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        }
+        return;
+      }
+
+      const drawerCatBtn = e.target.closest('[data-drawer-cat]');
+      if (drawerCatBtn) {
+        const cat = drawerCatBtn.getAttribute('data-drawer-cat') || 'all';
+        closeMenuDrawer();
+        activeSubnavKey = cat;
+        applyCatalogDiscoveryFilter(cat);
+        return;
+      }
+
+      const drawerBtn = e.target.closest('[data-drawer-action]');
+      if (!drawerBtn) return;
+
+      const action = drawerBtn.getAttribute('data-drawer-action');
+      closeMenuDrawer();
+
+      if (action === 'home') {
+        activeSubnavKey = 'home';
+        searchQuery = '';
+        specialTagFilter = null;
+        currentCategory = 'all';
+        if (searchInput) searchInput.value = '';
+        if (searchClear) searchClear.classList.add('hidden');
+        navigateToPage('home');
+        syncCategoryActiveStates('all');
+      } else if (action === 'shop-all') {
+        activeSubnavKey = 'shop-all';
         searchQuery = '';
         if (searchInput) searchInput.value = '';
         if (searchClear) searchClear.classList.add('hidden');
-        applyCatalogDiscoveryFilter(selectedCat);
-      });
-    }
-
-    document.querySelectorAll('.js-section-filter').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const tag = btn.getAttribute('data-tag');
-        applyCatalogDiscoveryFilter('all', tag);
-      });
-    });
-
-    document.querySelectorAll('.js-section-sort').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const sortBy = btn.getAttribute('data-sort') || 'featured';
-        applyCatalogDiscoveryFilter('all', null, sortBy);
-      });
-    });
-
-    // Left Filter Sidebar & Mobile Filter Toggle
-    const sidebarFiltersEl = document.getElementById('catalog-filters-sidebar');
-    const btnToggleFiltersMobile = document.getElementById('btn-toggle-filters-mobile');
-    const btnClearSidebarFilters = document.getElementById('btn-clear-sidebar-filters');
-    const activeFiltersBar = document.getElementById('active-filters-bar');
-
-    if (btnToggleFiltersMobile && sidebarFiltersEl) {
-      btnToggleFiltersMobile.addEventListener('click', () => {
-        const isOpen = sidebarFiltersEl.classList.toggle('open');
-        btnToggleFiltersMobile.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
-      });
-    }
-
-    if (btnClearSidebarFilters) {
-      btnClearSidebarFilters.addEventListener('click', () => {
-        resetFilters();
-        showToast('All catalog filters cleared.');
-      });
-    }
-
-    if (sidebarFiltersEl) {
-      sidebarFiltersEl.addEventListener('change', (e) => {
-        const input = e.target;
-        if (!input || !input.name) return;
-
-        if (input.name === 'filter-category') {
-          specialTagFilter = null;
-          currentCategory = input.value;
-          syncCategoryActiveStates(currentCategory);
-        } else if (input.name === 'filter-brand') {
-          if (input.checked) selectedBrands.add(input.value);
-          else selectedBrands.delete(input.value);
-        } else if (input.name === 'filter-price') {
-          priceRangeFilter = input.value;
-        } else if (input.name === 'filter-rating') {
-          minRatingFilter = parseFloat(input.value) || 0;
-        } else if (input.name === 'filter-availability') {
-          availabilityFilter = input.value;
-        } else if (input.name === 'filter-discount') {
-          minDiscountFilter = parseFloat(input.value) || 0;
-        }
-        renderProducts();
-      });
-    }
-
-    if (activeFiltersBar) {
-      activeFiltersBar.addEventListener('click', (e) => {
-        const chip = e.target.closest('.active-filter-chip');
-        if (!chip) return;
-        const key = chip.getAttribute('data-chip-key');
-        const val = chip.getAttribute('data-chip-val');
-
-        if (key === 'category') {
-          currentCategory = 'all';
-          syncCategoryActiveStates('all');
-        } else if (key === 'brand' && val) {
-          selectedBrands.delete(val);
-        } else if (key === 'price') {
-          priceRangeFilter = 'all';
-        } else if (key === 'rating') {
-          minRatingFilter = 0;
-        } else if (key === 'availability') {
-          availabilityFilter = 'all';
-        } else if (key === 'discount') {
-          minDiscountFilter = 0;
-        } else if (key === 'tag') {
-          specialTagFilter = null;
-        }
-        syncSidebarControls();
-        renderProducts();
-      });
-    }
-
-    // Sort dropdown
-    const sortSelect = document.getElementById('sort-select');
-    if (sortSelect) {
-      sortSelect.addEventListener('change', (e) => {
-        currentSort = e.target.value;
-        renderProducts();
-      });
-    }
-
-    // View Coupons & Deals Code -> Open Offers & Coupons Page
-    const btnViewCoupons = document.getElementById('btn-view-coupons');
-    const btnDealsCopyCode = document.getElementById('btn-deals-copy-code');
-    if (btnViewCoupons) btnViewCoupons.addEventListener('click', () => navigateToPage('offers'));
-    if (btnDealsCopyCode) btnDealsCopyCode.addEventListener('click', () => navigateToPage('offers'));
-
-    document.querySelectorAll('.js-footer-offers').forEach(link => {
-      link.addEventListener('click', (e) => {
-        e.preventDefault();
-        navigateToPage('offers');
-      });
-    });
-
-    // Newsletter Subscription Handler
-    const newsletterForm = document.getElementById('newsletter-form');
-    const newsletterEmailInput = document.getElementById('newsletter-email');
-    if (newsletterForm && newsletterEmailInput) {
-      newsletterForm.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const email = newsletterEmailInput.value.trim().toLowerCase();
-        if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-          showToast('Please enter a valid email address to subscribe.', false);
-          return;
-        }
-
-        let existingSub = null;
-        try { existingSub = localStorage.getItem('nexus_newsletter_email'); } catch (err) { }
-        if (existingSub === email) {
-          showToast(`"${email}" is already subscribed to NexusStore updates.`, false);
-          newsletterEmailInput.value = '';
-          return;
-        }
-
-        try { localStorage.setItem('nexus_newsletter_email', email); } catch (err) { }
-        newsletterEmailInput.value = '';
-        showToast('Subscribed! You will receive NexusStore updates and deal alerts.');
-      });
-    }
-
-    // Cart drawer open button
-    const btnCartToggle = document.getElementById('btn-cart-toggle');
-    if (btnCartToggle) {
-      btnCartToggle.addEventListener('click', openCart);
-    }
-
-    // Cart drawer close & Continue Shopping
-    const cartCloseBtn = document.getElementById('cart-close-btn');
-    const cartOverlay = document.getElementById('cart-drawer-overlay');
-    const btnCartContinue = document.getElementById('btn-cart-continue-shopping');
-    if (cartCloseBtn) cartCloseBtn.addEventListener('click', closeCart);
-    if (cartOverlay) cartOverlay.addEventListener('click', closeCart);
-    if (btnCartContinue) {
-      btnCartContinue.addEventListener('click', () => {
-        closeCart();
-        const prodSec = document.getElementById('product-section');
-        if (prodSec) prodSec.scrollIntoView({ behavior: 'smooth' });
-      });
-    }
-
-    // Cart actions delegation (qty +/-, remove with inline confirmation)
-    const cartDrawerBody = document.getElementById('cart-drawer-body');
-    if (cartDrawerBody) {
-      cartDrawerBody.addEventListener('click', (e) => {
-        const target = e.target.closest('button');
-        if (!target) return;
-
-        const action = target.getAttribute('data-action');
-        const key = target.getAttribute('data-key') || target.getAttribute('data-id');
-
-        if (action === 'qty-increase') {
-          updateCartQty(key, 1);
-        } else if (action === 'qty-decrease') {
-          updateCartQty(key, -1);
-        } else if (action === 'request-remove' || action === 'remove-item') {
-          pendingRemoveKey = key;
-          renderCart();
-        } else if (action === 'confirm-remove') {
-          removeFromCart(key);
-        } else if (action === 'cancel-remove') {
-          pendingRemoveKey = null;
-          renderCart();
-        }
-      });
-    }
-
-    // Products grids delegation (add to cart, buy now, wishlist, quickview, color swatch preview across catalog & showcase sections)
-    document.querySelectorAll('.products-grid').forEach(grid => {
-      grid.addEventListener('click', (e) => {
-        const target = e.target.closest('[data-action]');
-        if (!target) return;
-
-        const action = target.getAttribute('data-action');
-        const id = target.getAttribute('data-id');
-
-        if (action === 'card-color') {
-          const pickedColor = target.getAttribute('data-color');
-          if (pickedColor) {
-            cardSelectedColors[id] = pickedColor;
-            renderProducts();
-          }
-          return;
-        }
-
-        if (action === 'card-storage') {
-          const pickedStorage = target.getAttribute('data-storage');
-          if (pickedStorage) {
-            cardSelectedStorages[id] = pickedStorage;
-            renderProducts();
-          }
-          return;
-        }
-
-        const variantOverride = resolveCardVariantOverride(id);
-
-        if (action === 'add-cart') {
-          addToCart(id, 1, variantOverride);
-        } else if (action === 'buy-now') {
-          buyProductNow(id, variantOverride);
-        } else if (action === 'wishlist') {
-          toggleWishlist(id);
-        } else if (action === 'compare') {
-          toggleCompareProduct(id);
-        } else if (action === 'quickview') {
-          openQuickView(id);
-        } else if (action === 'product-details') {
-          navigateToPage('product', { id });
-        }
-      });
-    });
-
-    // User Account / Profile dropdown, Notification Bell, Mobile Search & Secondary Subnav
-    const navAccountWrap = document.getElementById('nav-account-wrap');
-    const btnAccountToggle = document.getElementById('btn-account-toggle');
-    const accountDropdown = document.getElementById('account-dropdown');
-    const acctProfileBtn = document.getElementById('acct-profile-btn');
-    const acctAccountBtn = document.getElementById('acct-account-btn');
-    const acctOrdersBtn = document.getElementById('acct-orders-btn');
-    const acctWishlistBtn = document.getElementById('acct-wishlist-btn');
-    const acctAddressesBtn = document.getElementById('acct-addresses-btn');
-    const acctLoginBtn = document.getElementById('acct-login-btn');
-    const acctLogoutBtn = document.getElementById('acct-logout-btn');
-
-    const navNotifyWrap = document.getElementById('nav-notify-wrap');
-    const btnNotifyToggle = document.getElementById('btn-notify-toggle');
-    const notifyDropdown = document.getElementById('notify-dropdown');
-    const notifyMarkReadBtn = document.getElementById('notify-mark-read-btn');
-    const btnMobileSearch = document.getElementById('btn-mobile-search');
-    const storeSubnav = document.getElementById('store-subnav');
-
-    function closeAccountDropdown() {
-      if (accountDropdown) accountDropdown.classList.add('hidden');
-      if (btnAccountToggle) btnAccountToggle.setAttribute('aria-expanded', 'false');
-    }
-
-    function closeNotifyDropdown() {
-      if (notifyDropdown) notifyDropdown.classList.add('hidden');
-      if (navNotifyWrap) navNotifyWrap.classList.remove('mobile-notify-open');
-      if (btnNotifyToggle) btnNotifyToggle.setAttribute('aria-expanded', 'false');
-    }
-
-    function closeMobileSearchBar() {
-      if (navSearchBox) navSearchBox.classList.remove('mobile-open');
-      if (btnMobileSearch) btnMobileSearch.setAttribute('aria-expanded', 'false');
-    }
-
-    if (btnAccountToggle && accountDropdown) {
-      btnAccountToggle.addEventListener('click', (e) => {
-        e.stopPropagation();
-        closeNotifyDropdown();
-        const isHidden = accountDropdown.classList.toggle('hidden');
-        btnAccountToggle.setAttribute('aria-expanded', isHidden ? 'false' : 'true');
-      });
-    }
-
-    if (btnNotifyToggle && notifyDropdown) {
-      renderNotificationsDropdown();
-      btnNotifyToggle.addEventListener('click', (e) => {
-        e.stopPropagation();
-        closeAccountDropdown();
-        renderNotificationsDropdown();
-        const isHidden = notifyDropdown.classList.toggle('hidden');
-        btnNotifyToggle.setAttribute('aria-expanded', isHidden ? 'false' : 'true');
-      });
-    }
-
-    if (notifyMarkReadBtn) {
-      notifyMarkReadBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        notificationsMarkedRead = true;
-        renderNotificationsDropdown();
-        showToast('All notifications marked as read.');
-      });
-    }
-
-    if (notifyDropdown) {
-      notifyDropdown.addEventListener('click', (e) => {
-        const item = e.target.closest('.notify-item');
-        if (!item) return;
-        const key = item.getAttribute('data-notify-key');
-        const action = item.getAttribute('data-notify-action');
-        const orderId = item.getAttribute('data-notify-order');
-        if (key) {
-          readNotificationKeys.add(key);
-          renderNotificationsDropdown();
-        }
-        closeNotifyDropdown();
-        if (action === 'track') {
-          navigateToPage('track-order', { id: orderId });
-          showToast(orderId ? `Tracking order #${orderId}` : 'Opening order tracking');
-        } else if (action === 'offers') {
-          navigateToPage('offers');
-        } else {
-          if (currentPageState.route !== 'home') navigateToPage('home');
-          document.getElementById('product-section')?.scrollIntoView({ behavior: 'smooth' });
-        }
-      });
-    }
-
-    if (btnMobileSearch && navSearchBox) {
-      btnMobileSearch.addEventListener('click', (e) => {
-        e.stopPropagation();
-        closeAccountDropdown();
-        closeNotifyDropdown();
-        const opened = navSearchBox.classList.toggle('mobile-open');
-        btnMobileSearch.setAttribute('aria-expanded', opened ? 'true' : 'false');
-        if (opened && searchInput) {
-          setTimeout(() => searchInput.focus(), 60);
-        }
-      });
-    }
-
-    if (storeSubnav) {
-      storeSubnav.addEventListener('click', (e) => {
-        const link = e.target.closest('.subnav-link');
-        if (!link) return;
-
-        const routeAttr = link.getAttribute('data-subnav-route');
-        const catAttr = link.getAttribute('data-subnav-cat');
-        const offersAttr = link.getAttribute('data-subnav-offers');
-
-        if (routeAttr === 'home') {
-          activeSubnavKey = 'home';
-          searchQuery = '';
-          specialTagFilter = null;
-          currentCategory = 'all';
-          if (searchInput) searchInput.value = '';
-          if (searchClear) searchClear.classList.add('hidden');
-          navigateToPage('home');
-          syncCategoryActiveStates('all');
-        } else if (catAttr) {
-          activeSubnavKey = catAttr === 'all' ? 'shop-all' : catAttr;
-          applyCatalogDiscoveryFilter(catAttr);
-        } else if (offersAttr) {
-          navigateToPage('offers');
-        }
-      });
-    }
-
-    if (acctProfileBtn) {
-      acctProfileBtn.addEventListener('click', () => {
-        closeAccountDropdown();
-        navigateToPage('profile');
-      });
-    }
-    if (acctAccountBtn) {
-      acctAccountBtn.addEventListener('click', () => {
-        closeAccountDropdown();
-        navigateToPage(currentUser?.loggedIn ? 'profile' : 'login');
-      });
-    }
-    if (acctOrdersBtn) {
-      acctOrdersBtn.addEventListener('click', () => {
-        closeAccountDropdown();
+        applyCatalogDiscoveryFilter('all');
+      } else if (action === 'orders') {
         openOrders();
-      });
-    }
-    if (acctWishlistBtn) {
-      acctWishlistBtn.addEventListener('click', () => {
-        closeAccountDropdown();
+      } else if (action === 'wishlist') {
         clearNavUpdateIndicator('wishlist');
         navigateToPage('wishlist');
-      });
-    }
-    if (acctAddressesBtn) {
-      acctAddressesBtn.addEventListener('click', () => {
-        closeAccountDropdown();
+      } else if (action === 'notifications') {
+        e.stopPropagation();
+        renderNotificationsDropdown();
+        const wrap = document.getElementById('nav-notify-wrap');
+        const dd = document.getElementById('notify-dropdown');
+        if (wrap && dd) {
+          wrap.classList.add('mobile-notify-open');
+          dd.classList.remove('hidden');
+        }
+      } else if (action === 'offers') {
+        navigateToPage('offers');
+      } else if (action === 'profile') {
+        navigateToPage('profile');
+      } else if (action === 'account') {
+        navigateToPage(currentUser?.loggedIn ? 'profile' : 'login');
+      } else if (action === 'addresses') {
         if (currentUser?.loggedIn) {
           navigateToPage('profile');
           setTimeout(() => document.getElementById('prof-address')?.focus(), 120);
         } else {
-          showToast('Sign in to view or edit your saved addresses.', false);
+          showToast('Sign in to manage your saved addresses.', false);
           navigateToPage('login');
         }
-      });
-    }
-    if (acctLoginBtn) {
-      acctLoginBtn.addEventListener('click', () => {
-        closeAccountDropdown();
-        navigateToPage('login');
-      });
-    }
-    if (acctLogoutBtn) {
-      acctLogoutBtn.addEventListener('click', () => {
-        closeAccountDropdown();
-        resetCurrentUserToGuest();
-        try {
-          localStorage.removeItem('nexus_user');
-        } catch (err) { }
-        syncHeaderAccountUI();
-        renderOrdersModal();
-        if (currentPageState.route === 'profile' || currentPageState.route === 'checkout') {
-          navigateToPage('home');
-        }
-        fireSwal({
-          icon: 'success',
-          title: 'Logged Out',
-          text: 'You have been signed out cleanly.',
-          timer: 1800,
-          showConfirmButton: false
-        }, 'You have been logged out cleanly.');
-      });
-    }
-
-    // Close header dropdowns on outside click
-    document.addEventListener('click', (e) => {
-      if (navSearchBox && !navSearchBox.contains(e.target) && !(btnMobileSearch && btnMobileSearch.contains(e.target))) {
-        hideSearchSuggestions();
-        closeMobileSearchBar();
-      }
-      if (navAccountWrap && !navAccountWrap.contains(e.target)) {
-        closeAccountDropdown();
-      }
-      if (navNotifyWrap && !navNotifyWrap.contains(e.target)) {
-        closeNotifyDropdown();
+      } else if (action === 'contact') {
+        navigateToPage('contact');
+      } else if (action === 'about') {
+        navigateToPage('about');
+      } else if (action === 'help') {
+        openStoreInfoModal('faqs');
+      } else if (action === 'return-policy') {
+        navigateToPage('refund');
       }
     });
-
-    // Wishlist Navbar Button -> Wishlist Page
-    const btnWishlist = document.getElementById('btn-wishlist');
-    if (btnWishlist) {
-      btnWishlist.addEventListener('click', () => {
-        clearNavUpdateIndicator('wishlist');
-        navigateToPage('wishlist');
-      });
-    }
-
-    // Orders Toggle Button
-    const btnOrders = document.getElementById('btn-orders-toggle');
-    if (btnOrders) {
-      btnOrders.addEventListener('click', openOrders);
-    }
-    const ordersCloseBtn = document.getElementById('orders-close-btn');
-    if (ordersCloseBtn) ordersCloseBtn.addEventListener('click', closeOrders);
-
-    const ordersListBody = document.getElementById('orders-list-body');
-    if (ordersListBody) {
-      const handleOrderAction = (target) => {
-        if (!target) return;
-        const action = target.getAttribute('data-order-action');
-        const orderId = target.getAttribute('data-order-id');
-        if (action === 'view-details' && orderId) {
-          renderOrderDetailsView(orderId);
-        } else if (action === 'back-to-orders') {
-          openOrders();
-        } else if (action === 'download-invoice' && orderId) {
-          downloadOrderInvoice(orderId);
-        } else if (action === 'track-order' && orderId) {
-          closeOrders();
-          navigateToPage('track-order', { id: orderId });
-        } else if (action === 'cancel-order' && orderId) {
-          cancelCustomerOrder(orderId);
-        } else if (action === 'request-return' && orderId) {
-          requestOrderReturn(orderId);
-        }
-      };
-
-      ordersListBody.addEventListener('click', (e) => {
-        handleOrderAction(e.target.closest('[data-order-action]'));
-      });
-
-      ordersListBody.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          const target = e.target.closest('[data-order-action]');
-          if (target) {
-            e.preventDefault();
-            handleOrderAction(target);
-          }
-        }
-      });
-    }
-
-    // Coupon apply & remove buttons
-    const btnApplyCoupon = document.getElementById('btn-apply-coupon');
-    const btnRemoveCoupon = document.getElementById('btn-remove-coupon');
-    if (btnApplyCoupon) btnApplyCoupon.addEventListener('click', applyCouponCode);
-    if (btnRemoveCoupon) btnRemoveCoupon.addEventListener('click', removeCouponCode);
-    document.getElementById('cart-offers-box')?.addEventListener('click', (e) => {
-      const btn = e.target.closest('[data-quick-apply-coupon]');
-      if (!btn) return;
-      quickApplyCouponCode(btn.getAttribute('data-quick-apply-coupon'));
-    });
-
-    // Quick View Modal
-    const qvCloseBtn = document.getElementById('qv-close-btn');
-    if (qvCloseBtn) qvCloseBtn.addEventListener('click', closeQuickView);
-
-    const getQuickViewVariantOpts = () => ({
-      storage: quickViewProduct._selectedStorage,
-      color: quickViewProduct._selectedColor,
-      price: quickViewProduct._currentVariantPrice
-    });
-
-    const qvAddCartBtn = document.getElementById('qv-add-cart-btn');
-    if (qvAddCartBtn) {
-      qvAddCartBtn.addEventListener('click', () => {
-        if (quickViewProduct) {
-          const status = checkQuickViewVariantSelection(quickViewProduct, quickViewProduct._selectedStorage, quickViewProduct._selectedColor);
-          if (!status.ok) {
-            if (status.reason === 'missing-storage') {
-              document.getElementById('vg-storage')?.classList.add('needs-selection');
-            }
-            showToast(status.message, false);
-            return;
-          }
-          addToCart(quickViewProduct.id, 1, getQuickViewVariantOpts());
-          closeQuickView();
-        }
-      });
-    }
-
-    const qvBuyNowBtn = document.getElementById('qv-buy-now-btn');
-    if (qvBuyNowBtn) {
-      qvBuyNowBtn.addEventListener('click', () => {
-        if (quickViewProduct) {
-          const status = checkQuickViewVariantSelection(quickViewProduct, quickViewProduct._selectedStorage, quickViewProduct._selectedColor);
-          if (!status.ok) {
-            if (status.reason === 'missing-storage') {
-              document.getElementById('vg-storage')?.classList.add('needs-selection');
-            }
-            showToast(status.message, false);
-            return;
-          }
-          const prodId = quickViewProduct.id;
-          const variantOpts = getQuickViewVariantOpts();
-          closeQuickView();
-          buyProductNow(prodId, variantOpts);
-        }
-      });
-    }
-
-    const qvCompareBtn = document.getElementById('qv-compare-btn');
-    if (qvCompareBtn) {
-      qvCompareBtn.addEventListener('click', () => {
-        if (!quickViewProduct) return;
-        toggleCompareProduct(quickViewProduct.id);
-        const isCmp = compareIds.includes(quickViewProduct.id);
-        qvCompareBtn.classList.toggle('active', isCmp);
-        qvCompareBtn.innerHTML = `<i class="fa-solid fa-code-compare"></i> ${isCmp ? 'Comparing' : 'Compare'}`;
-      });
-    }
-
-    // Comparison Tray & Modal & Recently Viewed Clear
-    document.getElementById('btn-clear-recently-viewed')?.addEventListener('click', clearRecentlyViewedHistory);
-    document.getElementById('btn-compare-clear')?.addEventListener('click', () => {
-      compareIds = [];
-      syncCompareTrayUI();
-      renderProducts();
-    });
-    document.getElementById('btn-compare-open')?.addEventListener('click', openCompareModal);
-    document.getElementById('compare-close-btn')?.addEventListener('click', closeCompareModal);
-    document.getElementById('compare-tray-items')?.addEventListener('click', (e) => {
-      const rmBtn = e.target.closest('[data-compare-remove]');
-      if (!rmBtn) return;
-      compareIds = compareIds.filter(cid => cid !== rmBtn.getAttribute('data-compare-remove'));
-      syncCompareTrayUI();
-      renderProducts();
-    });
-    document.getElementById('compare-modal-body')?.addEventListener('click', (e) => {
-      const addBtn = e.target.closest('[data-compare-add-cart]');
-      if (!addBtn) return;
-      addToCart(addBtn.getAttribute('data-compare-add-cart'), 1);
-    });
-
-    const qvFullDetailsBtn = document.getElementById('qv-full-details-btn');
-    if (qvFullDetailsBtn) {
-      qvFullDetailsBtn.addEventListener('click', () => {
-        if (quickViewProduct) {
-          const prodId = quickViewProduct.id;
-          closeQuickView();
-          navigateToPage('product', { id: prodId });
-        }
-      });
-    }
-
-    // Hero Featured Promo Card Shop Now / Image trigger
-    const openFeaturedPromo = () => openQuickView('p1');
-    const promoShopNowBtn = document.getElementById('promo-shop-now-btn');
-    const promoImgTrigger = document.getElementById('promo-img-trigger');
-    if (promoShopNowBtn) promoShopNowBtn.addEventListener('click', openFeaturedPromo);
-    if (promoImgTrigger) {
-      promoImgTrigger.addEventListener('click', openFeaturedPromo);
-      promoImgTrigger.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          openFeaturedPromo();
-        }
-      });
-    }
-
-    // Proceed to Checkout
-    const btnProceedCheckout = document.getElementById('btn-proceed-checkout');
-    if (btnProceedCheckout) {
-      btnProceedCheckout.addEventListener('click', openCheckout);
-    }
-    const checkoutCloseBtn = document.getElementById('checkout-close-btn');
-    if (checkoutCloseBtn) checkoutCloseBtn.addEventListener('click', closeCheckout);
-
-    // Checkout Payment Option selection visual toggle
-    const payOptions = document.querySelectorAll('.pay-option');
-    payOptions.forEach(opt => {
-      opt.addEventListener('click', () => {
-        payOptions.forEach(o => o.classList.remove('active'));
-        opt.classList.add('active');
-      });
-    });
-
-    // Checkout Form Submission (Fallback Modal)
-    const checkoutForm = document.getElementById('checkout-form');
-    if (checkoutForm) {
-      checkoutForm.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        if (!requireLoggedInAccountForOrder(cart[0]?.name || '')) {
-          fireSwal({
-            icon: 'warning',
-            title: 'Create Account or Sign In Required',
-            text: 'Without creating and logging into an account, you cannot buy any item on NexusStore.'
-          }, 'Please create an account or sign in before ordering.');
-          return;
-        }
-        const acctActive = await syncCurrentUserAccountStatusFromCloud();
-        if (!acctActive) return;
-    const payload = {
-      name: document.getElementById('ship-name').value,
-      phone: document.getElementById('ship-phone').value,
-      address: document.getElementById('ship-address').value,
-      city: document.getElementById('ship-city').value,
-      state: document.getElementById('ship-state').value,
-      pin: document.getElementById('ship-pin').value,
-      payMethod: document.querySelector('input[name="pay-method"]:checked')?.value || 'Razorpay'
-    };
-    closeCheckout();
-    if (payload.payMethod === 'Razorpay') {
-      initiateRazorpayCheckout(payload);
-    } else {
-      const ord = completeOrderSubmission(payload);
-      if (ord) {
-        fireSwal({
-          icon: 'success',
-          title: 'Order Confirmed (COD)!',
-          text: `Order #${ord.orderId} placed successfully!`
-        }, `Order #${ord.orderId} placed successfully!`);
-      }
-    }
-  });
-}
-
-// First-Time New User / Guest Shopper Onboarding Form Listeners
-document.getElementById('ob-close-btn')?.addEventListener('click', closeFirstTimeOnboardingModal);
-document.getElementById('onboarding-form')?.addEventListener('submit', (e) => {
-  e.preventDefault();
-  const obName = document.getElementById('ob-name').value.trim();
-  const obEmail = (document.getElementById('ob-email')?.value || currentUser.email || '').trim().toLowerCase();
-  const obPhone = document.getElementById('ob-phone').value.trim();
-  const obAddress = document.getElementById('ob-address').value.trim();
-  const obCity = document.getElementById('ob-city').value.trim();
-  const obState = document.getElementById('ob-state').value.trim();
-  const obPin = document.getElementById('ob-pin').value.trim();
-  const obPayPref = document.getElementById('ob-pay-pref').value || 'Razorpay';
-  const obDeliveryPref = document.getElementById('ob-delivery-pref')?.value || 'Standard Free Delivery';
-  const obPromoCode = (document.getElementById('ob-promo-code')?.value || '').trim().toUpperCase();
-  const obNewsletter = Boolean(document.getElementById('ob-newsletter')?.checked);
-  const preferredCategories = Array.from(document.querySelectorAll('input[name="ob-cat"]:checked')).map(cb => cb.value);
-
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(obEmail)) {
-    fireSwal({ icon: 'warning', title: 'Valid Email Required', text: 'Please enter a valid email address.' }, 'Please enter a valid email address.');
-    return;
-  }
-  const validation = validateOrderShippingPayload({
-    name: obName,
-    phone: obPhone,
-    address: obAddress,
-    city: obCity,
-    state: obState,
-    pin: obPin
-  });
-  if (!validation.ok) {
-    fireSwal({ icon: 'warning', title: 'Complete All Required Fields', text: validation.message }, validation.message);
-    return;
   }
 
-  const wasLoggedIn = Boolean(currentUser && currentUser.loggedIn);
-  const resolvedAccountName = (wasLoggedIn && currentUser.name) ? currentUser.name : obName;
-  currentUser = {
-    ...currentUser,
-    loggedIn: wasLoggedIn,
-    name: resolvedAccountName,
-    email: obEmail,
-    phone: obPhone,
-    address: obAddress,
-    city: obCity,
-    state: obState,
-    pin: obPin,
-    preferredCategories: preferredCategories.length ? preferredCategories : ['phones'],
-    preferredPayment: obPayPref,
-    deliveryPreference: obDeliveryPref,
-    onboardingCompleted: true,
-    guestProfileCompleted: !wasLoggedIn
-  };
-
-  if (wasLoggedIn) {
-    const accounts = getRegisteredAccounts().map(a =>
-      String(a.email || '').trim().toLowerCase() === obEmail
-        ? {
-          ...a,
-          name: resolvedAccountName,
-          phone: obPhone,
-          address: obAddress,
-          city: obCity,
-          state: obState,
-          pin: obPin,
-          preferredCategories: currentUser.preferredCategories,
-          preferredPayment: obPayPref,
-          deliveryPreference: obDeliveryPref,
-          onboardingCompleted: true
-        }
-        : a
-    );
-    saveRegisteredAccounts(accounts);
-    saveUserSession();
-    pushAccountProfileToCloud(currentUser);
-  } else {
-    try {
-      localStorage.setItem(GUEST_PROFILE_STORAGE_KEY, JSON.stringify(currentUser));
-    } catch (err) { }
-  }
-
-  if (obPromoCode && resolveActiveCoupon(obPromoCode)) {
-    appliedCoupon = obPromoCode;
-    try { localStorage.setItem('nexus_coupon', appliedCoupon); } catch (err) { }
-    renderCart();
-  }
-  if (obNewsletter && obEmail) {
-    try { localStorage.setItem('nexus_newsletter', obEmail); } catch (err) { }
-  }
-
-  const shouldContinueToCheckout = pendingPostOnboardingCheckout;
-  pendingPostOnboardingCheckout = false;
-  pendingBuyNowProductName = '';
-
-  syncHeaderAccountUI();
-  closeFirstTimeOnboardingModal();
-
-  if (!shouldContinueToCheckout && preferredCategories.length === 1) {
-    currentCategory = preferredCategories[0];
+  // Category navigation tabs inside Hamburger Drawer & Shop by Category cards
+  function applyCatalogDiscoveryFilter(cat, tagFilter = null, sortBy = null) {
+    if (currentPageState.route !== 'home') {
+      navigateToPage('home');
+    }
+    currentCategory = cat || 'all';
+    specialTagFilter = tagFilter;
+    if (sortBy) {
+      currentSort = sortBy;
+      const sortSelectEl = document.getElementById('sort-select');
+      if (sortSelectEl) sortSelectEl.value = sortBy;
+    }
     syncCategoryActiveStates(currentCategory);
     renderProducts();
+    const prodSec = document.getElementById('product-section');
+    if (prodSec) prodSec.scrollIntoView({ behavior: 'smooth' });
   }
 
-  if (shouldContinueToCheckout && cart.length > 0) {
-    navigateToPage('checkout');
-    fireSwal({
-      icon: 'success',
-      title: 'Details Saved!',
-      html: `Thank you <strong>${resolvedAccountName}</strong>! Your full details are saved — proceed with <strong>${obPayPref}</strong> below to confirm your order.`
-    }, `Details saved for ${resolvedAccountName}! Proceed to place your order.`);
-  } else {
-    fireSwal({
-      icon: 'success',
-      title: 'Setup Complete!',
-      html: `Welcome <strong>${resolvedAccountName}</strong>! Your shipping address &amp; Razorpay preferences are ready across NexusStore.`
-    }, `Welcome ${resolvedAccountName}! Your details are saved.`);
-  }
-});
+  const categoryContainer = document.querySelector('.category-container');
+  if (categoryContainer) {
+    categoryContainer.addEventListener('click', (e) => {
+      const btn = e.target.closest('.cat-pill');
+      if (!btn) return;
 
-// Razorpay Simulator Gateway Modal Listeners
-document.querySelectorAll('.rzp-tab').forEach(tabBtn => {
-  tabBtn.addEventListener('click', () => {
-    activeRzpTab = tabBtn.getAttribute('data-rzp-tab') || 'upi';
-    document.querySelectorAll('.rzp-tab').forEach(t => t.classList.toggle('active', t === tabBtn));
-    document.querySelectorAll('.rzp-tab-pane').forEach(pane => {
-      pane.classList.toggle('hidden', pane.getAttribute('data-rzp-pane') !== activeRzpTab);
+      closeMenuDrawer();
+      applyCatalogDiscoveryFilter(btn.getAttribute('data-cat') || 'all');
+    });
+  }
+
+  const categoryShowcaseGrid = document.getElementById('category-showcase-grid');
+  if (categoryShowcaseGrid) {
+    categoryShowcaseGrid.addEventListener('click', (e) => {
+      const card = e.target.closest('.category-card');
+      if (!card) return;
+
+      const selectedCat = card.getAttribute('data-cat') || 'all';
+      searchQuery = '';
+      if (searchInput) searchInput.value = '';
+      if (searchClear) searchClear.classList.add('hidden');
+      applyCatalogDiscoveryFilter(selectedCat);
+    });
+  }
+
+  document.querySelectorAll('.js-section-filter').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const tag = btn.getAttribute('data-tag');
+      applyCatalogDiscoveryFilter('all', tag);
     });
   });
-});
 
-document.querySelectorAll('.rzp-upi-chip').forEach(chip => {
-  chip.addEventListener('click', () => {
-    const app = chip.getAttribute('data-upi-app') || 'UPI';
-    const upiInput = document.getElementById('rzp-upi-id');
-    if (upiInput) {
-      const handle = app === 'GPay' ? 'okicici' : (app === 'PhonePe' ? 'ybl' : (app === 'Paytm' ? 'paytm' : 'upi'));
-      const prefix = (currentUser.name || 'customer').toLowerCase().replace(/[^a-z0-9]/g, '') || 'customer';
-      upiInput.value = `${prefix}@${handle}`;
+  document.querySelectorAll('.js-section-sort').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const sortBy = btn.getAttribute('data-sort') || 'featured';
+      applyCatalogDiscoveryFilter('all', null, sortBy);
+    });
+  });
+
+  // Left Filter Sidebar & Mobile Filter Toggle
+  const sidebarFiltersEl = document.getElementById('catalog-filters-sidebar');
+  const btnToggleFiltersMobile = document.getElementById('btn-toggle-filters-mobile');
+  const btnClearSidebarFilters = document.getElementById('btn-clear-sidebar-filters');
+  const activeFiltersBar = document.getElementById('active-filters-bar');
+
+  if (btnToggleFiltersMobile && sidebarFiltersEl) {
+    btnToggleFiltersMobile.addEventListener('click', () => {
+      const isOpen = sidebarFiltersEl.classList.toggle('open');
+      btnToggleFiltersMobile.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    });
+  }
+
+  if (btnClearSidebarFilters) {
+    btnClearSidebarFilters.addEventListener('click', () => {
+      resetFilters();
+      showToast('All catalog filters cleared.');
+    });
+  }
+
+  if (sidebarFiltersEl) {
+    sidebarFiltersEl.addEventListener('change', (e) => {
+      const input = e.target;
+      if (!input || !input.name) return;
+
+      if (input.name === 'filter-category') {
+        specialTagFilter = null;
+        currentCategory = input.value;
+        syncCategoryActiveStates(currentCategory);
+      } else if (input.name === 'filter-brand') {
+        if (input.checked) selectedBrands.add(input.value);
+        else selectedBrands.delete(input.value);
+      } else if (input.name === 'filter-price') {
+        priceRangeFilter = input.value;
+      } else if (input.name === 'filter-rating') {
+        minRatingFilter = parseFloat(input.value) || 0;
+      } else if (input.name === 'filter-availability') {
+        availabilityFilter = input.value;
+      } else if (input.name === 'filter-discount') {
+        minDiscountFilter = parseFloat(input.value) || 0;
+      }
+      renderProducts();
+    });
+  }
+
+  if (activeFiltersBar) {
+    activeFiltersBar.addEventListener('click', (e) => {
+      const chip = e.target.closest('.active-filter-chip');
+      if (!chip) return;
+      const key = chip.getAttribute('data-chip-key');
+      const val = chip.getAttribute('data-chip-val');
+
+      if (key === 'category') {
+        currentCategory = 'all';
+        syncCategoryActiveStates('all');
+      } else if (key === 'brand' && val) {
+        selectedBrands.delete(val);
+      } else if (key === 'price') {
+        priceRangeFilter = 'all';
+      } else if (key === 'rating') {
+        minRatingFilter = 0;
+      } else if (key === 'availability') {
+        availabilityFilter = 'all';
+      } else if (key === 'discount') {
+        minDiscountFilter = 0;
+      } else if (key === 'tag') {
+        specialTagFilter = null;
+      }
+      syncSidebarControls();
+      renderProducts();
+    });
+  }
+
+  // Sort dropdown
+  const sortSelect = document.getElementById('sort-select');
+  if (sortSelect) {
+    sortSelect.addEventListener('change', (e) => {
+      currentSort = e.target.value;
+      renderProducts();
+    });
+  }
+
+  // View Coupons & Deals Code -> Open Offers & Coupons Page
+  const btnViewCoupons = document.getElementById('btn-view-coupons');
+  const btnDealsCopyCode = document.getElementById('btn-deals-copy-code');
+  if (btnViewCoupons) btnViewCoupons.addEventListener('click', () => navigateToPage('offers'));
+  if (btnDealsCopyCode) btnDealsCopyCode.addEventListener('click', () => navigateToPage('offers'));
+
+  document.querySelectorAll('.js-footer-offers').forEach(link => {
+    link.addEventListener('click', (e) => {
+      e.preventDefault();
+      navigateToPage('offers');
+    });
+  });
+
+  // Newsletter Subscription Handler
+  const newsletterForm = document.getElementById('newsletter-form');
+  const newsletterEmailInput = document.getElementById('newsletter-email');
+  if (newsletterForm && newsletterEmailInput) {
+    newsletterForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const email = newsletterEmailInput.value.trim().toLowerCase();
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        showToast('Please enter a valid email address to subscribe.', false);
+        return;
+      }
+
+      let existingSub = null;
+      try { existingSub = localStorage.getItem('nexus_newsletter_email'); } catch (err) { }
+      if (existingSub === email) {
+        showToast(`"${email}" is already subscribed to NexusStore updates.`, false);
+        newsletterEmailInput.value = '';
+        return;
+      }
+
+      try { localStorage.setItem('nexus_newsletter_email', email); } catch (err) { }
+      newsletterEmailInput.value = '';
+      showToast('Subscribed! You will receive NexusStore updates and deal alerts.');
+    });
+  }
+
+  // Cart drawer open button
+  const btnCartToggle = document.getElementById('btn-cart-toggle');
+  if (btnCartToggle) {
+    btnCartToggle.addEventListener('click', openCart);
+  }
+
+  // Cart drawer close & Continue Shopping
+  const cartCloseBtn = document.getElementById('cart-close-btn');
+  const cartOverlay = document.getElementById('cart-drawer-overlay');
+  const btnCartContinue = document.getElementById('btn-cart-continue-shopping');
+  if (cartCloseBtn) cartCloseBtn.addEventListener('click', closeCart);
+  if (cartOverlay) cartOverlay.addEventListener('click', closeCart);
+  if (btnCartContinue) {
+    btnCartContinue.addEventListener('click', () => {
+      closeCart();
+      const prodSec = document.getElementById('product-section');
+      if (prodSec) prodSec.scrollIntoView({ behavior: 'smooth' });
+    });
+  }
+
+  // Cart actions delegation (qty +/-, remove with inline confirmation)
+  const cartDrawerBody = document.getElementById('cart-drawer-body');
+  if (cartDrawerBody) {
+    cartDrawerBody.addEventListener('click', (e) => {
+      const target = e.target.closest('button');
+      if (!target) return;
+
+      const action = target.getAttribute('data-action');
+      const key = target.getAttribute('data-key') || target.getAttribute('data-id');
+
+      if (action === 'qty-increase') {
+        updateCartQty(key, 1);
+      } else if (action === 'qty-decrease') {
+        updateCartQty(key, -1);
+      } else if (action === 'request-remove' || action === 'remove-item') {
+        pendingRemoveKey = key;
+        renderCart();
+      } else if (action === 'confirm-remove') {
+        removeFromCart(key);
+      } else if (action === 'cancel-remove') {
+        pendingRemoveKey = null;
+        renderCart();
+      }
+    });
+  }
+
+  // Products grids delegation (add to cart, buy now, wishlist, quickview, color swatch preview across catalog & showcase sections)
+  document.querySelectorAll('.products-grid').forEach(grid => {
+    grid.addEventListener('click', (e) => {
+      const target = e.target.closest('[data-action]');
+      if (!target) return;
+
+      const action = target.getAttribute('data-action');
+      const id = target.getAttribute('data-id');
+
+      if (action === 'card-color') {
+        const pickedColor = target.getAttribute('data-color');
+        if (pickedColor) {
+          cardSelectedColors[id] = pickedColor;
+          renderProducts();
+        }
+        return;
+      }
+
+      if (action === 'card-storage') {
+        const pickedStorage = target.getAttribute('data-storage');
+        if (pickedStorage) {
+          cardSelectedStorages[id] = pickedStorage;
+          renderProducts();
+        }
+        return;
+      }
+
+      const variantOverride = resolveCardVariantOverride(id);
+
+      if (action === 'add-cart') {
+        addToCart(id, 1, variantOverride);
+      } else if (action === 'buy-now') {
+        buyProductNow(id, variantOverride);
+      } else if (action === 'wishlist') {
+        toggleWishlist(id);
+      } else if (action === 'compare') {
+        toggleCompareProduct(id);
+      } else if (action === 'quickview') {
+        openQuickView(id);
+      } else if (action === 'product-details') {
+        navigateToPage('product', { id });
+      }
+    });
+  });
+
+  // User Account / Profile dropdown, Notification Bell, Mobile Search & Secondary Subnav
+  const navAccountWrap = document.getElementById('nav-account-wrap');
+  const btnAccountToggle = document.getElementById('btn-account-toggle');
+  const accountDropdown = document.getElementById('account-dropdown');
+  const acctProfileBtn = document.getElementById('acct-profile-btn');
+  const acctAccountBtn = document.getElementById('acct-account-btn');
+  const acctOrdersBtn = document.getElementById('acct-orders-btn');
+  const acctWishlistBtn = document.getElementById('acct-wishlist-btn');
+  const acctAddressesBtn = document.getElementById('acct-addresses-btn');
+  const acctLoginBtn = document.getElementById('acct-login-btn');
+  const acctLogoutBtn = document.getElementById('acct-logout-btn');
+
+  const navNotifyWrap = document.getElementById('nav-notify-wrap');
+  const btnNotifyToggle = document.getElementById('btn-notify-toggle');
+  const notifyDropdown = document.getElementById('notify-dropdown');
+  const notifyMarkReadBtn = document.getElementById('notify-mark-read-btn');
+  const btnMobileSearch = document.getElementById('btn-mobile-search');
+  const storeSubnav = document.getElementById('store-subnav');
+
+  function closeAccountDropdown() {
+    if (accountDropdown) accountDropdown.classList.add('hidden');
+    if (btnAccountToggle) btnAccountToggle.setAttribute('aria-expanded', 'false');
+  }
+
+  function closeNotifyDropdown() {
+    if (notifyDropdown) notifyDropdown.classList.add('hidden');
+    if (navNotifyWrap) navNotifyWrap.classList.remove('mobile-notify-open');
+    if (btnNotifyToggle) btnNotifyToggle.setAttribute('aria-expanded', 'false');
+  }
+
+  function closeMobileSearchBar() {
+    if (navSearchBox) navSearchBox.classList.remove('mobile-open');
+    if (btnMobileSearch) btnMobileSearch.setAttribute('aria-expanded', 'false');
+  }
+
+  if (btnAccountToggle && accountDropdown) {
+    btnAccountToggle.addEventListener('click', (e) => {
+      e.stopPropagation();
+      closeNotifyDropdown();
+      const isHidden = accountDropdown.classList.toggle('hidden');
+      btnAccountToggle.setAttribute('aria-expanded', isHidden ? 'false' : 'true');
+    });
+  }
+
+  if (btnNotifyToggle && notifyDropdown) {
+    renderNotificationsDropdown();
+    btnNotifyToggle.addEventListener('click', (e) => {
+      e.stopPropagation();
+      closeAccountDropdown();
+      renderNotificationsDropdown();
+      const isHidden = notifyDropdown.classList.toggle('hidden');
+      btnNotifyToggle.setAttribute('aria-expanded', isHidden ? 'false' : 'true');
+    });
+  }
+
+  if (notifyMarkReadBtn) {
+    notifyMarkReadBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      notificationsMarkedRead = true;
+      renderNotificationsDropdown();
+      showToast('All notifications marked as read.');
+    });
+  }
+
+  if (notifyDropdown) {
+    notifyDropdown.addEventListener('click', (e) => {
+      const item = e.target.closest('.notify-item');
+      if (!item) return;
+      const key = item.getAttribute('data-notify-key');
+      const action = item.getAttribute('data-notify-action');
+      const orderId = item.getAttribute('data-notify-order');
+      if (key) {
+        readNotificationKeys.add(key);
+        renderNotificationsDropdown();
+      }
+      closeNotifyDropdown();
+      if (action === 'track') {
+        navigateToPage('track-order', { id: orderId });
+        showToast(orderId ? `Tracking order #${orderId}` : 'Opening order tracking');
+      } else if (action === 'offers') {
+        navigateToPage('offers');
+      } else {
+        if (currentPageState.route !== 'home') navigateToPage('home');
+        document.getElementById('product-section')?.scrollIntoView({ behavior: 'smooth' });
+      }
+    });
+  }
+
+  if (btnMobileSearch && navSearchBox) {
+    btnMobileSearch.addEventListener('click', (e) => {
+      e.stopPropagation();
+      closeAccountDropdown();
+      closeNotifyDropdown();
+      const opened = navSearchBox.classList.toggle('mobile-open');
+      btnMobileSearch.setAttribute('aria-expanded', opened ? 'true' : 'false');
+      if (opened && searchInput) {
+        setTimeout(() => searchInput.focus(), 60);
+      }
+    });
+  }
+
+  if (storeSubnav) {
+    storeSubnav.addEventListener('click', (e) => {
+      const link = e.target.closest('.subnav-link');
+      if (!link) return;
+
+      const routeAttr = link.getAttribute('data-subnav-route');
+      const catAttr = link.getAttribute('data-subnav-cat');
+      const offersAttr = link.getAttribute('data-subnav-offers');
+
+      if (routeAttr === 'home') {
+        activeSubnavKey = 'home';
+        searchQuery = '';
+        specialTagFilter = null;
+        currentCategory = 'all';
+        if (searchInput) searchInput.value = '';
+        if (searchClear) searchClear.classList.add('hidden');
+        navigateToPage('home');
+        syncCategoryActiveStates('all');
+      } else if (catAttr) {
+        activeSubnavKey = catAttr === 'all' ? 'shop-all' : catAttr;
+        applyCatalogDiscoveryFilter(catAttr);
+      } else if (offersAttr) {
+        navigateToPage('offers');
+      }
+    });
+  }
+
+  if (acctProfileBtn) {
+    acctProfileBtn.addEventListener('click', () => {
+      closeAccountDropdown();
+      navigateToPage('profile');
+    });
+  }
+  if (acctAccountBtn) {
+    acctAccountBtn.addEventListener('click', () => {
+      closeAccountDropdown();
+      navigateToPage(currentUser?.loggedIn ? 'profile' : 'login');
+    });
+  }
+  if (acctOrdersBtn) {
+    acctOrdersBtn.addEventListener('click', () => {
+      closeAccountDropdown();
+      openOrders();
+    });
+  }
+  if (acctWishlistBtn) {
+    acctWishlistBtn.addEventListener('click', () => {
+      closeAccountDropdown();
+      clearNavUpdateIndicator('wishlist');
+      navigateToPage('wishlist');
+    });
+  }
+  if (acctAddressesBtn) {
+    acctAddressesBtn.addEventListener('click', () => {
+      closeAccountDropdown();
+      if (currentUser?.loggedIn) {
+        navigateToPage('profile');
+        setTimeout(() => document.getElementById('prof-address')?.focus(), 120);
+      } else {
+        showToast('Sign in to view or edit your saved addresses.', false);
+        navigateToPage('login');
+      }
+    });
+  }
+  if (acctLoginBtn) {
+    acctLoginBtn.addEventListener('click', () => {
+      closeAccountDropdown();
+      navigateToPage('login');
+    });
+  }
+  if (acctLogoutBtn) {
+    acctLogoutBtn.addEventListener('click', () => {
+      closeAccountDropdown();
+      performCustomerLogout(true);
+    });
+  }
+
+  // Close header dropdowns on outside click
+  document.addEventListener('click', (e) => {
+    if (navSearchBox && !navSearchBox.contains(e.target) && !(btnMobileSearch && btnMobileSearch.contains(e.target))) {
+      hideSearchSuggestions();
+      closeMobileSearchBar();
+    }
+    if (navAccountWrap && !navAccountWrap.contains(e.target)) {
+      closeAccountDropdown();
+    }
+    if (navNotifyWrap && !navNotifyWrap.contains(e.target)) {
+      closeNotifyDropdown();
     }
   });
-});
 
-document.getElementById('rzp-close-btn')?.addEventListener('click', () => {
-  closeRazorpaySimulatorModal();
-  fireSwal({
-    icon: 'warning',
-    title: 'Payment Cancelled',
-    text: 'Your Razorpay transaction was cancelled. No amount was charged.'
-  }, 'Razorpay payment cancelled.');
-});
+  // Wishlist Navbar Button -> Wishlist Page
+  const btnWishlist = document.getElementById('btn-wishlist');
+  if (btnWishlist) {
+    btnWishlist.addEventListener('click', () => {
+      clearNavUpdateIndicator('wishlist');
+      navigateToPage('wishlist');
+    });
+  }
 
-document.getElementById('razorpay-pay-form')?.addEventListener('submit', (e) => {
-  e.preventDefault();
-  if (!pendingRazorpayCheckout) return;
-  const { orderPayload } = pendingRazorpayCheckout;
-  const methodLabels = { upi: 'UPI', card: 'Card', netbanking: 'NetBanking', wallet: 'Wallet' };
-  const methodLabel = methodLabels[activeRzpTab] || 'UPI';
-  const paymentId = 'pay_Rzp' + Math.floor(1000000 + Math.random() * 9000000);
+  // Orders Toggle Button
+  const btnOrders = document.getElementById('btn-orders-toggle');
+  if (btnOrders) {
+    btnOrders.addEventListener('click', openOrders);
+  }
+  const ordersCloseBtn = document.getElementById('orders-close-btn');
+  if (ordersCloseBtn) ordersCloseBtn.addEventListener('click', closeOrders);
 
-  closeRazorpaySimulatorModal();
-  const order = completeOrderSubmission({
-    ...orderPayload,
-    transactionId: paymentId,
-    payMethod: `Razorpay (${methodLabel})`
+  const ordersListBody = document.getElementById('orders-list-body');
+  if (ordersListBody) {
+    const handleOrderAction = (target) => {
+      if (!target) return;
+      const action = target.getAttribute('data-order-action');
+      const orderId = target.getAttribute('data-order-id');
+      if (action === 'view-details' && orderId) {
+        renderOrderDetailsView(orderId);
+      } else if (action === 'back-to-orders') {
+        openOrders();
+      } else if (action === 'download-invoice' && orderId) {
+        downloadOrderInvoice(orderId);
+      } else if (action === 'track-order' && orderId) {
+        closeOrders();
+        navigateToPage('track-order', { id: orderId });
+      } else if (action === 'cancel-order' && orderId) {
+        cancelCustomerOrder(orderId);
+      } else if (action === 'request-return' && orderId) {
+        requestOrderReturn(orderId);
+      }
+    };
+
+    ordersListBody.addEventListener('click', (e) => {
+      handleOrderAction(e.target.closest('[data-order-action]'));
+    });
+
+    ordersListBody.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        const target = e.target.closest('[data-order-action]');
+        if (target) {
+          e.preventDefault();
+          handleOrderAction(target);
+        }
+      }
+    });
+  }
+
+  // Coupon apply & remove buttons
+  const btnApplyCoupon = document.getElementById('btn-apply-coupon');
+  const btnRemoveCoupon = document.getElementById('btn-remove-coupon');
+  if (btnApplyCoupon) btnApplyCoupon.addEventListener('click', applyCouponCode);
+  if (btnRemoveCoupon) btnRemoveCoupon.addEventListener('click', removeCouponCode);
+  document.getElementById('cart-offers-box')?.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-quick-apply-coupon]');
+    if (!btn) return;
+    quickApplyCouponCode(btn.getAttribute('data-quick-apply-coupon'));
   });
-  if (order) {
+
+  // Quick View Modal
+  const qvCloseBtn = document.getElementById('qv-close-btn');
+  if (qvCloseBtn) qvCloseBtn.addEventListener('click', closeQuickView);
+
+  const getQuickViewVariantOpts = () => ({
+    storage: quickViewProduct._selectedStorage,
+    color: quickViewProduct._selectedColor,
+    price: quickViewProduct._currentVariantPrice
+  });
+
+  const qvAddCartBtn = document.getElementById('qv-add-cart-btn');
+  if (qvAddCartBtn) {
+    qvAddCartBtn.addEventListener('click', () => {
+      if (quickViewProduct) {
+        const status = checkQuickViewVariantSelection(quickViewProduct, quickViewProduct._selectedStorage, quickViewProduct._selectedColor);
+        if (!status.ok) {
+          if (status.reason === 'missing-storage') {
+            document.getElementById('vg-storage')?.classList.add('needs-selection');
+          }
+          showToast(status.message, false);
+          return;
+        }
+        addToCart(quickViewProduct.id, 1, getQuickViewVariantOpts());
+        closeQuickView();
+      }
+    });
+  }
+
+  const qvBuyNowBtn = document.getElementById('qv-buy-now-btn');
+  if (qvBuyNowBtn) {
+    qvBuyNowBtn.addEventListener('click', () => {
+      if (quickViewProduct) {
+        const status = checkQuickViewVariantSelection(quickViewProduct, quickViewProduct._selectedStorage, quickViewProduct._selectedColor);
+        if (!status.ok) {
+          if (status.reason === 'missing-storage') {
+            document.getElementById('vg-storage')?.classList.add('needs-selection');
+          }
+          showToast(status.message, false);
+          return;
+        }
+        const prodId = quickViewProduct.id;
+        const variantOpts = getQuickViewVariantOpts();
+        closeQuickView();
+        buyProductNow(prodId, variantOpts);
+      }
+    });
+  }
+
+  const qvCompareBtn = document.getElementById('qv-compare-btn');
+  if (qvCompareBtn) {
+    qvCompareBtn.addEventListener('click', () => {
+      if (!quickViewProduct) return;
+      toggleCompareProduct(quickViewProduct.id);
+      const isCmp = compareIds.includes(quickViewProduct.id);
+      qvCompareBtn.classList.toggle('active', isCmp);
+      qvCompareBtn.innerHTML = `<i class="fa-solid fa-code-compare"></i> ${isCmp ? 'Comparing' : 'Compare'}`;
+    });
+  }
+
+  // Comparison Tray & Modal & Recently Viewed Clear
+  document.getElementById('btn-clear-recently-viewed')?.addEventListener('click', clearRecentlyViewedHistory);
+  document.getElementById('btn-compare-clear')?.addEventListener('click', () => {
+    compareIds = [];
+    syncCompareTrayUI();
+    renderProducts();
+  });
+  document.getElementById('btn-compare-open')?.addEventListener('click', openCompareModal);
+  document.getElementById('compare-close-btn')?.addEventListener('click', closeCompareModal);
+  document.getElementById('compare-tray-items')?.addEventListener('click', (e) => {
+    const rmBtn = e.target.closest('[data-compare-remove]');
+    if (!rmBtn) return;
+    compareIds = compareIds.filter(cid => cid !== rmBtn.getAttribute('data-compare-remove'));
+    syncCompareTrayUI();
+    renderProducts();
+  });
+  document.getElementById('compare-modal-body')?.addEventListener('click', (e) => {
+    const addBtn = e.target.closest('[data-compare-add-cart]');
+    if (!addBtn) return;
+    addToCart(addBtn.getAttribute('data-compare-add-cart'), 1);
+  });
+
+  const qvFullDetailsBtn = document.getElementById('qv-full-details-btn');
+  if (qvFullDetailsBtn) {
+    qvFullDetailsBtn.addEventListener('click', () => {
+      if (quickViewProduct) {
+        const prodId = quickViewProduct.id;
+        closeQuickView();
+        navigateToPage('product', { id: prodId });
+      }
+    });
+  }
+
+  // Hero Featured Promo Card Shop Now / Image trigger
+  const openFeaturedPromo = () => openQuickView('p1');
+  const promoShopNowBtn = document.getElementById('promo-shop-now-btn');
+  const promoImgTrigger = document.getElementById('promo-img-trigger');
+  if (promoShopNowBtn) promoShopNowBtn.addEventListener('click', openFeaturedPromo);
+  if (promoImgTrigger) {
+    promoImgTrigger.addEventListener('click', openFeaturedPromo);
+    promoImgTrigger.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        openFeaturedPromo();
+      }
+    });
+  }
+
+  // Proceed to Checkout
+  const btnProceedCheckout = document.getElementById('btn-proceed-checkout');
+  if (btnProceedCheckout) {
+    btnProceedCheckout.addEventListener('click', openCheckout);
+  }
+  const checkoutCloseBtn = document.getElementById('checkout-close-btn');
+  if (checkoutCloseBtn) checkoutCloseBtn.addEventListener('click', closeCheckout);
+
+  // Checkout Payment Option selection visual toggle
+  const payOptions = document.querySelectorAll('.pay-option');
+  payOptions.forEach(opt => {
+    opt.addEventListener('click', () => {
+      payOptions.forEach(o => o.classList.remove('active'));
+      opt.classList.add('active');
+    });
+  });
+
+  // Checkout Form Submission (Fallback Modal)
+  const checkoutForm = document.getElementById('checkout-form');
+  if (checkoutForm) {
+    checkoutForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!requireLoggedInAccountForOrder(cart[0]?.name || '')) {
+        fireSwal({
+          icon: 'warning',
+          title: 'Create Account or Sign In Required',
+          text: 'Without creating and logging into an account, you cannot buy any item on NexusStore.'
+        }, 'Please create an account or sign in before ordering.');
+        return;
+      }
+      const acctActive = await syncCurrentUserAccountStatusFromCloud();
+      if (!acctActive) return;
+      const payload = {
+        name: document.getElementById('ship-name').value,
+        phone: document.getElementById('ship-phone').value,
+        address: document.getElementById('ship-address').value,
+        city: document.getElementById('ship-city').value,
+        state: document.getElementById('ship-state').value,
+        pin: document.getElementById('ship-pin').value,
+        payMethod: document.querySelector('input[name="pay-method"]:checked')?.value || 'Razorpay'
+      };
+      closeCheckout();
+      if (payload.payMethod === 'Razorpay') {
+        initiateRazorpayCheckout(payload);
+      } else {
+        const ord = completeOrderSubmission(payload);
+        if (ord) {
+          fireSwal({
+            icon: 'success',
+            title: 'Order Confirmed (COD)!',
+            text: `Order #${ord.orderId} placed successfully!`
+          }, `Order #${ord.orderId} placed successfully!`);
+        }
+      }
+    });
+  }
+
+  // First-Time New User / Guest Shopper Onboarding Form Listeners
+  document.getElementById('ob-close-btn')?.addEventListener('click', closeFirstTimeOnboardingModal);
+  document.getElementById('onboarding-form')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const obName = document.getElementById('ob-name').value.trim();
+    const obEmail = (document.getElementById('ob-email')?.value || currentUser.email || '').trim().toLowerCase();
+    const obPhone = document.getElementById('ob-phone').value.trim();
+    const obAddress = document.getElementById('ob-address').value.trim();
+    const obCity = document.getElementById('ob-city').value.trim();
+    const obState = document.getElementById('ob-state').value.trim();
+    const obPin = document.getElementById('ob-pin').value.trim();
+    const obPayPref = document.getElementById('ob-pay-pref').value || 'Razorpay';
+    const obDeliveryPref = document.getElementById('ob-delivery-pref')?.value || 'Standard Free Delivery';
+    const obPromoCode = (document.getElementById('ob-promo-code')?.value || '').trim().toUpperCase();
+    const obNewsletter = Boolean(document.getElementById('ob-newsletter')?.checked);
+    const preferredCategories = Array.from(document.querySelectorAll('input[name="ob-cat"]:checked')).map(cb => cb.value);
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(obEmail)) {
+      fireSwal({ icon: 'warning', title: 'Valid Email Required', text: 'Please enter a valid email address.' }, 'Please enter a valid email address.');
+      return;
+    }
+    const validation = validateOrderShippingPayload({
+      name: obName,
+      phone: obPhone,
+      address: obAddress,
+      city: obCity,
+      state: obState,
+      pin: obPin
+    });
+    if (!validation.ok) {
+      fireSwal({ icon: 'warning', title: 'Complete All Required Fields', text: validation.message }, validation.message);
+      return;
+    }
+
+    const wasLoggedIn = Boolean(currentUser && currentUser.loggedIn);
+    const resolvedAccountName = (wasLoggedIn && currentUser.name) ? currentUser.name : obName;
+    currentUser = {
+      ...currentUser,
+      loggedIn: wasLoggedIn,
+      name: resolvedAccountName,
+      email: obEmail,
+      phone: obPhone,
+      address: obAddress,
+      city: obCity,
+      state: obState,
+      pin: obPin,
+      preferredCategories: preferredCategories.length ? preferredCategories : ['phones'],
+      preferredPayment: obPayPref,
+      deliveryPreference: obDeliveryPref,
+      onboardingCompleted: true,
+      guestProfileCompleted: !wasLoggedIn
+    };
+
+    if (wasLoggedIn) {
+      const accounts = getRegisteredAccounts().map(a =>
+        String(a.email || '').trim().toLowerCase() === obEmail
+          ? {
+            ...a,
+            name: resolvedAccountName,
+            phone: obPhone,
+            address: obAddress,
+            city: obCity,
+            state: obState,
+            pin: obPin,
+            preferredCategories: currentUser.preferredCategories,
+            preferredPayment: obPayPref,
+            deliveryPreference: obDeliveryPref,
+            onboardingCompleted: true
+          }
+          : a
+      );
+      saveRegisteredAccounts(accounts);
+      saveUserSession();
+      pushAccountProfileToCloud(currentUser);
+    } else {
+      try {
+        localStorage.setItem(GUEST_PROFILE_STORAGE_KEY, JSON.stringify(currentUser));
+      } catch (err) { }
+    }
+
+    if (obPromoCode && resolveActiveCoupon(obPromoCode)) {
+      appliedCoupon = obPromoCode;
+      try { localStorage.setItem('nexus_coupon', appliedCoupon); } catch (err) { }
+      renderCart();
+    }
+    if (obNewsletter && obEmail) {
+      try { localStorage.setItem('nexus_newsletter', obEmail); } catch (err) { }
+    }
+
+    const shouldContinueToCheckout = pendingPostOnboardingCheckout;
+    pendingPostOnboardingCheckout = false;
+    pendingBuyNowProductName = '';
+
+    syncHeaderAccountUI();
+    closeFirstTimeOnboardingModal();
+
+    if (!shouldContinueToCheckout && preferredCategories.length === 1) {
+      currentCategory = preferredCategories[0];
+      syncCategoryActiveStates(currentCategory);
+      renderProducts();
+    }
+
+    if (shouldContinueToCheckout && cart.length > 0) {
+      navigateToPage('checkout');
+      fireSwal({
+        icon: 'success',
+        title: 'Details Saved!',
+        html: `Thank you <strong>${resolvedAccountName}</strong>! Your full details are saved — proceed with <strong>${obPayPref}</strong> below to confirm your order.`
+      }, `Details saved for ${resolvedAccountName}! Proceed to place your order.`);
+    } else {
+      fireSwal({
+        icon: 'success',
+        title: 'Setup Complete!',
+        html: `Welcome <strong>${resolvedAccountName}</strong>! Your shipping address &amp; Razorpay preferences are ready across NexusStore.`
+      }, `Welcome ${resolvedAccountName}! Your details are saved.`);
+    }
+  });
+
+  // Razorpay Simulator Gateway Modal Listeners
+  document.querySelectorAll('.rzp-tab').forEach(tabBtn => {
+    tabBtn.addEventListener('click', () => {
+      activeRzpTab = tabBtn.getAttribute('data-rzp-tab') || 'upi';
+      document.querySelectorAll('.rzp-tab').forEach(t => t.classList.toggle('active', t === tabBtn));
+      document.querySelectorAll('.rzp-tab-pane').forEach(pane => {
+        pane.classList.toggle('hidden', pane.getAttribute('data-rzp-pane') !== activeRzpTab);
+      });
+    });
+  });
+
+  document.querySelectorAll('.rzp-upi-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      const app = chip.getAttribute('data-upi-app') || 'UPI';
+      const upiInput = document.getElementById('rzp-upi-id');
+      if (upiInput) {
+        const handle = app === 'GPay' ? 'okicici' : (app === 'PhonePe' ? 'ybl' : (app === 'Paytm' ? 'paytm' : 'upi'));
+        const prefix = (currentUser.name || 'customer').toLowerCase().replace(/[^a-z0-9]/g, '') || 'customer';
+        upiInput.value = `${prefix}@${handle}`;
+      }
+    });
+  });
+
+  document.getElementById('rzp-close-btn')?.addEventListener('click', () => {
+    closeRazorpaySimulatorModal();
     fireSwal({
-      icon: 'success',
-      title: 'Payment Successful!',
-      html: `Paid <strong>${formatINR(order.total)}</strong> via <strong>Razorpay (${methodLabel})</strong>.<br>Payment ID: <code>${paymentId}</code><br>Order: <strong>#${order.orderId}</strong>`,
-      confirmButtonText: 'View Order Confirmation'
-    }, `Payment Successful! Order #${order.orderId} (${paymentId})`);
-  }
-});
-
-// Continue shopping receipt button
-const btnContinueShopping = document.getElementById('btn-continue-shopping');
-if (btnContinueShopping) {
-  btnContinueShopping.addEventListener('click', () => {
-    closeSuccessReceipt();
+      icon: 'warning',
+      title: 'Payment Cancelled',
+      text: 'Your Razorpay transaction was cancelled. No amount was charged.'
+    }, 'Razorpay payment cancelled.');
   });
-}
 
-// Footer Info Modal (About Us, FAQs, Shipping, Refund, Privacy, Terms)
-const storeInfoModal = document.getElementById('store-info-modal');
-const storeInfoTitle = document.getElementById('store-info-title');
-const storeInfoBody = document.getElementById('store-info-body');
-const storeInfoCloseBtn = document.getElementById('store-info-close-btn');
+  document.getElementById('razorpay-pay-form')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (!pendingRazorpayCheckout) return;
+    const { orderPayload } = pendingRazorpayCheckout;
+    const methodLabels = { upi: 'UPI', card: 'Card', netbanking: 'NetBanking', wallet: 'Wallet' };
+    const methodLabel = methodLabels[activeRzpTab] || 'UPI';
+    const paymentId = 'pay_Rzp' + Math.floor(1000000 + Math.random() * 9000000);
 
-const STORE_INFO_CONTENT = {
-  profile: {
-    title: '<i class="fa-regular fa-id-badge"></i> My Profile',
-    html: '<h4>Bhuvi Rathore</h4><p><strong>Email:</strong> rathorebhuvi52@gmail.com<br><strong>Phone:</strong> +91 7999510832<br><strong>Membership:</strong> NexusStore Insider</p><h4>Quick Shortcuts</h4><p>Use the top bar or sidebar to view your order history, tracking timelines, and saved wishlist items.</p>'
-  },
-  addresses: {
-    title: '<i class="fa-solid fa-location-dot"></i> Saved Addresses',
-    html: '<h4>Default Delivery Address</h4><p><strong>Bhuvi Rathore</strong><br>City Center, Near MPCT Campus<br>Gwalior, Madhya Pradesh - 474001<br>Phone: +91 7999510832</p><p style="color:#64748b;font-size:0.85rem;">You can review or edit shipping details directly during Checkout.</p>'
-  },
-  contact: {
-    title: '<i class="fa-solid fa-envelope"></i> Contact Support',
-    html: '<h4>NexusStore Help Desk</h4><p><strong>Email:</strong> rathorebhuvi52@gmail.com<br><strong>Phone:</strong> +91 7999510832<br><strong>Hours:</strong> Mon – Sat, 9:00 AM – 8:00 PM IST</p>'
-  },
-  about: {
-    title: '<i class="fa-solid fa-bag-shopping"></i> About NexusStore',
-    html: '<h4>Modern Curated Tech Storefront</h4><p>NexusStore offers verified smartphones, laptops, audio gear, gaming consoles, and productivity accessories with transparent India MRP pricing, variant customization, and instant simulated checkout.</p><h4>Why Shop With Us</h4><p>Built by Bhuvi Rathore as a full-stack e-commerce platform with live search, wishlist persistence, dynamic promo code support, and responsive multi-device design.</p>'
-  },
-  faqs: {
-    title: '<i class="fa-solid fa-circle-question"></i> Help Center &amp; FAQs',
-    html: '<h4>How do I apply a promo code?</h4><p>Open your Shopping Cart drawer and enter an active promo code in the coupon field for an instant checkout discount.</p><h4>Can I change storage capacity or color finish?</h4><p>Yes! Click the eye icon or any product card image to open Quick View and customize capacity and color before adding to cart.</p><h4>How do I track an order?</h4><p>Open My Orders and click any order card to inspect the 6-step tracking timeline, AWB number, and downloadable GST invoice.</p>'
-  },
-  shipping: {
-    title: '<i class="fa-solid fa-truck-fast"></i> Shipping Information',
-    html: '<h4>Free Express Shipping Nationwide</h4><p>Orders over ₹999 qualify for complimentary express courier shipping across India.</p><h4>Estimated Delivery Window</h4><p>In-stock products dispatch within 24 hours and typically arrive within 2–3 business days.</p>'
-  },
-  refund: {
-    title: '<i class="fa-solid fa-rotate-left"></i> Return &amp; Refund Policy',
-    html: '<h4>30-Day Hassle-Free Returns</h4><p>Unused products in original factory packaging with all accessories can be returned within 30 days of delivery.</p><h4>Refund Timeline</h4><p>Approved refunds are processed back to your original UPI, card, or bank payment method within 3–5 business days.</p>'
-  },
-  privacy: {
-    title: '<i class="fa-solid fa-shield-halved"></i> Privacy Policy',
-    html: '<h4>Data Protection</h4><p>NexusStore stores cart, wishlist, and order preferences locally in your browser (localStorage) for a seamless experience and does not sell personal contact information.</p>'
-  },
-  terms: {
-    title: '<i class="fa-solid fa-file-contract"></i> Terms &amp; Conditions',
-    html: '<h4>Order &amp; Pricing Terms</h4><p>All listed prices are in Indian Rupees (INR). Promotional coupon discounts apply before applicable Indian GST (18% / 28%) calculations at checkout.</p>'
+    closeRazorpaySimulatorModal();
+    const order = completeOrderSubmission({
+      ...orderPayload,
+      transactionId: paymentId,
+      payMethod: `Razorpay (${methodLabel})`
+    });
+    if (order) {
+      fireSwal({
+        icon: 'success',
+        title: 'Payment Successful!',
+        html: `Paid <strong>${formatINR(order.total)}</strong> via <strong>Razorpay (${methodLabel})</strong>.<br>Payment ID: <code>${paymentId}</code><br>Order: <strong>#${order.orderId}</strong>`,
+        confirmButtonText: 'View Order Confirmation'
+      }, `Payment Successful! Order #${order.orderId} (${paymentId})`);
+    }
+  });
+
+  // Continue shopping receipt button
+  const btnContinueShopping = document.getElementById('btn-continue-shopping');
+  if (btnContinueShopping) {
+    btnContinueShopping.addEventListener('click', () => {
+      closeSuccessReceipt();
+    });
   }
-};
 
-function closeStoreInfo() {
-  if (storeInfoModal) {
-    storeInfoModal.classList.add('hidden');
-    document.body.style.overflow = '';
+  // Footer Info Modal (About Us, FAQs, Shipping, Refund, Privacy, Terms)
+  const storeInfoModal = document.getElementById('store-info-modal');
+  const storeInfoTitle = document.getElementById('store-info-title');
+  const storeInfoBody = document.getElementById('store-info-body');
+  const storeInfoCloseBtn = document.getElementById('store-info-close-btn');
+
+  const STORE_INFO_CONTENT = {
+    profile: {
+      title: '<i class="fa-regular fa-id-badge"></i> My Profile',
+      html: '<h4>Bhuvi Rathore</h4><p><strong>Email:</strong> rathorebhuvi52@gmail.com<br><strong>Phone:</strong> +91 7999510832<br><strong>Membership:</strong> NexusStore Insider</p><h4>Quick Shortcuts</h4><p>Use the top bar or sidebar to view your order history, tracking timelines, and saved wishlist items.</p>'
+    },
+    addresses: {
+      title: '<i class="fa-solid fa-location-dot"></i> Saved Addresses',
+      html: '<h4>Default Delivery Address</h4><p><strong>Bhuvi Rathore</strong><br>City Center, Near MPCT Campus<br>Gwalior, Madhya Pradesh - 474001<br>Phone: +91 7999510832</p><p style="color:#64748b;font-size:0.85rem;">You can review or edit shipping details directly during Checkout.</p>'
+    },
+    contact: {
+      title: '<i class="fa-solid fa-envelope"></i> Contact Support',
+      html: '<h4>NexusStore Help Desk</h4><p><strong>Email:</strong> rathorebhuvi52@gmail.com<br><strong>Phone:</strong> +91 7999510832<br><strong>Hours:</strong> Mon – Sat, 9:00 AM – 8:00 PM IST</p>'
+    },
+    about: {
+      title: '<i class="fa-solid fa-bag-shopping"></i> About NexusStore',
+      html: '<h4>Modern Curated Tech Storefront</h4><p>NexusStore offers verified smartphones, laptops, audio gear, gaming consoles, and productivity accessories with transparent India MRP pricing, variant customization, and instant simulated checkout.</p><h4>Why Shop With Us</h4><p>Built by Bhuvi Rathore as a full-stack e-commerce platform with live search, wishlist persistence, dynamic promo code support, and responsive multi-device design.</p>'
+    },
+    faqs: {
+      title: '<i class="fa-solid fa-circle-question"></i> Help Center &amp; FAQs',
+      html: '<h4>How do I apply a promo code?</h4><p>Open your Shopping Cart drawer and enter an active promo code in the coupon field for an instant checkout discount.</p><h4>Can I change storage capacity or color finish?</h4><p>Yes! Click the eye icon or any product card image to open Quick View and customize capacity and color before adding to cart.</p><h4>How do I track an order?</h4><p>Open My Orders and click any order card to inspect the 6-step tracking timeline, AWB number, and downloadable GST invoice.</p>'
+    },
+    shipping: {
+      title: '<i class="fa-solid fa-truck-fast"></i> Shipping Information',
+      html: '<h4>Free Express Shipping Nationwide</h4><p>Orders over ₹999 qualify for complimentary express courier shipping across India.</p><h4>Estimated Delivery Window</h4><p>In-stock products dispatch within 24 hours and typically arrive within 2–3 business days.</p>'
+    },
+    refund: {
+      title: '<i class="fa-solid fa-rotate-left"></i> Return &amp; Refund Policy',
+      html: '<h4>30-Day Hassle-Free Returns</h4><p>Unused products in original factory packaging with all accessories can be returned within 30 days of delivery.</p><h4>Refund Timeline</h4><p>Approved refunds are processed back to your original UPI, card, or bank payment method within 3–5 business days.</p>'
+    },
+    privacy: {
+      title: '<i class="fa-solid fa-shield-halved"></i> Privacy Policy',
+      html: '<h4>Data Protection</h4><p>NexusStore stores cart, wishlist, and order preferences locally in your browser (localStorage) for a seamless experience and does not sell personal contact information.</p>'
+    },
+    terms: {
+      title: '<i class="fa-solid fa-file-contract"></i> Terms &amp; Conditions',
+      html: '<h4>Order &amp; Pricing Terms</h4><p>All listed prices are in Indian Rupees (INR). Promotional coupon discounts apply before applicable Indian GST (18% / 28%) calculations at checkout.</p>'
+    }
+  };
+
+  function closeStoreInfo() {
+    if (storeInfoModal) {
+      storeInfoModal.classList.add('hidden');
+      document.body.style.overflow = '';
+    }
   }
-}
 
-function openStoreInfoModal(key) {
-  const data = STORE_INFO_CONTENT[key];
-  if (!data || !storeInfoModal || !storeInfoTitle || !storeInfoBody) return;
-  storeInfoTitle.innerHTML = data.title;
-  storeInfoBody.innerHTML = data.html;
-  storeInfoModal.classList.remove('hidden');
-  document.body.style.overflow = 'hidden';
-}
+  function openStoreInfoModal(key) {
+    const data = STORE_INFO_CONTENT[key];
+    if (!data || !storeInfoModal || !storeInfoTitle || !storeInfoBody) return;
+    storeInfoTitle.innerHTML = data.title;
+    storeInfoBody.innerHTML = data.html;
+    storeInfoModal.classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+  }
 
-function openWishlistModalView() {
-  if (!storeInfoModal || !storeInfoTitle || !storeInfoBody) return;
-  storeInfoTitle.innerHTML = `<i class="fa-regular fa-heart"></i> Saved Wishlist (${wishlist.size})`;
-  const items = Array.from(wishlist).map(id => PRODUCTS.find(p => p.id === id)).filter(Boolean);
-  if (items.length === 0) {
-    storeInfoBody.innerHTML = '<h4>Your wishlist is empty</h4><p>Tap the heart icon on any product card to save items for later.</p>';
-  } else {
-    storeInfoBody.innerHTML = items.map(p => `
+  function openWishlistModalView() {
+    if (!storeInfoModal || !storeInfoTitle || !storeInfoBody) return;
+    storeInfoTitle.innerHTML = `<i class="fa-regular fa-heart"></i> Saved Wishlist (${wishlist.size})`;
+    const items = Array.from(wishlist).map(id => PRODUCTS.find(p => p.id === id)).filter(Boolean);
+    if (items.length === 0) {
+      storeInfoBody.innerHTML = '<h4>Your wishlist is empty</h4><p>Tap the heart icon on any product card to save items for later.</p>';
+    } else {
+      storeInfoBody.innerHTML = items.map(p => `
         <div style="display:flex;align-items:center;justify-content:space-between;gap:0.75rem;padding:0.65rem 0;border-bottom:1px solid #e2e8f0;">
           <div style="display:flex;align-items:center;gap:0.7rem;min-width:0;">
             <img src="${p.image}" alt="${p.name}" style="width:42px;height:42px;object-fit:contain;border:1px solid #e2e8f0;border-radius:8px;padding:3px;">
@@ -9041,119 +9046,119 @@ function openWishlistModalView() {
           <button type="button" class="btn btn-primary btn-sm js-wishlist-qv" data-id="${p.id}">View</button>
         </div>
       `).join('');
-    storeInfoBody.querySelectorAll('.js-wishlist-qv').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const id = btn.getAttribute('data-id');
-        closeStoreInfo();
-        openQuickView(id);
+      storeInfoBody.querySelectorAll('.js-wishlist-qv').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-id');
+          closeStoreInfo();
+          openQuickView(id);
+        });
       });
-    });
+    }
+    storeInfoModal.classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
   }
-  storeInfoModal.classList.remove('hidden');
-  document.body.style.overflow = 'hidden';
-}
 
-if (storeInfoCloseBtn) {
-  storeInfoCloseBtn.addEventListener('click', closeStoreInfo);
-}
+  if (storeInfoCloseBtn) {
+    storeInfoCloseBtn.addEventListener('click', closeStoreInfo);
+  }
 
-document.querySelectorAll('.js-footer-info').forEach(link => {
-  link.addEventListener('click', (e) => {
-    e.preventDefault();
-    const key = link.getAttribute('data-info');
-    const routedPages = ['about', 'contact', 'track-order', 'refund', 'privacy', 'terms', 'faqs', 'shipping', 'payment-methods', 'warranty', 'cancellation-policy'];
-    if (routedPages.includes(key)) {
-      navigateToPage(key);
-    } else {
-      openStoreInfoModal(key);
-    }
+  document.querySelectorAll('.js-footer-info').forEach(link => {
+    link.addEventListener('click', (e) => {
+      e.preventDefault();
+      const key = link.getAttribute('data-info');
+      const routedPages = ['about', 'contact', 'track-order', 'refund', 'privacy', 'terms', 'faqs', 'shipping', 'payment-methods', 'warranty', 'cancellation-policy'];
+      if (routedPages.includes(key)) {
+        navigateToPage(key);
+      } else {
+        openStoreInfoModal(key);
+      }
+    });
   });
-});
 
-document.querySelectorAll('.js-footer-filter').forEach(link => {
-  link.addEventListener('click', (e) => {
-    e.preventDefault();
-    const filterType = link.getAttribute('data-filter');
-    currentCategory = 'all';
-    searchQuery = '';
-    if (searchInput) searchInput.value = '';
-    if (searchClear) searchClear.classList.add('hidden');
+  document.querySelectorAll('.js-footer-filter').forEach(link => {
+    link.addEventListener('click', (e) => {
+      e.preventDefault();
+      const filterType = link.getAttribute('data-filter');
+      currentCategory = 'all';
+      searchQuery = '';
+      if (searchInput) searchInput.value = '';
+      if (searchClear) searchClear.classList.add('hidden');
 
-    syncCategoryActiveStates('all');
+      syncCategoryActiveStates('all');
 
-    if (filterType === 'new-arrivals') {
-      specialTagFilter = 'tag-new';
-      showToast('Showing New Arrivals in NexusStore');
-    } else if (filterType === 'best-sellers') {
-      specialTagFilter = 'tag-popular';
-      showToast('Showing Best Sellers in NexusStore');
-    } else {
-      specialTagFilter = null;
-    }
+      if (filterType === 'new-arrivals') {
+        specialTagFilter = 'tag-new';
+        showToast('Showing New Arrivals in NexusStore');
+      } else if (filterType === 'best-sellers') {
+        specialTagFilter = 'tag-popular';
+        showToast('Showing Best Sellers in NexusStore');
+      } else {
+        specialTagFilter = null;
+      }
 
+      if (currentPageState.route !== 'home') {
+        navigateToPage('home');
+      }
+      renderProducts();
+      if (filterType === 'categories') {
+        openMenuDrawer();
+      } else {
+        const prodSec = document.getElementById('product-section');
+        if (prodSec) prodSec.scrollIntoView({ behavior: 'smooth' });
+      }
+    });
+  });
+
+  document.querySelector('.footer-brand-link')?.addEventListener('click', (e) => {
     if (currentPageState.route !== 'home') {
+      e.preventDefault();
       navigateToPage('home');
     }
-    renderProducts();
-    if (filterType === 'categories') {
-      openMenuDrawer();
-    } else {
-      const prodSec = document.getElementById('product-section');
-      if (prodSec) prodSec.scrollIntoView({ behavior: 'smooth' });
+  });
+
+  // Close modals & dropdowns on Escape key
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      hideSearchSuggestions();
+      closeMobileSearchBar();
+      closeAccountDropdown();
+      closeNotifyDropdown();
+      closeMenuDrawer();
+      closeCart();
+      closeQuickView();
+      closeCompareModal();
+      closeCheckout();
+      closeOrders();
+      closeSuccessReceipt();
+      closeStoreInfo();
     }
   });
-});
 
-document.querySelector('.footer-brand-link')?.addEventListener('click', (e) => {
-  if (currentPageState.route !== 'home') {
-    e.preventDefault();
-    navigateToPage('home');
+  // Close modal when clicking on modal backdrop
+  document.querySelectorAll('.modal-overlay').forEach(overlay => {
+    overlay.addEventListener('click', (e) => {
+      if (e.target === overlay) {
+        overlay.classList.add('hidden');
+        document.body.style.overflow = '';
+      }
+    });
+  });
+
+  // Sync Admin catalog/order/coupon updates made in another tab
+  if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+    window.addEventListener('storage', (e) => {
+      if (!e || !e.key || ['nexus_admin_products', 'nexus_coupons', 'nexus_orders', 'nexus_store_settings', 'nexus_admin_reviews'].includes(e.key)) {
+        applyAdminProductState();
+        applyWebsiteSettingsToStorefront();
+        renderProducts();
+        renderCart();
+      }
+    });
+    window.addEventListener('focus', () => {
+      syncStoreConfigFromCloud();
+      syncCurrentUserAccountStatusFromCloud();
+    });
   }
-});
-
-// Close modals & dropdowns on Escape key
-document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') {
-    hideSearchSuggestions();
-    closeMobileSearchBar();
-    closeAccountDropdown();
-    closeNotifyDropdown();
-    closeMenuDrawer();
-    closeCart();
-    closeQuickView();
-    closeCompareModal();
-    closeCheckout();
-    closeOrders();
-    closeSuccessReceipt();
-    closeStoreInfo();
-  }
-});
-
-// Close modal when clicking on modal backdrop
-document.querySelectorAll('.modal-overlay').forEach(overlay => {
-  overlay.addEventListener('click', (e) => {
-    if (e.target === overlay) {
-      overlay.classList.add('hidden');
-      document.body.style.overflow = '';
-    }
-  });
-});
-
-// Sync Admin catalog/order/coupon updates made in another tab
-if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
-  window.addEventListener('storage', (e) => {
-    if (!e || !e.key || ['nexus_admin_products', 'nexus_coupons', 'nexus_orders', 'nexus_store_settings', 'nexus_admin_reviews'].includes(e.key)) {
-      applyAdminProductState();
-      applyWebsiteSettingsToStorefront();
-      renderProducts();
-      renderCart();
-    }
-  });
-  window.addEventListener('focus', () => {
-    syncStoreConfigFromCloud();
-    syncCurrentUserAccountStatusFromCloud();
-  });
-}
 });
 
 // Shared store API for NexusStore Admin Dashboard (admin.html)
