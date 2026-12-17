@@ -2779,6 +2779,32 @@ function performCustomerLogout(useSwalAlert = true) {
   }
 }
 
+function confirmCustomerLogout(useSwalAlert = true) {
+  const acctLabel = (currentUser && currentUser.email) ? ` from ${currentUser.email}` : '';
+  if (typeof Swal !== 'undefined' && typeof Swal.fire === 'function') {
+    Swal.fire({
+      icon: 'warning',
+      title: 'Confirm Logout?',
+      text: `Are you sure you want to log out${acctLabel}?`,
+      showCancelButton: true,
+      confirmButtonColor: '#dc2626',
+      cancelButtonColor: '#64748b',
+      confirmButtonText: 'Yes, Log Out',
+      cancelButtonText: 'Stay Logged In',
+      reverseButtons: true
+    }).then((res) => {
+      if (res && res.isConfirmed) {
+        performCustomerLogout(useSwalAlert);
+      }
+    });
+    return;
+  }
+  if (typeof window !== 'undefined' && typeof window.confirm === 'function') {
+    if (!window.confirm(`Are you sure you want to log out${acctLabel}?`)) return;
+  }
+  performCustomerLogout(useSwalAlert);
+}
+
 // Load persisted state from localStorage
 function loadState() {
   try {
@@ -6310,7 +6336,7 @@ function openCheckout() {
   `;
 
     document.getElementById('btn-auth-signout')?.addEventListener('click', () => {
-      performCustomerLogout(false);
+      confirmCustomerLogout(false);
     });
 
     const authErrBanner = document.getElementById('auth-error-banner');
@@ -7051,7 +7077,7 @@ function renderProfilePage(container) {
 
   document.getElementById('btn-prof-orders')?.addEventListener('click', openOrders);
   document.getElementById('btn-profile-signout')?.addEventListener('click', () => {
-    performCustomerLogout(true);
+    confirmCustomerLogout(true);
   });
   document.getElementById('profile-save-form')?.addEventListener('submit', (e) => {
     e.preventDefault();
@@ -8537,7 +8563,7 @@ function buyProductNow(productId, variantOpts = null) {
     if (acctLogoutBtn) {
       acctLogoutBtn.addEventListener('click', () => {
         closeAccountDropdown();
-        performCustomerLogout(true);
+        confirmCustomerLogout(true);
       });
     }
 
