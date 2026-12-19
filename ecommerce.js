@@ -2765,14 +2765,16 @@ function performCustomerLogout(useSwalAlert = true) {
   pendingBuyNowProductName = '';
   if (typeof syncHeaderAccountUI === 'function') syncHeaderAccountUI();
   if (typeof renderOrdersModal === 'function') renderOrdersModal();
-  if (typeof navigateToPage === 'function') navigateToPage('home');
+  if (typeof navigateToPage === 'function') navigateToPage('home', {}, { instant: true });
   if (useSwalAlert && typeof fireSwal === 'function') {
     fireSwal({
       icon: 'success',
       title: 'Logged Out',
       text: 'You have been signed out cleanly.',
-      timer: 1800,
-      showConfirmButton: false
+      timer: 1600,
+      showConfirmButton: false,
+      returnFocus: false,
+      didClose: () => { if (typeof scrollPageToTopInstant === 'function') scrollPageToTopInstant(); }
     }, 'You have been logged out cleanly.');
   } else if (typeof showToast === 'function') {
     showToast('Signed out of NexusStore.');
@@ -2791,7 +2793,8 @@ function confirmCustomerLogout(useSwalAlert = true) {
       cancelButtonColor: '#64748b',
       confirmButtonText: 'Yes, Log Out',
       cancelButtonText: 'Stay Logged In',
-      reverseButtons: true
+      reverseButtons: true,
+      returnFocus: false
     }).then((res) => {
       if (res && res.isConfirmed) {
         performCustomerLogout(useSwalAlert);
@@ -5038,9 +5041,12 @@ function openCheckout() {
 
   async function cloudApiCall(path, options = {}) {
     if (!isCloudApiAvailable()) return null;
+    const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(() => ctrl.abort(), 8000) : null;
     try {
       const res = await fetch(path, {
         ...options,
+        signal: ctrl ? ctrl.signal : options.signal,
         headers: {
           'Content-Type': 'application/json',
           ...(options.headers || {})
@@ -5050,6 +5056,8 @@ function openCheckout() {
       return { status: res.status, ok: res.ok, data };
     } catch (err) {
       return null;
+    } finally {
+      if (timer) clearTimeout(timer);
     }
   }
 
@@ -6365,30 +6373,44 @@ function openCheckout() {
       e.preventDefault();
       const email = document.getElementById('login-email').value.trim();
       const pwd = document.getElementById('login-password').value;
-
-      let result = null;
-      const cloudRes = await cloudApiCall('/api/accounts', {
-        method: 'POST',
-        body: JSON.stringify({ action: 'login', email, password: pwd })
-      });
-      if (cloudRes && cloudRes.data && cloudRes.data.configured) {
-        if (!cloudRes.ok || !cloudRes.data.ok) {
-          result = {
-            ok: false,
-            reason: cloudRes.data.reason,
-            message: cloudRes.data.message || cloudRes.data.error || 'Sign in failed.'
-          };
-        } else {
-          result = { ok: true, account: cloudRes.data.account };
-          mergeAccountCacheEntry(result.account);
-        }
-      } else {
-        result = authenticateNexusAccount(email, pwd);
+      const submitBtn = e.currentTarget.querySelector('button[type="submit"]');
+      const origBtnHtml = submitBtn ? submitBtn.innerHTML : '';
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Signing In...';
       }
 
-      if (!result.ok) {
-        setAuthError(result.message);
-        showToast(result.message, false);
+      let result = null;
+      try {
+        const cloudRes = await cloudApiCall('/api/accounts', {
+          method: 'POST',
+          body: JSON.stringify({ action: 'login', email, password: pwd })
+        });
+        if (cloudRes && cloudRes.data && cloudRes.data.configured) {
+          if (!cloudRes.ok || !cloudRes.data.ok) {
+            result = {
+              ok: false,
+              reason: cloudRes.data.reason,
+              message: cloudRes.data.message || cloudRes.data.error || 'Sign in failed.'
+            };
+          } else {
+            result = { ok: true, account: cloudRes.data.account };
+            mergeAccountCacheEntry({ ...result.account, password: pwd });
+          }
+        } else {
+          result = authenticateNexusAccount(email, pwd);
+        }
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = origBtnHtml;
+        }
+      }
+
+      if (!result || !result.ok) {
+        const errMsg = (result && result.message) || 'Sign in failed. Please check your credentials.';
+        setAuthError(errMsg);
+        showToast(errMsg, false);
         return;
       }
 
@@ -6410,6 +6432,7 @@ function openCheckout() {
         deliveryPreference: acct.deliveryPreference || 'Standard Free Delivery'
       };
       saveUserSession();
+      mergeAccountCacheEntry({ ...currentUser, password: pwd });
       if (isStoreAdminUser()) {
         try {
           localStorage.setItem('nexus_admin_session', JSON.stringify({
@@ -6420,40 +6443,19 @@ function openCheckout() {
           }));
         } catch (err) { }
       }
+      pendingPostOnboardingCheckout = false;
+      pendingBuyNowProductName = '';
       syncHeaderAccountUI();
       syncCurrentUserOrdersFromCloud();
-
-      if (!acct.onboardingCompleted) {
-        navigateToPage('home');
-        openFirstTimeOnboardingModal({
-          reason: pendingPostOnboardingCheckout ? 'buy-now' : 'onboarding',
-          productName: pendingBuyNowProductName
-        });
-        fireSwal({
-          icon: 'info',
-          title: `Welcome, ${currentUser.name}!`,
-          text: 'Please complete your profile, delivery address, and shopping preferences to finish first-time setup.'
-        }, `Welcome ${currentUser.name}! Complete your first-time setup form.`);
-      } else if (pendingPostOnboardingCheckout && cart.length > 0) {
-        pendingPostOnboardingCheckout = false;
-        pendingBuyNowProductName = '';
-        fireSwal({
-          icon: 'success',
-          title: `Welcome back, ${currentUser.name}!`,
-          text: 'Proceeding to Express Checkout with your saved details.',
-          timer: 1600,
-          showConfirmButton: false
-        }, `Welcome back, ${currentUser.name}! Proceeding to Checkout.`);
-        navigateToPage('checkout');
-      } else {
-        fireSwal({
-          icon: 'success',
-          title: `Welcome back, ${currentUser.name}!`,
-          timer: 1800,
-          showConfirmButton: false
-        }, `Welcome back, ${currentUser.name}!`);
-        navigateToPage('home');
-      }
+      navigateToPage('home', {}, { instant: true });
+      fireSwal({
+        icon: 'success',
+        title: `Welcome back, ${currentUser.name}!`,
+        timer: 1500,
+        showConfirmButton: false,
+        returnFocus: false,
+        didClose: () => { if (typeof scrollPageToTopInstant === 'function') scrollPageToTopInstant(); }
+      }, `Welcome back, ${currentUser.name}!`);
     });
 
     document.getElementById('auth-register-form')?.addEventListener('submit', async (e) => {
@@ -6462,26 +6464,40 @@ function openCheckout() {
       const email = document.getElementById('reg-email').value.trim();
       const phone = document.getElementById('reg-phone').value.trim();
       const pwd = document.getElementById('reg-password').value;
-
-      let result = null;
-      const cloudRes = await cloudApiCall('/api/accounts', {
-        method: 'POST',
-        body: JSON.stringify({ action: 'register', name, email, phone, password: pwd })
-      });
-      if (cloudRes && cloudRes.data && cloudRes.data.configured) {
-        if (!cloudRes.ok || !cloudRes.data.ok) {
-          result = { ok: false, message: cloudRes.data.message || cloudRes.data.error || 'Registration failed.' };
-        } else {
-          result = { ok: true, account: cloudRes.data.account };
-          mergeAccountCacheEntry(result.account);
-        }
-      } else {
-        result = registerNexusAccount({ name, email, phone, password: pwd });
+      const submitBtn = e.currentTarget.querySelector('button[type="submit"]');
+      const origBtnHtml = submitBtn ? submitBtn.innerHTML : '';
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Creating Account...';
       }
 
-      if (!result.ok) {
-        setAuthError(result.message);
-        fireSwal({ icon: 'error', title: 'Registration Failed', text: result.message }, result.message);
+      let result = null;
+      try {
+        const cloudRes = await cloudApiCall('/api/accounts', {
+          method: 'POST',
+          body: JSON.stringify({ action: 'register', name, email, phone, password: pwd })
+        });
+        if (cloudRes && cloudRes.data && cloudRes.data.configured) {
+          if (!cloudRes.ok || !cloudRes.data.ok) {
+            result = { ok: false, message: cloudRes.data.message || cloudRes.data.error || 'Registration failed.' };
+          } else {
+            result = { ok: true, account: cloudRes.data.account };
+            mergeAccountCacheEntry({ ...result.account, password: pwd });
+          }
+        } else {
+          result = registerNexusAccount({ name, email, phone, password: pwd });
+        }
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = origBtnHtml;
+        }
+      }
+
+      if (!result || !result.ok) {
+        const regErr = (result && result.message) || 'Registration failed.';
+        setAuthError(regErr);
+        fireSwal({ icon: 'error', title: 'Registration Failed', text: regErr }, regErr);
         return;
       }
 
@@ -6502,8 +6518,9 @@ function openCheckout() {
         preferredPayment: acct.preferredPayment || 'Razorpay'
       };
       saveUserSession();
+      mergeAccountCacheEntry({ ...currentUser, password: pwd });
       syncHeaderAccountUI();
-      navigateToPage('home');
+      navigateToPage('home', {}, { instant: true });
       openFirstTimeOnboardingModal({
         reason: pendingPostOnboardingCheckout ? 'buy-now' : 'onboarding',
         productName: pendingBuyNowProductName
@@ -6511,7 +6528,8 @@ function openCheckout() {
       fireSwal({
         icon: 'success',
         title: 'Account Created!',
-        text: 'Complete your shipping address and store preferences below to finish setup.'
+        text: 'Complete your shipping address and store preferences below to finish setup.',
+        returnFocus: false
       }, `Account created for ${acct.name}! Please complete your store setup.`);
     });
   }
@@ -7464,6 +7482,21 @@ function renderOffersPage(container) {
   });
 }
 
+function scrollPageToTopInstant() {
+  if (typeof document !== 'undefined' && document.documentElement) {
+    const prev = document.documentElement.style.scrollBehavior;
+    document.documentElement.style.scrollBehavior = 'auto';
+    document.documentElement.scrollTop = 0;
+    if (document.body) document.body.scrollTop = 0;
+    if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
+      window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+    }
+    document.documentElement.style.scrollBehavior = prev;
+  } else if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+  }
+}
+
 function navigateToPage(route = 'home', params = {}) {
   const landing = document.getElementById('storefront-home');
   const pageView = document.getElementById('store-page-view');
@@ -7487,7 +7520,7 @@ function navigateToPage(route = 'home', params = {}) {
     pageView.innerHTML = '';
     landing.classList.remove('hidden');
     renderProducts();
-    window.scrollTo?.({ top: 0, behavior: 'smooth' });
+    scrollPageToTopInstant();
     return;
   }
 
@@ -7510,7 +7543,7 @@ function navigateToPage(route = 'home', params = {}) {
     landing.classList.remove('hidden');
   }
 
-  window.scrollTo?.({ top: 0, behavior: 'smooth' });
+  scrollPageToTopInstant();
 }
 
 function handleHashRoute() {

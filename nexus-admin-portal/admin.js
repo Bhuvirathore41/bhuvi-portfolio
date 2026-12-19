@@ -1969,10 +1969,44 @@ document.addEventListener('DOMContentLoaded', () => {
     showAdminToast(msg, false);
   });
 
-  document.getElementById('btn-admin-logout')?.addEventListener('click', () => {
+  function performAdminSignOut() {
     clearAdminSession();
     bootAdminWorkspace();
     showAdminToast('Signed out from Admin Dashboard.');
+  }
+
+  function confirmAdminSignOut() {
+    let signedEmail = STORE_ADMIN_EMAIL;
+    try {
+      const sess = JSON.parse(localStorage.getItem(ADMIN_SESSION_KEY) || '{}');
+      if (sess && sess.email) signedEmail = sess.email;
+    } catch (e) { }
+
+    if (typeof window !== 'undefined' && window.Swal && typeof window.Swal.fire === 'function') {
+      window.Swal.fire({
+        icon: 'warning',
+        title: 'Confirm Sign Out?',
+        text: `Are you sure you want to sign out (${signedEmail}) from NexusOps Admin Portal?`,
+        showCancelButton: true,
+        confirmButtonColor: '#dc2626',
+        cancelButtonColor: '#64748b',
+        confirmButtonText: 'Yes, Sign Out',
+        cancelButtonText: 'Stay Signed In',
+        reverseButtons: true
+      }).then((res) => {
+        if (res && res.isConfirmed) performAdminSignOut();
+      });
+      return;
+    }
+    if (typeof window !== 'undefined' && typeof window.confirm === 'function') {
+      if (!window.confirm(`Are you sure you want to sign out (${signedEmail}) from NexusOps Admin Portal?`)) return;
+    }
+    performAdminSignOut();
+  }
+  if (typeof window !== 'undefined') window.confirmAdminSignOut = confirmAdminSignOut;
+
+  document.getElementById('btn-admin-logout')?.addEventListener('click', () => {
+    confirmAdminSignOut();
   });
 
   // Collapsible Sidebar Groups
