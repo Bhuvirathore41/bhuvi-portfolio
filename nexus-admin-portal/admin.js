@@ -1902,6 +1902,7 @@ function bootAdminWorkspace() {
       }, 15000);
     }
   } else {
+    closeAdminMobileSidebar();
     setAdminCloudBadge(false, 'Local Mode');
     const emailInput = document.getElementById('admin-login-email');
     const pinInput = document.getElementById('admin-login-pin');
@@ -2144,13 +2145,15 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   function performAdminSignOut() {
+    closeAdminMobileSidebar();
     clearAdminSession();
     bootAdminWorkspace();
-    showAdminToast('Signed out from Admin Dashboard.');
+    showAdminToast('Logged out from Admin Dashboard.');
   }
 
   function confirmAdminSignOut() {
-    let signedEmail = STORE_ADMIN_EMAIL;
+    closeAdminMobileSidebar();
+    let signedEmail = ADMIN_EMAIL;
     try {
       const sess = JSON.parse(localStorage.getItem(ADMIN_SESSION_KEY) || '{}');
       if (sess && sess.email) signedEmail = sess.email;
@@ -2159,13 +2162,13 @@ document.addEventListener('DOMContentLoaded', () => {
     if (typeof window !== 'undefined' && window.Swal && typeof window.Swal.fire === 'function') {
       window.Swal.fire({
         icon: 'warning',
-        title: 'Confirm Sign Out?',
-        text: `Are you sure you want to sign out (${signedEmail}) from NexusOps Admin Portal?`,
+        title: 'Confirm Logout?',
+        text: `Are you sure you want to logout (${signedEmail}) from NexusOps Admin Portal?`,
         showCancelButton: true,
         confirmButtonColor: '#dc2626',
         cancelButtonColor: '#64748b',
-        confirmButtonText: 'Yes, Sign Out',
-        cancelButtonText: 'Stay Signed In',
+        confirmButtonText: 'Yes, Logout',
+        cancelButtonText: 'Stay Logged In',
         reverseButtons: true
       }).then((res) => {
         if (res && res.isConfirmed) performAdminSignOut();
@@ -2173,7 +2176,7 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
     if (typeof window !== 'undefined' && typeof window.confirm === 'function') {
-      if (!window.confirm(`Are you sure you want to sign out (${signedEmail}) from NexusOps Admin Portal?`)) return;
+      if (!window.confirm(`Are you sure you want to logout (${signedEmail}) from NexusOps Admin Portal?`)) return;
     }
     performAdminSignOut();
   }
