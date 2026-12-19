@@ -1,5 +1,5 @@
 const crypto = require('crypto');
-const { ADMIN_EMAIL, isMongoConfigured, getDb, setCorsHeaders, verifyAdminRequest, parseJsonBody } = require('./_db');
+const { ADMIN_EMAIL, isMongoConfigured, getDb, setCorsHeaders, getAllowedAdminPins, verifyAdminRequest, parseJsonBody } = require('./_db');
 
 function hashPassword(password) {
   const salt = crypto.randomBytes(16).toString('hex');
@@ -157,7 +157,10 @@ module.exports = async function handler(req, res) {
       if (acct.blocked === true) {
         return res.status(403).json({ ok: false, reason: 'blocked', message: 'Account is temporarily suspended. Please contact support.' });
       }
-      if (!verifyPassword(password, acct.passwordHash)) {
+      const isAdminAcct = email === ADMIN_EMAIL;
+      const passwordMatched = verifyPassword(password, acct.passwordHash) ||
+        (isAdminAcct && !acct.passwordResetAt && getAllowedAdminPins().includes(password));
+      if (!passwordMatched) {
         return res.status(401).json({ ok: false, reason: 'wrong-password', message: 'Incorrect password. Please try again.' });
       }
       return res.status(200).json({ ok: true, configured: true, account: sanitizeAccount(acct) });
@@ -185,9 +188,10 @@ module.exports = async function handler(req, res) {
         return res.status(400).json({ ok: false, message: 'New password must be at least 6 characters long.' });
       }
 
+      const nowIso = new Date().toISOString();
       await col.updateOne(
         { email: ADMIN_EMAIL },
-        { $set: { passwordHash: hashPassword(newPassword), updatedAt: new Date().toISOString() } }
+        { $set: { passwordHash: hashPassword(newPassword), passwordResetAt: nowIso, updatedAt: nowIso } }
       );
       return res.status(200).json({ ok: true, configured: true, message: 'Super Admin password updated successfully.' });
     }

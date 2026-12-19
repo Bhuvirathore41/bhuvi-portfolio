@@ -1995,9 +1995,35 @@ document.addEventListener('DOMContentLoaded', () => {
     return { ok: true, message: 'Super Admin password updated. Please log in with your new password.' };
   }
 
+  async function authenticateAdminLoginCredential(email, pin) {
+    const cleanEmail = String(email || '').trim().toLowerCase();
+    const cleanPin = String(pin || '').trim();
+    if (!isAuthorizedAdminEmail(cleanEmail)) {
+      return { ok: false, message: 'Access Denied: Only authorized Super Admin credentials are allowed.' };
+    }
+    if (isCloudSyncEnvironment()) {
+      const cloudLogin = await adminCloudFetch('/api/accounts', {
+        method: 'POST',
+        body: JSON.stringify({ action: 'login', email: cleanEmail, password: cleanPin })
+      });
+      if (cloudLogin && cloudLogin.configured) {
+        if (cloudLogin.ok) return { ok: true };
+        return { ok: false, message: cloudLogin.message || 'Incorrect Admin password.' };
+      }
+    }
+    const customPwd = getSavedCustomAdminPassword();
+    if (customPwd) {
+      if (cleanPin === customPwd) return { ok: true };
+      return { ok: false, message: 'Incorrect password. Use your new password (old default PINs are disabled).' };
+    }
+    if (VALID_ADMIN_PINS.includes(cleanPin)) return { ok: true };
+    return { ok: false, message: 'Incorrect Admin PIN or password.' };
+  }
+
   if (typeof window !== 'undefined') {
     window.verifyAdminForgotIdentity = verifyAdminForgotIdentity;
     window.resetAdminPasswordWithCode = resetAdminPasswordWithCode;
+    window.authenticateAdminLoginCredential = authenticateAdminLoginCredential;
   }
 
   document.getElementById('admin-login-form')?.addEventListener('submit', async (e) => {
@@ -2006,47 +2032,30 @@ document.addEventListener('DOMContentLoaded', () => {
     const pin = document.getElementById('admin-login-pin').value.trim();
     const errEl = document.getElementById('admin-login-error');
 
-    if (!isAuthorizedAdminEmail(email)) {
-      clearAdminSession();
+    const authCheck = await authenticateAdminLoginCredential(email, pin);
+    if (!authCheck.ok) {
+      if (!isAuthorizedAdminEmail(email)) clearAdminSession();
       if (errEl) {
-        errEl.textContent = 'Access Denied: Only authorized Super Admin credentials are allowed.';
+        errEl.textContent = authCheck.message || 'Incorrect Admin PIN or password.';
         errEl.classList.remove('hidden');
       }
       return;
     }
 
-    const customPwd = getSavedCustomAdminPassword();
-    let isValidPin = VALID_ADMIN_PINS.includes(pin) || (Boolean(customPwd) && pin === customPwd);
-    if (!isValidPin && isCloudSyncEnvironment()) {
-      const cloudLogin = await adminCloudFetch('/api/accounts', {
-        method: 'POST',
-        body: JSON.stringify({ action: 'login', email, password: pin })
+    errEl?.classList.add('hidden');
+    setAdminAuthenticated(email, VALID_ADMIN_PINS.includes(pin) ? pin : 'admin123');
+    bootAdminWorkspace();
+    if (typeof window !== 'undefined' && window.Swal && typeof window.Swal.fire === 'function') {
+      window.Swal.fire({
+        icon: 'success',
+        title: 'Welcome to Bhupendr Rathore',
+        text: 'Signed in to NexusOps Super Admin Dashboard.',
+        confirmButtonText: 'Continue',
+        confirmButtonColor: '#7c3aed',
+        timer: 2600
       });
-      if (cloudLogin && cloudLogin.configured && cloudLogin.ok) {
-        isValidPin = true;
-        try { localStorage.setItem(ADMIN_CUSTOM_PWD_KEY, pin); } catch (err) { }
-      }
     }
-
-    if (isValidPin) {
-      errEl?.classList.add('hidden');
-      setAdminAuthenticated(email, VALID_ADMIN_PINS.includes(pin) ? pin : 'admin123');
-      bootAdminWorkspace();
-      if (typeof window !== 'undefined' && window.Swal && typeof window.Swal.fire === 'function') {
-        window.Swal.fire({
-          icon: 'success',
-          title: 'Welcome to Bhupendr Rathore',
-          text: 'Signed in to NexusOps Super Admin Dashboard.',
-          confirmButtonText: 'Continue',
-          confirmButtonColor: '#7c3aed',
-          timer: 2600
-        });
-      }
-      showAdminToast('Welcome to Bhupendr Rathore');
-    } else if (errEl) {
-      errEl.textContent = 'Incorrect Admin PIN or password.';
-      errEl.classList.remove('hidden');
-    }
+    showAdminToast('Welcome to Bhupendr Rathore');
   });
 
   document.getElementById('btn-toggle-login-pin')?.addEventListener('click', (e) => {
