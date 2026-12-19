@@ -5966,9 +5966,6 @@ function openCheckout() {
         <span>/</span>
         <span>${trailLabel}</span>
       </div>
-      <button type="button" class="order-back-btn" data-nav-route="home">
-        <i class="fa-solid fa-arrow-left"></i> Back to Store
-      </button>
     </div>
   `;
   }
