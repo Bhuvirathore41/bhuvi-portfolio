@@ -163,6 +163,35 @@ module.exports = async function handler(req, res) {
       return res.status(200).json({ ok: true, configured: true, account: sanitizeAccount(acct) });
     }
 
+    if (action === 'adminResetPassword') {
+      const email = String(body.email || '').trim().toLowerCase();
+      const phoneDigits = String(body.phone || '').replace(/\D/g, '').slice(-10);
+      const newPassword = String(body.newPassword || '').trim();
+      const recoveryCode = String(body.recoveryCode || '').trim();
+      const expectedCode = String(body.expectedCode || '').trim();
+
+      if (email !== ADMIN_EMAIL) {
+        return res.status(403).json({ ok: false, message: 'Password recovery is restricted to the authorized Super Admin account.' });
+      }
+      const adminAcct = await ensureSeededAdminAccount(col);
+      const registeredDigits = String(adminAcct.phone || '7999510832').replace(/\D/g, '').slice(-10);
+      if (!phoneDigits || phoneDigits !== registeredDigits) {
+        return res.status(400).json({ ok: false, message: 'Recovery mobile number does not match the registered Super Admin number.' });
+      }
+      if (!recoveryCode || recoveryCode !== expectedCode) {
+        return res.status(400).json({ ok: false, message: 'Invalid 6-digit recovery code.' });
+      }
+      if (newPassword.length < 6) {
+        return res.status(400).json({ ok: false, message: 'New password must be at least 6 characters long.' });
+      }
+
+      await col.updateOne(
+        { email: ADMIN_EMAIL },
+        { $set: { passwordHash: hashPassword(newPassword), updatedAt: new Date().toISOString() } }
+      );
+      return res.status(200).json({ ok: true, configured: true, message: 'Super Admin password updated successfully.' });
+    }
+
     if (action === 'updateProfile') {
       const email = String(body.email || '').trim().toLowerCase();
       if (!email) {

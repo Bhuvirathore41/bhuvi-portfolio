@@ -890,11 +890,68 @@
     </div>
   </div>
 
+  <!-- ADMIN FORGOT / RESET PASSWORD MODAL -->
+  <div id="admin-forgot-modal" class="admin-modal-overlay hidden" role="dialog" aria-modal="true"
+    aria-labelledby="forgot-modal-title">
+    <div class="admin-modal-card">
+      <div class="admin-modal-header">
+        <h3 id="forgot-modal-title"><i class="fa-solid fa-key"></i> Reset Super Admin Password</h3>
+        <button type="button" class="admin-modal-close" id="btn-close-forgot-modal" aria-label="Close">&times;</button>
+      </div>
+      <form id="admin-forgot-form" class="admin-form admin-modal-body" autocomplete="off">
+        <p style="font-size:0.84rem;color:#475569;line-height:1.5;margin:0 0 0.75rem;">
+          Verify your authorized Super Admin Email and registered recovery mobile number to generate a 6-digit recovery code and set a new password.
+        </p>
+        <div class="admin-form-row">
+          <div class="admin-field">
+            <label for="forgot-adm-email">Super Admin Email *</label>
+            <input type="email" id="forgot-adm-email" placeholder="Enter Super Admin email" required>
+          </div>
+          <div class="admin-field">
+            <label for="forgot-adm-phone">Registered Mobile Number *</label>
+            <input type="tel" id="forgot-adm-phone" placeholder="10-digit mobile number" required>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;margin-bottom:0.5rem;">
+          <button type="button" class="btn-admin btn-admin-outline btn-admin-sm" id="btn-forgot-send-code">
+            <i class="fa-solid fa-shield-check"></i> Verify &amp; Get Recovery Code
+          </button>
+        </div>
+
+        <div id="forgot-step-reset" class="forgot-step-block hidden">
+          <div class="forgot-code-banner" id="forgot-code-display"></div>
+          <div class="admin-field">
+            <label for="forgot-adm-code">Enter 6-Digit Recovery Code *</label>
+            <input type="text" id="forgot-adm-code" maxlength="6" placeholder="Enter 6-digit code">
+          </div>
+          <div class="admin-form-row">
+            <div class="admin-field">
+              <label for="forgot-adm-new-pass">New Password / PIN *</label>
+              <input type="password" id="forgot-adm-new-pass" minlength="6" placeholder="Min 6 characters" autocomplete="new-password">
+            </div>
+            <div class="admin-field">
+              <label for="forgot-adm-confirm-pass">Confirm New Password *</label>
+              <input type="password" id="forgot-adm-confirm-pass" minlength="6" placeholder="Re-enter password" autocomplete="new-password">
+            </div>
+          </div>
+        </div>
+
+        <p class="admin-login-error hidden" id="forgot-adm-error"></p>
+        <div class="admin-modal-actions">
+          <button type="button" class="btn-admin btn-admin-outline" id="btn-cancel-forgot-modal">Cancel</button>
+          <button type="submit" class="btn-admin btn-admin-primary hidden" id="btn-forgot-submit-reset">
+            <i class="fa-solid fa-lock-open"></i> Reset Password
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- SweetAlert2 + Lucide Icons + Standalone Store Helpers + Admin Controller -->
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js" defer></script>
   <script src="store-shared.js?v=1.2"></script>
-  <script src="admin.js?v=2.10"></script>
+  <script src="admin.js?v=2.11"></script>
 </body>
 
 </html>

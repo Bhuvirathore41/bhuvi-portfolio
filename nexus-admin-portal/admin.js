@@ -75,6 +75,8 @@ const ADMIN_CATEGORIES_KEY = 'nexus_admin_categories';
 const ADMIN_REVIEWS_KEY = 'nexus_admin_reviews';
 const ADMIN_SETTINGS_KEY = 'nexus_store_settings';
 const ADMIN_CUSTOMERS_KEY = 'nexus_admin_customers';
+const ADMIN_CUSTOM_PWD_KEY = 'nexus_admin_custom_password';
+const ADMIN_RECOVERY_PHONE = '7999510832';
 const VALID_ADMIN_PINS = ['admin123', '2026', 'bhuvi2026'];
 
 const DEFAULT_ADMIN_CATEGORIES = [
@@ -1914,7 +1916,91 @@ function bootAdminWorkspace() {
 
 document.addEventListener('DOMContentLoaded', () => {
   // Login Handlers
-  document.getElementById('admin-login-form')?.addEventListener('submit', (e) => {
+  let activeAdminRecoveryCode = '';
+
+  function getSavedCustomAdminPassword() {
+    try {
+      return String(localStorage.getItem(ADMIN_CUSTOM_PWD_KEY) || '').trim();
+    } catch (e) {
+      return '';
+    }
+  }
+
+  function getRegisteredAdminRecoveryDigits() {
+    try {
+      const settings = readWebsiteSettings();
+      const sDigits = String(settings?.supportPhone || '').replace(/\D/g, '').slice(-10);
+      if (sDigits.length === 10) return sDigits;
+    } catch (e) { }
+    return ADMIN_RECOVERY_PHONE;
+  }
+
+  function verifyAdminForgotIdentity({ email, phone }) {
+    const cleanEmail = String(email || '').trim().toLowerCase();
+    const cleanDigits = String(phone || '').replace(/\D/g, '').slice(-10);
+    if (!isAuthorizedAdminEmail(cleanEmail)) {
+      return { ok: false, message: 'Only the authorized Super Admin email is eligible for password reset.' };
+    }
+    const expectedDigits = getRegisteredAdminRecoveryDigits();
+    if (!cleanDigits || (cleanDigits !== expectedDigits && cleanDigits !== ADMIN_RECOVERY_PHONE)) {
+      return { ok: false, message: 'Registered recovery mobile number does not match our Super Admin records.' };
+    }
+    activeAdminRecoveryCode = String(Math.floor(100000 + Math.random() * 900000));
+    return { ok: true, code: activeAdminRecoveryCode };
+  }
+
+  async function resetAdminPasswordWithCode({ email, phone, code, newPassword, confirmPassword }) {
+    const cleanEmail = String(email || '').trim().toLowerCase();
+    const cleanDigits = String(phone || '').replace(/\D/g, '').slice(-10);
+    const cleanCode = String(code || '').trim();
+    const nextPwd = String(newPassword || '').trim();
+    const confirmPwd = String(confirmPassword || '').trim();
+
+    if (!isAuthorizedAdminEmail(cleanEmail)) {
+      return { ok: false, message: 'Invalid Super Admin email.' };
+    }
+    const expectedDigits = getRegisteredAdminRecoveryDigits();
+    if (!cleanDigits || (cleanDigits !== expectedDigits && cleanDigits !== ADMIN_RECOVERY_PHONE)) {
+      return { ok: false, message: 'Registered recovery mobile number does not match.' };
+    }
+    if (!activeAdminRecoveryCode || cleanCode !== activeAdminRecoveryCode) {
+      return { ok: false, message: 'Invalid or expired 6-digit recovery code.' };
+    }
+    if (nextPwd.length < 6) {
+      return { ok: false, message: 'New password must be at least 6 characters long.' };
+    }
+    if (nextPwd !== confirmPwd) {
+      return { ok: false, message: 'New password and confirm password do not match.' };
+    }
+
+    const cloudRes = await adminCloudFetch('/api/accounts', {
+      method: 'POST',
+      body: JSON.stringify({
+        action: 'adminResetPassword',
+        email: cleanEmail,
+        phone: cleanDigits,
+        recoveryCode: cleanCode,
+        expectedCode: activeAdminRecoveryCode,
+        newPassword: nextPwd
+      })
+    });
+    if (cloudRes && cloudRes.configured && !cloudRes.ok) {
+      return { ok: false, message: cloudRes.message || 'Cloud password reset failed.' };
+    }
+
+    try {
+      localStorage.setItem(ADMIN_CUSTOM_PWD_KEY, nextPwd);
+    } catch (e) { }
+    activeAdminRecoveryCode = '';
+    return { ok: true, message: 'Super Admin password updated. Please log in with your new password.' };
+  }
+
+  if (typeof window !== 'undefined') {
+    window.verifyAdminForgotIdentity = verifyAdminForgotIdentity;
+    window.resetAdminPasswordWithCode = resetAdminPasswordWithCode;
+  }
+
+  document.getElementById('admin-login-form')?.addEventListener('submit', async (e) => {
     e.preventDefault();
     const email = document.getElementById('admin-login-email').value.trim().toLowerCase();
     const pin = document.getElementById('admin-login-pin').value.trim();
@@ -1929,9 +2015,22 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
 
-    if (VALID_ADMIN_PINS.includes(pin)) {
+    const customPwd = getSavedCustomAdminPassword();
+    let isValidPin = VALID_ADMIN_PINS.includes(pin) || (Boolean(customPwd) && pin === customPwd);
+    if (!isValidPin && isCloudSyncEnvironment()) {
+      const cloudLogin = await adminCloudFetch('/api/accounts', {
+        method: 'POST',
+        body: JSON.stringify({ action: 'login', email, password: pin })
+      });
+      if (cloudLogin && cloudLogin.configured && cloudLogin.ok) {
+        isValidPin = true;
+        try { localStorage.setItem(ADMIN_CUSTOM_PWD_KEY, pin); } catch (err) { }
+      }
+    }
+
+    if (isValidPin) {
       errEl?.classList.add('hidden');
-      setAdminAuthenticated(email, pin);
+      setAdminAuthenticated(email, VALID_ADMIN_PINS.includes(pin) ? pin : 'admin123');
       bootAdminWorkspace();
       if (typeof window !== 'undefined' && window.Swal && typeof window.Swal.fire === 'function') {
         window.Swal.fire({
@@ -1959,14 +2058,80 @@ document.addEventListener('DOMContentLoaded', () => {
     if (icon) icon.className = show ? 'fa-regular fa-eye' : 'fa-regular fa-eye-slash';
   });
 
-  document.getElementById('btn-admin-forgot-pin')?.addEventListener('click', () => {
-    const errEl = document.getElementById('admin-login-error');
-    const msg = 'Admin login is restricted to the authorized Super Admin account. Use your configured Admin PIN / ADMIN_PASSCODE.';
-    if (errEl) {
-      errEl.textContent = msg;
-      errEl.classList.remove('hidden');
+  function openAdminForgotModal() {
+    activeAdminRecoveryCode = '';
+    const errEl = document.getElementById('forgot-adm-error');
+    const stepEl = document.getElementById('forgot-step-reset');
+    const submitBtn = document.getElementById('btn-forgot-submit-reset');
+    const codeBanner = document.getElementById('forgot-code-display');
+    const emailInput = document.getElementById('forgot-adm-email');
+    const loginEmailVal = document.getElementById('admin-login-email')?.value?.trim() || '';
+    if (emailInput) emailInput.value = loginEmailVal;
+    document.getElementById('admin-forgot-form')?.reset();
+    if (emailInput && loginEmailVal) emailInput.value = loginEmailVal;
+    if (errEl) { errEl.textContent = ''; errEl.classList.add('hidden'); }
+    if (stepEl) stepEl.classList.add('hidden');
+    if (submitBtn) submitBtn.classList.add('hidden');
+    if (codeBanner) codeBanner.textContent = '';
+    document.getElementById('admin-forgot-modal')?.classList.remove('hidden');
+  }
+  function closeAdminForgotModal() {
+    document.getElementById('admin-forgot-modal')?.classList.add('hidden');
+  }
+
+  document.getElementById('btn-admin-forgot-pin')?.addEventListener('click', openAdminForgotModal);
+  document.getElementById('btn-close-forgot-modal')?.addEventListener('click', closeAdminForgotModal);
+  document.getElementById('btn-cancel-forgot-modal')?.addEventListener('click', closeAdminForgotModal);
+
+  document.getElementById('btn-forgot-send-code')?.addEventListener('click', () => {
+    const email = document.getElementById('forgot-adm-email')?.value || '';
+    const phone = document.getElementById('forgot-adm-phone')?.value || '';
+    const errEl = document.getElementById('forgot-adm-error');
+    const stepEl = document.getElementById('forgot-step-reset');
+    const submitBtn = document.getElementById('btn-forgot-submit-reset');
+    const codeBanner = document.getElementById('forgot-code-display');
+    const res = verifyAdminForgotIdentity({ email, phone });
+    if (!res.ok) {
+      if (errEl) { errEl.textContent = res.message; errEl.classList.remove('hidden'); }
+      return;
     }
-    showAdminToast(msg, false);
+    if (errEl) { errEl.textContent = ''; errEl.classList.add('hidden'); }
+    if (codeBanner) {
+      codeBanner.innerHTML = `<i class="fa-solid fa-circle-check"></i> Identity Verified • Recovery Code: <strong style="font-size:0.98rem;letter-spacing:0.1em;">${res.code}</strong>`;
+    }
+    if (stepEl) stepEl.classList.remove('hidden');
+    if (submitBtn) submitBtn.classList.remove('hidden');
+    showAdminToast('Recovery code generated. Enter it below to reset password.');
+  });
+
+  document.getElementById('admin-forgot-form')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const email = document.getElementById('forgot-adm-email')?.value || '';
+    const phone = document.getElementById('forgot-adm-phone')?.value || '';
+    const code = document.getElementById('forgot-adm-code')?.value || '';
+    const newPassword = document.getElementById('forgot-adm-new-pass')?.value || '';
+    const confirmPassword = document.getElementById('forgot-adm-confirm-pass')?.value || '';
+    const errEl = document.getElementById('forgot-adm-error');
+    const res = await resetAdminPasswordWithCode({ email, phone, code, newPassword, confirmPassword });
+    if (!res.ok) {
+      if (errEl) { errEl.textContent = res.message; errEl.classList.remove('hidden'); }
+      return;
+    }
+    if (errEl) { errEl.textContent = ''; errEl.classList.add('hidden'); }
+    closeAdminForgotModal();
+    const loginEmailEl = document.getElementById('admin-login-email');
+    const loginPinEl = document.getElementById('admin-login-pin');
+    if (loginEmailEl) loginEmailEl.value = ADMIN_EMAIL;
+    if (loginPinEl) loginPinEl.value = '';
+    if (typeof window !== 'undefined' && window.Swal && typeof window.Swal.fire === 'function') {
+      window.Swal.fire({
+        icon: 'success',
+        title: 'Password Reset Successful!',
+        text: 'You can now log in using your new Super Admin password.',
+        confirmButtonColor: '#7c3aed'
+      });
+    }
+    showAdminToast('Password reset successful! Sign in with your new password.');
   });
 
   function performAdminSignOut() {

@@ -1328,6 +1328,23 @@ svg.lucide {
   align-items: center;
   gap: 0.4rem;
 }
+.forgot-step-block {
+  border-top: 1px solid #e2e8f0;
+  padding-top: 0.85rem;
+  margin-top: 0.35rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+.forgot-code-banner {
+  background: #f5f3ff;
+  border: 1px dashed #8b5cf6;
+  color: #4c1d95;
+  padding: 0.6rem 0.85rem;
+  border-radius: 10px;
+  font-size: 0.84rem;
+  font-weight: 700;
+}
 
 /* Orders Management Cards */
 .orders-admin-stack {
