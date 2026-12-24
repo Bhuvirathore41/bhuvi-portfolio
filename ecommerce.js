@@ -3595,14 +3595,14 @@ function openCompareModal() {
     </div>
   `;
   modal.classList.remove('hidden');
-  document.body.style.overflow = 'hidden';
+  setStorefrontScrollLock(true);
 }
 
 function closeCompareModal() {
   const modal = document.getElementById('compare-modal');
   if (modal) {
     modal.classList.add('hidden');
-    document.body.style.overflow = '';
+    setStorefrontScrollLock(false);
   }
 }
 
@@ -4301,15 +4301,25 @@ window.resetFilters = function () {
 // 4. MODALS & DRAWER INTERACTIONS
 // ==========================================
 
+function setStorefrontScrollLock(locked) {
+  if (typeof document === 'undefined') return;
+  document.documentElement?.classList?.toggle('modal-scroll-locked', Boolean(locked));
+  document.body?.classList?.toggle('modal-scroll-locked', Boolean(locked));
+  if (document.body && document.body.style) {
+    document.body.style.overflow = locked ? 'hidden' : '';
+  }
+}
+
 // Cart Drawer open/close
 function openCart() {
   clearNavUpdateIndicator('cart');
   const drawer = document.getElementById('cart-drawer');
   const overlay = document.getElementById('cart-drawer-overlay');
   if (drawer && overlay) {
+    drawer.scrollTop = 0;
     drawer.classList.add('open');
     overlay.classList.remove('hidden');
-    document.body.style.overflow = 'hidden';
+    setStorefrontScrollLock(true);
   }
 }
 
@@ -4319,7 +4329,7 @@ function closeCart() {
   if (drawer && overlay) {
     drawer.classList.remove('open');
     overlay.classList.add('hidden');
-    document.body.style.overflow = '';
+    setStorefrontScrollLock(false);
   }
 }
 window.closeCart = closeCart;
@@ -4416,14 +4426,14 @@ function openFirstTimeOnboardingModal(options = {}) {
   });
 
   modal.classList.remove('hidden');
-  document.body.style.overflow = 'hidden';
+  setStorefrontScrollLock(true);
 }
 
 function closeFirstTimeOnboardingModal() {
   const modal = document.getElementById('onboarding-modal');
   if (modal) {
     modal.classList.add('hidden');
-    document.body.style.overflow = '';
+    setStorefrontScrollLock(false);
   }
 }
 
@@ -4446,7 +4456,7 @@ function openRazorpaySimulatorModal(orderPayload, totals) {
   }
 
   modal.classList.remove('hidden');
-  document.body.style.overflow = 'hidden';
+  setStorefrontScrollLock(true);
   return true;
 }
 
@@ -4454,7 +4464,7 @@ function closeRazorpaySimulatorModal() {
   const modal = document.getElementById('razorpay-modal');
   if (modal) {
     modal.classList.add('hidden');
-    document.body.style.overflow = '';
+    setStorefrontScrollLock(false);
   }
   pendingRazorpayCheckout = null;
 }
@@ -4849,7 +4859,7 @@ function openQuickView(productId) {
 
   if (modal) {
     modal.classList.remove('hidden');
-    document.body.style.overflow = 'hidden';
+    setStorefrontScrollLock(true);
   }
 }
 
@@ -4857,7 +4867,7 @@ function closeQuickView() {
   const modal = document.getElementById('quick-view-modal');
   if (modal) {
     modal.classList.add('hidden');
-    document.body.style.overflow = '';
+    setStorefrontScrollLock(false);
   }
   quickViewProduct = null;
 }
@@ -4893,7 +4903,7 @@ function openCheckout() {
     const modal = document.getElementById('checkout-modal');
     if (modal) {
       modal.classList.add('hidden');
-      document.body.style.overflow = '';
+      setStorefrontScrollLock(false);
     }
   }
 
@@ -5583,7 +5593,8 @@ function openCheckout() {
   `;
 
     modal.classList.remove('hidden');
-    document.body.style.overflow = 'hidden';
+    body.scrollTop = 0;
+    setStorefrontScrollLock(true);
   }
 
   function openOrders() {
@@ -5669,14 +5680,15 @@ function openCheckout() {
     }
 
     modal.classList.remove('hidden');
-    document.body.style.overflow = 'hidden';
+    body.scrollTop = 0;
+    setStorefrontScrollLock(true);
   }
 
   function closeOrders() {
     const modal = document.getElementById('orders-modal');
     if (modal) {
       modal.classList.add('hidden');
-      document.body.style.overflow = '';
+      setStorefrontScrollLock(false);
     }
   }
 
@@ -7575,14 +7587,14 @@ function openSuccessReceipt(order) {
   if (etaEl) etaEl.textContent = order.estimatedDelivery || getEstimatedDeliveryWindow();
 
   modal.classList.remove('hidden');
-  document.body.style.overflow = 'hidden';
+  setStorefrontScrollLock(true);
 }
 
 function closeSuccessReceipt() {
   const modal = document.getElementById('order-success-modal');
   if (modal) {
     modal.classList.add('hidden');
-    document.body.style.overflow = '';
+    setStorefrontScrollLock(false);
   }
 }
 
@@ -8029,7 +8041,7 @@ function buyProductNow(productId, variantOpts = null) {
         menuDrawer.setAttribute('aria-hidden', 'false');
         menuOverlay.classList.remove('hidden');
         if (btnMenuToggle) btnMenuToggle.setAttribute('aria-expanded', 'true');
-        document.body.style.overflow = 'hidden';
+        setStorefrontScrollLock(true);
       }
     }
 
@@ -8039,7 +8051,7 @@ function buyProductNow(productId, variantOpts = null) {
         menuDrawer.setAttribute('aria-hidden', 'true');
         menuOverlay.classList.add('hidden');
         if (btnMenuToggle) btnMenuToggle.setAttribute('aria-expanded', 'false');
-        document.body.style.overflow = '';
+        setStorefrontScrollLock(false);
       }
     }
 
@@ -9070,7 +9082,7 @@ const STORE_INFO_CONTENT = {
 function closeStoreInfo() {
   if (storeInfoModal) {
     storeInfoModal.classList.add('hidden');
-    document.body.style.overflow = '';
+    setStorefrontScrollLock(false);
   }
 }
 
@@ -9080,7 +9092,7 @@ function openStoreInfoModal(key) {
   storeInfoTitle.innerHTML = data.title;
   storeInfoBody.innerHTML = data.html;
   storeInfoModal.classList.remove('hidden');
-  document.body.style.overflow = 'hidden';
+  setStorefrontScrollLock(true);
 }
 
 function openWishlistModalView() {
@@ -9111,7 +9123,7 @@ function openWishlistModalView() {
     });
   }
   storeInfoModal.classList.remove('hidden');
-  document.body.style.overflow = 'hidden';
+  setStorefrontScrollLock(true);
 }
 
 if (storeInfoCloseBtn) {
@@ -9195,7 +9207,7 @@ document.querySelectorAll('.modal-overlay').forEach(overlay => {
   overlay.addEventListener('click', (e) => {
     if (e.target === overlay) {
       overlay.classList.add('hidden');
-      document.body.style.overflow = '';
+      setStorefrontScrollLock(false);
     }
   });
 });
