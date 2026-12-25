@@ -25,7 +25,7 @@
     crossorigin="anonymous" referrerpolicy="no-referrer" />
 
   <!-- Stylesheet (v6.5 cache-bust) -->
-  <link rel="stylesheet" href="ecommerce.css?v=6.9">
+  <link rel="stylesheet" href="ecommerce.css?v=6.10">
 
   <!-- SweetAlert2 & Razorpay Checkout -->
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
@@ -1449,17 +1449,16 @@
     </div>
   </div>
 
-  <!-- RAZORPAY SECURE PAYMENT GATEWAY MODAL -->
+  <!-- SECURE PAYMENT GATEWAY & DIRECT UPI MODAL -->
   <div class="modal-overlay hidden" id="razorpay-modal" role="dialog" aria-modal="true"
     aria-labelledby="rzp-merchant-title">
     <div class="rzp-modal-card">
       <div class="rzp-header">
         <div class="rzp-merchant-row">
-          <div class="rzp-logo-badge"><i class="fa-solid fa-bolt"></i></div>
+          <div class="rzp-logo-badge"><i class="fa-solid fa-shield-halved"></i></div>
           <div>
-            <h3 id="rzp-merchant-title">NexusStore Demo Pay</h3>
-            <span class="rzp-trusted-tag"><i class="fa-solid fa-flask"></i> Interactive Payment Simulation (Demo
-              Mode)</span>
+            <h3 id="rzp-merchant-title">NexusStore Secure Pay</h3>
+            <span class="rzp-trusted-tag" id="rzp-trusted-tag"><i class="fa-solid fa-qrcode"></i> Direct Merchant UPI &amp; Verified Checkout</span>
           </div>
         </div>
         <button type="button" class="rzp-close-btn" id="rzp-close-btn" aria-label="Cancel Payment">&times;</button>
@@ -1487,64 +1486,73 @@
 
         <form id="razorpay-pay-form" class="rzp-form">
           <div class="rzp-tab-pane active" data-rzp-pane="upi">
-            <div class="form-group">
-              <label for="rzp-upi-id">UPI ID / VPA</label>
-              <input type="text" id="rzp-upi-id" value="customer@okaxis" placeholder="yourname@okaxis">
+            <div id="rzp-direct-upi-box" class="rzp-direct-upi-box hidden">
+              <div class="rzp-qr-card">
+                <div class="rzp-qr-img-wrap">
+                  <img id="rzp-upi-qr-img" src="" alt="Scan Merchant UPI QR Code to Pay" class="rzp-qr-img">
+                </div>
+                <div class="rzp-qr-details">
+                  <div class="rzp-payee-name">Pay to: <strong id="rzp-merchant-payee-display">NexusStore</strong></div>
+                  <div class="rzp-vpa-row">
+                    <code id="rzp-merchant-vpa-display">-</code>
+                    <button type="button" class="rzp-copy-btn" id="rzp-copy-upi-btn"><i class="fa-regular fa-copy"></i> Copy</button>
+                  </div>
+                  <a id="rzp-upi-deeplink" class="rzp-upi-app-link" href="#">
+                    <i class="fa-solid fa-mobile-screen-button"></i> Pay via GPay / PhonePe / Paytm
+                  </a>
+                </div>
+              </div>
+              <div class="form-group" style="margin-top:0.75rem;">
+                <label for="rzp-utr-input">12-Digit UPI UTR / Transaction Reference ID *</label>
+                <input type="text" id="rzp-utr-input" placeholder="e.g. 428910548291 (enter after completing payment)" maxlength="28" autocomplete="off">
+                <small style="display:block;color:#64748b;font-size:0.74rem;margin-top:0.25rem;">Pay the exact amount shown above, then paste the 12-digit UTR/Ref ID from your UPI app.</small>
+              </div>
+              <div class="form-group" style="margin-top:0.5rem;">
+                <label for="rzp-upi-id">Your Paying UPI ID (Optional)</label>
+                <input type="text" id="rzp-upi-id" value="" placeholder="yourname@okaxis">
+              </div>
             </div>
-            <div class="rzp-upi-apps">
-              <button type="button" class="rzp-upi-chip" data-upi-app="GPay">GPay</button>
-              <button type="button" class="rzp-upi-chip" data-upi-app="PhonePe">PhonePe</button>
-              <button type="button" class="rzp-upi-chip" data-upi-app="Paytm">Paytm</button>
-              <button type="button" class="rzp-upi-chip" data-upi-app="BHIM">BHIM</button>
+
+            <div id="rzp-setup-needed-box" class="rzp-setup-alert hidden">
+              <div class="rzp-setup-title"><i class="fa-solid fa-circle-exclamation"></i> Online Merchant Payment Not Configured Yet</div>
+              <p>To accept real UPI / QR payments right away, Store Admin should open <strong>NexusOps Admin Portal &rarr; Settings</strong> and save their <strong>Merchant UPI ID</strong> (or set <code>RAZORPAY_KEY_ID</code> &amp; <code>RAZORPAY_KEY_SECRET</code> in Vercel for Card/NetBanking).</p>
+              <button type="button" class="rzp-cod-switch-btn" id="rzp-switch-cod-btn">
+                <i class="fa-solid fa-hand-holding-dollar"></i> Switch to Cash on Delivery (COD) Instead
+              </button>
             </div>
           </div>
 
           <div class="rzp-tab-pane hidden" data-rzp-pane="card">
-            <div class="form-group">
-              <label for="rzp-card-num">Card Number</label>
-              <input type="text" id="rzp-card-num" value="4111 1111 1111 1111" maxlength="19">
-            </div>
-            <div class="form-row">
-              <div class="form-group">
-                <label for="rzp-card-exp">Expiry (MM/YY)</label>
-                <input type="text" id="rzp-card-exp" value="12/28" maxlength="5">
-              </div>
-              <div class="form-group">
-                <label for="rzp-card-cvv">CVV</label>
-                <input type="password" id="rzp-card-cvv" value="123" maxlength="4">
-              </div>
+            <div class="rzp-gateway-note">
+              <i class="fa-regular fa-credit-card"></i>
+              <strong>Card Gateway Requires Server Razorpay Keys</strong>
+              <p>Live Credit/Debit card processing needs <code>RAZORPAY_KEY_ID</code> and <code>RAZORPAY_KEY_SECRET</code> configured in Vercel Environment Variables so card details stay 100% PCI-compliant on Razorpay Checkout.</p>
+              <button type="button" class="rzp-switch-upi-btn" data-switch-rzp-tab="upi"><i class="fa-solid fa-qrcode"></i> Pay Now via Direct UPI QR Instead</button>
             </div>
           </div>
 
           <div class="rzp-tab-pane hidden" data-rzp-pane="netbanking">
-            <div class="form-group">
-              <label for="rzp-bank-select">Select Bank</label>
-              <select id="rzp-bank-select" class="ob-select">
-                <option value="HDFC Bank">HDFC Bank</option>
-                <option value="SBI">State Bank of India (SBI)</option>
-                <option value="ICICI Bank">ICICI Bank</option>
-                <option value="Axis Bank">Axis Bank</option>
-                <option value="Kotak Mahindra Bank">Kotak Mahindra Bank</option>
-              </select>
+            <div class="rzp-gateway-note">
+              <i class="fa-solid fa-building-columns"></i>
+              <strong>NetBanking Requires Server Razorpay Keys</strong>
+              <p>Direct bank portal redirects require active Razorpay API keys. Use <strong>UPI / QR</strong> for instant fee-free transfer via any Indian bank app, or pick <strong>Cash on Delivery (COD)</strong>.</p>
+              <button type="button" class="rzp-switch-upi-btn" data-switch-rzp-tab="upi"><i class="fa-solid fa-qrcode"></i> Pay Now via Direct UPI QR Instead</button>
             </div>
           </div>
 
           <div class="rzp-tab-pane hidden" data-rzp-pane="wallet">
-            <div class="form-group">
-              <label for="rzp-wallet-select">Select Digital Wallet</label>
-              <select id="rzp-wallet-select" class="ob-select">
-                <option value="PhonePe Wallet">PhonePe Wallet</option>
-                <option value="Paytm Wallet">Paytm Wallet</option>
-                <option value="Amazon Pay">Amazon Pay</option>
-              </select>
+            <div class="rzp-gateway-note">
+              <i class="fa-solid fa-wallet"></i>
+              <strong>Wallets &amp; EMI Require Server Razorpay Keys</strong>
+              <p>Wallet integrations unlock automatically once Razorpay server keys are active in Vercel. Pay immediately using <strong>UPI / QR</strong> or <strong>Cash on Delivery</strong>.</p>
+              <button type="button" class="rzp-switch-upi-btn" data-switch-rzp-tab="upi"><i class="fa-solid fa-qrcode"></i> Pay Now via Direct UPI QR Instead</button>
             </div>
           </div>
 
           <button type="submit" class="rzp-pay-btn" id="rzp-submit-pay-btn">
-            <i class="fa-solid fa-check-double"></i> Simulate Payment <span id="rzp-pay-btn-amt">₹0</span>
+            <i class="fa-solid fa-shield-check"></i> <span id="rzp-submit-label">Confirm Payment &amp; Submit UTR</span> <span id="rzp-pay-btn-amt">₹0</span>
           </button>
-          <p class="rzp-secure-foot"><i class="fa-solid fa-circle-info"></i> Interactive Demo Simulator • No real
-            transactions or charges are processed</p>
+          <p class="rzp-secure-foot" id="rzp-secure-foot"><i class="fa-solid fa-lock"></i> Direct NPCI UPI Transfer • Verified against your UTR in Admin Orders</p>
         </form>
       </div>
     </div>
@@ -1577,7 +1585,7 @@
   </div>
 
   <!-- Main JavaScript File (v7.5 cache-bust) -->
-  <script src="ecommerce.js?v=7.13"></script>
+  <script src="ecommerce.js?v=7.14"></script>
 </body>
 
 </html>

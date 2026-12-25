@@ -108,7 +108,8 @@ module.exports = async function handler(req, res) {
         updatedBy: body.updatedBy || placedBy,
         cancelledBy: body.cancelledBy || null,
         paymentVerified,
-        paymentStatus: body.paymentStatus || (paymentVerified ? 'Verified' : (/cod/i.test(String(body.payMethod || '')) ? 'Pending COD' : 'Simulated (Demo Mode)')),
+        paymentStatus: body.paymentStatus || (paymentVerified ? 'Verified' : (/cod/i.test(String(body.payMethod || '')) ? 'Pending COD' : (body.utrNumber ? 'Awaiting Merchant UTR Verification' : 'Pending Verification'))),
+        utrNumber: body.utrNumber ? String(body.utrNumber).trim() : null,
         createdAt: body.createdAt || new Date().toISOString(),
         updatedAt: new Date().toISOString()
       };
@@ -131,6 +132,9 @@ module.exports = async function handler(req, res) {
       if (typeof body.trackingStep === 'number') updateFields.trackingStep = body.trackingStep;
       if (typeof body.status === 'string' && body.status.trim()) updateFields.status = body.status.trim();
       if (typeof body.paymentStatus === 'string' && body.paymentStatus.trim()) updateFields.paymentStatus = body.paymentStatus.trim();
+      if (typeof body.paymentVerified === 'boolean') updateFields.paymentVerified = body.paymentVerified;
+      if (typeof body.paymentVerifiedAt === 'string' || body.paymentVerifiedAt === null) updateFields.paymentVerifiedAt = body.paymentVerifiedAt;
+      if (typeof body.utrNumber === 'string' || body.utrNumber === null) updateFields.utrNumber = body.utrNumber;
       if (body.cancelledBy === 'admin' || body.cancelledBy === 'user' || body.cancelledBy === null) {
         updateFields.cancelledBy = body.cancelledBy;
       }

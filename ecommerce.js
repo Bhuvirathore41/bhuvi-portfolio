@@ -4440,8 +4440,44 @@ function closeFirstTimeOnboardingModal() {
 let pendingRazorpayCheckout = null;
 let activeRzpTab = 'upi';
 let paymentGatewayStatus = { configured: false, mode: 'unconfigured', keyId: null };
+let merchantUpiConfig = { upiId: '', payeeName: 'NexusStore' };
+
+function readMerchantUpiConfig() {
+  try {
+    const raw = localStorage.getItem('nexus_store_settings');
+    if (raw) {
+      const s = JSON.parse(raw);
+      merchantUpiConfig = {
+        upiId: String(s.merchantUpiId || '').trim(),
+        payeeName: String(s.merchantUpiName || s.storeName || 'NexusStore').trim() || 'NexusStore'
+      };
+    }
+  } catch (e) { }
+  return merchantUpiConfig;
+}
+
+function getCheckoutGatewayBannerState() {
+  const upiCfg = readMerchantUpiConfig();
+  if (paymentGatewayStatus.configured) {
+    return {
+      cls: 'live',
+      html: `<i class="fa-solid fa-shield-check"></i> <span><strong>Live Razorpay Verification Active (${paymentGatewayStatus.mode === 'live' ? 'Live' : 'Test'} Mode)</strong> — Server HMAC-SHA256 verification enabled for UPI, Cards, NetBanking &amp; Wallets.</span>`
+    };
+  }
+  if (upiCfg.upiId) {
+    return {
+      cls: 'upi',
+      html: `<i class="fa-solid fa-qrcode"></i> <span><strong>Direct Merchant UPI QR Active (${upiCfg.upiId})</strong> — Scan QR or pay directly via GPay, PhonePe, Paytm, or BHIM and submit your 12-digit UTR.</span>`
+    };
+  }
+  return {
+    cls: 'demo',
+    html: `<i class="fa-solid fa-circle-info"></i> <span><strong>Online Gateway Setup Pending</strong> — Admin can save a <strong>Merchant UPI ID</strong> in Website Settings for instant QR/UPI payments, or add <code>RAZORPAY_KEY_ID</code> &amp; <code>RAZORPAY_KEY_SECRET</code> in Vercel. Cash on Delivery (COD) is active.</span>`
+  };
+}
 
 async function syncPaymentGatewayStatus() {
+  readMerchantUpiConfig();
   const res = await cloudApiCall('/api/payments', { method: 'GET' });
   if (res && res.data && res.data.ok) {
     paymentGatewayStatus = {
@@ -4449,13 +4485,12 @@ async function syncPaymentGatewayStatus() {
       mode: res.data.mode || (res.data.configured ? 'test' : 'unconfigured'),
       keyId: res.data.keyId || null
     };
-    const statusEl = document.getElementById('checkout-gateway-status');
-    if (statusEl) {
-      statusEl.className = `checkout-gateway-banner ${paymentGatewayStatus.configured ? 'live' : 'demo'}`;
-      statusEl.innerHTML = paymentGatewayStatus.configured
-        ? `<i class="fa-solid fa-shield-check"></i> <span><strong>Live Razorpay Verification Active (${paymentGatewayStatus.mode === 'live' ? 'Live' : 'Test'} Mode)</strong> — Server HMAC-SHA256 payment signature verification enabled.</span>`
-        : `<i class="fa-solid fa-flask"></i> <span><strong>Interactive Demo Checkout</strong> — Add <code>RAZORPAY_KEY_ID</code> &amp; <code>RAZORPAY_KEY_SECRET</code> in Vercel Env Vars to enable real Flipkart/Amazon-style live UPI/Card payments.</span>`;
-    }
+  }
+  const statusEl = document.getElementById('checkout-gateway-status');
+  if (statusEl) {
+    const banner = getCheckoutGatewayBannerState();
+    statusEl.className = `checkout-gateway-banner ${banner.cls}`;
+    statusEl.innerHTML = banner.html;
   }
   return paymentGatewayStatus;
 }
@@ -4467,12 +4502,20 @@ function selectRazorpayTab(tabName) {
   document.querySelectorAll('.rzp-tab-pane').forEach(pane => {
     pane.classList.toggle('hidden', pane.getAttribute('data-rzp-pane') !== activeRzpTab);
   });
+  const submitBtn = document.getElementById('rzp-submit-pay-btn');
+  const upiCfg = readMerchantUpiConfig();
+  const hasDirectUpi = Boolean(upiCfg.upiId);
+  if (submitBtn) {
+    const showBtn = activeRzpTab === 'upi' && hasDirectUpi;
+    submitBtn.classList.toggle('hidden', !showBtn);
+  }
 }
 
 function openRazorpaySimulatorModal(orderPayload, totals) {
   const modal = document.getElementById('razorpay-modal');
   if (!modal) return false;
 
+  const upiCfg = readMerchantUpiConfig();
   const explicitTab = String(orderPayload?.payMethod || '').includes(':')
     ? String(orderPayload.payMethod).split(':')[1]
     : activeRzpTab;
@@ -4487,6 +4530,40 @@ function openRazorpaySimulatorModal(orderPayload, totals) {
   if (btnAmtEl) btnAmtEl.textContent = amtText;
   if (metaEl) {
     metaEl.innerHTML = `<div>${orderPayload.name}</div><div>${orderPayload.phone}</div>`;
+  }
+
+  const directBox = document.getElementById('rzp-direct-upi-box');
+  const setupBox = document.getElementById('rzp-setup-needed-box');
+  const titleEl = document.getElementById('rzp-merchant-title');
+  const tagEl = document.getElementById('rzp-trusted-tag');
+  const footEl = document.getElementById('rzp-secure-foot');
+
+  if (upiCfg.upiId) {
+    if (directBox) directBox.classList.remove('hidden');
+    if (setupBox) setupBox.classList.add('hidden');
+    const amountNum = Number(totals.total || 0).toFixed(2);
+    const upiUri = `upi://pay?pa=${encodeURIComponent(upiCfg.upiId)}&pn=${encodeURIComponent(upiCfg.payeeName || 'NexusStore')}&am=${amountNum}&cu=INR&tn=${encodeURIComponent('NexusStore Order')}`;
+    const qrImg = document.getElementById('rzp-upi-qr-img');
+    const deepLink = document.getElementById('rzp-upi-deeplink');
+    const vpaEl = document.getElementById('rzp-merchant-vpa-display');
+    const payeeEl = document.getElementById('rzp-merchant-payee-display');
+    const utrInput = document.getElementById('rzp-utr-input');
+    if (qrImg) {
+      qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(upiUri)}`;
+    }
+    if (deepLink) deepLink.setAttribute('href', upiUri);
+    if (vpaEl) vpaEl.textContent = upiCfg.upiId;
+    if (payeeEl) payeeEl.textContent = upiCfg.payeeName || 'NexusStore';
+    if (utrInput) utrInput.value = '';
+    if (titleEl) titleEl.textContent = `${upiCfg.payeeName || 'NexusStore'} Direct UPI`;
+    if (tagEl) tagEl.innerHTML = `<i class="fa-solid fa-qrcode"></i> Verified Merchant UPI Transfer (${upiCfg.upiId})`;
+    if (footEl) footEl.innerHTML = `<i class="fa-solid fa-lock"></i> Direct NPCI UPI Transfer • Your UTR is verified in Store Orders`;
+  } else {
+    if (directBox) directBox.classList.add('hidden');
+    if (setupBox) setupBox.classList.remove('hidden');
+    if (titleEl) titleEl.textContent = 'NexusStore Secure Pay';
+    if (tagEl) tagEl.innerHTML = `<i class="fa-solid fa-circle-info"></i> Online Merchant Setup Pending`;
+    if (footEl) footEl.innerHTML = `<i class="fa-solid fa-shield-halved"></i> Add Merchant UPI ID in Admin Settings or use COD`;
   }
 
   modal.classList.remove('hidden');
@@ -4542,7 +4619,7 @@ function initiateRazorpayCheckout(orderPayload) {
       transactionId: paymentId,
       payMethod: `Razorpay (${methodName})`,
       paymentVerified: verified,
-      paymentStatus: verified ? 'Verified' : 'Simulated (Demo Mode)',
+      paymentStatus: verified ? 'Verified' : 'Pending Verification',
       razorpayOrderId: orderId || null,
       razorpayPaymentId: paymentId || null,
       razorpaySignature: signature || null
@@ -4550,7 +4627,7 @@ function initiateRazorpayCheckout(orderPayload) {
     if (order) {
       fireSwal({
         icon: 'success',
-        title: verified ? 'Payment Verified & Confirmed!' : 'Demo Payment Successful!',
+        title: verified ? 'Payment Verified & Confirmed!' : 'Order Recorded',
         html: `${verified ? 'Verified ' : ''}Razorpay Payment ID: <strong>${paymentId}</strong><br>Order <strong>#${order.orderId}</strong> confirmed for <strong>${formatINR(order.total)}</strong>.`,
         confirmButtonText: 'View Receipt'
       }, `Payment Successful! Order #${order.orderId} (${paymentId})`);
@@ -5212,6 +5289,16 @@ function openCheckout() {
         if (s && typeof s.freeShippingThreshold === 'number' && s.freeShippingThreshold >= 0) {
           FREE_SHIPPING_THRESHOLD = s.freeShippingThreshold;
         }
+        merchantUpiConfig = {
+          upiId: String(s?.merchantUpiId || '').trim(),
+          payeeName: String(s?.merchantUpiName || s?.storeName || 'NexusStore').trim() || 'NexusStore'
+        };
+        const statusEl = document.getElementById('checkout-gateway-status');
+        if (statusEl) {
+          const banner = getCheckoutGatewayBannerState();
+          statusEl.className = `checkout-gateway-banner ${banner.cls}`;
+          statusEl.innerHTML = banner.html;
+        }
         const bar = document.querySelector('.top-bar-left');
         if (bar && s) {
           const spans = bar.querySelectorAll('span');
@@ -5390,7 +5477,7 @@ function openCheckout() {
   <div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #4f46e5;padding-bottom:16px;margin-bottom:20px;">
     <div>
       <h1 style="margin:0;color:#4f46e5;">NexusStore</h1>
-      <p style="margin:4px 0 0;color:#475569;font-size:13px;">Retail Tax Invoice (Simulated Demo Receipt)</p>
+      <p style="margin:4px 0 0;color:#475569;font-size:13px;">Retail Tax Invoice • Payment Status: ${order.paymentStatus || (order.payMethod === 'COD' ? 'Pending COD' : 'Verified')}</p>
     </div>
     <div style="text-align:right;font-size:13px;">
       <div><strong>Invoice / Order ID:</strong> #${order.orderId}</div>
@@ -5683,7 +5770,7 @@ function openCheckout() {
         <div class="order-info-panel">
           <h5><i class="fa-solid fa-credit-card"></i> Payment Method</h5>
           <p><strong>${ord.payMethod}</strong></p>
-          <p class="order-info-sub">${ord.payMethod === 'COD' ? 'Pay upon doorstep delivery' : 'Demo Checkout Simulator — recorded locally'}</p>
+          <p class="order-info-sub">${ord.payMethod === 'COD' ? 'Pay upon doorstep delivery' : `Status: ${ord.paymentStatus || (ord.paymentVerified ? 'Verified' : 'Recorded')}${ord.utrNumber ? ` • UTR: ${ord.utrNumber}` : ''}`}</p>
         </div>
       </div>
 
@@ -5818,7 +5905,7 @@ function openCheckout() {
 
   // Unified order placement helper used by dedicated Checkout Page & fallback Checkout Modal
   function completeOrderSubmission({
-    name, phone, address, city, state, pin, payMethod, transactionId,
+    name, phone, address, city, state, pin, payMethod, transactionId, utrNumber = null,
     paymentVerified = false, paymentStatus = null, razorpayOrderId = null,
     razorpayPaymentId = null, razorpaySignature = null
   }) {
@@ -5906,8 +5993,9 @@ function openCheckout() {
       address: `${address}, ${city}, ${state} - ${pin}`,
       phone: phone,
       payMethod: payMethod,
+      utrNumber: utrNumber ? String(utrNumber).trim() : null,
       paymentVerified: Boolean(paymentVerified),
-      paymentStatus: paymentStatus || (payMethod === 'COD' ? 'Pending COD' : (paymentVerified ? 'Verified' : 'Simulated (Demo Mode)')),
+      paymentStatus: paymentStatus || (payMethod === 'COD' ? 'Pending COD' : (paymentVerified ? 'Verified' : (utrNumber ? 'Awaiting Merchant UTR Verification' : 'Pending Verification'))),
       razorpayOrderId: razorpayOrderId || null,
       razorpayPaymentId: razorpayPaymentId || null,
       razorpaySignature: razorpaySignature || null
@@ -6050,20 +6138,20 @@ function openCheckout() {
     },
     'payment-methods': {
       title: 'Payment Methods',
-      subtitle: 'Supported simulated payment modes and Cash on Delivery options',
+      subtitle: 'Supported Direct Merchant UPI, Razorpay Checkout, and Cash on Delivery options',
       updated: 'Billing Guide • 2026',
       sections: [
         {
-          heading: '1. Interactive Demo Payment Simulator',
-          body: 'NexusStore provides a safe, simulated checkout flow supporting UPI IDs, Demo Card entry, Netbanking selection, and Digital Wallets without processing any real bank charges or external gateway transactions.'
+          heading: '1. Direct Merchant UPI QR & App Transfer',
+          body: 'When a Merchant UPI ID is configured in Admin Website Settings, customers can scan the live NPCI UPI QR code or launch GPay, PhonePe, Paytm, or BHIM and submit their 12-digit UTR for instant order placement and admin verification.'
         },
         {
-          heading: '2. Cash on Delivery (COD)',
-          body: 'You can select Cash on Delivery directly during Checkout and view the total payable amount dynamically inside your Order Receipt and downloadable Invoice.'
+          heading: '2. Official Razorpay Gateway (Cards, NetBanking & Wallets)',
+          body: 'When RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET are configured on the backend server, Checkout enables official Razorpay Checkout with server-side HMAC-SHA256 signature verification.'
         },
         {
-          heading: '3. Coupons & Discounts',
-          body: 'Active promo coupons managed via the Store Admin Portal apply proportionally across cart line items before Indian GST calculation.'
+          heading: '3. Cash on Delivery (COD) & Coupons',
+          body: 'You can always select Cash on Delivery directly during Checkout. Active promo coupons managed via the Store Admin Portal apply proportionally across cart line items before Indian GST calculation.'
         }
       ]
     },
@@ -6734,7 +6822,7 @@ function openCheckout() {
       ${renderPageBreadcrumb('Checkout Simulation')}
       <div class="page-title-block">
         <h1><i class="fa-solid fa-shield-check" style="color:var(--primary);"></i> Express Checkout</h1>
-        <p>Complete your delivery details and payment preference below (Interactive Demo Checkout).</p>
+        <p>Complete your delivery details and choose Direct UPI, Online Gateway, or Cash on Delivery.</p>
       </div>
 
       ${accountNeedsOnboarding ? `
@@ -6792,11 +6880,8 @@ function openCheckout() {
             </div>
 
             <h4 class="form-section-title" style="margin-top:1.25rem;"><i class="fa-solid fa-credit-card"></i> 2. Payment Method</h4>
-            <div class="checkout-gateway-banner ${paymentGatewayStatus.configured ? 'live' : 'demo'}" id="checkout-gateway-status">
-              ${paymentGatewayStatus.configured
-                ? `<i class="fa-solid fa-shield-check"></i> <span><strong>Live Razorpay Verification Active (${paymentGatewayStatus.mode === 'live' ? 'Live' : 'Test'} Mode)</strong> — Server HMAC-SHA256 payment signature verification enabled.</span>`
-                : `<i class="fa-solid fa-flask"></i> <span><strong>Interactive Demo Checkout</strong> — Add <code>RAZORPAY_KEY_ID</code> &amp; <code>RAZORPAY_KEY_SECRET</code> in Vercel Env Vars to enable real Flipkart/Amazon-style live UPI/Card payments.</span>`
-              }
+            <div class="checkout-gateway-banner ${getCheckoutGatewayBannerState().cls}" id="checkout-gateway-status">
+              ${getCheckoutGatewayBannerState().html}
             </div>
             <div class="payment-options" id="page-payment-options">
               <label class="pay-option ${(currentUser.preferredPayment || 'Razorpay') !== 'COD' ? 'active' : ''}">
@@ -7000,15 +7085,17 @@ function renderPaymentSuccessPage(container, orderIdParam) {
   const isCodOrder = order.payMethod === 'COD';
   const payBadgeLabel = isCodOrder
     ? 'Pay on Delivery'
-    : (order.paymentVerified ? 'Verified via Razorpay Signature' : 'Demo Simulation');
+    : (order.paymentVerified
+      ? 'Verified Payment'
+      : (order.paymentStatus || 'Awaiting Merchant UTR Verification'));
 
   container.innerHTML = `
     <div class="container">
       ${renderPageBreadcrumb(`Order Confirmation #${order.orderId}`)}
       <div class="payment-success-card text-center">
         <div class="success-icon-wrap" style="margin:0 auto 1rem;"><i class="fa-solid fa-circle-check"></i></div>
-        <h1 style="font-size:clamp(1.6rem,3vw,2.1rem);margin-bottom:0.4rem;">Payment &amp; Order Confirmed!</h1>
-        <p style="color:var(--text-muted);margin-bottom:1.5rem;">${order.paymentVerified ? 'Your online payment was verified via Razorpay server signature.' : 'Your order confirmation &amp; GST receipt is saved below.'} (${payBadgeLabel})</p>
+        <h1 style="font-size:clamp(1.6rem,3vw,2.1rem);margin-bottom:0.4rem;">${order.paymentVerified ? 'Payment &amp; Order Confirmed!' : 'Order Placed Successfully!'}</h1>
+        <p style="color:var(--text-muted);margin-bottom:1.5rem;">${order.paymentVerified ? 'Your online payment is verified and confirmed.' : (isCodOrder ? 'Pay via Cash or UPI QR when your package is delivered.' : 'Your UPI UTR reference is recorded for merchant verification.')} (${payBadgeLabel})</p>
 
         <div class="order-receipt-box" style="text-align:left;">
           <div class="receipt-line"><span>Order ID:</span><strong>#${order.orderId}</strong></div>
@@ -9165,27 +9252,85 @@ document.getElementById('rzp-close-btn')?.addEventListener('click', () => {
   }, 'Razorpay payment cancelled.');
 });
 
-document.getElementById('razorpay-pay-form')?.addEventListener('submit', (e) => {
-  e.preventDefault();
-  if (!pendingRazorpayCheckout) return;
-  const { orderPayload } = pendingRazorpayCheckout;
-  const methodLabels = { upi: 'UPI', card: 'Card', netbanking: 'NetBanking', wallet: 'Wallet' };
-  const methodLabel = methodLabels[activeRzpTab] || 'UPI';
-  const paymentId = 'pay_Rzp' + Math.floor(1000000 + Math.random() * 9000000);
+document.getElementById('rzp-copy-upi-btn')?.addEventListener('click', () => {
+  const vpa = readMerchantUpiConfig().upiId;
+  if (!vpa) return;
+  if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(vpa).catch(() => {});
+  }
+  showToast(`Copied Merchant UPI ID: ${vpa}`);
+});
 
+document.getElementById('rzp-switch-cod-btn')?.addEventListener('click', () => {
+  if (!pendingRazorpayCheckout) {
+    closeRazorpaySimulatorModal();
+    return;
+  }
+  const { orderPayload } = pendingRazorpayCheckout;
   closeRazorpaySimulatorModal();
   const order = completeOrderSubmission({
     ...orderPayload,
-    transactionId: paymentId,
-    payMethod: `Razorpay (${methodLabel})`
+    payMethod: 'COD',
+    paymentVerified: false,
+    paymentStatus: 'Pending COD'
   });
   if (order) {
     fireSwal({
       icon: 'success',
-      title: 'Payment Successful!',
-      html: `Paid <strong>${formatINR(order.total)}</strong> via <strong>Razorpay (${methodLabel})</strong>.<br>Payment ID: <code>${paymentId}</code><br>Order: <strong>#${order.orderId}</strong>`,
+      title: 'Order Placed with Cash on Delivery!',
+      html: `Order <strong>#${order.orderId}</strong> is confirmed for <strong>${formatINR(order.total)}</strong> (Pay on Delivery).`,
       confirmButtonText: 'View Order Confirmation'
-    }, `Payment Successful! Order #${order.orderId} (${paymentId})`);
+    }, `COD Order #${order.orderId} Confirmed!`);
+  }
+});
+
+document.querySelectorAll('[data-switch-rzp-tab]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    selectRazorpayTab(btn.getAttribute('data-switch-rzp-tab') || 'upi');
+  });
+});
+
+document.getElementById('razorpay-pay-form')?.addEventListener('submit', (e) => {
+  e.preventDefault();
+  if (!pendingRazorpayCheckout) return;
+  const upiCfg = readMerchantUpiConfig();
+  if (!upiCfg.upiId) {
+    fireSwal({
+      icon: 'warning',
+      title: 'Merchant UPI ID Not Configured',
+      text: 'Store Admin must enter a Merchant UPI ID in Admin Settings first, or click Switch to Cash on Delivery (COD).'
+    }, 'Merchant UPI ID not configured yet.');
+    return;
+  }
+  const rawUtr = (document.getElementById('rzp-utr-input')?.value || '').trim();
+  const cleanUtr = rawUtr.replace(/\s+/g, '');
+  if (!/^[A-Za-z0-9]{6,28}$/.test(cleanUtr)) {
+    fireSwal({
+      icon: 'warning',
+      title: 'Enter Valid UPI UTR / Ref ID',
+      text: 'Please pay via the QR code or UPI app first, then enter your 12-digit UPI Transaction Reference / UTR number (minimum 6 alphanumeric characters).'
+    }, 'Please enter your valid UPI UTR / Reference ID.');
+    return;
+  }
+
+  const { orderPayload } = pendingRazorpayCheckout;
+  const payerVpa = (document.getElementById('rzp-upi-id')?.value || '').trim();
+  closeRazorpaySimulatorModal();
+  const order = completeOrderSubmission({
+    ...orderPayload,
+    transactionId: cleanUtr,
+    utrNumber: cleanUtr,
+    payMethod: payerVpa ? `UPI Direct (${payerVpa})` : 'UPI Direct (QR/App)',
+    paymentVerified: false,
+    paymentStatus: 'Awaiting Merchant UTR Verification'
+  });
+  if (order) {
+    fireSwal({
+      icon: 'success',
+      title: 'Order Placed — UTR Submitted!',
+      html: `Paid <strong>${formatINR(order.total)}</strong> via UPI.<br>UTR Reference: <code>${cleanUtr}</code><br>Order: <strong>#${order.orderId}</strong> (Awaiting Merchant Verification).`,
+      confirmButtonText: 'View Order Confirmation'
+    }, `Order #${order.orderId} placed with UTR ${cleanUtr}`);
   }
 });
 

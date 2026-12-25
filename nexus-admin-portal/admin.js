@@ -107,6 +107,8 @@ const DEFAULT_WEBSITE_SETTINGS = {
   freeShippingThreshold: 999,
   announcementText: '⚡ Flash Sale: Limited-time savings across flagship tech',
   deliveryWindow: 'Free Express Shipping Nationwide',
+  merchantUpiId: '',
+  merchantUpiName: 'NexusStore',
   storeStatus: 'live'
 };
 let adminCloudTimer = null;
@@ -921,8 +923,8 @@ function renderAnalyticsTab() {
           </thead>
           <tbody>
             ${orders.slice(0, 8).map(ord => {
-              const paySt = ord.paymentStatus || (/razorpay|upi|card/i.test(String(ord.payMethod || '')) ? 'Paid' : 'Pending COD');
-              const payTone = paySt === 'Refunded' ? 'paused' : (paySt === 'Paid' ? 'delivered' : 'active');
+              const paySt = ord.paymentStatus || (/razorpay|upi|card/i.test(String(ord.payMethod || '')) ? (ord.paymentVerified ? 'Verified' : 'Paid') : 'Pending COD');
+              const payTone = paySt === 'Refunded' ? 'paused' : ((paySt === 'Paid' || paySt === 'Verified') ? 'delivered' : 'active');
               const isReturned = /return/i.test(String(ord.status || ''));
               const isCancelled = !isReturned && (ord.trackingStep === -1 || /cancel/i.test(String(ord.status || '')));
               const statusTone = ord.trackingStep === 5 ? 'delivered' : ((isCancelled || isReturned) ? 'paused' : 'active');
@@ -998,6 +1000,8 @@ function renderOrdersTab() {
     const isCancelledByUser = isCancelledOnly && !isCancelledByAdmin;
     const isDelivered = !isCancelledOnly && !isReturned && ord.trackingStep === 5;
     const badgeClass = isDelivered ? 'delivered' : ((isCancelledOnly || isReturned) ? 'paused' : 'active');
+    const payState = ord.paymentStatus || (String(ord.payMethod).toUpperCase().includes('COD') ? 'Pending COD' : (ord.paymentVerified ? 'Verified' : 'Paid'));
+    const canVerifyUtr = !ord.paymentVerified && payState !== 'Verified' && payState !== 'Refunded' && !String(ord.payMethod).toUpperCase().includes('COD') && (payState.includes('Awaiting') || Boolean(ord.utrNumber));
     const sourceBadge = ord.placedBy === 'admin'
       ? '<span class="order-source-pill admin"><i class="fa-solid fa-user-shield"></i> Order by Admin</span>'
       : '<span class="order-source-pill user"><i class="fa-regular fa-user"></i> Order by User</span>';
@@ -1012,13 +1016,18 @@ function renderOrdersTab() {
           <div class="order-admin-meta">
             <span><i class="fa-regular fa-user"></i> ${ord.name}${ord.customerEmail ? ` (${ord.customerEmail})` : ''}</span>
             <span><i class="fa-regular fa-clock"></i> Ordered: <strong>${shared.formatOrderTimestamp ? shared.formatOrderTimestamp(ord) : ord.date}</strong></span>
-            <span><i class="fa-solid fa-credit-card"></i> ${ord.payMethod}</span>
+            <span><i class="fa-solid fa-credit-card"></i> ${ord.payMethod} (${payState}${ord.utrNumber ? ` • UTR: ${ord.utrNumber}` : ''})</span>
             <span><strong>Total: ${shared.formatINR(ord.total)}</strong></span>
           </div>
           ${isCancelledOnly ? `<div class="order-cancel-note"><i class="fa-solid fa-ban"></i> ${isCancelledByAdmin ? 'Cancelled by Admin' : 'Cancelled by User'}${ord.cancelReason ? ` • ${ord.cancelReason}` : ''}</div>` : ''}
         </div>
 
         <div class="order-admin-controls">
+          ${canVerifyUtr ? `
+            <button type="button" class="btn-admin btn-admin-primary btn-admin-sm" data-action="verify-payment" data-order-id="${ord.orderId}">
+              <i class="fa-solid fa-circle-check"></i> Verify UTR Payment
+            </button>
+          ` : ''}
           <select class="admin-select" data-action="order-status" data-order-id="${ord.orderId}" aria-label="Tracking status for ${ord.orderId}">
             ${steps.map((st, idx) => `<option value="${idx}" ${!isCancelledOnly && !isReturned && ord.trackingStep === idx ? 'selected' : ''}>Step ${idx + 1}: ${st.label}</option>`).join('')}
             ${isCancelledByUser ? '<option value="user-cancelled" selected disabled>Cancelled by User</option>' : ''}
@@ -1285,9 +1294,15 @@ function renderPaymentsTab() {
   const kpiWrap = document.getElementById('payments-kpi-grid');
   const tableWrap = document.getElementById('admin-payments-table');
 
-  const paidOrders = orders.filter(o => (o.paymentStatus || (String(o.payMethod).toUpperCase().includes('COD') ? 'Pending' : 'Paid')) === 'Paid');
+  const paidOrders = orders.filter(o => {
+    const st = o.paymentStatus || (String(o.payMethod).toUpperCase().includes('COD') ? 'Pending COD' : (o.paymentVerified ? 'Verified' : 'Paid'));
+    return st === 'Paid' || st === 'Verified';
+  });
   const paidTotal = paidOrders.reduce((acc, o) => acc + (Number(o.total) || 0), 0);
-  const pendingCod = orders.filter(o => (o.paymentStatus || (String(o.payMethod).toUpperCase().includes('COD') ? 'Pending' : 'Paid')) === 'Pending');
+  const pendingCod = orders.filter(o => {
+    const st = o.paymentStatus || (String(o.payMethod).toUpperCase().includes('COD') ? 'Pending COD' : (o.paymentVerified ? 'Verified' : 'Paid'));
+    return st === 'Pending' || st === 'Pending COD' || st.includes('Awaiting') || st === 'Pending Verification';
+  });
   const pendingTotal = pendingCod.reduce((acc, o) => acc + (Number(o.total) || 0), 0);
   const refundedCount = orders.filter(o => o.paymentStatus === 'Refunded').length;
 
@@ -1351,13 +1366,14 @@ function renderPaymentsTab() {
       </thead>
       <tbody>
         ${list.map(o => {
-          const payState = o.paymentStatus || (String(o.payMethod).toUpperCase().includes('COD') ? 'Pending' : 'Paid');
-          const txnId = o.transactionId || `TXN-${String(o.orderId || '').replace(/\D/g, '') || '001'}`;
+          const payState = o.paymentStatus || (String(o.payMethod).toUpperCase().includes('COD') ? 'Pending COD' : (o.paymentVerified ? 'Verified' : 'Paid'));
+          const txnId = o.utrNumber || o.transactionId || `TXN-${String(o.orderId || '').replace(/\D/g, '') || '001'}`;
+          const canVerify = !o.paymentVerified && payState !== 'Verified' && payState !== 'Refunded' && !String(o.payMethod).toUpperCase().includes('COD');
           return `
             <tr>
               <td>
                 <strong>#${o.orderId}</strong>
-                <div style="font-size:0.74rem;color:#64748b;">${txnId}</div>
+                <div style="font-size:0.74rem;color:#64748b;">${o.utrNumber ? `UTR: ${o.utrNumber}` : txnId}</div>
               </td>
               <td>
                 <div>${o.name}</div>
@@ -1367,11 +1383,21 @@ function renderPaymentsTab() {
               <td><strong>${shared.formatINR(o.total)}</strong></td>
               <td style="font-size:0.78rem;color:#475569;">${shared.formatOrderTimestamp(o)}</td>
               <td>
-                <select class="admin-select" data-action="payment-status" data-order-id="${o.orderId}">
-                  <option value="Paid" ${payState === 'Paid' ? 'selected' : ''}>Paid</option>
-                  <option value="Pending" ${payState === 'Pending' ? 'selected' : ''}>Pending</option>
-                  <option value="Refunded" ${payState === 'Refunded' ? 'selected' : ''}>Refunded</option>
-                </select>
+                <div style="display:flex;align-items:center;gap:0.4rem;flex-wrap:wrap;">
+                  <select class="admin-select" data-action="payment-status" data-order-id="${o.orderId}">
+                    <option value="Verified" ${payState === 'Verified' ? 'selected' : ''}>Verified</option>
+                    <option value="Paid" ${payState === 'Paid' ? 'selected' : ''}>Paid</option>
+                    <option value="Awaiting Merchant UTR Verification" ${payState === 'Awaiting Merchant UTR Verification' ? 'selected' : ''}>Awaiting UTR Verify</option>
+                    <option value="Pending COD" ${payState === 'Pending COD' ? 'selected' : ''}>Pending COD</option>
+                    <option value="Pending" ${payState === 'Pending' || payState === 'Pending Verification' ? 'selected' : ''}>Pending</option>
+                    <option value="Refunded" ${payState === 'Refunded' ? 'selected' : ''}>Refunded</option>
+                  </select>
+                  ${canVerify ? `
+                    <button type="button" class="btn-admin btn-admin-primary btn-admin-xs" data-action="verify-payment" data-order-id="${o.orderId}">
+                      <i class="fa-solid fa-check"></i> Verify UTR
+                    </button>
+                  ` : ''}
+                </div>
               </td>
             </tr>
           `;
@@ -1608,6 +1634,8 @@ function renderSettingsTab() {
   setVal('set-support-phone', s.supportPhone || '+91 7999510832');
   setVal('set-free-shipping', s.freeShippingThreshold ?? 999);
   setVal('set-announcement', s.announcementText || '');
+  setVal('set-upi-id', s.merchantUpiId || '');
+  setVal('set-upi-name', s.merchantUpiName || 'NexusStore');
   setVal('set-delivery-window', s.deliveryWindow || 'Free Express Shipping Nationwide');
   setVal('set-store-status', s.storeStatus || 'live');
 }
@@ -2463,12 +2491,33 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
+  async function verifyOrderPaymentById(orderId) {
+    if (!orderId) return;
+    const shared = getShared();
+    const verifiedAt = new Date().toISOString();
+    const updated = shared.getOrders().map(o => o.orderId === orderId
+      ? { ...o, paymentStatus: 'Verified', paymentVerified: true, paymentVerifiedAt: verifiedAt }
+      : o);
+    shared.saveOrders(updated);
+    await adminCloudFetch('/api/orders', {
+      method: 'PATCH',
+      body: JSON.stringify({ orderId, paymentStatus: 'Verified', paymentVerified: true, paymentVerifiedAt: verifiedAt })
+    });
+    renderAllAdminTabs();
+    showAdminToast(`Payment verified and confirmed for #${orderId}.`);
+  }
+
   document.getElementById('admin-orders-list')?.addEventListener('click', (e) => {
     const btn = e.target.closest('[data-action]');
     if (!btn) return;
     const action = btn.getAttribute('data-action');
     const orderId = btn.getAttribute('data-order-id');
     const shared = getShared();
+
+    if (action === 'verify-payment') {
+      verifyOrderPaymentById(orderId);
+      return;
+    }
 
     if (action === 'order-invoice') {
       const ord = shared.getOrders().find(o => o.orderId === orderId);
@@ -2733,17 +2782,23 @@ document.addEventListener('DOMContentLoaded', () => {
   // Payments Search, Filter & Status Updates
   document.getElementById('payments-search-input')?.addEventListener('input', renderPaymentsTab);
   document.getElementById('payments-method-filter')?.addEventListener('change', renderPaymentsTab);
+  document.getElementById('admin-payments-table')?.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-action="verify-payment"]');
+    if (!btn) return;
+    verifyOrderPaymentById(btn.getAttribute('data-order-id'));
+  });
   document.getElementById('admin-payments-table')?.addEventListener('change', async (e) => {
     const sel = e.target.closest('[data-action="payment-status"]');
     if (!sel) return;
     const orderId = sel.getAttribute('data-order-id');
     const paymentStatus = sel.value;
+    const paymentVerified = paymentStatus === 'Verified';
     const shared = getShared();
-    const updated = shared.getOrders().map(o => o.orderId === orderId ? { ...o, paymentStatus } : o);
+    const updated = shared.getOrders().map(o => o.orderId === orderId ? { ...o, paymentStatus, paymentVerified } : o);
     shared.saveOrders(updated);
     await adminCloudFetch('/api/orders', {
       method: 'PATCH',
-      body: JSON.stringify({ orderId, paymentStatus })
+      body: JSON.stringify({ orderId, paymentStatus, paymentVerified })
     });
     renderAllAdminTabs();
     showAdminToast(`Payment status for #${orderId} set to ${paymentStatus}.`);
@@ -2881,6 +2936,8 @@ document.addEventListener('DOMContentLoaded', () => {
       supportPhone: (document.getElementById('set-support-phone')?.value || '').trim(),
       freeShippingThreshold: Math.max(0, Number(document.getElementById('set-free-shipping')?.value) || 0),
       announcementText: (document.getElementById('set-announcement')?.value || '').trim(),
+      merchantUpiId: (document.getElementById('set-upi-id')?.value || '').trim(),
+      merchantUpiName: (document.getElementById('set-upi-name')?.value || 'NexusStore').trim() || 'NexusStore',
       deliveryWindow: (document.getElementById('set-delivery-window')?.value || '').trim(),
       storeStatus: document.getElementById('set-store-status')?.value || 'live'
     };

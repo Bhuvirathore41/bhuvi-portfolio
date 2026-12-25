@@ -4718,6 +4718,131 @@ mark.search-sug-hl {
   font-size: 0.74rem;
   color: #64748b;
 }
+.rzp-direct-upi-box {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 0.85rem;
+}
+.rzp-qr-card {
+  display: flex;
+  gap: 0.85rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.rzp-qr-img-wrap {
+  width: 118px;
+  height: 118px;
+  border-radius: 10px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  padding: 6px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.rzp-qr-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+.rzp-qr-details {
+  flex: 1;
+  min-width: 185px;
+}
+.rzp-payee-name {
+  font-size: 0.82rem;
+  color: #334155;
+  margin-bottom: 0.35rem;
+}
+.rzp-vpa-row {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.55rem;
+}
+.rzp-vpa-row code {
+  background: #e2e8f0;
+  color: #0f172a;
+  padding: 0.2rem 0.48rem;
+  border-radius: 6px;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+.rzp-copy-btn {
+  padding: 0.22rem 0.5rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #334155;
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.rzp-copy-btn:hover {
+  border-color: #2563eb;
+  color: #1d4ed8;
+}
+.rzp-upi-app-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.42rem 0.75rem;
+  border-radius: 8px;
+  background: #16a34a;
+  color: #ffffff;
+  text-decoration: none;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+.rzp-upi-app-link:hover {
+  background: #15803d;
+}
+.rzp-setup-alert,
+.rzp-gateway-note {
+  background: #fff7ed;
+  border: 1px solid #fed7aa;
+  border-radius: 10px;
+  padding: 0.9rem;
+  color: #7c2d12;
+  font-size: 0.8rem;
+  line-height: 1.48;
+}
+.rzp-setup-title,
+.rzp-gateway-note strong {
+  display: block;
+  font-size: 0.86rem;
+  font-weight: 700;
+  margin-bottom: 0.35rem;
+}
+.rzp-cod-switch-btn,
+.rzp-switch-upi-btn {
+  margin-top: 0.65rem;
+  width: 100%;
+  padding: 0.62rem 0.85rem;
+  border-radius: 8px;
+  border: none;
+  background: #0f172a;
+  color: #ffffff;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+}
+.rzp-switch-upi-btn {
+  background: #4f46e5;
+}
+.checkout-gateway-banner.upi {
+  background: #eff6ff;
+  border-color: #93c5fd;
+  color: #1e3a8a;
+}
 
 .guest-checkout-lock-banner {
   display: flex;

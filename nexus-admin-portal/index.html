@@ -690,6 +690,16 @@
               </div>
               <div class="admin-form-row">
                 <div class="admin-field">
+                  <label for="set-upi-id">Merchant UPI ID / VPA (For Live Storefront QR Payments)</label>
+                  <input type="text" id="set-upi-id" value="" placeholder="e.g. yourname@okicici or 7999510832@ybl">
+                </div>
+                <div class="admin-field">
+                  <label for="set-upi-name">Merchant Payee Name (Shown in UPI App)</label>
+                  <input type="text" id="set-upi-name" value="NexusStore" placeholder="NexusStore">
+                </div>
+              </div>
+              <div class="admin-form-row">
+                <div class="admin-field">
                   <label for="set-delivery-window">Estimated Delivery Text</label>
                   <input type="text" id="set-delivery-window" value="Free Express Shipping Nationwide" required>
                 </div>
@@ -951,7 +961,7 @@
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js" defer></script>
   <script src="store-shared.js?v=1.2"></script>
-  <script src="admin.js?v=2.13"></script>
+  <script src="admin.js?v=2.14"></script>
 </body>
 
 </html>
