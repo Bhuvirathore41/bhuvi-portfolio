@@ -104,7 +104,7 @@ const DEFAULT_WEBSITE_SETTINGS = {
   storeName: 'NexusStore',
   supportEmail: 'rathorebhuvi52@gmail.com',
   supportPhone: '+91 7999510832',
-  freeShippingThreshold: 999,
+  freeShippingThreshold: 0,
   announcementText: '⚡ Flash Sale: Limited-time savings across flagship tech',
   deliveryWindow: 'Free Express Shipping Nationwide',
   merchantUpiId: '',
@@ -1632,7 +1632,7 @@ function renderSettingsTab() {
   setVal('set-store-name', s.storeName || 'NexusStore');
   setVal('set-support-email', s.supportEmail || 'rathorebhuvi52@gmail.com');
   setVal('set-support-phone', s.supportPhone || '+91 7999510832');
-  setVal('set-free-shipping', s.freeShippingThreshold ?? 999);
+  setVal('set-free-shipping', s.freeShippingThreshold ?? 0);
   setVal('set-announcement', s.announcementText || '');
   setVal('set-upi-id', s.merchantUpiId || '');
   setVal('set-upi-name', s.merchantUpiName || 'NexusStore');

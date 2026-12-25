@@ -3932,8 +3932,8 @@ function syncCategoryActiveStates(cat) {
   syncSubnavActiveState(cat && cat !== 'all' ? cat : (activeSubnavKey === 'shop-all' ? 'shop-all' : 'home'));
 }
 
-let FREE_SHIPPING_THRESHOLD = 999;
-const STANDARD_SHIPPING_FEE = 99;
+let FREE_SHIPPING_THRESHOLD = 0;
+const STANDARD_SHIPPING_FEE = 0;
 const SHIPPING_GST_RATE = 18;
 
 // Actual Indian GST tax slab rules per product HSN category
@@ -4004,10 +4004,12 @@ function calculateOrderTotals(cartItems, couponCode) {
   const discount = meetsMin ? Math.round(subtotal * ((Number(activeCouponObj.discountPct) || 0) / 100)) : 0;
   const afterDiscount = Math.max(0, subtotal - discount);
 
-  const shippingFree = afterDiscount >= FREE_SHIPPING_THRESHOLD;
+  const shippingFree = STANDARD_SHIPPING_FEE <= 0 || FREE_SHIPPING_THRESHOLD <= 0 || afterDiscount >= FREE_SHIPPING_THRESHOLD;
   const shipping = shippingFree ? 0 : STANDARD_SHIPPING_FEE;
-  const amountToFreeShipping = Math.max(0, FREE_SHIPPING_THRESHOLD - afterDiscount);
-  const freeShippingProgress = Math.min(100, Math.round((afterDiscount / FREE_SHIPPING_THRESHOLD) * 100));
+  const amountToFreeShipping = shippingFree ? 0 : Math.max(0, FREE_SHIPPING_THRESHOLD - afterDiscount);
+  const freeShippingProgress = (FREE_SHIPPING_THRESHOLD <= 0 || shippingFree)
+    ? 100
+    : Math.min(100, Math.round((afterDiscount / FREE_SHIPPING_THRESHOLD) * 100));
 
   // Compute Indian GST per item after proportional trade/coupon discount (CGST/SGST valuation)
   const gstByRate = {};
@@ -4113,19 +4115,26 @@ function renderCart() {
 
   // Free shipping progress indicator
   if (shippingProgressText && shippingProgressFill) {
-    shippingProgressFill.style.width = `${totals.freeShippingProgress}%`;
-    if (cart.length === 0) {
-      shippingProgressText.classList.remove('unlocked');
-      shippingProgressFill.classList.remove('unlocked');
-      shippingProgressText.innerHTML = `<i class="fa-solid fa-truck-fast"></i> Add ${formatINR(FREE_SHIPPING_THRESHOLD)} for FREE Express Shipping`;
-    } else if (totals.shippingFree) {
+    if (STANDARD_SHIPPING_FEE <= 0 || FREE_SHIPPING_THRESHOLD <= 0) {
+      shippingProgressFill.style.width = '100%';
       shippingProgressText.classList.add('unlocked');
       shippingProgressFill.classList.add('unlocked');
-      shippingProgressText.innerHTML = `<i class="fa-solid fa-circle-check"></i> Unlocked FREE Express Shipping (Orders ₹${FREE_SHIPPING_THRESHOLD}+)!`;
+      shippingProgressText.innerHTML = `<i class="fa-solid fa-circle-check"></i> FREE Express Shipping on All Orders!`;
     } else {
-      shippingProgressText.classList.remove('unlocked');
-      shippingProgressFill.classList.remove('unlocked');
-      shippingProgressText.innerHTML = `<i class="fa-solid fa-truck-fast"></i> Add <strong>${formatINR(totals.amountToFreeShipping)}</strong> more for FREE Express Shipping`;
+      shippingProgressFill.style.width = `${totals.freeShippingProgress}%`;
+      if (cart.length === 0) {
+        shippingProgressText.classList.remove('unlocked');
+        shippingProgressFill.classList.remove('unlocked');
+        shippingProgressText.innerHTML = `<i class="fa-solid fa-truck-fast"></i> Add ${formatINR(FREE_SHIPPING_THRESHOLD)} for FREE Express Shipping`;
+      } else if (totals.shippingFree) {
+        shippingProgressText.classList.add('unlocked');
+        shippingProgressFill.classList.add('unlocked');
+        shippingProgressText.innerHTML = `<i class="fa-solid fa-circle-check"></i> Unlocked FREE Express Shipping (Orders ₹${FREE_SHIPPING_THRESHOLD}+)!`;
+      } else {
+        shippingProgressText.classList.remove('unlocked');
+        shippingProgressFill.classList.remove('unlocked');
+        shippingProgressText.innerHTML = `<i class="fa-solid fa-truck-fast"></i> Add <strong>${formatINR(totals.amountToFreeShipping)}</strong> more for FREE Express Shipping`;
+      }
     }
   }
 
@@ -6128,7 +6137,7 @@ function openCheckout() {
       sections: [
         {
           heading: '1. Free Express Shipping',
-          body: 'Orders of ₹999 or above automatically unlock free express shipping across serviceable Indian PIN codes. Orders under ₹999 incur a flat ₹99 standard delivery charge.'
+          body: 'All orders enjoy complimentary free express shipping across serviceable Indian PIN codes with zero delivery charges.'
         },
         {
           heading: '2. Dispatch & Estimated Delivery Window',
@@ -9371,7 +9380,7 @@ const STORE_INFO_CONTENT = {
   },
   shipping: {
     title: '<i class="fa-solid fa-truck-fast"></i> Shipping Information',
-    html: '<h4>Free Express Shipping Nationwide</h4><p>Orders over ₹999 qualify for complimentary express courier shipping across India.</p><h4>Estimated Delivery Window</h4><p>In-stock products dispatch within 24 hours and typically arrive within 2–3 business days.</p>'
+    html: '<h4>Free Express Shipping Nationwide</h4><p>All NexusStore orders qualify for complimentary free express courier shipping across India.</p><h4>Estimated Delivery Window</h4><p>In-stock products dispatch within 24 hours and typically arrive within 2–3 business days.</p>'
   },
   refund: {
     title: '<i class="fa-solid fa-rotate-left"></i> Return &amp; Refund Policy',
