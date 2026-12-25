@@ -2687,7 +2687,7 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('coupon-create-form')?.addEventListener('submit', (e) => {
     e.preventDefault();
     const code = document.getElementById('coupon-code-input').value.trim().toUpperCase();
-    const discountPct = Math.min(80, Math.max(1, Number(document.getElementById('coupon-pct-input').value) || 10));
+    const discountPct = Math.min(100, Math.max(1, Number(document.getElementById('coupon-pct-input').value) || 10));
     const minOrder = Math.max(0, Number(document.getElementById('coupon-min-input').value) || 0);
     const label = document.getElementById('coupon-label-input').value.trim() || `${discountPct}% OFF Storewide`;
     if (!code) return;
