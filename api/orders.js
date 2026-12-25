@@ -1,4 +1,5 @@
 const { isMongoConfigured, getDb, setCorsHeaders, verifyAdminRequest, parseJsonBody } = require('./_db');
+const { verifyRazorpaySignature } = require('./payments');
 
 module.exports = async function handler(req, res) {
   setCorsHeaders(res);
@@ -82,6 +83,20 @@ module.exports = async function handler(req, res) {
       }
 
       const placedBy = body.placedBy === 'admin' ? 'admin' : 'user';
+      let paymentVerified = Boolean(body.paymentVerified);
+      const rzpOrderId = String(body.razorpayOrderId || '').trim();
+      const rzpPayId = String(body.razorpayPaymentId || '').trim();
+      const rzpSig = String(body.razorpaySignature || '').trim();
+      const rzpSecret = String(process.env.RAZORPAY_KEY_SECRET || '').trim();
+
+      if (rzpOrderId && rzpPayId && rzpSig && rzpSecret) {
+        const sigValid = verifyRazorpaySignature(rzpOrderId, rzpPayId, rzpSig, rzpSecret);
+        if (!sigValid) {
+          return res.status(400).json({ ok: false, configured: true, error: 'Razorpay payment signature verification failed.' });
+        }
+        paymentVerified = true;
+      }
+
       const doc = {
         ...body,
         orderId,
@@ -92,6 +107,8 @@ module.exports = async function handler(req, res) {
         placedBy,
         updatedBy: body.updatedBy || placedBy,
         cancelledBy: body.cancelledBy || null,
+        paymentVerified,
+        paymentStatus: body.paymentStatus || (paymentVerified ? 'Verified' : (/cod/i.test(String(body.payMethod || '')) ? 'Pending COD' : 'Simulated (Demo Mode)')),
         createdAt: body.createdAt || new Date().toISOString(),
         updatedAt: new Date().toISOString()
       };

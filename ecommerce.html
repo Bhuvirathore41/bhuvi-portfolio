@@ -25,7 +25,7 @@
     crossorigin="anonymous" referrerpolicy="no-referrer" />
 
   <!-- Stylesheet (v6.5 cache-bust) -->
-  <link rel="stylesheet" href="ecommerce.css?v=6.7">
+  <link rel="stylesheet" href="ecommerce.css?v=6.8">
 
   <!-- SweetAlert2 & Razorpay Checkout -->
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
@@ -1058,17 +1058,38 @@
 
           <div class="payment-options">
             <label class="pay-option active">
-              <input type="radio" name="pay-method" value="Razorpay" checked>
+              <input type="radio" name="pay-method" value="Razorpay:upi" checked>
               <div class="pay-info">
-                <strong><i class="fa-solid fa-bolt"></i> Razorpay (UPI, Cards, NetBanking, Wallets)</strong>
-                <span>Google Pay, PhonePe, Paytm, Visa, Mastercard, RuPay</span>
+                <strong><i class="fa-solid fa-qrcode"></i> UPI (Google Pay, PhonePe, Paytm, BHIM)</strong>
+                <span>Pay directly via UPI ID or QR • Instant zero-fee verification</span>
+              </div>
+            </label>
+            <label class="pay-option">
+              <input type="radio" name="pay-method" value="Razorpay:card">
+              <div class="pay-info">
+                <strong><i class="fa-regular fa-credit-card"></i> Credit / Debit / ATM Card</strong>
+                <span>Visa, Mastercard, RuPay &amp; Amex secured checkout</span>
+              </div>
+            </label>
+            <label class="pay-option">
+              <input type="radio" name="pay-method" value="Razorpay:netbanking">
+              <div class="pay-info">
+                <strong><i class="fa-solid fa-building-columns"></i> NetBanking</strong>
+                <span>HDFC, SBI, ICICI, Axis, Kotak &amp; 50+ Indian Banks</span>
+              </div>
+            </label>
+            <label class="pay-option">
+              <input type="radio" name="pay-method" value="Razorpay:wallet">
+              <div class="pay-info">
+                <strong><i class="fa-solid fa-wallet"></i> Wallets &amp; No-Cost EMI</strong>
+                <span>Amazon Pay, PhonePe Wallet, Paytm Wallet &amp; EMI</span>
               </div>
             </label>
             <label class="pay-option">
               <input type="radio" name="pay-method" value="COD">
               <div class="pay-info">
                 <strong><i class="fa-solid fa-hand-holding-dollar"></i> Cash on Delivery (COD)</strong>
-                <span>Pay when package arrives at your door</span>
+                <span>Pay by Cash or UPI QR when package arrives at your door</span>
               </div>
             </label>
           </div>
@@ -1556,7 +1577,7 @@
   </div>
 
   <!-- Main JavaScript File (v7.5 cache-bust) -->
-  <script src="ecommerce.js?v=7.11"></script>
+  <script src="ecommerce.js?v=7.12"></script>
 </body>
 
 </html>

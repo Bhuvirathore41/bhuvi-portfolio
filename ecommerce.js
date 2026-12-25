@@ -4439,10 +4439,44 @@ function closeFirstTimeOnboardingModal() {
 
 let pendingRazorpayCheckout = null;
 let activeRzpTab = 'upi';
+let paymentGatewayStatus = { configured: false, mode: 'unconfigured', keyId: null };
+
+async function syncPaymentGatewayStatus() {
+  const res = await cloudApiCall('/api/payments', { method: 'GET' });
+  if (res && res.data && res.data.ok) {
+    paymentGatewayStatus = {
+      configured: Boolean(res.data.configured),
+      mode: res.data.mode || (res.data.configured ? 'test' : 'unconfigured'),
+      keyId: res.data.keyId || null
+    };
+    const statusEl = document.getElementById('checkout-gateway-status');
+    if (statusEl) {
+      statusEl.className = `checkout-gateway-banner ${paymentGatewayStatus.configured ? 'live' : 'demo'}`;
+      statusEl.innerHTML = paymentGatewayStatus.configured
+        ? `<i class="fa-solid fa-shield-check"></i> <span><strong>Live Razorpay Verification Active (${paymentGatewayStatus.mode === 'live' ? 'Live' : 'Test'} Mode)</strong> — Server HMAC-SHA256 payment signature verification enabled.</span>`
+        : `<i class="fa-solid fa-flask"></i> <span><strong>Interactive Demo Checkout</strong> — Add <code>RAZORPAY_KEY_ID</code> &amp; <code>RAZORPAY_KEY_SECRET</code> in Vercel Env Vars to enable real Flipkart/Amazon-style live UPI/Card payments.</span>`;
+    }
+  }
+  return paymentGatewayStatus;
+}
+
+function selectRazorpayTab(tabName) {
+  const allowed = ['upi', 'card', 'netbanking', 'wallet'];
+  activeRzpTab = allowed.includes(tabName) ? tabName : 'upi';
+  document.querySelectorAll('.rzp-tab').forEach(t => t.classList.toggle('active', t.getAttribute('data-rzp-tab') === activeRzpTab));
+  document.querySelectorAll('.rzp-tab-pane').forEach(pane => {
+    pane.classList.toggle('hidden', pane.getAttribute('data-rzp-pane') !== activeRzpTab);
+  });
+}
 
 function openRazorpaySimulatorModal(orderPayload, totals) {
   const modal = document.getElementById('razorpay-modal');
   if (!modal) return false;
+
+  const explicitTab = String(orderPayload?.payMethod || '').includes(':')
+    ? String(orderPayload.payMethod).split(':')[1]
+    : activeRzpTab;
+  selectRazorpayTab(explicitTab);
 
   pendingRazorpayCheckout = { orderPayload, totals };
   const amtText = formatINR(totals.total);
@@ -4496,25 +4530,109 @@ function initiateRazorpayCheckout(orderPayload) {
   }
 
   const totals = calculateOrderTotals(cart, appliedCoupon);
-  const rzpKey = (typeof window !== 'undefined' && (window.NEXUS_RAZORPAY_KEY_ID || localStorage.getItem('nexus_razorpay_key'))) || '';
+  const preferredMethod = String(orderPayload?.payMethod || '').includes(':')
+    ? String(orderPayload.payMethod).split(':')[1]
+    : 'upi';
+  const methodLabelMap = { upi: 'UPI', card: 'Card', netbanking: 'NetBanking', wallet: 'Wallets / EMI' };
+  const methodLabel = methodLabelMap[preferredMethod] || 'Online';
 
-  const finishRazorpaySuccess = (paymentId, methodLabel) => {
+  const finishRazorpaySuccess = ({ paymentId, orderId, signature, verified = false, methodName = methodLabel }) => {
     const order = completeOrderSubmission({
       ...orderPayload,
       transactionId: paymentId,
-      payMethod: `Razorpay (${methodLabel})`
+      payMethod: `Razorpay (${methodName})`,
+      paymentVerified: verified,
+      paymentStatus: verified ? 'Verified' : 'Simulated (Demo Mode)',
+      razorpayOrderId: orderId || null,
+      razorpayPaymentId: paymentId || null,
+      razorpaySignature: signature || null
     });
     if (order) {
       fireSwal({
         icon: 'success',
-        title: 'Payment Successful!',
-        html: `Razorpay Payment ID: <strong>${paymentId}</strong><br>Order <strong>#${order.orderId}</strong> confirmed for <strong>${formatINR(order.total)}</strong>.`,
+        title: verified ? 'Payment Verified & Confirmed!' : 'Demo Payment Successful!',
+        html: `${verified ? 'Verified ' : ''}Razorpay Payment ID: <strong>${paymentId}</strong><br>Order <strong>#${order.orderId}</strong> confirmed for <strong>${formatINR(order.total)}</strong>.`,
         confirmButtonText: 'View Receipt'
       }, `Payment Successful! Order #${order.orderId} (${paymentId})`);
     }
     return order;
   };
 
+  if (paymentGatewayStatus.configured && typeof window !== 'undefined' && typeof window.Razorpay === 'function') {
+    cloudApiCall('/api/payments', {
+      method: 'POST',
+      body: JSON.stringify({
+        action: 'createOrder',
+        amountRupees: totals.total,
+        receipt: `nxs_${Date.now()}`,
+        customerEmail: currentUser.email || '',
+        preferredMethod
+      })
+    }).then((orderRes) => {
+      if (!orderRes || !orderRes.ok || !orderRes.data || !orderRes.data.ok) {
+        const errMsg = (orderRes && orderRes.data && (orderRes.data.message || orderRes.data.error)) || 'Could not initialize live Razorpay checkout.';
+        fireSwal({ icon: 'error', title: 'Payment Initialization Failed', text: errMsg }, errMsg);
+        return;
+      }
+      const cfg = orderRes.data;
+      const rzp = new window.Razorpay({
+        key: cfg.keyId,
+        amount: cfg.amountPaise,
+        currency: cfg.currency || 'INR',
+        order_id: cfg.razorpayOrderId,
+        name: 'NexusStore',
+        description: `Order Payment (${methodLabel})`,
+        prefill: {
+          name: orderPayload.name,
+          email: currentUser.email || 'customer@nexusstore.in',
+          contact: String(orderPayload.phone || '').replace(/\D/g, '').slice(-10)
+        },
+        config: {
+          display: {
+            sequence: [`block.${preferredMethod}`],
+            preferences: { show_default_blocks: true }
+          }
+        },
+        theme: { color: '#4f46e5' },
+        handler: async (response) => {
+          const verifyRes = await cloudApiCall('/api/payments', {
+            method: 'POST',
+            body: JSON.stringify({
+              action: 'verifyPayment',
+              razorpay_order_id: response.razorpay_order_id,
+              razorpay_payment_id: response.razorpay_payment_id,
+              razorpay_signature: response.razorpay_signature
+            })
+          });
+          if (!verifyRes || !verifyRes.ok || !verifyRes.data || !verifyRes.data.verified) {
+            const vErr = (verifyRes && verifyRes.data && (verifyRes.data.error || verifyRes.data.message)) || 'Payment signature verification failed.';
+            fireSwal({ icon: 'error', title: 'Verification Failed', text: vErr }, vErr);
+            return;
+          }
+          finishRazorpaySuccess({
+            paymentId: response.razorpay_payment_id,
+            orderId: response.razorpay_order_id,
+            signature: response.razorpay_signature,
+            verified: true,
+            methodName: methodLabel
+          });
+        },
+        modal: {
+          ondismiss: () => {
+            fireSwal({
+              icon: 'warning',
+              title: 'Payment Cancelled',
+              text: 'Your Razorpay payment was cancelled. Your cart items are still saved.'
+            }, 'Razorpay payment cancelled.');
+          }
+        }
+      });
+      rzp.open();
+    });
+    return;
+  }
+
+  const rzpKey = (typeof window !== 'undefined' && (window.NEXUS_RAZORPAY_KEY_ID || localStorage.getItem('nexus_razorpay_key'))) || '';
   if (rzpKey && rzpKey.startsWith('rzp_') && typeof window !== 'undefined' && typeof window.Razorpay === 'function') {
     const rzp = new window.Razorpay({
       key: rzpKey,
@@ -4529,7 +4647,11 @@ function initiateRazorpayCheckout(orderPayload) {
       },
       theme: { color: '#4f46e5' },
       handler: (response) => {
-        finishRazorpaySuccess(response.razorpay_payment_id || ('pay_Rzp' + Math.floor(100000 + Math.random() * 900000)), 'Online');
+        finishRazorpaySuccess({
+          paymentId: response.razorpay_payment_id || ('pay_Rzp' + Math.floor(100000 + Math.random() * 900000)),
+          verified: false,
+          methodName: methodLabel
+        });
       },
       modal: {
         ondismiss: () => {
@@ -4545,7 +4667,7 @@ function initiateRazorpayCheckout(orderPayload) {
     return;
   }
 
-  // Interactive Razorpay Gateway Modal (when live key is not configured)
+  // Interactive Razorpay Gateway Modal (when Vercel Razorpay API keys are not configured)
   openRazorpaySimulatorModal(orderPayload, totals);
 }
 
@@ -5693,7 +5815,11 @@ function openCheckout() {
   }
 
   // Unified order placement helper used by dedicated Checkout Page & fallback Checkout Modal
-  function completeOrderSubmission({ name, phone, address, city, state, pin, payMethod, transactionId }) {
+  function completeOrderSubmission({
+    name, phone, address, city, state, pin, payMethod, transactionId,
+    paymentVerified = false, paymentStatus = null, razorpayOrderId = null,
+    razorpayPaymentId = null, razorpaySignature = null
+  }) {
     if (cart.length === 0) {
       showToast('Cart is empty!', false);
       return null;
@@ -5777,7 +5903,12 @@ function openCheckout() {
       state: state,
       address: `${address}, ${city}, ${state} - ${pin}`,
       phone: phone,
-      payMethod: payMethod
+      payMethod: payMethod,
+      paymentVerified: Boolean(paymentVerified),
+      paymentStatus: paymentStatus || (payMethod === 'COD' ? 'Pending COD' : (paymentVerified ? 'Verified' : 'Simulated (Demo Mode)')),
+      razorpayOrderId: razorpayOrderId || null,
+      razorpayPaymentId: razorpayPaymentId || null,
+      razorpaySignature: razorpaySignature || null
     };
 
     const currentOrders = getOrders();
@@ -6659,19 +6790,46 @@ function openCheckout() {
             </div>
 
             <h4 class="form-section-title" style="margin-top:1.25rem;"><i class="fa-solid fa-credit-card"></i> 2. Payment Method</h4>
+            <div class="checkout-gateway-banner ${paymentGatewayStatus.configured ? 'live' : 'demo'}" id="checkout-gateway-status">
+              ${paymentGatewayStatus.configured
+                ? `<i class="fa-solid fa-shield-check"></i> <span><strong>Live Razorpay Verification Active (${paymentGatewayStatus.mode === 'live' ? 'Live' : 'Test'} Mode)</strong> — Server HMAC-SHA256 payment signature verification enabled.</span>`
+                : `<i class="fa-solid fa-flask"></i> <span><strong>Interactive Demo Checkout</strong> — Add <code>RAZORPAY_KEY_ID</code> &amp; <code>RAZORPAY_KEY_SECRET</code> in Vercel Env Vars to enable real Flipkart/Amazon-style live UPI/Card payments.</span>`
+              }
+            </div>
             <div class="payment-options" id="page-payment-options">
               <label class="pay-option ${(currentUser.preferredPayment || 'Razorpay') !== 'COD' ? 'active' : ''}">
-                <input type="radio" name="page-pay-method" value="Razorpay" ${(currentUser.preferredPayment || 'Razorpay') !== 'COD' ? 'checked' : ''}>
+                <input type="radio" name="page-pay-method" value="Razorpay:upi" ${(currentUser.preferredPayment || 'Razorpay') !== 'COD' ? 'checked' : ''}>
                 <div class="pay-info">
-                  <strong><i class="fa-solid fa-bolt"></i> Razorpay (UPI, Cards, NetBanking, Wallets)</strong>
-                  <span>Google Pay, PhonePe, Paytm, Visa, Mastercard, RuPay</span>
+                  <strong><i class="fa-solid fa-qrcode"></i> UPI (Google Pay, PhonePe, Paytm, BHIM) <span class="pay-method-tag">Recommended</span></strong>
+                  <span>Instant UPI ID or QR verification with zero extra charges</span>
+                </div>
+              </label>
+              <label class="pay-option">
+                <input type="radio" name="page-pay-method" value="Razorpay:card">
+                <div class="pay-info">
+                  <strong><i class="fa-regular fa-credit-card"></i> Credit / Debit / ATM Card</strong>
+                  <span>Visa, Mastercard, RuPay &amp; American Express</span>
+                </div>
+              </label>
+              <label class="pay-option">
+                <input type="radio" name="page-pay-method" value="Razorpay:netbanking">
+                <div class="pay-info">
+                  <strong><i class="fa-solid fa-building-columns"></i> NetBanking</strong>
+                  <span>HDFC, SBI, ICICI, Axis, Kotak &amp; 50+ Indian Banks</span>
+                </div>
+              </label>
+              <label class="pay-option">
+                <input type="radio" name="page-pay-method" value="Razorpay:wallet">
+                <div class="pay-info">
+                  <strong><i class="fa-solid fa-wallet"></i> Wallets &amp; No-Cost EMI</strong>
+                  <span>Amazon Pay, PhonePe Wallet, Paytm Wallet &amp; EMI</span>
                 </div>
               </label>
               <label class="pay-option ${currentUser.preferredPayment === 'COD' ? 'active' : ''}">
                 <input type="radio" name="page-pay-method" value="COD" ${currentUser.preferredPayment === 'COD' ? 'checked' : ''}>
                 <div class="pay-info">
-                  <strong><i class="fa-solid fa-hand-holding-dollar"></i> Cash on Delivery (COD)</strong>
-                  <span>Pay when package arrives at your door</span>
+                  <strong><i class="fa-solid fa-hand-holding-dollar"></i> Cash on Delivery (COD) / Pay on Delivery</strong>
+                  <span>Pay via Cash or UPI QR when package arrives at your door</span>
                 </div>
               </label>
             </div>
@@ -6813,7 +6971,7 @@ function openCheckout() {
     payMethod: document.querySelector('input[name="page-pay-method"]:checked')?.value || 'Razorpay'
   };
 
-  if (payload.payMethod === 'Razorpay') {
+  if (String(payload.payMethod || '').startsWith('Razorpay')) {
     initiateRazorpayCheckout(payload);
   } else {
     const ord = completeOrderSubmission(payload);
@@ -6826,6 +6984,7 @@ function openCheckout() {
     }
   }
 });
+  syncPaymentGatewayStatus();
 }
 
 function renderPaymentSuccessPage(container, orderIdParam) {
@@ -6836,19 +6995,24 @@ function renderPaymentSuccessPage(container, orderIdParam) {
     return;
   }
 
+  const isCodOrder = order.payMethod === 'COD';
+  const payBadgeLabel = isCodOrder
+    ? 'Pay on Delivery'
+    : (order.paymentVerified ? 'Verified via Razorpay Signature' : 'Demo Simulation');
+
   container.innerHTML = `
     <div class="container">
       ${renderPageBreadcrumb(`Order Confirmation #${order.orderId}`)}
       <div class="payment-success-card text-center">
         <div class="success-icon-wrap" style="margin:0 auto 1rem;"><i class="fa-solid fa-circle-check"></i></div>
         <h1 style="font-size:clamp(1.6rem,3vw,2.1rem);margin-bottom:0.4rem;">Payment &amp; Order Confirmed!</h1>
-        <p style="color:var(--text-muted);margin-bottom:1.5rem;">Your demo order confirmation &amp; GST receipt is saved below. (Simulated Demo Transaction)</p>
+        <p style="color:var(--text-muted);margin-bottom:1.5rem;">${order.paymentVerified ? 'Your online payment was verified via Razorpay server signature.' : 'Your order confirmation &amp; GST receipt is saved below.'} (${payBadgeLabel})</p>
 
         <div class="order-receipt-box" style="text-align:left;">
           <div class="receipt-line"><span>Order ID:</span><strong>#${order.orderId}</strong></div>
           <div class="receipt-line"><span>Reference ID:</span><strong>${order.transactionId || ('REF-' + order.orderId)}</strong></div>
           <div class="receipt-line"><span>Order Date &amp; Time:</span><strong>${formatOrderTimestamp(order)}</strong></div>
-          <div class="receipt-line"><span>Payment Mode:</span><strong>${order.payMethod} (${order.payMethod === 'COD' ? 'Pay on Delivery' : 'Demo Simulation'})</strong></div>
+          <div class="receipt-line"><span>Payment Mode:</span><strong>${order.payMethod} (${payBadgeLabel})</strong></div>
           <div class="receipt-line"><span>Deliver To:</span><strong>${order.name} — ${order.address}</strong></div>
           <div class="receipt-line"><span>Estimated Delivery:</span><strong>${order.estimatedDelivery}</strong></div>
           <div class="receipt-line"><span>Subtotal:</span><span>${formatINR(order.subtotal)}</span></div>
@@ -7803,6 +7967,7 @@ function buyProductNow(productId, variantOpts = null) {
     updateWishlistBadge();
     handleHashRoute();
     syncStoreConfigFromCloud();
+    syncPaymentGatewayStatus();
     syncCurrentUserAccountStatusFromCloud();
     syncCurrentUserOrdersFromCloud();
 
@@ -8837,7 +9002,7 @@ function buyProductNow(productId, variantOpts = null) {
       payMethod: document.querySelector('input[name="pay-method"]:checked')?.value || 'Razorpay'
     };
     closeCheckout();
-    if (payload.payMethod === 'Razorpay') {
+    if (String(payload.payMethod || '').startsWith('Razorpay')) {
       initiateRazorpayCheckout(payload);
     } else {
       const ord = completeOrderSubmission(payload);
@@ -8973,11 +9138,7 @@ document.getElementById('onboarding-form')?.addEventListener('submit', (e) => {
 // Razorpay Simulator Gateway Modal Listeners
 document.querySelectorAll('.rzp-tab').forEach(tabBtn => {
   tabBtn.addEventListener('click', () => {
-    activeRzpTab = tabBtn.getAttribute('data-rzp-tab') || 'upi';
-    document.querySelectorAll('.rzp-tab').forEach(t => t.classList.toggle('active', t === tabBtn));
-    document.querySelectorAll('.rzp-tab-pane').forEach(pane => {
-      pane.classList.toggle('hidden', pane.getAttribute('data-rzp-pane') !== activeRzpTab);
-    });
+    selectRazorpayTab(tabBtn.getAttribute('data-rzp-tab') || 'upi');
   });
 });
 
@@ -9224,6 +9385,7 @@ if (typeof window !== 'undefined' && typeof window.addEventListener === 'functio
   });
   window.addEventListener('focus', () => {
     syncStoreConfigFromCloud();
+    syncPaymentGatewayStatus();
     syncCurrentUserAccountStatusFromCloud();
   });
 }
