@@ -5503,7 +5503,8 @@ function openCheckout() {
         inputPlaceholder: 'Select cancellation reason',
         showCancelButton: true,
         confirmButtonColor: '#dc2626',
-        confirmButtonText: 'Yes, Cancel Order'
+        confirmButtonText: 'Yes, Cancel Order',
+        returnFocus: false
       }).then(res => {
         if (res.isConfirmed) doCancel(res.value || 'Cancelled by customer');
       });
@@ -5540,7 +5541,8 @@ function openCheckout() {
         inputPlaceholder: 'Select return reason',
         showCancelButton: true,
         confirmButtonColor: '#d97706',
-        confirmButtonText: 'Submit Return Request'
+        confirmButtonText: 'Submit Return Request',
+        returnFocus: false
       }).then(res => {
         if (res.isConfirmed) doReturn(res.value || 'Return requested by customer');
       });

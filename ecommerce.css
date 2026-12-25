@@ -5260,3 +5260,7 @@ mark.search-sug-hl {
     grid-template-columns: 1fr;
   }
 }
+
+.swal2-container {
+  z-index: 5000 !important;
+}
