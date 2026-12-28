@@ -2047,8 +2047,8 @@ button, input, textarea {
 
 .projects-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 1.75rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2rem;
   align-items: stretch;
 }
 
@@ -2153,12 +2153,20 @@ button, input, textarea {
 
 .project-img-box {
   position: relative;
-  height: 200px;
+  height: 230px;
   overflow: hidden;
   background: var(--bg-card-elevated);
   display: block;
   text-decoration: none;
   cursor: pointer;
+}
+.project-img-box::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 55%;
+  background: linear-gradient(to top, rgba(11, 15, 25, 0.72), transparent);
+  pointer-events: none;
 }
 
 .project-preview-img {
@@ -2252,14 +2260,23 @@ button, input, textarea {
   font-size: 0.84rem;
   color: var(--text-muted);
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 0.55rem;
-  line-height: 1.4;
+  line-height: 1.45;
 }
 .highlight-item i {
   color: #10b981;
   font-size: 0.85rem;
   flex-shrink: 0;
+  margin-top: 0.2rem;
+}
+
+.project-meta-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.55rem;
 }
 
 .project-category {
@@ -2268,7 +2285,19 @@ button, input, textarea {
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: var(--primary);
-  margin-bottom: 0.45rem;
+  margin-bottom: 0;
+}
+
+.project-index-pill {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  background: rgba(168, 85, 247, 0.1);
+  border: 1px solid rgba(168, 85, 247, 0.22);
+  padding: 0.2rem 0.55rem;
+  border-radius: var(--radius-pill);
+  white-space: nowrap;
 }
 
 .project-title {
@@ -2798,14 +2827,8 @@ button, input, textarea {
     grid-template-columns: 1fr;
   }
   .projects-grid {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 1.75rem;
-  }
-  .projects-grid > .project-card:last-child:nth-child(odd) {
-    grid-column: 1 / -1;
-    max-width: 620px;
-    margin: 0 auto;
-    width: 100%;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem;
   }
   .skills-categories-grid {
     grid-template-columns: 1fr;
@@ -4614,6 +4637,11 @@ button, input, textarea {
 }
 [data-theme="light"] .project-category {
   color: #7c3aed !important;
+}
+[data-theme="light"] .project-index-pill {
+  color: #6d28d9 !important;
+  background: rgba(124, 58, 237, 0.08) !important;
+  border-color: rgba(124, 58, 237, 0.22) !important;
 }
 [data-theme="light"] .project-title {
   color: #0f172a !important;
